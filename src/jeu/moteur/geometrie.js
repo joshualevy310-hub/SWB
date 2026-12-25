@@ -66,10 +66,24 @@ SWB.engine.attackGlove = function (playerGeometry, body, bot) {
   const windPos = SWB.engine.windPos(body, att, side);
   if (bot.phase === "windup") {
     const easeOutQuad2 = easeOutQuad(Math.min(1, l / (bot.dur * 0.7)));
+    let x = lerp(guardPos.x, windPos.x, easeOutQuad2);
+    let y = lerp(guardPos.y, windPos.y, easeOutQuad2);
+    /* feinte avancée : le premier geste se défait pendant que le nouveau se forme, avec le même bras ou avec l'autre */
+    const swap = bot.swap?.glove ? 1 - SWB.render.smoothPose((game.t - bot.swap.at) / bot.swap.ms) : 0;
+    let leaving = null;
+    if (swap > 0) {
+      const last = { x: body.x + bot.swap.glove.x, y: body.neck + bot.swap.glove.y };
+      const from = bot.swap.glove.side === side ? last : guardPos;
+      x = lerp(x, from.x, swap);
+      y = lerp(y, from.y, swap);
+      leaving = from === last ? null : { ...last, side: bot.swap.glove.side, rest: swap };
+    }
+    bot.shown = { x: x - body.x, y: y - body.neck, side: side };
     return {
       type: att,
-      x: lerp(guardPos.x, windPos.x, easeOutQuad2),
-      y: lerp(guardPos.y, windPos.y, easeOutQuad2),
+      x: x,
+      y: y,
+      leaving: leaving,
       r: guardPos.r,
       glow: Math.min(1, l / bot.dur),
       front: false,

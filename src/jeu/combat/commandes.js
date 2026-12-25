@@ -251,6 +251,7 @@ SWB.combat.queueAttack = function (atk, t) {
           }
         }
         n.feint = true;
+        n.feintAt = game.t;
         n.weak = n.cost50 < 1 && !fight.pAtk.free481;
         n.w = n.weak ? 576 : 360;
         fight.pAtk.creditUntil = n.weak ? n.t0 + n.w + BOT_STRIKE.follow : 0;
@@ -351,6 +352,14 @@ SWB.combat.queueAttack = function (atk, t) {
         fight.my.w = QUEUE_DELAY[atk] + p;
         fight.my.reactAt += fight.my.w - u;
         fight.my.adv = true;
+        if (!fight.online) {
+          /* personne ne devine une feinte avancée ; et un bot qui allait appuyer dans l'instant appuie quand même */
+          if (fight.my.foreseen) {
+            fight.my.foreseen = false;
+            fight.my.reactAt += SWB.duel.botLag(false);
+          }
+          fight.my.fooled = !n.reacted && n.reactAt - game.t < SWB.duel.botLag(false) ? n : null;
+        }
         fight.my.from481 = n.type;
         if (fight.online) {
           SWB.duel.netSendAttack("atk", { id: fight.my.id, type: atk, switch55: true, w: fight.my.w });

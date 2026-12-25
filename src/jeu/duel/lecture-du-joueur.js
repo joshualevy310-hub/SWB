@@ -426,7 +426,7 @@ SWB.duel.readerAttack = function (fight) {
     if (reader.seen.dodged && median(reader.seen.dodged.waits) < 380 && reader.seen.dodged.waits.length >= 2) {
       wish.chain += 0.12 * force;
     }
-    if (fight.guard) {
+    if (SWB.duel.botSeesGuard(fight)) {
       wish.feint += 0.15;
       target = "upper";
     }
@@ -505,8 +505,7 @@ SWB.duel.readerPace = function (fight) {
 
 /* ne pas lancer un coup qui arriverait après le sien */
 SWB.duel.readerYields = function (fight) {
-  const attack = fight.my;
-  return !!attack && !attack.resolved && Math.random() < SWB.duel.readerForce(fight, "defend") * 0.9;
+  return SWB.duel.botBusy(fight) && Math.random() < SWB.duel.readerForce(fight, "defend") * 0.9;
 };
 
 /* envie de couper l'élan du joueur juste avant qu'il parte */

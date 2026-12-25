@@ -143,13 +143,20 @@ SWB.duel.fightUpdate = function (e) {
     fight.botStanceUntil = game.t + 100;
   } else if (s && !s.resolved) {
     const n = game.t - s.t0;
+    /* feinte avancée du joueur : le doigt du bot était déjà parti pour le coup montré, il ne peut plus le retenir */
+    if (s.fooled && game.t >= s.fooled.reactAt) {
+      const shown = s.fooled;
+      s.fooled = null;
+      shown.reacted = true;
+      SWB.duel.botReact(shown);
+    }
     /* un bot classé qui avait prévu d'attendre la fin de la feinte l'a bien lue : bouger sur la même image n'est pas mordre */
-    const outwaited = fight.d.rank && s.feint && s.reactAt >= s.t0 + s.w;
+    const outwaited = fight.d.rank && s.feint && s.reactAt >= s.t0 + s.w + (s.plan?.hold ? 0 : SWB.duel.botLag(false));
     if (!s.reacted && !outwaited && (game.t >= s.reactAt || (!fight.d.rank && s.feint && n >= s.w - 40))) {
       s.reacted = true;
       SWB.duel.botReact(s);
     }
-    if (s.feint && n >= s.w) {
+    if (s.feint && n >= s.w && !SWB.duel.botPressing(fight, s)) {
       s.resolved = true;
       if (s.moved) {
         s.bit = true;
@@ -890,6 +897,8 @@ SWB.duel.fightInit = function () {
     chainPos: 0,
     chainLen: 1,
     feint: false,
+    swap: null,
+    shown: null,
   });
   SWB.duel.paintAttackBar();
   {
@@ -1082,6 +1091,13 @@ SWB.duel.fightAttack = function (atk, t = false) {
     linked: chain > 1 ? fight.my.type : null,
   };
   SWB.duel.readerStart(fight, fight.my);
+  if (!fight.online) {
+    /* `react` est le temps de choisir ; un bot surpris doit en plus voir le coup, puis appuyer */
+    fight.my.foreseen = SWB.duel.botForesaw(fight, fight.my);
+    if (!fight.my.foreseen) {
+      fight.my.reactAt += SWB.duel.botLag(false);
+    }
+  }
   if (weak) {
     fight.pAtk.creditUntil = game.t + h + (feintArmed ? 0 : BOT_STRIKE.strike) + BOT_STRIKE.follow;
   }
@@ -1196,7 +1212,7 @@ SWB.duel.fightFeintEnd = function (e) {
     SWB.combat.staminaUse(fight.pAtk, 0.5);
     /* feinte lue : elle répond avant qu'il puisse repartir */
     if (Math.random() < 0.8 * SWB.duel.readerForce(fight, "lure") && game.bot.phase === "idle") {
-      fight.ctrAt = game.t + 40;
+      fight.ctrAt = game.t + SWB.duel.botLag(SWB.duel.botHasRead(e));
     }
     SWB.ui.fx("FEINTE LUE · −0,5", foePosition.x, foePosition.y, COLORS.muted, 20);
   }
@@ -1237,7 +1253,7 @@ SWB.duel.fightImpact = function (e) {
       SWB.combat.staminaGain(fight.bAtk, h === "perfect" ? 2 : h === "early" ? 0 : 1);
       SWB.combat.staminaWhiff(fight.pAtk);
       if (SWB.duel.underPressure(fight) && e.moved) {
-        fight.ctrAt = game.t + 40;
+        fight.ctrAt = game.t + SWB.duel.botLag(e.foreseen);
       }
     }
     SWB.combat.adaptationDodged(fight.bA);
@@ -1268,7 +1284,7 @@ SWB.duel.fightImpact = function (e) {
     Math.random() < fight.d.openDodge
   ) {
     if ((fight.mind46 || fight.d.ctr) && Math.random() < SWB.duel.riposteChance(fight)) {
-      fight.ctrAt = game.t + 40;
+      fight.ctrAt = game.t + SWB.duel.botLag(e.foreseen);
     }
     if (bot.phase === "windup" || bot.phase === "strike") {
       SWB.duel.botMove(dodgeDirection(e.type));

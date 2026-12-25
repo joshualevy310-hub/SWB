@@ -1,133 +1,265 @@
 {
-  "esquive": {
-    "jab": [
-      [0, "?"],
-      [5, "just"],
-      [45, "perfect"],
-      [115, "normal"]
-    ],
-    "hookL": [
-      [0, "?"],
-      [5, "just"],
-      [45, "perfect"],
-      [115, "normal"]
-    ],
-    "hookR": [
-      [0, "?"],
-      [5, "just"],
-      [45, "perfect"],
-      [115, "normal"]
-    ],
-    "upper": [
-      [0, "?"],
-      [5, "just"],
-      [45, "perfect"],
-      [115, "normal"]
-    ]
+ "esquive": {
+  "jab": [
+   [
+    0,
+    "?"
+   ],
+   [
+    5,
+    "just"
+   ],
+   [
+    45,
+    "perfect"
+   ],
+   [
+    115,
+    "normal"
+   ]
+  ],
+  "hookL": [
+   [
+    0,
+    "?"
+   ],
+   [
+    5,
+    "just"
+   ],
+   [
+    45,
+    "perfect"
+   ],
+   [
+    115,
+    "normal"
+   ]
+  ],
+  "hookR": [
+   [
+    0,
+    "?"
+   ],
+   [
+    5,
+    "just"
+   ],
+   [
+    45,
+    "perfect"
+   ],
+   [
+    115,
+    "normal"
+   ]
+  ],
+  "upper": [
+   [
+    0,
+    "?"
+   ],
+   [
+    5,
+    "just"
+   ],
+   [
+    45,
+    "perfect"
+   ],
+   [
+    115,
+    "normal"
+   ]
+  ]
+ },
+ "essoufflee": {
+  "jab": [
+   [
+    0,
+    "?"
+   ],
+   [
+    2,
+    "touché"
+   ],
+   [
+    164,
+    "normal"
+   ]
+  ],
+  "hookL": [
+   [
+    0,
+    "?"
+   ],
+   [
+    2,
+    "touché"
+   ],
+   [
+    62,
+    "perfect"
+   ],
+   [
+    112,
+    "normal"
+   ]
+  ],
+  "hookR": [
+   [
+    0,
+    "?"
+   ],
+   [
+    2,
+    "touché"
+   ],
+   [
+    62,
+    "perfect"
+   ],
+   [
+    112,
+    "normal"
+   ]
+  ],
+  "upper": [
+   [
+    0,
+    "?"
+   ],
+   [
+    2,
+    "touché"
+   ],
+   [
+    138,
+    "normal"
+   ]
+  ]
+ },
+ "garde": {
+  "1": [
+   [
+    1,
+    "parade"
+   ],
+   [
+    92,
+    "touché"
+   ]
+  ],
+  "25": [
+   [
+    1,
+    "parade"
+   ],
+   [
+    104,
+    "touché"
+   ]
+  ],
+  "50": [
+   [
+    1,
+    "parade"
+   ],
+   [
+    116,
+    "touché"
+   ]
+  ],
+  "75": [
+   [
+    1,
+    "parade"
+   ],
+   [
+    129,
+    "touché"
+   ]
+  ],
+  "100": [
+   [
+    1,
+    "parade"
+   ],
+   [
+    141,
+    "touché"
+   ]
+  ],
+  "100 répétée": [
+   [
+    1,
+    "parade"
+   ],
+   [
+    112,
+    "touché"
+   ]
+  ],
+  "50 répétée": [
+   [
+    1,
+    "parade"
+   ],
+   [
+    92,
+    "touché"
+   ]
+  ]
+ },
+ "coups": {
+  "ranked:jab": {
+   "hit": 380,
+   "damage": 5,
+   "used": 1,
+   "cycle": 540
   },
-  "essoufflee": {
-    "jab": [
-      [0, "?"],
-      [2, "touché"],
-      [164, "normal"]
-    ],
-    "hookL": [
-      [0, "?"],
-      [2, "touché"],
-      [62, "perfect"],
-      [112, "normal"]
-    ],
-    "hookR": [
-      [0, "?"],
-      [2, "touché"],
-      [62, "perfect"],
-      [112, "normal"]
-    ],
-    "upper": [
-      [0, "?"],
-      [2, "touché"],
-      [138, "normal"]
-    ]
+  "ranked:hookL": {
+   "hit": 430,
+   "damage": 7,
+   "used": 1.5,
+   "cycle": 590
   },
-  "garde": {
-    "1": [
-      [1, "parade"],
-      [92, "touché"]
-    ],
-    "25": [
-      [1, "parade"],
-      [104, "touché"]
-    ],
-    "50": [
-      [1, "parade"],
-      [116, "touché"]
-    ],
-    "75": [
-      [1, "parade"],
-      [129, "touché"]
-    ],
-    "100": [
-      [1, "parade"],
-      [141, "touché"]
-    ],
-    "100 répétée": [
-      [1, "parade"],
-      [112, "touché"]
-    ],
-    "50 répétée": [
-      [1, "parade"],
-      [92, "touché"]
-    ]
+  "ranked:hookR": {
+   "hit": 430,
+   "damage": 8,
+   "used": 1.5,
+   "cycle": 590
   },
-  "coups": {
-    "ranked:jab": {
-      "hit": 380,
-      "damage": 5,
-      "used": 1,
-      "cycle": 540
-    },
-    "ranked:hookL": {
-      "hit": 430,
-      "damage": 7,
-      "used": 1.5,
-      "cycle": 590
-    },
-    "ranked:hookR": {
-      "hit": 430,
-      "damage": 8,
-      "used": 1.5,
-      "cycle": 590
-    },
-    "ranked:upper": {
-      "hit": 500,
-      "damage": 9,
-      "used": 2,
-      "cycle": 660
-    },
-    "sangsue:jab": {
-      "hit": 330,
-      "damage": 5,
-      "used": 1,
-      "cycle": 490
-    },
-    "sangsue:hookL": {
-      "hit": 370,
-      "damage": 7,
-      "used": 1.5,
-      "cycle": 530
-    },
-    "sangsue:hookR": {
-      "hit": 370,
-      "damage": 8,
-      "used": 1.5,
-      "cycle": 530
-    },
-    "sangsue:upper": {
-      "hit": 430,
-      "damage": 9,
-      "used": 2,
-      "cycle": 590
-    }
+  "ranked:upper": {
+   "hit": 500,
+   "damage": 9,
+   "used": 2,
+   "cycle": 660
   },
-  "suite": {}
+  "sangsue:jab": {
+   "hit": 330,
+   "damage": 5,
+   "used": 1,
+   "cycle": 490
+  },
+  "sangsue:hookL": {
+   "hit": 370,
+   "damage": 7,
+   "used": 1.5,
+   "cycle": 530
+  },
+  "sangsue:hookR": {
+   "hit": 370,
+   "damage": 8,
+   "used": 1.5,
+   "cycle": 530
+  },
+  "sangsue:upper": {
+   "hit": 430,
+   "damage": 9,
+   "used": 2,
+   "cycle": 590
+  }
+ },
+ "suite": {}
 }

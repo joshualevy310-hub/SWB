@@ -378,6 +378,10 @@ SWB.render.drawFoe = function (body, t, s) {
       brush.y += n * body.trip.drop * 0.78;
       brush.x += side * n * body.trip.drop * 0.17;
     }
+    if (!v && t?.leaving?.side === side) {
+      brush.x = lerp(brush.x, t.leaving.x, t.leaving.rest);
+      brush.y = lerp(brush.y, t.leaving.y, t.leaving.rest);
+    }
     if (transfer && !v && !g) {
       brush.x += transfer.x * n;
       brush.y += (transfer.y + transfer.limp) * n;

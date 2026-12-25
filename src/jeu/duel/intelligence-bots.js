@@ -1,5 +1,47 @@
 /* Réflexion des bots : choix des coups, esquive, feinte, contre */
 
+/* --- des yeux et un doigt, comme un humain (réglages : BOT_HUMAN) --------- */
+
+/* temps minimum entre ce qui se passe et la réponse du bot */
+SWB.duel.botLag = function (foreseen) {
+  return BOT_HUMAN.click + (foreseen ? 0 : BOT_HUMAN.see);
+};
+
+/* avait-il deviné ce coup avant qu'il parte ? */
+SWB.duel.botForesaw = function (fight, attack) {
+  if (SWB.duel.readerForce(fight, "defend")) return attack.guess.sure > 0.42 && attack.guess.type === attack.type;
+  if (!fight.d.rank) return SWB.duel.stiaForesaw(fight, attack.type);
+  const pattern = SWB.duel.readPattern(fight);
+  return !!pattern && pattern.p > 0.5 && pattern.type === attack.type;
+};
+
+/* il l'a lu jusqu'au bout : coup deviné, ou feinte à laquelle il s'attendait */
+SWB.duel.botHasRead = function (attack) {
+  return !!attack.foreseen || !!(attack.feint && attack.plan?.hold);
+};
+
+/* la feinte vient de finir, mais son doigt partait déjà pour esquiver : il ne l'a pas vue finir à temps, il va mordre
+   (sauf s'il s'attendait à une feinte ; et sa garde, déjà levée, il peut la garder) */
+SWB.duel.botPressing = function (fight, attack) {
+  if (!fight.d.rank || attack.reacted || attack.plan?.hold) return false;
+  const limit = attack.t0 + attack.w + SWB.duel.botLag(false);
+  return game.t < limit && attack.reactAt < limit;
+};
+
+/* un coup du joueur occupe-t-il le bot ? Il ne le sait qu'après l'avoir vu partir, puis après l'avoir vu passer */
+SWB.duel.botBusy = function (fight) {
+  const attack = fight.my;
+  if (!attack) return false;
+  const lag = SWB.duel.botLag(SWB.duel.botHasRead(attack));
+  const end = attack.t0 + attack.w + (attack.feint ? 0 : BOT_STRIKE.strike);
+  return game.t - attack.t0 >= lag && (!attack.resolved || game.t < end + lag);
+};
+
+/* la garde du joueur, une fois vue */
+SWB.duel.botSeesGuard = function (fight) {
+  return !!fight.guard && game.t - fight.guard.t0 >= SWB.duel.botLag(false);
+};
+
 SWB.duel.feintFallChance = function (fight) {
   if (fight.d.rank) return SWB.duel.stiaFeintFall(fight);
   const t = fight.d;
@@ -213,7 +255,7 @@ SWB.duel.readMotion = function (fight, bot, s) {
     SWB.duel.readerTells(fight, s.plan.right);
   }
   if (Math.random() < SWB.duel.riposteChance(fight)) {
-    fight.ctrAt = s.t0 + l + randomBetween(45, 235 - 160 * skill);
+    fight.ctrAt = s.t0 + l + SWB.duel.botLag(s.foreseen) + randomBetween(5, 195 - 160 * skill);
   }
 };
 
@@ -413,7 +455,7 @@ SWB.duel.planAttack = function (fight) {
         y = 1;
         v = false;
         S = f % 2 ? "jab" : "hookR";
-      } else if (fight.guard && n >= 3) {
+      } else if (SWB.duel.botSeesGuard(fight) && n >= 3) {
         S = "upper";
       } else {
         if (
@@ -534,7 +576,7 @@ SWB.duel.botThink = function (e) {
     if (
       fight.my &&
       !fight.my.resolved &&
-      game.t - fight.my.t0 > 100 &&
+      game.t - fight.my.t0 > Math.max(100, SWB.duel.botLag(false)) &&
       fight.bAtk.v >= 1 &&
       Math.random() < (SWB.duel.underPressure(fight) ? 0.08 : 0.3) * (1 - a.skill) ** 2
     ) {
@@ -594,10 +636,13 @@ SWB.duel.botThink = function (e) {
       fight.bs.advanced = (fight.bs.advanced || 0) + 1;
       SWB.stats.botShotTelemetry(fight, bot.att, "tries", -1);
       SWB.stats.botShotTelemetry(fight, r, "tries");
+      /* changer de coup lui demande deux appuis, comme au joueur : pendant ce temps son bras quitte le premier geste */
+      const presses = 2 * BOT_HUMAN.click;
+      bot.swap = { at: game.t, ms: presses + 60, glove: bot.shown, pose: SWB.render.transfer(true) };
       bot.adv = true;
       bot.att = r;
       bot.side = ATTACKS[r].side;
-      bot.dur = n + QUEUE_DELAY[r];
+      bot.dur = n + presses + QUEUE_DELAY[r];
       bot.wind = bot.dur;
       SWB.combat.staminaUse(fight.bAtk, 1 + SWB.combat.strikeCost(r) - (bot.paid || 0));
       fight.bAdvNext = game.t + (bot.change ? 1500 : 4000);
@@ -633,7 +678,7 @@ SWB.duel.botThink = function (e) {
     SWB.combat.staminaAvailable(fight.bAtk) &&
     fight.botStance === "center" &&
     game.t >= fight.botOpen &&
-    !(fight.my && !fight.my.resolved)
+    !SWB.duel.botBusy(fight)
   ) {
     const r = (SWB.duel.readerForce(fight, "time") && SWB.duel.readerNext(fight)) || fight.lastPAtkT + fight.pGap;
     const d = a.rank ? a.wind + BOT_STRIKE.strike : a.wind * l * BOT_WIND_SCALE + 170;
@@ -652,7 +697,13 @@ SWB.duel.botThink = function (e) {
       }
     }
   }
-  if (bot.phase === "idle" && !fight.bGuard && fight.ctrAt && game.t >= fight.ctrAt) {
+  if (
+    bot.phase === "idle" &&
+    !fight.bGuard &&
+    fight.ctrAt &&
+    game.t >= fight.ctrAt &&
+    (fight.online || !SWB.duel.botBusy(fight))
+  ) {
     fight.ctrAt = 0;
     if (SWB.combat.staminaAvailable(fight.bAtk) && !bot.queue.length) {
       bot.dur = n;
@@ -684,11 +735,8 @@ SWB.duel.botThink = function (e) {
     bot.phase === "idle" &&
     n >= bot.dur &&
     !fight.online &&
-    fight.my &&
-    !fight.my.reacted &&
-    !fight.my.resolved &&
-    !fight.preshot &&
-    !fight.counterHit &&
+    SWB.duel.botBusy(fight) &&
+    (!fight.my.reacted || fight.my.resolved) &&
     !bot.queue.length
   ) {
     bot.dur = n + 40;
@@ -700,8 +748,7 @@ SWB.duel.botThink = function (e) {
     !bot.queue.length &&
     !fight.counterHit &&
     !fight.preshot &&
-    fight.my &&
-    !fight.my.resolved
+    SWB.duel.botBusy(fight)
   ) {
     bot.dur = n + 40;
   }
@@ -872,6 +919,7 @@ SWB.duel.botThink = function (e) {
         }
       }
       bot.adv = false;
+      bot.swap = null;
       bot.advChk = false;
       bot.change = fight.change;
       bot.stiaCtr = !!(fight.counterHit && fight.stiaCtr);
@@ -1004,7 +1052,8 @@ SWB.duel.botReact = function (e) {
     return;
   }
   const dodgeDirection2 = dodgeDirection(e.type);
-  if (e.feint) {
+  /* une feinte trop fraîche est encore un vrai coup pour ses yeux */
+  if (e.feint && !(game.t - e.feintAt < SWB.duel.botLag(false))) {
     if (fight.d.rank && fight.bGuard) {
       if (
         !e.tell &&
@@ -1051,11 +1100,11 @@ SWB.duel.botReact = function (e) {
       }
     }
     if ((fight.mind46 || fight.d.ctr) && Math.random() < SWB.duel.riposteChance(fight)) {
-      fight.ctrAt = e.t0 + BOT_STRIKE.wind + BOT_STRIKE.strike + 40;
+      fight.ctrAt = e.t0 + BOT_STRIKE.wind + BOT_STRIKE.strike + SWB.duel.botLag(e.foreseen);
     }
     SWB.duel.stiaSeeDodge(fight, e);
     if (fight.d.rank && fight.ctrAt) {
-      fight.ctrAt = e.t0 + e.w + BOT_STRIKE.strike + 40;
+      fight.ctrAt = e.t0 + e.w + BOT_STRIKE.strike + SWB.duel.botLag(e.foreseen);
     }
   } else {
     if (!e.feint) {

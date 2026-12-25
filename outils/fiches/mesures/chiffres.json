@@ -502,6 +502,10 @@
   "strike": 150,
   "follow": 160
  },
+ "mains": {
+  "see": 40,
+  "click": 40
+ },
  "degats": {
   "jab": 5,
   "hookL": 7,

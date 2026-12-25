@@ -357,7 +357,7 @@ SWB.render.transfer = function (e) {
     const S = (game.t - bot.start) / Math.max(1, bot.dur);
     if (bot.phase === "windup") {
       u = h(S);
-      c = bot.chainPos > 0 ? 1 - u : 0;
+      c = bot.swap ? 1 - h((game.t - bot.swap.at) / bot.swap.ms) : bot.chainPos > 0 ? 1 - u : 0;
     }
     if (bot.phase === "strike") {
       p = h(S);
@@ -407,7 +407,7 @@ SWB.render.transfer = function (e) {
   d.hip = g * ((b ? 0.095 : 0.06) * u - (y ? 0.044 : 0.13) * p);
   d.limp *= 1 - Math.max(u, Math.min(1, p));
   if (c) {
-    const S = e ? bot.transferFrom : fight.lastTransfer;
+    const S = e ? bot.swap?.pose || bot.transferFrom : fight.lastTransfer;
     if (S) for (const P of ["x", "y", "hip", "bend", "tilt", "width"]) d[P] = lerp(d[P], S[P], c);
   }
   return d;

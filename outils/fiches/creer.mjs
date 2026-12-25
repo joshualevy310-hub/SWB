@@ -44,6 +44,8 @@ const RANGS = C.rangs.map(([elo, nom, couleur], i) => ({
   fin: C.rangs[i + 1]?.[0],
 }));
 const regle = (i) => C.regles[i];
+/* temps de réaction quand le bot n'a pas deviné : voir, choisir, appuyer */
+const surpris = (d) => d.react + C.mains.see + C.mains.click;
 const mes = (i) => M["rang:" + i];
 const FRAPPE = C.frappe.strike;
 const BASE = {
@@ -63,7 +65,7 @@ const mention = "Mesuré : 1 200 combats par rang.";
 
 /* ---------- 1. Les bots, rang par rang ---------- */
 const CONSEILS = [
-  "Il esquive à peine un coup sur six et ne pare presque jamais. Attaque souvent, varie, et apprends à regarder son armement : il est lent.",
+  "Il esquive à peine un coup sur huit et ne pare presque jamais. Attaque souvent, varie, et apprends à regarder son armement : il est lent.",
   "Il attaque bien plus que Rookie, mais il se couvre peu. Esquive, puis frappe tout de suite.",
   "C’est lui qui se cache le plus. Use sa garde avec des uppercuts, ou fais-la baisser avec une feinte.",
   "Presque une attaque sur deux est une série. Après une esquive, reste prêt pour le coup suivant.",
@@ -97,7 +99,7 @@ const rangPage = (r) => {
         ["Esquive", pct(m.esquive), "de tes coups"],
         ["Pare", pct(m.parade), "de tes coups"],
         ["Touche", pct(m.precision), "de ses coups"],
-        ["Temps de réaction", ms(d.react)],
+        ["Réagit en", ms(surpris(d)), `surpris (${ms(d.react)} s’il t’a lu)`],
         ["Te contre", pct(d.ctr), "après son esquive"],
         ["Retient", nb(d.memory) + " coups"],
       ]) +
@@ -122,7 +124,8 @@ const bots = [
       "À partir de <strong>Diamant</strong>, ils retiennent tous tes <strong>25 derniers coups</strong>. Ce qui change, c’est ce qu’ils en font.",
       `Leurs parades montent à chaque rang : ${[4, 5, 6, 7].map((i) => pct(mes(i).parade)).join(", ")}, puis <strong>${pct(mes(8).parade)} à Royale</strong>.`,
       `Ils esquivent de plus en plus : ${pct(mes(0).esquive)} de tes coups à Rookie, ${pct(mes(4).esquive)} à Platine, près de 40 % à Champion.`,
-      "Une feinte marche entre <strong>une fois sur quatre et une fois sur deux</strong>. En haut, c’est ta meilleure arme.",
+      `Une feinte les trompe <strong>${pct(mes(0).mord)} du temps à Rookie, ${pct(mes(5).mord)} à Diamant, ${pct(mes(8).mord)} à Royale</strong>, qui s’en méfie.`,
+      `Ils ont des yeux et un doigt : surpris, il leur faut <strong>${ms(C.mains.see)}</strong> pour voir ton coup et <strong>${ms(C.mains.click)}</strong> pour appuyer, en plus du temps de choisir.`,
     ]) +
       '<h2>D’où viennent les chiffres</h2><p><strong>Réglé</strong> : lu dans le code du jeu. <strong>Mesuré</strong> : 10 800 combats classés joués en accéléré avec les vraies règles, contre un joueur-test piloté par ordinateur.</p><p class="note">Ce joueur-test a quatre niveaux : débutant (tente d’esquiver 50 % des coups), régulier (72 %), fort (88 %) et très fort (97 %, et il varie son jeu). Un vrai joueur aura des résultats un peu différents, mais la comparaison entre rangs reste juste.</p>',
   ),
@@ -237,7 +240,7 @@ const bots = [
     ) +
       points([
         `<strong>Argent</strong> est celui qui se cache le plus : garde levée ${pct(mes(2).gardeTemps)} du temps.`,
-        "Aux petits rangs, il réagit peu, donc il mord moins à tes feintes. Plus haut, il réagit à tout : la feinte devient ta meilleure arme.",
+        "Aux petits rangs, il réagit peu, donc il mord moins à tes feintes. C’est à Diamant qu’il mord le plus. Ensuite il s’en méfie, surtout Royale.",
         `Aux petits rangs, il <strong>panique</strong> : environ ${nb(mes(0).faussesEsquives)} esquives au hasard par combat à Rookie, presque aucune dès Légendaire.`,
         "Si tu lances beaucoup de coups d’affilée, il se sent sous pression : il esquive plus, et contre plus.",
       ]),
@@ -245,21 +248,22 @@ const bots = [
   page(
     "Son cerveau",
     table(
-      ["Rang", "Réaction", "Retient", "Te contre", "Envie de<br>te couper"],
+      ["Rang", "Réaction,<br>surpris", "S’il a<br>deviné", "Retient", "Te contre", "Envie de<br>te couper"],
       RANGS.map((r) => {
         const d = regle(r.i);
-        return [nomRang(r), ms(d.react), nb(d.memory) + " coups", pct(d.ctr), pct(d.intr)];
+        return [nomRang(r), ms(surpris(d)), ms(d.react), nb(d.memory) + " coups", pct(d.ctr), pct(d.intr)];
       }),
       { note: "Réglé. Ce sont les valeurs de départ : la personnalité du bot les fait bouger un peu." },
     ) +
       points([
+        `<strong>Surpris</strong> : ${ms(C.mains.see)} pour voir, ${ms(C.mains.click)} pour appuyer, plus le temps de choisir.`,
         "<strong>Retient</strong> : il se souvient de tes derniers coups et cherche ce que tu répètes.",
         "<strong>Te contre</strong> : sa chance de frapper juste après avoir esquivé.",
         "<strong>Envie de te couper</strong> : sa chance d’essayer de frapper juste avant toi. À partir de Champion, il choisit son moment selon ton rythme.",
       ]) +
       tip(
         "Personnalité",
-        "En classé, chaque bot reçoit au hasard une des 7 personnalités (voir la fiche des difficultés). Tu ne tombes jamais deux fois de suite sur la même.",
+        "En classé, chaque bot reçoit au hasard une des 7 personnalités (voir la fiche des difficultés). Jamais deux fois de suite la même.",
       ),
   ),
   page(
@@ -367,7 +371,8 @@ const difficulte = [
       table(
         ["", ...NIV.map((n) => n.nom)],
         [
-          ["Réaction", (d) => ms(d.react)],
+          ["Réaction, surpris", (d) => ms(surpris(d))],
+          ["Réaction, s’il t’a lu", (d) => ms(d.react)],
           ["Retient", (d) => nb(d.memory) + " coups"],
           ["Te contre", (d) => pct(d.ctr)],
           ["Envie de te couper", (d) => pct(d.intr)],
@@ -390,7 +395,7 @@ const difficulte = [
         ["Esquive", pct(m.esquive), "de tes coups"],
         ["Pare", pct(m.parade), "de tes coups"],
         ["Mord à ta feinte", pct(m.mord)],
-        ["Temps de réaction", ms(d.react)],
+        ["Réagit en", ms(surpris(d)), `surpris (${ms(d.react)} s’il t’a lu)`],
         ["Te contre", pct(d.ctr)],
         ["Retient", nb(d.memory) + " coups"],
       ]) +
@@ -448,7 +453,7 @@ const difficulte = [
           ["Légende", "dodge-legende"],
         ].map(([nom, k]) => {
           const e = E[k];
-          return [nom, ms(e.react), pct(e.dodgeP), pct(e.biteP)];
+          return [nom, ms(surpris(e)), pct(e.dodgeP), pct(e.biteP)];
         }),
         {
           note: "Réglé. Les armements de l’Attaquant sont des bases : le jeu les ajuste un peu selon le coup et la série.",

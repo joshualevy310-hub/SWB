@@ -325,6 +325,8 @@ SWB.combat.start = function (e) {
     chainPos: 0,
     chainLen: 1,
     feint: false,
+    swap: null,
+    shown: null,
   });
   SCREENS.forEach((screen) => (byId(screen).hidden = true));
   document.querySelector(".app").classList.remove("inmenu", "tabs-on");

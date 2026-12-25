@@ -162,14 +162,19 @@ SWB.duel.stiaDodgeChance = function (fight, attack) {
   return Math.min(0.97, l);
 };
 
+SWB.duel.stiaForesaw = function (fight, type) {
+  if (SWB.duel.stiaLevel(fight) < 0.2) return false;
+  const stiaPredict = SWB.duel.stiaPredict(fight);
+  return (!!stiaPredict && stiaPredict.type === type && stiaPredict.p > 0.35) || SWB.duel.stiaSpam(fight, type);
+};
+
 SWB.duel.stiaSeeDodge = function (fight, t) {
   const stiaLevel = SWB.duel.stiaLevel(fight);
   if (stiaLevel < 0.2) return;
-  const stiaPredict = SWB.duel.stiaPredict(fight);
-  if ((stiaPredict && stiaPredict.type === t.type && stiaPredict.p > 0.35) || SWB.duel.stiaSpam(fight, t.type)) {
+  if (SWB.duel.stiaForesaw(fight, t.type)) {
     fight.ai.reads++;
     if (Math.random() < 0.35 + stiaLevel * 0.6) {
-      fight.ctrAt = t.t0 + BOT_STRIKE.wind + BOT_STRIKE.strike + 30;
+      fight.ctrAt = t.t0 + BOT_STRIKE.wind + BOT_STRIKE.strike + SWB.duel.botLag(true);
       fight.stiaCtr = true;
     }
     const foePosition = SWB.duel.foePosition();
@@ -352,17 +357,18 @@ SWB.duel.stiaIdleFactor = function (fight) {
 };
 
 SWB.duel.stiaPunish = function (fight, bot, s) {
+  const lag = SWB.duel.botLag(false);
   if (!(
     SWB.duel.stiaLevel(fight) < 0.3 ||
     bot.phase !== "idle" ||
     !SWB.combat.staminaAvailable(fight.bAtk) ||
-    bot.dur - s < 120
+    bot.dur - s < lag + 60
   )) {
     if (
       (fight.d.rank ? SWB.duel.pressureEstimate(fight) : SWB.combat.staminaWinded(fight.pAtk)) ||
       game.t < game.player.stunUntil
     ) {
-      bot.dur = s + 60;
+      bot.dur = s + lag;
       SWB.duel.stiaSay(fight, "punish", "punit tes temps morts");
     }
   }

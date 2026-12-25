@@ -67,10 +67,11 @@ const BOTS = {
    Chaque rang garde ce que savait faire le rang d'avant et ajoute sa spécialité (`sign`, affichée dans le jeu).
      skill    niveau général, de 0 à 1            memory   nombre de tes derniers coups retenus
      speed    vitesse d'armement (1 = la tienne)  idle     pause entre deux attaques, en ms
-     react    temps de réaction, en ms            dodgeP   chance d'esquiver un coup vu
+     react    temps pour choisir, en ms (*)       dodgeP   chance d'esquiver un coup vu
      guardP   envie de lever la garde             parryP   chance de parer un coup vu
      feint / advP / combo   envie de feinter, de changer de coup au dernier moment, d'enchaîner
      ctr      chance de répondre après une esquive intr     chance de te couper avant ton coup
+     (*) surpris, il met en plus le temps de voir et d'appuyer : voir BOT_HUMAN plus bas
    reading : ce qu'il fait de ce qu'il a retenu de toi pendant le match (voir duel/lecture-du-joueur.js)
      defend  esquiver et parer ton coup préféré   lure     ne plus mordre à tes feintes
      time    te couper juste avant que tu partes  attack   viser ce que tu encaisses, avec feintes ciblées
@@ -238,6 +239,11 @@ const RANK_BOTS = [
 const TOP_SMURF = { react: 150, dodgeP: 0.86, parryP: 0.75, idle: [130, 260] };
 
 const DUEL_DAMAGE = { jab: 5, hookL: 7, hookR: 7, upper: 9 };
+/* Les yeux et le doigt d'un bot, en ms : les mêmes pour tous les bots.
+     see    temps pour voir ce que l'adversaire vient de faire (délai de visualisation)
+     click  temps pour chaque appui (délai de clic)
+   Surpris, il paie les deux. Ce qu'il avait deviné (coup déjà vu, rythme calé) est prêt d'avance : il ne paie pas `see`. */
+const BOT_HUMAN = { see: 40, click: 40 };
 const BOT_STRIKE = { wind: 220, strike: 150, follow: 160 };
 const BOT_WIND_SCALE = 0.75;
 const BOT_IDLE_SCALE = 0.8;
