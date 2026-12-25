@@ -52,7 +52,11 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 
 | Je veux changer… | Fichier |
 | --- | --- |
-| la force des bots, rang par rang et par difficulté | `duel/intelligence-bots.js`, fonction `competitiveRules` |
+| la force et la spécialité des bots, rang par rang | `donnees/bots-et-duel.js`, tableau `RANK_BOTS` |
+| ce que l'IA fait de ce qu'elle lit chez le joueur | `duel/lecture-du-joueur.js`, tableaux `READER_…` |
+| la reconnaissance (5 premiers combats classés) | `reseau/reconnaissance.js` |
+| la chance de tomber sur un smurf | `reseau/classement.js`, fonction `smurfChance` |
+| le temps après un K.O. | `duel/fin-de-combat.js`, `END_SCENE` |
 | les dégâts, le souffle, la garde, la parade | `donnees/bots-et-duel.js` |
 | la vitesse des coups | `duel/intelligence-bots.js`, `TRAINING_STRIKES` et `strikeWind` |
 | les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
@@ -83,7 +87,7 @@ Après un changement de réglage, dans cet ordre (jeu d'essai construit et servi
 
 ```
 node outils/fiches/chiffres.mjs outils/fiches/mesures/chiffres.json      → lit les réglages dans le jeu
-node outils/fiches/mesurer.mjs a.json rang:0,rang:1 300                  → joue 300 combats par rang et par niveau
+node outils/fiches/mesurer.mjs a.json rang:0,rang:1 300 debutant,regulier,fort,champion
 node outils/fiches/resumer.mjs outils/fiches/mesures/resume.json a.json  → regroupe toutes les mesures
 node outils/fiches/verifier.mjs outils/fiches/mesures/fenetres.json      → vérifie parade, esquives et vitesse en jeu
 node outils/fiches/photos.mjs docs/photos rang-0,rang-1                  → photographie les salles
@@ -91,7 +95,7 @@ node outils/fiches/coffres.mjs                                           → des
 node outils/fiches/creer.mjs                                             → fabrique les PDF dans docs/
 ```
 
-`resumer.mjs` repart de zéro : donne-lui toutes les mesures (9 rangs, 4 difficultés, 15 tables). Les conseils et les commentaires des fiches sont écrits à la main dans `creer.mjs` : relis-les si les chiffres bougent beaucoup.
+`resumer.mjs` repart de zéro : donne-lui toutes les mesures (9 rangs avec les quatre joueurs-tests, 4 difficultés et 15 tables avec les trois premiers). Les conseils et les commentaires des fiches sont écrits à la main dans `creer.mjs` : relis-les si les chiffres bougent beaucoup.
 
 ## À savoir
 

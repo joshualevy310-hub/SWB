@@ -85,7 +85,7 @@ SWB.chests.dropChest = function (fight) {
     if (fight && !save.skip50 && (save.reserve50 || []).length < 4) {
       fight.offer50 = {
         t: a,
-        rk: rankIndexOf(fight.online ? net.profile?.elo || 1000 : SWB.network.offlineStats().elo),
+        rk: SWB.chests.slotRank(fight.online),
         off: !fight.online,
         st: "lock",
         at: Date.now(),
@@ -99,11 +99,16 @@ SWB.chests.dropChest = function (fight) {
   }
   statisticsBook.received[a] = (statisticsBook.received[a] || 0) + 1;
   const r = !!(fight && fight.online);
-  const rankIndexOf2 = rankIndexOf(r ? (net.profile && net.profile.elo) || 1000 : SWB.network.offlineStats().elo);
-  chestSlots[index] = { t: a, rk: rankIndexOf2, off: !r, st: "lock", at: Date.now() };
+  chestSlots[index] = { t: a, rk: SWB.chests.slotRank(r), off: !r, st: "lock", at: Date.now() };
   SWB.combat.fillChestSlots(chestSlots);
   SWB.engine.persist();
   return chestSlots[index];
+};
+
+/* rang du coffre : celui du joueur ; Rookie tant que la reconnaissance n'est pas finie */
+SWB.chests.slotRank = function (online) {
+  if (online) return rankIndexOf(net.profile?.elo || 1000);
+  return SWB.network.scouting() ? 0 : rankIndexOf(SWB.network.offlineStats().elo);
 };
 
 SWB.chests.pickTier = function (chestOdds) {

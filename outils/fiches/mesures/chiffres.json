@@ -1,1619 +1,2488 @@
 {
-  "rangs": [
-    [0, "Rookie", "#8e9db8"],
-    [850, "Bronze", "#c8814a"],
-    [1000, "Argent", "#c9d3df"],
-    [1150, "Or", "#f2c14e"],
-    [1400, "Platine", "#5fd3c4"],
-    [1700, "Diamant", "#7fb4ff"],
-    [2000, "Champion", "#ff6a5f"],
-    [2500, "Légendaire", "#c77dff"],
-    [3000, "Royale", "#ffd34d"]
+ "rangs": [
+  [
+   0,
+   "Rookie",
+   "#8e9db8"
   ],
-  "salles": [
-    "Premier round",
-    "La Cave",
-    "Gym du Canal",
-    "Palais des sports",
-    "Le Dôme",
-    "Prisme",
-    "Stade des champions",
-    "Panthéon",
-    "Couronne mondiale"
+  [
+   850,
+   "Bronze",
+   "#c8814a"
   ],
-  "couleurs": [
-    ["#83b5bc", "#283847"],
-    ["#f09052", "#552c27"],
-    ["#abc9df", "#254560"],
-    ["#ffd55a", "#62422b"],
-    ["#56ebce", "#135364"],
-    ["#56cfff", "#223d8a"],
-    ["#ff644c", "#742039"],
-    ["#c093ff", "#492288"],
-    ["#ffd572", "#881b31"]
+  [
+   1000,
+   "Argent",
+   "#c9d3df"
   ],
-  "regles": [
-    {
-      "rank": 1,
-      "skill": 0,
-      "memory": 2,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 258.8235294117647,
-      "idle": [565, 980],
-      "react": 265,
-      "dodgeP": 0.31,
-      "biteP": 0.74,
-      "feint": 0.05,
-      "combo": 0.14,
-      "intr": 0.045,
-      "ctr": 0.12,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.2,
-      "parry": 0.055,
-      "advP": 0.012,
-      "keepChain": false,
-      "stia": 0.15,
-      "reward": 0
-    },
-    {
-      "rank": 2,
-      "skill": 0.14285714285714285,
-      "memory": 3,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 244.44444444444443,
-      "idle": [506.42857142857144, 884.2857142857143],
-      "react": 248,
-      "dodgeP": 0.38,
-      "biteP": 0.6671428571428571,
-      "feint": 0.07714285714285715,
-      "combo": 0.18714285714285717,
-      "intr": 0.10214285714285715,
-      "ctr": 0.19142857142857142,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.19071428571428573,
-      "parry": 0.12071428571428572,
-      "advP": 0.037714285714285714,
-      "keepChain": false,
-      "stia": 0.24857142857142855,
-      "reward": 0
-    },
-    {
-      "rank": 3,
-      "skill": 0.2857142857142857,
-      "memory": 5,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 231.57894736842107,
-      "idle": [447.8571428571429, 788.5714285714286],
-      "react": 225,
-      "dodgeP": 0.46,
-      "biteP": 0.5942857142857143,
-      "feint": 0.10428571428571429,
-      "combo": 0.2342857142857143,
-      "intr": 0.15928571428571428,
-      "ctr": 0.26285714285714284,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.18142857142857144,
-      "parry": 0.18642857142857142,
-      "advP": 0.06342857142857142,
-      "keepChain": false,
-      "stia": 0.3471428571428571,
-      "reward": 0
-    },
-    {
-      "rank": 4,
-      "skill": 0.42857142857142855,
-      "memory": 8,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 220,
-      "idle": [389.28571428571433, 692.8571428571429],
-      "react": 209,
-      "dodgeP": 0.53,
-      "biteP": 0.5214285714285715,
-      "feint": 0.13142857142857142,
-      "combo": 0.2814285714285715,
-      "intr": 0.21642857142857141,
-      "ctr": 0.3342857142857143,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.17214285714285715,
-      "parry": 0.25214285714285717,
-      "advP": 0.08914285714285713,
-      "keepChain": true,
-      "stia": 0.4457142857142856,
-      "reward": 0
-    },
-    {
-      "rank": 5,
-      "skill": 0.5714285714285714,
-      "memory": 12,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 220,
-      "idle": [330.7142857142857, 597.1428571428571],
-      "react": 196,
-      "dodgeP": 0.6,
-      "biteP": 0.44857142857142857,
-      "feint": 0.15857142857142859,
-      "combo": 0.32857142857142857,
-      "intr": 0.2735714285714286,
-      "ctr": 0.4057142857142857,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.16285714285714287,
-      "parry": 0.31785714285714284,
-      "advP": 0.11485714285714284,
-      "keepChain": true,
-      "stia": 0.5442857142857143,
-      "reward": 0
-    },
-    {
-      "rank": 6,
-      "skill": 0.7142857142857143,
-      "memory": 16,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 220,
-      "idle": [272.1428571428571, 501.42857142857144],
-      "react": 185,
-      "dodgeP": 0.66,
-      "biteP": 0.37571428571428567,
-      "feint": 0.18571428571428572,
-      "combo": 0.3757142857142858,
-      "intr": 0.33071428571428574,
-      "ctr": 0.47714285714285715,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.15357142857142858,
-      "parry": 0.38357142857142856,
-      "advP": 0.14057142857142857,
-      "keepChain": true,
-      "stia": 0.6428571428571428,
-      "reward": 0
-    },
-    {
-      "rank": 7,
-      "skill": 0.8571428571428571,
-      "memory": 20,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 220,
-      "idle": [213.5714285714286, 405.7142857142858],
-      "react": 173,
-      "dodgeP": 0.72,
-      "biteP": 0.3028571428571429,
-      "feint": 0.21285714285714286,
-      "combo": 0.4228571428571429,
-      "intr": 0.38785714285714284,
-      "ctr": 0.5485714285714285,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.1442857142857143,
-      "parry": 0.4492857142857143,
-      "advP": 0.1662857142857143,
-      "keepChain": true,
-      "stia": 0.7414285714285713,
-      "reward": 0
-    },
-    {
-      "rank": 8,
-      "skill": 1,
-      "memory": 25,
-      "hp": 100,
-      "inf": false,
-      "dmg": 1,
-      "bRegen": 300,
-      "wind": 220,
-      "idle": [155, 310],
-      "react": 165,
-      "dodgeP": 0.77,
-      "biteP": 0.22999999999999998,
-      "feint": 0.24,
-      "combo": 0.47000000000000003,
-      "intr": 0.445,
-      "ctr": 0.62,
-      "openK": 1,
-      "openDodge": 0,
-      "guardP": 0.135,
-      "parry": 0.515,
-      "advP": 0.192,
-      "keepChain": true,
-      "stia": 0.84,
-      "reward": 0
-    }
+  [
+   1150,
+   "Or",
+   "#f2c14e"
   ],
-  "armement": {
-    "jab": {
-      "pos": "back",
-      "wind": 180
-    },
-    "hookL": {
-      "pos": "left",
-      "wind": 220
-    },
-    "hookR": {
-      "pos": "right",
-      "wind": 220
-    },
-    "upper": {
-      "pos": "down",
-      "wind": 280
-    }
-  },
-  "frappe": {
-    "wind": 220,
-    "strike": 150,
-    "follow": 160
-  },
-  "degats": {
-    "jab": 5,
-    "hookL": 7,
-    "hookR": 7,
-    "upper": 9
-  },
-  "garde": {
-    "hold": 0.025,
-    "hit": 0.12,
-    "hitUp": 0.18,
-    "regen": 0.02,
-    "delay": 1500,
-    "feint": 0.1,
-    "parry": 0,
-    "perf": 0.05,
-    "stun": 400,
-    "lock": 1000,
-    "drain": 0.25
-  },
-  "tenue": {
-    "hold": 145,
-    "drain0": 0.35,
-    "drainK": 0.35,
-    "drainMax": 2,
-    "relFrom": 1200,
-    "relSpan": 4500,
-    "relMin": 0.2,
-    "lock": 1400
-  },
-  "parade": {
-    "win": 140,
-    "minHold": 120,
-    "stag": 300,
-    "mul": 1,
-    "feintWin": 260
-  },
-  "essoufflement": {
-    "k": 0.35,
-    "max": 4,
-    "decay": 3000
-  },
-  "avancee": {
-    "jab": 290,
-    "hookL": 320,
-    "hookR": 320,
-    "upper": 360
-  },
-  "change": {
-    "hookL": "jab",
-    "jab": "hookL",
-    "hookR": "upper",
-    "upper": "hookR"
-  },
-  "fenetres": {
-    "just": 40,
-    "perf": 110,
-    "early": 0.9,
-    "earlyMin": 520
-  },
-  "ouverture": 650,
-  "piege": 650,
-  "expose": {
-    "esquive": [180, 300, 600],
-    "parade": [300, 450, 700]
-  },
-  "gardePart": [0.5, 0.575, 0.65, 0.725, 0.8],
-  "gardeFenetre": [140, 128, 115, 103, 90],
-  "personnalites": [
-    ["Technicien", "Sonde au direct et alterne les côtés. Casse son rythme avant son deuxième coup."],
-    ["Bagarreur", "Presse par rafales puis reprend son souffle. Réponds après la série."],
-    ["Punisseur", "Cherche le contre et les interruptions. Varie tes temps d’arrêt."],
-    ["Calculateur", "Garde une réserve de souffle. Fais-lui dépenser sa garde avec une feinte."],
-    ["Provocateur", "Montre de fausses ouvertures. Attends que son poing parte vraiment."],
-    ["Caméléon", "Change de plan après plusieurs échanges. Alterne pression et patience."],
-    ["Desperado", "Observe au début et engage davantage quand il est blessé. Garde du souffle pour la fin."]
+  [
+   1400,
+   "Platine",
+   "#5fd3c4"
   ],
-  "bots": {
-    "facile": {
-      "name": "Facile",
-      "wind": 900,
-      "idle": [900, 1700],
-      "react": 430,
-      "dodgeP": 0.35,
-      "biteP": 0.55,
-      "feint": 0.05,
-      "combo": 0.1,
-      "dmg": 0.8,
-      "reward": 6,
-      "stia": 0.25
-    },
-    "normal": {
-      "name": "Normal",
-      "wind": 650,
-      "idle": [600, 1250],
-      "react": 300,
-      "dodgeP": 0.55,
-      "biteP": 0.38,
-      "feint": 0.12,
-      "combo": 0.25,
-      "dmg": 1,
-      "reward": 10,
-      "stia": 0.45
-    },
-    "difficile": {
-      "name": "Difficile",
-      "wind": 480,
-      "idle": [400, 900],
-      "react": 220,
-      "dodgeP": 0.72,
-      "biteP": 0.24,
-      "feint": 0.2,
-      "combo": 0.4,
-      "dmg": 1.1,
-      "reward": 16,
-      "intr": 0.15,
-      "stia": 0.65,
-      "openK": 0.85,
-      "openDodge": 0.15,
-      "bRegen": 390
-    },
-    "legende": {
-      "name": "Légende",
-      "wind": 360,
-      "idle": [250, 650],
-      "react": 160,
-      "dodgeP": 0.86,
-      "biteP": 0.12,
-      "feint": 0.28,
-      "combo": 0.55,
-      "dmg": 1.2,
-      "reward": 25,
-      "intr": 0.3,
-      "stia": 0.85,
-      "openK": 0.7,
-      "openDodge": 0.3,
-      "bRegen": 320
-    }
-  },
-  "eloBots": {
-    "facile": 750,
-    "normal": 1000,
-    "difficile": 1300,
-    "expert": 1650,
-    "legende": 2050,
-    "clone": 1100
-  },
-  "sangsue": [
-    {
-      "hp": 50,
-      "wind": 740,
-      "idle": [1000, 1700],
-      "react": 380,
-      "dodgeP": 0.38,
-      "biteP": 0.48,
-      "feint": 0.06,
-      "combo": 0.12,
-      "intr": 0,
-      "ctr": 0,
-      "dmg": 0.9,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.45,
-      "keepChain": false,
-      "openK": 1,
-      "openDodge": 0
-    },
-    {
-      "hp": 70,
-      "wind": 654.9,
-      "idle": [915, 1580],
-      "react": 356,
-      "dodgeP": 0.435,
-      "biteP": 0.435,
-      "feint": 0.09,
-      "combo": 0.185,
-      "intr": 0.05,
-      "ctr": 0.06,
-      "dmg": 0.9550000000000001,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.5,
-      "keepChain": false,
-      "openK": 0.96,
-      "openDodge": 0.03
-    },
-    {
-      "hp": 90,
-      "wind": 579.5865,
-      "idle": [830, 1460],
-      "react": 332,
-      "dodgeP": 0.49,
-      "biteP": 0.39,
-      "feint": 0.12,
-      "combo": 0.25,
-      "intr": 0.1,
-      "ctr": 0.12,
-      "dmg": 1.01,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.55,
-      "keepChain": false,
-      "openK": 0.92,
-      "openDodge": 0.06
-    },
-    {
-      "hp": 110,
-      "wind": 512.9340525,
-      "idle": [745, 1340],
-      "react": 308,
-      "dodgeP": 0.545,
-      "biteP": 0.345,
-      "feint": 0.15,
-      "combo": 0.315,
-      "intr": 0.15000000000000002,
-      "ctr": 0.18,
-      "dmg": 1.065,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.6000000000000001,
-      "keepChain": true,
-      "openK": 0.88,
-      "openDodge": 0.09
-    },
-    {
-      "hp": 130,
-      "wind": 453.94663646250007,
-      "idle": [660, 1220],
-      "react": 284,
-      "dodgeP": 0.6,
-      "biteP": 0.3,
-      "feint": 0.18,
-      "combo": 0.38,
-      "intr": 0.2,
-      "ctr": 0.24,
-      "dmg": 1.12,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.65,
-      "keepChain": true,
-      "openK": 0.84,
-      "openDodge": 0.12
-    },
-    {
-      "hp": 150,
-      "wind": 401.7427732693125,
-      "idle": [575, 1100],
-      "react": 260,
-      "dodgeP": 0.655,
-      "biteP": 0.255,
-      "feint": 0.21,
-      "combo": 0.445,
-      "intr": 0.25,
-      "ctr": 0.3,
-      "dmg": 1.175,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.7,
-      "keepChain": true,
-      "openK": 0.8,
-      "openDodge": 0.15
-    },
-    {
-      "hp": 170,
-      "wind": 355.5423543433416,
-      "idle": [490, 980],
-      "react": 236,
-      "dodgeP": 0.71,
-      "biteP": 0.20999999999999996,
-      "feint": 0.24,
-      "combo": 0.51,
-      "intr": 0.30000000000000004,
-      "ctr": 0.36,
-      "dmg": 1.23,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.75,
-      "keepChain": true,
-      "openK": 0.76,
-      "openDodge": 0.18
-    },
-    {
-      "hp": 190,
-      "wind": 314.6549835938573,
-      "idle": [405, 860],
-      "react": 212,
-      "dodgeP": 0.765,
-      "biteP": 0.16499999999999998,
-      "feint": 0.27,
-      "combo": 0.575,
-      "intr": 0.35000000000000003,
-      "ctr": 0.42,
-      "dmg": 1.2850000000000001,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.8,
-      "keepChain": true,
-      "openK": 0.72,
-      "openDodge": 0.21
-    },
-    {
-      "hp": 210,
-      "wind": 278.46966048056373,
-      "idle": [320, 740],
-      "react": 188,
-      "dodgeP": 0.8200000000000001,
-      "biteP": 0.12,
-      "feint": 0.3,
-      "combo": 0.64,
-      "intr": 0.4,
-      "ctr": 0.48,
-      "dmg": 1.34,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.8500000000000001,
-      "keepChain": true,
-      "openK": 0.6799999999999999,
-      "openDodge": 0.24
-    },
-    {
-      "hp": 230,
-      "wind": 246.4456495252989,
-      "idle": [235, 620],
-      "react": 164,
-      "dodgeP": 0.875,
-      "biteP": 0.07500000000000001,
-      "feint": 0.32,
-      "combo": 0.7,
-      "intr": 0.45,
-      "ctr": 0.54,
-      "dmg": 1.395,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.9,
-      "keepChain": true,
-      "openK": 0.64,
-      "openDodge": 0.27
-    },
-    {
-      "hp": 250,
-      "wind": 225,
-      "idle": [200, 500],
-      "react": 140,
-      "dodgeP": 0.9,
-      "biteP": 0.05,
-      "feint": 0.32,
-      "combo": 0.7,
-      "intr": 0.5,
-      "ctr": 0.6,
-      "dmg": 1.4500000000000002,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.95,
-      "keepChain": true,
-      "openK": 0.6,
-      "openDodge": 0.3
-    },
-    {
-      "hp": 270,
-      "wind": 225,
-      "idle": [200, 450],
-      "react": 135,
-      "dodgeP": 0.9,
-      "biteP": 0.05,
-      "feint": 0.32,
-      "combo": 0.7,
-      "intr": 0.5,
-      "ctr": 0.62,
-      "dmg": 1.505,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.95,
-      "keepChain": true,
-      "openK": 0.6,
-      "openDodge": 0.32999999999999996
-    },
-    {
-      "hp": 290,
-      "wind": 225,
-      "idle": [200, 450],
-      "react": 135,
-      "dodgeP": 0.9,
-      "biteP": 0.05,
-      "feint": 0.32,
-      "combo": 0.7,
-      "intr": 0.5,
-      "ctr": 0.62,
-      "dmg": 1.55,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.95,
-      "keepChain": true,
-      "openK": 0.6,
-      "openDodge": 0.36
-    },
-    {
-      "hp": 310,
-      "wind": 225,
-      "idle": [200, 450],
-      "react": 135,
-      "dodgeP": 0.9,
-      "biteP": 0.05,
-      "feint": 0.32,
-      "combo": 0.7,
-      "intr": 0.5,
-      "ctr": 0.62,
-      "dmg": 1.55,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.95,
-      "keepChain": true,
-      "openK": 0.6,
-      "openDodge": 0.39
-    },
-    {
-      "hp": 320,
-      "wind": 225,
-      "idle": [200, 450],
-      "react": 135,
-      "dodgeP": 0.9,
-      "biteP": 0.05,
-      "feint": 0.32,
-      "combo": 0.7,
-      "intr": 0.5,
-      "ctr": 0.62,
-      "dmg": 1.55,
-      "koOnly": true,
-      "reward": 0,
-      "stia": 0.95,
-      "keepChain": true,
-      "openK": 0.6,
-      "openDodge": 0.4
-    }
+  [
+   1700,
+   "Diamant",
+   "#7fb4ff"
   ],
-  "sangsueNoms": [
-    "Le Novice",
-    "Le Gamin du coin",
-    "Le Videur",
-    "Le Docker",
-    "La Brute",
-    "Le Tatoué",
-    "Le Rital",
-    "Le Gaucher",
-    "Le Boucher",
-    "Le Requin",
-    "Le Spectre",
-    "Le Prince",
-    "Le Vétéran",
-    "La Machine",
-    "Le Roi de la nuit"
+  [
+   2000,
+   "Champion",
+   "#ff6a5f"
   ],
-  "sangsuePv": {
-    "hp0": 50,
-    "hpStep": 20,
-    "hpMax": 320,
-    "heal": 0.2
-  },
-  "sangsueRegles": {
-    "run": 60,
-    "cont": 50,
-    "contHp": 50
-  },
-  "sangsueCoffre": [
-    [1, 55, 160],
-    [2, 90, 200],
-    [3, 125, 240],
-    [5, 195, 320],
-    [8, 300, 440],
-    [10, 370, 480],
-    [13, 475, 480],
-    [15, 480, 480]
+  [
+   2500,
+   "Légendaire",
+   "#c77dff"
   ],
-  "entrainement": {
-    "atk-facile": {
-      "name": "Attaquant facile",
-      "wind": 950,
-      "idle": [1300, 2200],
-      "react": 9999,
-      "dodgeP": 0,
-      "biteP": 0,
-      "feint": 0,
-      "combo": 0.05,
-      "dmg": 0.7,
-      "hp": 100,
-      "stia": 0
-    },
-    "atk-normal": {
-      "name": "Attaquant normal",
-      "wind": 660,
-      "idle": [700, 1400],
-      "react": 9999,
-      "dodgeP": 0,
-      "biteP": 0,
-      "feint": 0.14,
-      "combo": 0.32,
-      "dmg": 0.9,
-      "hp": 100,
-      "stia": 0.3
-    },
-    "atk-difficile": {
-      "name": "Attaquant difficile",
-      "wind": 470,
-      "idle": [380, 900],
-      "react": 9999,
-      "dodgeP": 0,
-      "biteP": 0,
-      "feint": 0.3,
-      "combo": 0.6,
-      "dmg": 1,
-      "hp": 100,
-      "stia": 0.85,
-      "burst": 0.2,
-      "alt": true,
-      "intr": 0.4,
-      "bRegen": 380
-    },
-    "atk-legende": {
-      "name": "Légende",
-      "wind": 390,
-      "idle": [250, 650],
-      "react": 179.20000000000002,
-      "dodgeP": 0.774,
-      "biteP": 0.12,
-      "feint": 0.28,
-      "combo": 0.55,
-      "dmg": 1.104,
-      "reward": 0,
-      "intr": 0.3,
-      "stia": 0.85,
-      "openK": 0.7,
-      "openDodge": 0.3,
-      "bRegen": 320,
-      "hp": 100,
-      "advP": 0.18
-    },
-    "atk-impossible": {
-      "name": "Légende",
-      "wind": 296,
-      "idle": [250, 650],
-      "react": 179.20000000000002,
-      "dodgeP": 0.774,
-      "biteP": 0.12,
-      "feint": 0.28,
-      "combo": 0.55,
-      "dmg": 1.104,
-      "reward": 0,
-      "intr": 0.3,
-      "stia": 0.85,
-      "openK": 0.7,
-      "openDodge": 0.3,
-      "bRegen": 320,
-      "hp": 100,
-      "advP": 0.18
-    },
-    "dodge-facile": {
-      "name": "Esquiveur facile",
-      "wind": 9999,
-      "idle": [1000000, 1000000],
-      "react": 250,
-      "dodgeP": 0.33,
-      "biteP": 0.7,
-      "feint": 0,
-      "combo": 0,
-      "dmg": 0.8,
-      "hp": 100,
-      "stia": 0
-    },
-    "dodge-normal": {
-      "name": "Esquiveur normal",
-      "wind": 9999,
-      "idle": [1000000, 1000000],
-      "react": 215,
-      "dodgeP": 0.5,
-      "biteP": 0.45,
-      "feint": 0,
-      "combo": 0,
-      "dmg": 0.8,
-      "hp": 100,
-      "stia": 0
-    },
-    "dodge-difficile": {
-      "name": "Esquiveur difficile",
-      "wind": 9999,
-      "idle": [1000000, 1000000],
-      "react": 170,
-      "dodgeP": 0.94,
-      "biteP": 0.55,
-      "feint": 0,
-      "combo": 0,
-      "dmg": 0.8,
-      "hp": 100,
-      "stia": 0,
-      "inf": true
-    },
-    "dodge-legende": {
-      "name": "Esquiveur difficile",
-      "wind": 9999,
-      "idle": [1000000, 1000000],
-      "react": 130,
-      "dodgeP": 0.98,
-      "biteP": 0.44,
-      "feint": 0,
-      "combo": 0,
-      "dmg": 0.8,
-      "hp": 100,
-      "stia": 0,
-      "inf": true
-    },
-    "dodge-impossible": {
-      "name": "Esquiveur difficile",
-      "wind": 9999,
-      "idle": [1000000, 1000000],
-      "react": 130,
-      "dodgeP": 0.98,
-      "biteP": 0.44,
-      "feint": 0,
-      "combo": 0,
-      "dmg": 0.8,
-      "hp": 100,
-      "stia": 0,
-      "inf": true
-    },
-    "duel-facile": {
-      "name": "Facile",
-      "wind": 954,
-      "idle": [900, 1700],
-      "react": 481.6,
-      "dodgeP": 0.315,
-      "biteP": 0.55,
-      "feint": 0.05,
-      "combo": 0.1,
-      "dmg": 0.7360000000000001,
-      "reward": 0,
-      "stia": 0.25,
-      "hp": 100
-    },
-    "duel-normal": {
-      "name": "Normal",
-      "wind": 689,
-      "idle": [600, 1250],
-      "react": 336.00000000000006,
-      "dodgeP": 0.49500000000000005,
-      "biteP": 0.38,
-      "feint": 0.12,
-      "combo": 0.25,
-      "dmg": 0.92,
-      "reward": 0,
-      "stia": 0.45,
-      "hp": 100
-    },
-    "duel-difficile": {
-      "name": "Difficile",
-      "wind": 508.8,
-      "idle": [400, 900],
-      "react": 246.40000000000003,
-      "dodgeP": 0.648,
-      "biteP": 0.24,
-      "feint": 0.2,
-      "combo": 0.4,
-      "dmg": 1.0120000000000002,
-      "reward": 0,
-      "intr": 0.15,
-      "stia": 0.65,
-      "openK": 0.85,
-      "openDodge": 0.15,
-      "bRegen": 390,
-      "hp": 100
-    },
-    "duel-legende": {
-      "name": "Légende",
-      "wind": 381.6,
-      "idle": [250, 650],
-      "react": 179.20000000000002,
-      "dodgeP": 0.774,
-      "biteP": 0.12,
-      "feint": 0.28,
-      "combo": 0.55,
-      "dmg": 1.104,
-      "reward": 0,
-      "intr": 0.3,
-      "stia": 0.85,
-      "openK": 0.7,
-      "openDodge": 0.3,
-      "bRegen": 320,
-      "hp": 100
-    },
-    "duel-impossible": {
-      "name": "Légende",
-      "wind": 381.6,
-      "idle": [250, 650],
-      "react": 179.20000000000002,
-      "dodgeP": 0.774,
-      "biteP": 0.12,
-      "feint": 0.28,
-      "combo": 0.55,
-      "dmg": 1.104,
-      "reward": 0,
-      "intr": 0.3,
-      "stia": 0.85,
-      "openK": 0.7,
-      "openDodge": 0.3,
-      "bRegen": 320,
-      "hp": 100
-    }
-  },
-  "ennemis": {
-    "voyou": {
-      "name": "Voyou",
-      "hp": 2,
-      "wind": 950,
-      "idle": 1500,
-      "dmg": 15,
-      "feint": 0,
-      "sc": 1,
-      "hat": "cap",
-      "col": "#e07a2e",
-      "shirt": "#4a5568"
-    },
-    "bagarreur": {
-      "name": "Bagarreur",
-      "hp": 3,
-      "wind": 780,
-      "idle": 1250,
-      "dmg": 18,
-      "feint": 0.08,
-      "sc": 1.05,
-      "hat": "bandana",
-      "col": "#d6322a",
-      "shirt": "#2d3748"
-    },
-    "rapide": {
-      "name": "Rapide",
-      "hp": 2,
-      "wind": 540,
-      "idle": 1000,
-      "dmg": 14,
-      "feint": 0.3,
-      "sc": 0.94,
-      "hat": "hood",
-      "col": "#7b4ae0",
-      "shirt": "#7b4ae0"
-    },
-    "costaud": {
-      "name": "Costaud",
-      "hp": 4,
-      "wind": 1080,
-      "idle": 1600,
-      "dmg": 28,
-      "feint": 0,
-      "sc": 1.25,
-      "hat": "none",
-      "col": "#3d4452",
-      "shirt": "#1f6f5c"
-    }
-  },
-  "vagues": [
-    ["voyou", "voyou"],
-    ["voyou", "bagarreur"],
-    ["voyou", "bagarreur", "rapide"],
-    ["bagarreur", "costaud", "rapide"],
-    ["voyou", "bagarreur", "rapide", "costaud"]
+  [
+   3000,
+   "Royale",
+   "#ffd34d"
+  ]
+ ],
+ "salles": [
+  "Premier round",
+  "La Cave",
+  "Gym du Canal",
+  "Palais des sports",
+  "Le Dôme",
+  "Prisme",
+  "Stade des champions",
+  "Panthéon",
+  "Couronne mondiale"
+ ],
+ "couleurs": [
+  [
+   "#83b5bc",
+   "#283847"
   ],
-  "feinteVague": 8,
-  "solo": {
-    "coups": {
-      "jab": {
-        "name": "DIRECT",
-        "dodge": "down",
-        "hint": "↓  BAISSE-TOI",
-        "dmg": 18,
-        "side": 1
-      },
-      "hookL": {
-        "name": "CROCHET GAUCHE",
-        "dodge": "right",
-        "hint": "PENCHE À DROITE  →",
-        "dmg": 20,
-        "side": -1
-      },
-      "hookR": {
-        "name": "CROCHET DROIT",
-        "dodge": "left",
-        "hint": "←  PENCHE À GAUCHE",
-        "dmg": 20,
-        "side": 1
-      },
-      "upper": {
-        "name": "UPPERCUT",
-        "dodge": "back",
-        "hint": "↑  RECULE",
-        "dmg": 25,
-        "side": -1
-      }
-    },
-    "juste": 90,
-    "marge": 70,
-    "tot": 700,
-    "flow": {
-      "need": 3,
-      "window": 1300,
-      "dur": 4500,
-      "scale": 0.6
-    },
-    "flowUrbain": {
-      "need": 5,
-      "window": 3200
-    }
-  },
-  "vagueReglages": [
-    [
-      1,
-      {
-        "mul": 1,
-        "open": 720,
-        "gap": 340,
-        "maxAtk": 1,
-        "strike": 170
-      }
-    ],
-    [
-      2,
-      {
-        "mul": 0.94,
-        "open": 685,
-        "gap": 315,
-        "maxAtk": 1,
-        "strike": 170
-      }
-    ],
-    [
-      3,
-      {
-        "mul": 0.88,
-        "open": 650,
-        "gap": 290,
-        "maxAtk": 2,
-        "strike": 170
-      }
-    ],
-    [
-      4,
-      {
-        "mul": 0.8200000000000001,
-        "open": 615,
-        "gap": 265,
-        "maxAtk": 2,
-        "strike": 170
-      }
-    ],
-    [
-      5,
-      {
-        "mul": 0.76,
-        "open": 580,
-        "gap": 240,
-        "maxAtk": 2,
-        "strike": 170
-      }
-    ],
-    [
-      6,
-      {
-        "mul": 0.7,
-        "open": 545,
-        "gap": 215,
-        "maxAtk": 3,
-        "strike": 162
-      }
-    ],
-    [
-      8,
-      {
-        "mul": 0.5800000000000001,
-        "open": 475,
-        "gap": 165,
-        "maxAtk": 3,
-        "strike": 146
-      }
-    ],
-    [
-      10,
-      {
-        "mul": 0.5,
-        "open": 420,
-        "gap": 160,
-        "maxAtk": 3,
-        "strike": 130
-      }
-    ],
-    [
-      15,
-      {
-        "mul": 0.5,
-        "open": 420,
-        "gap": 160,
-        "maxAtk": 3,
-        "strike": 120
-      }
-    ]
+  [
+   "#f09052",
+   "#552c27"
   ],
-  "ultime": [
-    [
-      0,
-      {
-        "wind": 820,
-        "strike": 170,
-        "idle": 700,
-        "upper": true,
-        "feint": 0,
-        "combo": 0,
-        "triple": false
-      }
-    ],
-    [
-      10,
-      {
-        "wind": 715.7732422681465,
-        "strike": 161.23332649095704,
-        "idle": 581.5157347031922,
-        "upper": true,
-        "feint": 0,
-        "combo": 0,
-        "triple": false
-      }
-    ],
-    [
-      20,
-      {
-        "wind": 624.7943101793352,
-        "strike": 152.91873865493852,
-        "idle": 483.08649958199055,
-        "upper": true,
-        "feint": 0.1,
-        "combo": 0,
-        "triple": false
-      }
-    ],
-    [
-      30,
-      {
-        "wind": 545.3793282289669,
-        "strike": 145.0329230361002,
-        "idle": 401.31771532802077,
-        "upper": true,
-        "feint": 0.1,
-        "combo": 0.28,
-        "triple": false
-      }
-    ],
-    [
-      40,
-      {
-        "wind": 476.0584512591114,
-        "strike": 137.55376842245522,
-        "idle": 333.3893801119722,
-        "upper": true,
-        "feint": 0.1,
-        "combo": 0.28,
-        "triple": false
-      }
-    ],
-    [
-      50,
-      {
-        "wind": 415.54865995961785,
-        "strike": 130.4603038477601,
-        "idle": 276.95881474007905,
-        "upper": true,
-        "feint": 0.1,
-        "combo": 0.42,
-        "triple": true
-      }
-    ],
-    [
-      58,
-      {
-        "wind": 372.7272727272727,
-        "strike": 125.04982836012562,
-        "idle": 238.77339597648975,
-        "upper": true,
-        "feint": 0.1,
-        "combo": 0.42,
-        "triple": true
-      }
-    ]
+  [
+   "#abc9df",
+   "#254560"
   ],
-  "classique": [
-    [
-      1,
-      {
-        "wind": 950,
-        "strike": 170,
-        "idle": 950,
-        "upper": false,
-        "feint": 0,
-        "combo": 0,
-        "triple": false
-      }
-    ],
-    [
-      2,
-      {
-        "wind": 865,
-        "strike": 170,
-        "idle": 860,
-        "upper": true,
-        "feint": 0,
-        "combo": 0,
-        "triple": false
-      }
-    ],
-    [
-      3,
-      {
-        "wind": 780,
-        "strike": 170,
-        "idle": 770,
-        "upper": true,
-        "feint": 0.16,
-        "combo": 0,
-        "triple": false
-      }
-    ],
-    [
-      4,
-      {
-        "wind": 695,
-        "strike": 170,
-        "idle": 680,
-        "upper": true,
-        "feint": 0.16,
-        "combo": 0.3,
-        "triple": false
-      }
-    ],
-    [
-      5,
-      {
-        "wind": 610,
-        "strike": 170,
-        "idle": 590,
-        "upper": true,
-        "feint": 0.16,
-        "combo": 0.3,
-        "triple": false
-      }
-    ],
-    [
-      6,
-      {
-        "wind": 525,
-        "strike": 170,
-        "idle": 500,
-        "upper": true,
-        "feint": 0.16,
-        "combo": 0.3,
-        "triple": false
-      }
-    ],
-    [
-      7,
-      {
-        "wind": 440,
-        "strike": 170,
-        "idle": 410,
-        "upper": true,
-        "feint": 0.16,
-        "combo": 0.3,
-        "triple": false
-      }
-    ],
-    [
-      8,
-      {
-        "wind": 355,
-        "strike": 170,
-        "idle": 320,
-        "upper": true,
-        "feint": 0.16,
-        "combo": 0.3,
-        "triple": false
-      }
-    ],
-    [
-      9,
-      {
-        "wind": 300,
-        "strike": 170,
-        "idle": 230,
-        "upper": true,
-        "feint": 0.16,
-        "combo": 0.3,
-        "triple": false
-      }
-    ]
+  [
+   "#ffd55a",
+   "#62422b"
   ],
-  "evenements": {
-    "clone": ["CLONAGE", "#b46bff", "Deux adversaires : chaque coup est suivi d’un deuxième"],
-    "rage": ["FOU DE RAGE", "#ff3b2e", "Un combo ultra long et ultra rapide"],
-    "joga": ["JOGA BONITO", "#ffd23f", "Feintes, feintes, feintes… puis le vrai coup"],
-    "dark": ["ASSOMBRISSEMENT", "#9aa4b4", "Fumée noire : tu ne vois plus que ses poings"]
-  },
-  "bonus": {
-    "ui": ["LE FLOW", "#e6efff", "Il lance une rafale… tu esquives tout"],
-    "life": ["DOUBLE VIE", "#ff5a7a", "Bouclier de 2 coups"],
-    "reset": ["RESET", "#7fe9ff", "Retour à ta vitesse d’il y a 20 esquives"],
-    "inv": ["INVERSION", "#ff9a4f", "12 s : à toi de frapper · glisse = crochets, direct, uppercut"]
-  },
-  "boss": [
-    {
-      "id": "colosse",
-      "name": "Le Colosse",
-      "sub": "Chaque coup fait un tiers de ta vie. 30 PV. Enragé à mi-vie.",
-      "hp": 30,
-      "wind": 800,
-      "idle": 1000,
-      "dmg": 34,
-      "feint": 0.08,
-      "comboP": 0.45,
-      "comboMax": 3,
-      "sc": 1.55,
-      "hat": "none",
-      "col": "#3d4452",
-      "shirt": "#5a2a12",
-      "reward": "a-colosse"
-    },
-    {
-      "id": "ombre",
-      "name": "L'Ombre",
-      "sub": "Très rapide et menteuse : une attaque sur trois est une feinte. 24 PV.",
-      "hp": 24,
-      "wind": 470,
-      "idle": 800,
-      "dmg": 24,
-      "feint": 0.38,
-      "comboP": 0.5,
-      "comboMax": 3,
-      "sc": 1.3,
-      "hat": "hood",
-      "col": "#14161c",
-      "shirt": "#14161c",
-      "reward": "a-ombre2"
-    },
-    {
-      "id": "furieux",
-      "name": "Le Furieux",
-      "sub": "Enchaîne jusqu'à 6 coups sans respirer. 24 PV.",
-      "hp": 24,
-      "wind": 560,
-      "idle": 650,
-      "dmg": 22,
-      "feint": 0.1,
-      "comboP": 0.8,
-      "comboMax": 6,
-      "sc": 1.35,
-      "hat": "bandana",
-      "col": "#d6322a",
-      "shirt": "#7a1010",
-      "reward": "a-furieux"
-    },
-    {
-      "id": "maitre",
-      "name": "Le Maître",
-      "sub": "Ne s'ouvre qu'après une esquive parfaite ou de justesse. 26 PV.",
-      "hp": 26,
-      "wind": 500,
-      "idle": 800,
-      "dmg": 28,
-      "feint": 0.28,
-      "comboP": 0.55,
-      "comboMax": 4,
-      "sc": 1.35,
-      "hat": "bandana",
-      "col": "#f1f3f6",
-      "shirt": "#f1f3f6",
-      "strict": true,
-      "reward": "a-maitre"
-    }
+  [
+   "#56ebce",
+   "#135364"
   ],
-  "juges": [
-    {
-      "n": "Juge 1",
-      "s": "La bagarre",
-      "c": "#ff7a5f"
-    },
-    {
-      "n": "Juge 2",
-      "s": "L’esquive",
-      "c": "#7fd6ff"
-    },
-    {
-      "n": "Juge 3",
-      "s": "La tactique",
-      "c": "#ffd23f"
-    }
+  [
+   "#56cfff",
+   "#223d8a"
   ],
-  "eco": {
-    "gem": 10,
-    "dup": 0.5,
-    "combat": {
-      "base": 200,
-      "win": 80
-    },
-    "login": 10,
-    "login7": 50,
-    "lesson": 10,
-    "tutorial": 100,
-    "video": 25,
-    "chest": 150,
-    "passCoins": 5000,
-    "chestCoins": {
-      "rang": [
-        [5, 10],
-        [6, 12],
-        [8, 14],
-        [10, 18],
-        [13, 22],
-        [17, 27],
-        [21, 33],
-        [26, 40],
-        [32, 50]
-      ],
-      "or": [40, 80],
-      "gros": [20, 35],
-      "perdu": [10, 20],
-      "luxe": [25, 40],
-      "intelligent": [15, 30],
-      "interdit": [40, 60],
-      "legendaire": [40, 60],
-      "obsidienne": [80, 120]
-    },
-    "packs": [50, 100, 250, 500, 1000]
-  },
-  "coffres": {
-    "rang": ["rang", "Coffre de rang", 71.95, 60, "#7fb4ff"],
-    "or": ["or", "Coffre d’or", 12, 30, "#ffd23f"],
-    "perdu": ["perdu", "Coffret perdu", 6, 180, "#8fbf6a"],
-    "gros": ["gros", "Gros coffre", 4, 240, "#ff9a4d"],
-    "luxe": ["luxe", "Coffre de luxe", 2.5, 480, "#c06bff"],
-    "intelligent": ["intelligent", "Coffre intelligent", 3, 240, "#3fe0c5"],
-    "interdit": ["interdit", "Coffre interdit", 0.35, 720, "#9b5cff"],
-    "legendaire": ["legendaire", "Coffre légendaire", 0.15, 720, "#ffb52e"],
-    "obsidienne": ["obsidienne", "Coffre d’obsidienne", 0.05, 1440, "#5a1fd1"],
-    "sang": ["sang", "Coffre de la Sangsue", 0, 30, "#e0303a"],
-    "hemo": ["hemo", "Coffre hémorragique", 0, 480, "#c4001f"]
-  },
-  "coffresRang": [
-    [96, 4, 0, 0],
-    [94.5, 5, 0.5, 0],
-    [93, 6.2, 0.8, 0],
-    [91, 7.8, 1.2, 0],
-    [88, 10, 1.9, 0.1],
-    [84, 13, 2.7, 0.3],
-    [79, 16.5, 4, 0.5],
-    [73, 20.7, 5.5, 0.8],
-    [66, 25.4, 7.4, 1.2]
+  [
+   "#ff644c",
+   "#742039"
   ],
-  "coffresChances": {
-    "perdu": [0, 95, 5, 0],
-    "luxe": [0, 40, 57, 3],
-    "interdit": [0, 0, 0, 100],
-    "gros": [84, 14, 2, 0],
-    "intelligent": [55, 36, 8, 1],
-    "legendaire": [0, 0, 0, 100],
-    "obsidienne": [0, 0, 0, 0]
-  },
-  "coffresArticles": {
-    "rang": [1, 1],
-    "perdu": [1, 1],
-    "gros": [3, 3],
-    "luxe": [1, 1],
-    "intelligent": [1, 1],
-    "interdit": [1, 1],
-    "legendaire": [1, 1],
-    "obsidienne": [1, 1]
-  },
-  "hemo": {
-    "sang": 0.003,
-    "hemo": 0.03,
-    "rang": 0.0015,
-    "perdu": 0.003,
-    "gros": 0.004,
-    "luxe": 0.006,
-    "intelligent": 0.005,
-    "interdit": 0.03,
-    "legendaire": 0.04,
-    "or": 0,
-    "obsidienne": 0
-  },
-  "elo": [
-    [-70, 20, 40],
-    [-35, 25, 35],
-    [0, 30, 30],
-    [35, 35, 25],
-    [70, 40, 20]
+  [
+   "#c093ff",
+   "#492288"
   ],
-  "eloDebut": 60,
-  "passXp": 150,
-  "coffresHorsLigne": {
-    "perdu": [0, 97, 3, 0],
-    "luxe": [0, 48, 50, 2],
-    "interdit": [0, 0, 0, 100],
-    "gros": [87, 12, 1, 0],
-    "intelligent": [60, 33, 6.5, 0.5],
-    "legendaire": [0, 0, 0, 100],
-    "obsidienne": [0, 0, 0, 0]
+  [
+   "#ffd572",
+   "#881b31"
+  ]
+ ],
+ "regles": [
+  {
+   "sign": "Il débute : coups simples, longues pauses.",
+   "skill": 0,
+   "memory": 2,
+   "speed": 0.8,
+   "idle": [
+    900,
+    1500
+   ],
+   "react": 300,
+   "dodgeP": 0.2,
+   "guardP": 0.06,
+   "parryP": 0,
+   "feint": 0,
+   "advP": 0,
+   "combo": 0,
+   "ctr": 0.05,
+   "intr": 0,
+   "reading": {
+    "defend": 0,
+    "lure": 0,
+    "time": 0,
+    "attack": 0,
+    "bait": 0,
+    "clock": 0,
+    "plan": 0
+   },
+   "level": 0,
+   "rank": 1,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 275,
+   "biteP": 0.74,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.055,
+   "keepChain": false,
+   "stia": 0.15,
+   "reward": 0
   },
-  "coffreSang": [
-    [
-      1,
-      [85.47368421052632, 12.526315789473685, 1.8421052631578947, 0.15789473684210525],
-      [9, 18],
-      [0, 61.94736842105263, 35.10526315789474, 2.9473684210526314],
-      [26, 52]
-    ],
-    [
-      5,
-      [77.56521739130434, 17.304347826086957, 4.478260869565217, 0.6521739130434783],
-      [13, 26],
-      [0, 55.52173913043478, 38.565217391304344, 5.913043478260869],
-      [30, 60]
-    ],
-    [
-      10,
-      [70.85714285714286, 21.357142857142858, 6.714285714285714, 1.0714285714285714],
-      [18, 36],
-      [0, 50.07142857142857, 41.5, 8.428571428571429],
-      [35, 70]
-    ],
-    [
-      15,
-      [66.18181818181819, 24.18181818181818, 8.272727272727273, 1.3636363636363635],
-      [23, 46],
-      [0, 46.27272727272727, 43.54545454545455, 10.181818181818182],
-      [40, 80]
-    ],
-    [
-      20,
-      [62.73684210526316, 26.263157894736842, 9.421052631578947, 1.5789473684210527],
-      [28, 56],
-      [0, 43.473684210526315, 45.05263157894737, 11.473684210526315],
-      [45, 90]
-    ]
-  ],
-  "prix": {
-    "1": [50, 150],
-    "2": [200, 450],
-    "3": [500, 1200],
-    "4": [1500, 4000],
-    "6": [15000, 35000],
-    "7": [40000, 100000]
+  {
+   "sign": "Il fonce : beaucoup de coups, peu de défense.",
+   "skill": 0.06,
+   "memory": 3,
+   "speed": 0.86,
+   "idle": [
+    420,
+    800
+   ],
+   "react": 270,
+   "dodgeP": 0.27,
+   "guardP": 0.05,
+   "parryP": 0,
+   "feint": 0.03,
+   "advP": 0.01,
+   "combo": 0.1,
+   "ctr": 0.1,
+   "intr": 0.04,
+   "reading": {
+    "defend": 0,
+    "lure": 0,
+    "time": 0,
+    "attack": 0,
+    "bait": 0,
+    "clock": 0,
+    "plan": 0
+   },
+   "level": 1,
+   "rank": 1,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 255.8139534883721,
+   "biteP": 0.7094,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.0826,
+   "keepChain": false,
+   "stia": 0.1914,
+   "reward": 0
+  },
+  {
+   "sign": "Il se protège : sa garde est souvent levée.",
+   "skill": 0.15,
+   "memory": 5,
+   "speed": 0.9,
+   "idle": [
+    480,
+    860
+   ],
+   "react": 248,
+   "dodgeP": 0.41,
+   "guardP": 0.34,
+   "parryP": 0.03,
+   "feint": 0.05,
+   "advP": 0.02,
+   "combo": 0.16,
+   "ctr": 0.22,
+   "intr": 0.08,
+   "reading": {
+    "defend": 0,
+    "lure": 0,
+    "time": 0,
+    "attack": 0,
+    "bait": 0,
+    "clock": 0,
+    "plan": 0.1
+   },
+   "level": 2,
+   "rank": 2,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 244.44444444444443,
+   "biteP": 0.6635,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.124,
+   "keepChain": false,
+   "stia": 0.2535,
+   "reward": 0
+  },
+  {
+   "sign": "Il enchaîne : ses coups arrivent en série.",
+   "skill": 0.29,
+   "memory": 8,
+   "speed": 0.95,
+   "idle": [
+    390,
+    710
+   ],
+   "react": 225,
+   "dodgeP": 0.51,
+   "guardP": 0.14,
+   "parryP": 0.04,
+   "feint": 0.07,
+   "advP": 0.04,
+   "combo": 0.52,
+   "ctr": 0.36,
+   "intr": 0.14,
+   "reading": {
+    "defend": 0.05,
+    "lure": 0.12,
+    "time": 0,
+    "attack": 0.05,
+    "bait": 0,
+    "clock": 0,
+    "plan": 0.2
+   },
+   "level": 3,
+   "rank": 3,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 231.57894736842107,
+   "biteP": 0.5921,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.18839999999999998,
+   "keepChain": false,
+   "stia": 0.35009999999999997,
+   "reward": 0
+  },
+  {
+   "sign": "Il contre : chaque coup raté se paie.",
+   "skill": 0.43,
+   "memory": 12,
+   "speed": 1,
+   "idle": [
+    365,
+    660
+   ],
+   "react": 209,
+   "dodgeP": 0.6,
+   "guardP": 0.13,
+   "parryP": 0.06,
+   "feint": 0.12,
+   "advP": 0.06,
+   "combo": 0.32,
+   "ctr": 0.72,
+   "intr": 0.2,
+   "reading": {
+    "defend": 0.2,
+    "lure": 0.3,
+    "time": 0.05,
+    "attack": 0.25,
+    "bait": 0,
+    "clock": 0.2,
+    "plan": 0.35
+   },
+   "level": 4,
+   "rank": 4,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 220,
+   "biteP": 0.5206999999999999,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.2528,
+   "keepChain": true,
+   "stia": 0.4467,
+   "reward": 0
+  },
+  {
+   "sign": "Il retient 25 coups : il pare et esquive ton préféré.",
+   "skill": 0.57,
+   "memory": 25,
+   "speed": 1,
+   "idle": [
+    340,
+    610
+   ],
+   "react": 194,
+   "dodgeP": 0.65,
+   "guardP": 0.08,
+   "parryP": 0.14,
+   "feint": 0.15,
+   "advP": 0.09,
+   "combo": 0.32,
+   "ctr": 0.72,
+   "intr": 0.24,
+   "reading": {
+    "defend": 0.85,
+    "lure": 0.5,
+    "time": 0.15,
+    "attack": 0.35,
+    "bait": 0.05,
+    "clock": 0.4,
+    "plan": 0.55
+   },
+   "level": 5,
+   "rank": 5,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 220,
+   "biteP": 0.44930000000000003,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.3172,
+   "keepChain": true,
+   "stia": 0.5432999999999999,
+   "reward": 0
+  },
+  {
+   "sign": "Il connaît ton rythme : il te coupe avant ton coup.",
+   "skill": 0.72,
+   "memory": 25,
+   "speed": 1,
+   "idle": [
+    270,
+    490
+   ],
+   "react": 181,
+   "dodgeP": 0.72,
+   "guardP": 0.06,
+   "parryP": 0.21,
+   "feint": 0.17,
+   "advP": 0.12,
+   "combo": 0.36,
+   "ctr": 0.76,
+   "intr": 0.5,
+   "reading": {
+    "defend": 0.9,
+    "lure": 0.7,
+    "time": 1,
+    "attack": 0.5,
+    "bait": 0.2,
+    "clock": 0.7,
+    "plan": 0.75
+   },
+   "level": 6,
+   "rank": 6,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 220,
+   "biteP": 0.3728,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.3862,
+   "keepChain": true,
+   "stia": 0.6467999999999999,
+   "reward": 0
+  },
+  {
+   "sign": "Il ment : feintes avancées vers ton point faible.",
+   "skill": 0.86,
+   "memory": 25,
+   "speed": 1,
+   "idle": [
+    210,
+    390
+   ],
+   "react": 169,
+   "dodgeP": 0.78,
+   "guardP": 0.05,
+   "parryP": 0.36,
+   "feint": 0.22,
+   "advP": 0.17,
+   "combo": 0.4,
+   "ctr": 0.8,
+   "intr": 0.5,
+   "reading": {
+    "defend": 0.95,
+    "lure": 0.85,
+    "time": 1,
+    "attack": 1,
+    "bait": 0.4,
+    "clock": 0.9,
+    "plan": 0.9
+   },
+   "arms": {
+    "feint": 0.12,
+    "change": 0.16
+   },
+   "level": 7,
+   "rank": 7,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 220,
+   "biteP": 0.3014,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.4506,
+   "keepChain": true,
+   "stia": 0.7434,
+   "reward": 0
+  },
+  {
+   "sign": "Il lit tout : pièges, chrono, et une réponse à chacun de tes gestes.",
+   "skill": 1,
+   "memory": 25,
+   "speed": 1,
+   "idle": [
+    155,
+    310
+   ],
+   "react": 158,
+   "dodgeP": 0.83,
+   "guardP": 0.04,
+   "parryP": 0.62,
+   "feint": 0.24,
+   "advP": 0.19,
+   "combo": 0.47,
+   "ctr": 0.85,
+   "intr": 0.52,
+   "reading": {
+    "defend": 1,
+    "lure": 1,
+    "time": 1,
+    "attack": 1,
+    "bait": 1,
+    "clock": 1,
+    "plan": 1
+   },
+   "level": 8,
+   "rank": 8,
+   "hp": 100,
+   "inf": false,
+   "dmg": 1,
+   "bRegen": 300,
+   "wind": 220,
+   "biteP": 0.22999999999999998,
+   "openK": 1,
+   "openDodge": 0,
+   "parry": 0.515,
+   "keepChain": true,
+   "stia": 0.84,
+   "reward": 0
   }
+ ],
+ "armement": {
+  "jab": {
+   "pos": "back",
+   "wind": 180
+  },
+  "hookL": {
+   "pos": "left",
+   "wind": 220
+  },
+  "hookR": {
+   "pos": "right",
+   "wind": 220
+  },
+  "upper": {
+   "pos": "down",
+   "wind": 280
+  }
+ },
+ "frappe": {
+  "wind": 220,
+  "strike": 150,
+  "follow": 160
+ },
+ "degats": {
+  "jab": 5,
+  "hookL": 7,
+  "hookR": 7,
+  "upper": 9
+ },
+ "garde": {
+  "hold": 0.025,
+  "hit": 0.12,
+  "hitUp": 0.18,
+  "regen": 0.02,
+  "delay": 1500,
+  "feint": 0.1,
+  "parry": 0,
+  "perf": 0.05,
+  "stun": 400,
+  "lock": 1000,
+  "drain": 0.25
+ },
+ "tenue": {
+  "hold": 145,
+  "drain0": 0.35,
+  "drainK": 0.35,
+  "drainMax": 2,
+  "relFrom": 1200,
+  "relSpan": 4500,
+  "relMin": 0.2,
+  "lock": 1400
+ },
+ "parade": {
+  "win": 140,
+  "minHold": 120,
+  "stag": 300,
+  "mul": 1,
+  "feintWin": 260
+ },
+ "essoufflement": {
+  "k": 0.35,
+  "max": 4,
+  "decay": 3000
+ },
+ "avancee": {
+  "jab": 290,
+  "hookL": 320,
+  "hookR": 320,
+  "upper": 360
+ },
+ "change": {
+  "hookL": "jab",
+  "jab": "hookL",
+  "hookR": "upper",
+  "upper": "hookR"
+ },
+ "fenetres": {
+  "just": 40,
+  "perf": 110,
+  "early": 0.9,
+  "earlyMin": 520
+ },
+ "ouverture": 650,
+ "piege": 650,
+ "expose": {
+  "esquive": [
+   180,
+   300,
+   600
+  ],
+  "parade": [
+   300,
+   450,
+   700
+  ]
+ },
+ "gardePart": [
+  0.5,
+  0.575,
+  0.65,
+  0.725,
+  0.8
+ ],
+ "gardeFenetre": [
+  140,
+  128,
+  115,
+  103,
+  90
+ ],
+ "personnalites": [
+  [
+   "Technicien",
+   "Sonde au direct et alterne les côtés. Casse son rythme avant son deuxième coup."
+  ],
+  [
+   "Bagarreur",
+   "Presse par rafales puis reprend son souffle. Réponds après la série."
+  ],
+  [
+   "Punisseur",
+   "Cherche le contre et les interruptions. Varie tes temps d’arrêt."
+  ],
+  [
+   "Calculateur",
+   "Garde une réserve de souffle. Fais-lui dépenser sa garde avec une feinte."
+  ],
+  [
+   "Provocateur",
+   "Montre de fausses ouvertures. Attends que son poing parte vraiment."
+  ],
+  [
+   "Caméléon",
+   "Change de plan après plusieurs échanges. Alterne pression et patience."
+  ],
+  [
+   "Desperado",
+   "Observe au début et engage davantage quand il est blessé. Garde du souffle pour la fin."
+  ]
+ ],
+ "bots": {
+  "facile": {
+   "name": "Facile",
+   "wind": 900,
+   "idle": [
+    900,
+    1700
+   ],
+   "react": 430,
+   "dodgeP": 0.35,
+   "biteP": 0.55,
+   "feint": 0.05,
+   "combo": 0.1,
+   "dmg": 0.8,
+   "reward": 6,
+   "stia": 0.25
+  },
+  "normal": {
+   "name": "Normal",
+   "wind": 650,
+   "idle": [
+    600,
+    1250
+   ],
+   "react": 300,
+   "dodgeP": 0.55,
+   "biteP": 0.38,
+   "feint": 0.12,
+   "combo": 0.25,
+   "dmg": 1,
+   "reward": 10,
+   "stia": 0.45
+  },
+  "difficile": {
+   "name": "Difficile",
+   "wind": 480,
+   "idle": [
+    400,
+    900
+   ],
+   "react": 220,
+   "dodgeP": 0.72,
+   "biteP": 0.24,
+   "feint": 0.2,
+   "combo": 0.4,
+   "dmg": 1.1,
+   "reward": 16,
+   "intr": 0.15,
+   "stia": 0.65,
+   "openK": 0.85,
+   "openDodge": 0.15,
+   "bRegen": 390
+  },
+  "legende": {
+   "name": "Légende",
+   "wind": 360,
+   "idle": [
+    250,
+    650
+   ],
+   "react": 160,
+   "dodgeP": 0.86,
+   "biteP": 0.12,
+   "feint": 0.28,
+   "combo": 0.55,
+   "dmg": 1.2,
+   "reward": 25,
+   "intr": 0.3,
+   "stia": 0.85,
+   "openK": 0.7,
+   "openDodge": 0.3,
+   "bRegen": 320
+  }
+ },
+ "eloBots": {
+  "facile": 750,
+  "normal": 1000,
+  "difficile": 1300,
+  "expert": 1650,
+  "legende": 2050,
+  "clone": 1100
+ },
+ "sangsue": [
+  {
+   "hp": 50,
+   "wind": 740,
+   "idle": [
+    1000,
+    1700
+   ],
+   "react": 380,
+   "dodgeP": 0.38,
+   "biteP": 0.48,
+   "feint": 0.06,
+   "combo": 0.12,
+   "intr": 0,
+   "ctr": 0,
+   "dmg": 0.9,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.45,
+   "keepChain": false,
+   "openK": 1,
+   "openDodge": 0
+  },
+  {
+   "hp": 70,
+   "wind": 654.9,
+   "idle": [
+    915,
+    1580
+   ],
+   "react": 356,
+   "dodgeP": 0.435,
+   "biteP": 0.435,
+   "feint": 0.09,
+   "combo": 0.185,
+   "intr": 0.05,
+   "ctr": 0.06,
+   "dmg": 0.9550000000000001,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.5,
+   "keepChain": false,
+   "openK": 0.96,
+   "openDodge": 0.03
+  },
+  {
+   "hp": 90,
+   "wind": 579.5865,
+   "idle": [
+    830,
+    1460
+   ],
+   "react": 332,
+   "dodgeP": 0.49,
+   "biteP": 0.39,
+   "feint": 0.12,
+   "combo": 0.25,
+   "intr": 0.1,
+   "ctr": 0.12,
+   "dmg": 1.01,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.55,
+   "keepChain": false,
+   "openK": 0.92,
+   "openDodge": 0.06
+  },
+  {
+   "hp": 110,
+   "wind": 512.9340525,
+   "idle": [
+    745,
+    1340
+   ],
+   "react": 308,
+   "dodgeP": 0.545,
+   "biteP": 0.345,
+   "feint": 0.15,
+   "combo": 0.315,
+   "intr": 0.15000000000000002,
+   "ctr": 0.18,
+   "dmg": 1.065,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.6000000000000001,
+   "keepChain": true,
+   "openK": 0.88,
+   "openDodge": 0.09
+  },
+  {
+   "hp": 130,
+   "wind": 453.94663646250007,
+   "idle": [
+    660,
+    1220
+   ],
+   "react": 284,
+   "dodgeP": 0.6,
+   "biteP": 0.3,
+   "feint": 0.18,
+   "combo": 0.38,
+   "intr": 0.2,
+   "ctr": 0.24,
+   "dmg": 1.12,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.65,
+   "keepChain": true,
+   "openK": 0.84,
+   "openDodge": 0.12
+  },
+  {
+   "hp": 150,
+   "wind": 401.7427732693125,
+   "idle": [
+    575,
+    1100
+   ],
+   "react": 260,
+   "dodgeP": 0.655,
+   "biteP": 0.255,
+   "feint": 0.21,
+   "combo": 0.445,
+   "intr": 0.25,
+   "ctr": 0.3,
+   "dmg": 1.175,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.7,
+   "keepChain": true,
+   "openK": 0.8,
+   "openDodge": 0.15
+  },
+  {
+   "hp": 170,
+   "wind": 355.5423543433416,
+   "idle": [
+    490,
+    980
+   ],
+   "react": 236,
+   "dodgeP": 0.71,
+   "biteP": 0.20999999999999996,
+   "feint": 0.24,
+   "combo": 0.51,
+   "intr": 0.30000000000000004,
+   "ctr": 0.36,
+   "dmg": 1.23,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.75,
+   "keepChain": true,
+   "openK": 0.76,
+   "openDodge": 0.18
+  },
+  {
+   "hp": 190,
+   "wind": 314.6549835938573,
+   "idle": [
+    405,
+    860
+   ],
+   "react": 212,
+   "dodgeP": 0.765,
+   "biteP": 0.16499999999999998,
+   "feint": 0.27,
+   "combo": 0.575,
+   "intr": 0.35000000000000003,
+   "ctr": 0.42,
+   "dmg": 1.2850000000000001,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.8,
+   "keepChain": true,
+   "openK": 0.72,
+   "openDodge": 0.21
+  },
+  {
+   "hp": 210,
+   "wind": 278.46966048056373,
+   "idle": [
+    320,
+    740
+   ],
+   "react": 188,
+   "dodgeP": 0.8200000000000001,
+   "biteP": 0.12,
+   "feint": 0.3,
+   "combo": 0.64,
+   "intr": 0.4,
+   "ctr": 0.48,
+   "dmg": 1.34,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.8500000000000001,
+   "keepChain": true,
+   "openK": 0.6799999999999999,
+   "openDodge": 0.24
+  },
+  {
+   "hp": 230,
+   "wind": 246.4456495252989,
+   "idle": [
+    235,
+    620
+   ],
+   "react": 164,
+   "dodgeP": 0.875,
+   "biteP": 0.07500000000000001,
+   "feint": 0.32,
+   "combo": 0.7,
+   "intr": 0.45,
+   "ctr": 0.54,
+   "dmg": 1.395,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.9,
+   "keepChain": true,
+   "openK": 0.64,
+   "openDodge": 0.27
+  },
+  {
+   "hp": 250,
+   "wind": 225,
+   "idle": [
+    200,
+    500
+   ],
+   "react": 140,
+   "dodgeP": 0.9,
+   "biteP": 0.05,
+   "feint": 0.32,
+   "combo": 0.7,
+   "intr": 0.5,
+   "ctr": 0.6,
+   "dmg": 1.4500000000000002,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.95,
+   "keepChain": true,
+   "openK": 0.6,
+   "openDodge": 0.3
+  },
+  {
+   "hp": 270,
+   "wind": 225,
+   "idle": [
+    200,
+    450
+   ],
+   "react": 135,
+   "dodgeP": 0.9,
+   "biteP": 0.05,
+   "feint": 0.32,
+   "combo": 0.7,
+   "intr": 0.5,
+   "ctr": 0.62,
+   "dmg": 1.505,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.95,
+   "keepChain": true,
+   "openK": 0.6,
+   "openDodge": 0.32999999999999996
+  },
+  {
+   "hp": 290,
+   "wind": 225,
+   "idle": [
+    200,
+    450
+   ],
+   "react": 135,
+   "dodgeP": 0.9,
+   "biteP": 0.05,
+   "feint": 0.32,
+   "combo": 0.7,
+   "intr": 0.5,
+   "ctr": 0.62,
+   "dmg": 1.55,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.95,
+   "keepChain": true,
+   "openK": 0.6,
+   "openDodge": 0.36
+  },
+  {
+   "hp": 310,
+   "wind": 225,
+   "idle": [
+    200,
+    450
+   ],
+   "react": 135,
+   "dodgeP": 0.9,
+   "biteP": 0.05,
+   "feint": 0.32,
+   "combo": 0.7,
+   "intr": 0.5,
+   "ctr": 0.62,
+   "dmg": 1.55,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.95,
+   "keepChain": true,
+   "openK": 0.6,
+   "openDodge": 0.39
+  },
+  {
+   "hp": 320,
+   "wind": 225,
+   "idle": [
+    200,
+    450
+   ],
+   "react": 135,
+   "dodgeP": 0.9,
+   "biteP": 0.05,
+   "feint": 0.32,
+   "combo": 0.7,
+   "intr": 0.5,
+   "ctr": 0.62,
+   "dmg": 1.55,
+   "koOnly": true,
+   "reward": 0,
+   "stia": 0.95,
+   "keepChain": true,
+   "openK": 0.6,
+   "openDodge": 0.4
+  }
+ ],
+ "sangsueNoms": [
+  "Le Novice",
+  "Le Gamin du coin",
+  "Le Videur",
+  "Le Docker",
+  "La Brute",
+  "Le Tatoué",
+  "Le Rital",
+  "Le Gaucher",
+  "Le Boucher",
+  "Le Requin",
+  "Le Spectre",
+  "Le Prince",
+  "Le Vétéran",
+  "La Machine",
+  "Le Roi de la nuit"
+ ],
+ "sangsuePv": {
+  "hp0": 50,
+  "hpStep": 20,
+  "hpMax": 320,
+  "heal": 0.2
+ },
+ "sangsueRegles": {
+  "run": 60,
+  "cont": 50,
+  "contHp": 50
+ },
+ "sangsueCoffre": [
+  [
+   1,
+   55,
+   160
+  ],
+  [
+   2,
+   90,
+   200
+  ],
+  [
+   3,
+   125,
+   240
+  ],
+  [
+   5,
+   195,
+   320
+  ],
+  [
+   8,
+   300,
+   440
+  ],
+  [
+   10,
+   370,
+   480
+  ],
+  [
+   13,
+   475,
+   480
+  ],
+  [
+   15,
+   480,
+   480
+  ]
+ ],
+ "entrainement": {
+  "atk-facile": {
+   "name": "Attaquant facile",
+   "wind": 950,
+   "idle": [
+    1300,
+    2200
+   ],
+   "react": 9999,
+   "dodgeP": 0,
+   "biteP": 0,
+   "feint": 0,
+   "combo": 0.05,
+   "dmg": 0.7,
+   "hp": 100,
+   "stia": 0
+  },
+  "atk-normal": {
+   "name": "Attaquant normal",
+   "wind": 660,
+   "idle": [
+    700,
+    1400
+   ],
+   "react": 9999,
+   "dodgeP": 0,
+   "biteP": 0,
+   "feint": 0.14,
+   "combo": 0.32,
+   "dmg": 0.9,
+   "hp": 100,
+   "stia": 0.3
+  },
+  "atk-difficile": {
+   "name": "Attaquant difficile",
+   "wind": 470,
+   "idle": [
+    380,
+    900
+   ],
+   "react": 9999,
+   "dodgeP": 0,
+   "biteP": 0,
+   "feint": 0.3,
+   "combo": 0.6,
+   "dmg": 1,
+   "hp": 100,
+   "stia": 0.85,
+   "burst": 0.2,
+   "alt": true,
+   "intr": 0.4,
+   "bRegen": 380
+  },
+  "atk-legende": {
+   "name": "Légende",
+   "wind": 390,
+   "idle": [
+    250,
+    650
+   ],
+   "react": 179.20000000000002,
+   "dodgeP": 0.774,
+   "biteP": 0.12,
+   "feint": 0.28,
+   "combo": 0.55,
+   "dmg": 1.104,
+   "reward": 0,
+   "intr": 0.3,
+   "stia": 0.85,
+   "openK": 0.7,
+   "openDodge": 0.3,
+   "bRegen": 320,
+   "hp": 100,
+   "advP": 0.18
+  },
+  "atk-impossible": {
+   "name": "Légende",
+   "wind": 296,
+   "idle": [
+    250,
+    650
+   ],
+   "react": 179.20000000000002,
+   "dodgeP": 0.774,
+   "biteP": 0.12,
+   "feint": 0.28,
+   "combo": 0.55,
+   "dmg": 1.104,
+   "reward": 0,
+   "intr": 0.3,
+   "stia": 0.85,
+   "openK": 0.7,
+   "openDodge": 0.3,
+   "bRegen": 320,
+   "hp": 100,
+   "advP": 0.18
+  },
+  "dodge-facile": {
+   "name": "Esquiveur facile",
+   "wind": 9999,
+   "idle": [
+    1000000,
+    1000000
+   ],
+   "react": 250,
+   "dodgeP": 0.33,
+   "biteP": 0.7,
+   "feint": 0,
+   "combo": 0,
+   "dmg": 0.8,
+   "hp": 100,
+   "stia": 0
+  },
+  "dodge-normal": {
+   "name": "Esquiveur normal",
+   "wind": 9999,
+   "idle": [
+    1000000,
+    1000000
+   ],
+   "react": 215,
+   "dodgeP": 0.5,
+   "biteP": 0.45,
+   "feint": 0,
+   "combo": 0,
+   "dmg": 0.8,
+   "hp": 100,
+   "stia": 0
+  },
+  "dodge-difficile": {
+   "name": "Esquiveur difficile",
+   "wind": 9999,
+   "idle": [
+    1000000,
+    1000000
+   ],
+   "react": 170,
+   "dodgeP": 0.94,
+   "biteP": 0.55,
+   "feint": 0,
+   "combo": 0,
+   "dmg": 0.8,
+   "hp": 100,
+   "stia": 0,
+   "inf": true
+  },
+  "dodge-legende": {
+   "name": "Esquiveur difficile",
+   "wind": 9999,
+   "idle": [
+    1000000,
+    1000000
+   ],
+   "react": 130,
+   "dodgeP": 0.98,
+   "biteP": 0.44,
+   "feint": 0,
+   "combo": 0,
+   "dmg": 0.8,
+   "hp": 100,
+   "stia": 0,
+   "inf": true
+  },
+  "dodge-impossible": {
+   "name": "Esquiveur difficile",
+   "wind": 9999,
+   "idle": [
+    1000000,
+    1000000
+   ],
+   "react": 130,
+   "dodgeP": 0.98,
+   "biteP": 0.44,
+   "feint": 0,
+   "combo": 0,
+   "dmg": 0.8,
+   "hp": 100,
+   "stia": 0,
+   "inf": true
+  },
+  "duel-facile": {
+   "name": "Facile",
+   "wind": 954,
+   "idle": [
+    900,
+    1700
+   ],
+   "react": 481.6,
+   "dodgeP": 0.315,
+   "biteP": 0.55,
+   "feint": 0.05,
+   "combo": 0.1,
+   "dmg": 0.7360000000000001,
+   "reward": 0,
+   "stia": 0.25,
+   "hp": 100
+  },
+  "duel-normal": {
+   "name": "Normal",
+   "wind": 689,
+   "idle": [
+    600,
+    1250
+   ],
+   "react": 336.00000000000006,
+   "dodgeP": 0.49500000000000005,
+   "biteP": 0.38,
+   "feint": 0.12,
+   "combo": 0.25,
+   "dmg": 0.92,
+   "reward": 0,
+   "stia": 0.45,
+   "hp": 100
+  },
+  "duel-difficile": {
+   "name": "Difficile",
+   "wind": 508.8,
+   "idle": [
+    400,
+    900
+   ],
+   "react": 246.40000000000003,
+   "dodgeP": 0.648,
+   "biteP": 0.24,
+   "feint": 0.2,
+   "combo": 0.4,
+   "dmg": 1.0120000000000002,
+   "reward": 0,
+   "intr": 0.15,
+   "stia": 0.65,
+   "openK": 0.85,
+   "openDodge": 0.15,
+   "bRegen": 390,
+   "hp": 100
+  },
+  "duel-legende": {
+   "name": "Légende",
+   "wind": 381.6,
+   "idle": [
+    250,
+    650
+   ],
+   "react": 179.20000000000002,
+   "dodgeP": 0.774,
+   "biteP": 0.12,
+   "feint": 0.28,
+   "combo": 0.55,
+   "dmg": 1.104,
+   "reward": 0,
+   "intr": 0.3,
+   "stia": 0.85,
+   "openK": 0.7,
+   "openDodge": 0.3,
+   "bRegen": 320,
+   "hp": 100
+  },
+  "duel-impossible": {
+   "name": "Légende",
+   "wind": 381.6,
+   "idle": [
+    250,
+    650
+   ],
+   "react": 179.20000000000002,
+   "dodgeP": 0.774,
+   "biteP": 0.12,
+   "feint": 0.28,
+   "combo": 0.55,
+   "dmg": 1.104,
+   "reward": 0,
+   "intr": 0.3,
+   "stia": 0.85,
+   "openK": 0.7,
+   "openDodge": 0.3,
+   "bRegen": 320,
+   "hp": 100
+  }
+ },
+ "ennemis": {
+  "voyou": {
+   "name": "Voyou",
+   "hp": 2,
+   "wind": 950,
+   "idle": 1500,
+   "dmg": 15,
+   "feint": 0,
+   "sc": 1,
+   "hat": "cap",
+   "col": "#e07a2e",
+   "shirt": "#4a5568"
+  },
+  "bagarreur": {
+   "name": "Bagarreur",
+   "hp": 3,
+   "wind": 780,
+   "idle": 1250,
+   "dmg": 18,
+   "feint": 0.08,
+   "sc": 1.05,
+   "hat": "bandana",
+   "col": "#d6322a",
+   "shirt": "#2d3748"
+  },
+  "rapide": {
+   "name": "Rapide",
+   "hp": 2,
+   "wind": 540,
+   "idle": 1000,
+   "dmg": 14,
+   "feint": 0.3,
+   "sc": 0.94,
+   "hat": "hood",
+   "col": "#7b4ae0",
+   "shirt": "#7b4ae0"
+  },
+  "costaud": {
+   "name": "Costaud",
+   "hp": 4,
+   "wind": 1080,
+   "idle": 1600,
+   "dmg": 28,
+   "feint": 0,
+   "sc": 1.25,
+   "hat": "none",
+   "col": "#3d4452",
+   "shirt": "#1f6f5c"
+  }
+ },
+ "vagues": [
+  [
+   "voyou",
+   "voyou"
+  ],
+  [
+   "voyou",
+   "bagarreur"
+  ],
+  [
+   "voyou",
+   "bagarreur",
+   "rapide"
+  ],
+  [
+   "bagarreur",
+   "costaud",
+   "rapide"
+  ],
+  [
+   "voyou",
+   "bagarreur",
+   "rapide",
+   "costaud"
+  ]
+ ],
+ "feinteVague": 8,
+ "solo": {
+  "coups": {
+   "jab": {
+    "name": "DIRECT",
+    "dodge": "down",
+    "hint": "↓  BAISSE-TOI",
+    "dmg": 18,
+    "side": 1
+   },
+   "hookL": {
+    "name": "CROCHET GAUCHE",
+    "dodge": "right",
+    "hint": "PENCHE À DROITE  →",
+    "dmg": 20,
+    "side": -1
+   },
+   "hookR": {
+    "name": "CROCHET DROIT",
+    "dodge": "left",
+    "hint": "←  PENCHE À GAUCHE",
+    "dmg": 20,
+    "side": 1
+   },
+   "upper": {
+    "name": "UPPERCUT",
+    "dodge": "back",
+    "hint": "↑  RECULE",
+    "dmg": 25,
+    "side": -1
+   }
+  },
+  "juste": 90,
+  "marge": 70,
+  "tot": 700,
+  "flow": {
+   "need": 3,
+   "window": 1300,
+   "dur": 4500,
+   "scale": 0.6
+  },
+  "flowUrbain": {
+   "need": 5,
+   "window": 3200
+  }
+ },
+ "vagueReglages": [
+  [
+   1,
+   {
+    "mul": 1,
+    "open": 720,
+    "gap": 340,
+    "maxAtk": 1,
+    "strike": 170
+   }
+  ],
+  [
+   2,
+   {
+    "mul": 0.94,
+    "open": 685,
+    "gap": 315,
+    "maxAtk": 1,
+    "strike": 170
+   }
+  ],
+  [
+   3,
+   {
+    "mul": 0.88,
+    "open": 650,
+    "gap": 290,
+    "maxAtk": 2,
+    "strike": 170
+   }
+  ],
+  [
+   4,
+   {
+    "mul": 0.8200000000000001,
+    "open": 615,
+    "gap": 265,
+    "maxAtk": 2,
+    "strike": 170
+   }
+  ],
+  [
+   5,
+   {
+    "mul": 0.76,
+    "open": 580,
+    "gap": 240,
+    "maxAtk": 2,
+    "strike": 170
+   }
+  ],
+  [
+   6,
+   {
+    "mul": 0.7,
+    "open": 545,
+    "gap": 215,
+    "maxAtk": 3,
+    "strike": 162
+   }
+  ],
+  [
+   8,
+   {
+    "mul": 0.5800000000000001,
+    "open": 475,
+    "gap": 165,
+    "maxAtk": 3,
+    "strike": 146
+   }
+  ],
+  [
+   10,
+   {
+    "mul": 0.5,
+    "open": 420,
+    "gap": 160,
+    "maxAtk": 3,
+    "strike": 130
+   }
+  ],
+  [
+   15,
+   {
+    "mul": 0.5,
+    "open": 420,
+    "gap": 160,
+    "maxAtk": 3,
+    "strike": 120
+   }
+  ]
+ ],
+ "ultime": [
+  [
+   0,
+   {
+    "wind": 820,
+    "strike": 170,
+    "idle": 700,
+    "upper": true,
+    "feint": 0,
+    "combo": 0,
+    "triple": false
+   }
+  ],
+  [
+   10,
+   {
+    "wind": 715.7732422681465,
+    "strike": 161.23332649095704,
+    "idle": 581.5157347031922,
+    "upper": true,
+    "feint": 0,
+    "combo": 0,
+    "triple": false
+   }
+  ],
+  [
+   20,
+   {
+    "wind": 624.7943101793352,
+    "strike": 152.91873865493852,
+    "idle": 483.08649958199055,
+    "upper": true,
+    "feint": 0.1,
+    "combo": 0,
+    "triple": false
+   }
+  ],
+  [
+   30,
+   {
+    "wind": 545.3793282289669,
+    "strike": 145.0329230361002,
+    "idle": 401.31771532802077,
+    "upper": true,
+    "feint": 0.1,
+    "combo": 0.28,
+    "triple": false
+   }
+  ],
+  [
+   40,
+   {
+    "wind": 476.0584512591114,
+    "strike": 137.55376842245522,
+    "idle": 333.3893801119722,
+    "upper": true,
+    "feint": 0.1,
+    "combo": 0.28,
+    "triple": false
+   }
+  ],
+  [
+   50,
+   {
+    "wind": 415.54865995961785,
+    "strike": 130.4603038477601,
+    "idle": 276.95881474007905,
+    "upper": true,
+    "feint": 0.1,
+    "combo": 0.42,
+    "triple": true
+   }
+  ],
+  [
+   58,
+   {
+    "wind": 372.7272727272727,
+    "strike": 125.04982836012562,
+    "idle": 238.77339597648975,
+    "upper": true,
+    "feint": 0.1,
+    "combo": 0.42,
+    "triple": true
+   }
+  ]
+ ],
+ "classique": [
+  [
+   1,
+   {
+    "wind": 950,
+    "strike": 170,
+    "idle": 950,
+    "upper": false,
+    "feint": 0,
+    "combo": 0,
+    "triple": false
+   }
+  ],
+  [
+   2,
+   {
+    "wind": 865,
+    "strike": 170,
+    "idle": 860,
+    "upper": true,
+    "feint": 0,
+    "combo": 0,
+    "triple": false
+   }
+  ],
+  [
+   3,
+   {
+    "wind": 780,
+    "strike": 170,
+    "idle": 770,
+    "upper": true,
+    "feint": 0.16,
+    "combo": 0,
+    "triple": false
+   }
+  ],
+  [
+   4,
+   {
+    "wind": 695,
+    "strike": 170,
+    "idle": 680,
+    "upper": true,
+    "feint": 0.16,
+    "combo": 0.3,
+    "triple": false
+   }
+  ],
+  [
+   5,
+   {
+    "wind": 610,
+    "strike": 170,
+    "idle": 590,
+    "upper": true,
+    "feint": 0.16,
+    "combo": 0.3,
+    "triple": false
+   }
+  ],
+  [
+   6,
+   {
+    "wind": 525,
+    "strike": 170,
+    "idle": 500,
+    "upper": true,
+    "feint": 0.16,
+    "combo": 0.3,
+    "triple": false
+   }
+  ],
+  [
+   7,
+   {
+    "wind": 440,
+    "strike": 170,
+    "idle": 410,
+    "upper": true,
+    "feint": 0.16,
+    "combo": 0.3,
+    "triple": false
+   }
+  ],
+  [
+   8,
+   {
+    "wind": 355,
+    "strike": 170,
+    "idle": 320,
+    "upper": true,
+    "feint": 0.16,
+    "combo": 0.3,
+    "triple": false
+   }
+  ],
+  [
+   9,
+   {
+    "wind": 300,
+    "strike": 170,
+    "idle": 230,
+    "upper": true,
+    "feint": 0.16,
+    "combo": 0.3,
+    "triple": false
+   }
+  ]
+ ],
+ "evenements": {
+  "clone": [
+   "CLONAGE",
+   "#b46bff",
+   "Deux adversaires : chaque coup est suivi d’un deuxième"
+  ],
+  "rage": [
+   "FOU DE RAGE",
+   "#ff3b2e",
+   "Un combo ultra long et ultra rapide"
+  ],
+  "joga": [
+   "JOGA BONITO",
+   "#ffd23f",
+   "Feintes, feintes, feintes… puis le vrai coup"
+  ],
+  "dark": [
+   "ASSOMBRISSEMENT",
+   "#9aa4b4",
+   "Fumée noire : tu ne vois plus que ses poings"
+  ]
+ },
+ "bonus": {
+  "ui": [
+   "LE FLOW",
+   "#e6efff",
+   "Il lance une rafale… tu esquives tout"
+  ],
+  "life": [
+   "DOUBLE VIE",
+   "#ff5a7a",
+   "Bouclier de 2 coups"
+  ],
+  "reset": [
+   "RESET",
+   "#7fe9ff",
+   "Retour à ta vitesse d’il y a 20 esquives"
+  ],
+  "inv": [
+   "INVERSION",
+   "#ff9a4f",
+   "12 s : à toi de frapper · glisse = crochets, direct, uppercut"
+  ]
+ },
+ "boss": [
+  {
+   "id": "colosse",
+   "name": "Le Colosse",
+   "sub": "Chaque coup fait un tiers de ta vie. 30 PV. Enragé à mi-vie.",
+   "hp": 30,
+   "wind": 800,
+   "idle": 1000,
+   "dmg": 34,
+   "feint": 0.08,
+   "comboP": 0.45,
+   "comboMax": 3,
+   "sc": 1.55,
+   "hat": "none",
+   "col": "#3d4452",
+   "shirt": "#5a2a12",
+   "reward": "a-colosse"
+  },
+  {
+   "id": "ombre",
+   "name": "L'Ombre",
+   "sub": "Très rapide et menteuse : une attaque sur trois est une feinte. 24 PV.",
+   "hp": 24,
+   "wind": 470,
+   "idle": 800,
+   "dmg": 24,
+   "feint": 0.38,
+   "comboP": 0.5,
+   "comboMax": 3,
+   "sc": 1.3,
+   "hat": "hood",
+   "col": "#14161c",
+   "shirt": "#14161c",
+   "reward": "a-ombre2"
+  },
+  {
+   "id": "furieux",
+   "name": "Le Furieux",
+   "sub": "Enchaîne jusqu'à 6 coups sans respirer. 24 PV.",
+   "hp": 24,
+   "wind": 560,
+   "idle": 650,
+   "dmg": 22,
+   "feint": 0.1,
+   "comboP": 0.8,
+   "comboMax": 6,
+   "sc": 1.35,
+   "hat": "bandana",
+   "col": "#d6322a",
+   "shirt": "#7a1010",
+   "reward": "a-furieux"
+  },
+  {
+   "id": "maitre",
+   "name": "Le Maître",
+   "sub": "Ne s'ouvre qu'après une esquive parfaite ou de justesse. 26 PV.",
+   "hp": 26,
+   "wind": 500,
+   "idle": 800,
+   "dmg": 28,
+   "feint": 0.28,
+   "comboP": 0.55,
+   "comboMax": 4,
+   "sc": 1.35,
+   "hat": "bandana",
+   "col": "#f1f3f6",
+   "shirt": "#f1f3f6",
+   "strict": true,
+   "reward": "a-maitre"
+  }
+ ],
+ "juges": [
+  {
+   "n": "Juge 1",
+   "s": "La bagarre",
+   "c": "#ff7a5f"
+  },
+  {
+   "n": "Juge 2",
+   "s": "L’esquive",
+   "c": "#7fd6ff"
+  },
+  {
+   "n": "Juge 3",
+   "s": "La tactique",
+   "c": "#ffd23f"
+  }
+ ],
+ "eco": {
+  "gem": 10,
+  "dup": 0.5,
+  "combat": {
+   "base": 200,
+   "win": 80
+  },
+  "login": 10,
+  "login7": 50,
+  "lesson": 10,
+  "tutorial": 100,
+  "video": 25,
+  "chest": 150,
+  "passCoins": 5000,
+  "chestCoins": {
+   "rang": [
+    [
+     5,
+     10
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     8,
+     14
+    ],
+    [
+     10,
+     18
+    ],
+    [
+     13,
+     22
+    ],
+    [
+     17,
+     27
+    ],
+    [
+     21,
+     33
+    ],
+    [
+     26,
+     40
+    ],
+    [
+     32,
+     50
+    ]
+   ],
+   "or": [
+    40,
+    80
+   ],
+   "gros": [
+    20,
+    35
+   ],
+   "perdu": [
+    10,
+    20
+   ],
+   "luxe": [
+    25,
+    40
+   ],
+   "intelligent": [
+    15,
+    30
+   ],
+   "interdit": [
+    40,
+    60
+   ],
+   "legendaire": [
+    40,
+    60
+   ],
+   "obsidienne": [
+    80,
+    120
+   ]
+  },
+  "packs": [
+   50,
+   100,
+   250,
+   500,
+   1000
+  ]
+ },
+ "coffres": {
+  "rang": [
+   "rang",
+   "Coffre de rang",
+   71.95,
+   60,
+   "#7fb4ff"
+  ],
+  "or": [
+   "or",
+   "Coffre d’or",
+   12,
+   30,
+   "#ffd23f"
+  ],
+  "perdu": [
+   "perdu",
+   "Coffret perdu",
+   6,
+   180,
+   "#8fbf6a"
+  ],
+  "gros": [
+   "gros",
+   "Gros coffre",
+   4,
+   240,
+   "#ff9a4d"
+  ],
+  "luxe": [
+   "luxe",
+   "Coffre de luxe",
+   2.5,
+   480,
+   "#c06bff"
+  ],
+  "intelligent": [
+   "intelligent",
+   "Coffre intelligent",
+   3,
+   240,
+   "#3fe0c5"
+  ],
+  "interdit": [
+   "interdit",
+   "Coffre interdit",
+   0.35,
+   720,
+   "#9b5cff"
+  ],
+  "legendaire": [
+   "legendaire",
+   "Coffre légendaire",
+   0.15,
+   720,
+   "#ffb52e"
+  ],
+  "obsidienne": [
+   "obsidienne",
+   "Coffre d’obsidienne",
+   0.05,
+   1440,
+   "#5a1fd1"
+  ],
+  "sang": [
+   "sang",
+   "Coffre de la Sangsue",
+   0,
+   30,
+   "#e0303a"
+  ],
+  "hemo": [
+   "hemo",
+   "Coffre hémorragique",
+   0,
+   480,
+   "#c4001f"
+  ]
+ },
+ "coffresRang": [
+  [
+   96,
+   4,
+   0,
+   0
+  ],
+  [
+   94.5,
+   5,
+   0.5,
+   0
+  ],
+  [
+   93,
+   6.2,
+   0.8,
+   0
+  ],
+  [
+   91,
+   7.8,
+   1.2,
+   0
+  ],
+  [
+   88,
+   10,
+   1.9,
+   0.1
+  ],
+  [
+   84,
+   13,
+   2.7,
+   0.3
+  ],
+  [
+   79,
+   16.5,
+   4,
+   0.5
+  ],
+  [
+   73,
+   20.7,
+   5.5,
+   0.8
+  ],
+  [
+   66,
+   25.4,
+   7.4,
+   1.2
+  ]
+ ],
+ "coffresChances": {
+  "perdu": [
+   0,
+   95,
+   5,
+   0
+  ],
+  "luxe": [
+   0,
+   40,
+   57,
+   3
+  ],
+  "interdit": [
+   0,
+   0,
+   0,
+   100
+  ],
+  "gros": [
+   84,
+   14,
+   2,
+   0
+  ],
+  "intelligent": [
+   55,
+   36,
+   8,
+   1
+  ],
+  "legendaire": [
+   0,
+   0,
+   0,
+   100
+  ],
+  "obsidienne": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "coffresArticles": {
+  "rang": [
+   1,
+   1
+  ],
+  "perdu": [
+   1,
+   1
+  ],
+  "gros": [
+   3,
+   3
+  ],
+  "luxe": [
+   1,
+   1
+  ],
+  "intelligent": [
+   1,
+   1
+  ],
+  "interdit": [
+   1,
+   1
+  ],
+  "legendaire": [
+   1,
+   1
+  ],
+  "obsidienne": [
+   1,
+   1
+  ]
+ },
+ "hemo": {
+  "sang": 0.003,
+  "hemo": 0.03,
+  "rang": 0.0015,
+  "perdu": 0.003,
+  "gros": 0.004,
+  "luxe": 0.006,
+  "intelligent": 0.005,
+  "interdit": 0.03,
+  "legendaire": 0.04,
+  "or": 0,
+  "obsidienne": 0
+ },
+ "elo": [
+  [
+   -70,
+   20,
+   40
+  ],
+  [
+   -35,
+   25,
+   35
+  ],
+  [
+   0,
+   30,
+   30
+  ],
+  [
+   35,
+   35,
+   25
+  ],
+  [
+   70,
+   40,
+   20
+  ]
+ ],
+ "reconnaissance": {
+  "combats": 5,
+  "bas": 600,
+  "haut": 1690
+ },
+ "smurf": [
+  [
+   0,
+   0.03
+  ],
+  [
+   2,
+   0.08
+  ],
+  [
+   3,
+   0.14
+  ],
+  [
+   4,
+   0.2
+  ],
+  [
+   5,
+   0.28
+  ]
+ ],
+ "passXp": 150,
+ "coffresHorsLigne": {
+  "perdu": [
+   0,
+   97,
+   3,
+   0
+  ],
+  "luxe": [
+   0,
+   48,
+   50,
+   2
+  ],
+  "interdit": [
+   0,
+   0,
+   0,
+   100
+  ],
+  "gros": [
+   87,
+   12,
+   1,
+   0
+  ],
+  "intelligent": [
+   60,
+   33,
+   6.5,
+   0.5
+  ],
+  "legendaire": [
+   0,
+   0,
+   0,
+   100
+  ],
+  "obsidienne": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "coffreSang": [
+  [
+   1,
+   [
+    85.47368421052632,
+    12.526315789473685,
+    1.8421052631578947,
+    0.15789473684210525
+   ],
+   [
+    9,
+    18
+   ],
+   [
+    0,
+    61.94736842105263,
+    35.10526315789474,
+    2.9473684210526314
+   ],
+   [
+    26,
+    52
+   ]
+  ],
+  [
+   5,
+   [
+    77.56521739130434,
+    17.304347826086957,
+    4.478260869565217,
+    0.6521739130434783
+   ],
+   [
+    13,
+    26
+   ],
+   [
+    0,
+    55.52173913043478,
+    38.565217391304344,
+    5.913043478260869
+   ],
+   [
+    30,
+    60
+   ]
+  ],
+  [
+   10,
+   [
+    70.85714285714286,
+    21.357142857142858,
+    6.714285714285714,
+    1.0714285714285714
+   ],
+   [
+    18,
+    36
+   ],
+   [
+    0,
+    50.07142857142857,
+    41.5,
+    8.428571428571429
+   ],
+   [
+    35,
+    70
+   ]
+  ],
+  [
+   15,
+   [
+    66.18181818181819,
+    24.18181818181818,
+    8.272727272727273,
+    1.3636363636363635
+   ],
+   [
+    23,
+    46
+   ],
+   [
+    0,
+    46.27272727272727,
+    43.54545454545455,
+    10.181818181818182
+   ],
+   [
+    40,
+    80
+   ]
+  ],
+  [
+   20,
+   [
+    62.73684210526316,
+    26.263157894736842,
+    9.421052631578947,
+    1.5789473684210527
+   ],
+   [
+    28,
+    56
+   ],
+   [
+    0,
+    43.473684210526315,
+    45.05263157894737,
+    11.473684210526315
+   ],
+   [
+    45,
+    90
+   ]
+  ]
+ ],
+ "prix": {
+  "1": [
+   50,
+   150
+  ],
+  "2": [
+   200,
+   450
+  ],
+  "3": [
+   500,
+   1200
+  ],
+  "4": [
+   1500,
+   4000
+  ],
+  "6": [
+   15000,
+   35000
+  ],
+  "7": [
+   40000,
+   100000
+  ]
+ }
 }

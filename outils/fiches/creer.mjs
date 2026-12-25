@@ -43,7 +43,7 @@ const RANGS = C.rangs.map(([elo, nom, couleur], i) => ({
   salle: C.salles[i],
   fin: C.rangs[i + 1]?.[0],
 }));
-const regle = (i) => C.regles[Math.max(1, i) - 1];
+const regle = (i) => C.regles[i];
 const mes = (i) => M["rang:" + i];
 const FRAPPE = C.frappe.strike;
 const BASE = {
@@ -59,20 +59,19 @@ const trou = (i) => {
 };
 const nomRang = (r) => dot(r.couleur) + r.nom;
 const eloTexte = (r) => (r.fin ? `${nb(r.elo)} à ${nb(r.fin - 1)} Elo` : `${nb(r.elo)} Elo et plus`);
-const coupure = (d) => Math.max(d.intr, d.stia * 0.7);
-const mention = "Mesuré : 900 combats par rang.";
+const mention = "Mesuré : 1 200 combats par rang.";
 
 /* ---------- 1. Les bots, rang par rang ---------- */
 const CONSEILS = [
-  "Il esquive moins d’un coup sur cinq. Attaque souvent, varie les coups, et apprends à regarder son armement : il est lent.",
-  "Même bot que Rookie. Profite de ses grandes pauses : place un coup juste après chacune de tes esquives.",
-  "Il enchaîne deux coups une fois sur trois, et trois coups de temps en temps. Attends la fin de sa série avant de répondre.",
-  "C’est le rang qui enchaîne le plus, avec beaucoup plus de séries de trois. Après une esquive, reste prêt pour le coup suivant.",
-  "Son armement atteint le minimum du jeu. Ici, on ne réagit plus, on lit : regarde quel gant recule.",
-  "Il change de coup au dernier moment une fois sur vingt. Ne bouge pas trop tôt, sinon il te punit.",
-  "Il retient tes 16 derniers coups. Si tu répètes la même attaque, il l’attend. Mélange.",
-  "Ses pauses fondent. Garde du souffle pour esquiver : à zéro, tes esquives partent en retard.",
-  "Il esquive quatre coups sur dix et répond aussitôt. Frappe surtout quand il est paralysé, après une esquive de justesse ou une parade.",
+  "Il esquive à peine un coup sur six et ne pare presque jamais. Attaque souvent, varie, et apprends à regarder son armement : il est lent.",
+  "Il attaque bien plus que Rookie, mais il se couvre peu. Esquive, puis frappe tout de suite.",
+  "C’est lui qui se cache le plus. Use sa garde avec des uppercuts, ou fais-la baisser avec une feinte.",
+  "Presque une attaque sur deux est une série. Après une esquive, reste prêt pour le coup suivant.",
+  "Il répond juste après ses esquives. Ne frappe pas au hasard : attends une ouverture, ou feinte d’abord.",
+  "Il retient 25 coups. Si tu as un coup préféré, il l’esquive ou le pare. Partage tes frappes entre les quatre.",
+  "Il apprend ton rythme et frappe juste avant toi. Change la durée de tes pauses, et feinte quand il veut te couper.",
+  "Un coup sur quatre change en route, vers l’endroit où tu te défends mal. Regarde le dernier geste, pas le premier.",
+  "S’il baisse les bras avec une jauge de souffle pleine, c’est un piège : n’y va pas. Change tout, tout le temps.",
 ];
 
 const rangPage = (r) => {
@@ -80,27 +79,29 @@ const rangPage = (r) => {
     d = regle(r.i);
   return page(
     r.nom,
-    tiles([
-      ["Armement direct", ms(armement(r.i, "jab"))],
-      ["Armement crochet", ms(armement(r.i, "hookL"))],
-      ["Armement uppercut", ms(armement(r.i, "upper"))],
-      ["Coups par minute", nb(m.coupsMin)],
-      ["Une attaque toutes les", sec(m.intervalle)],
-      ["Entre 2 coups d’une série", ms(trou(r.i))],
-      [
-        "Attaques en série",
-        pct(m.series),
-        m.series3 >= 0.005 ? "dont " + pct(m.series3) + " à 3 coups" : "jamais 3 coups",
-      ],
-      ["Feintes", pct(m.feintes), "de ses attaques"],
-      ["Change de coup", pct(m.feintesAvancees), "de ses coups"],
-      ["Esquive", pct(m.esquive), "de tes coups"],
-      ["Pare", pct(m.parade), "de tes coups"],
-      ["Touche", pct(m.precision), "de ses coups"],
-      ["Temps de réaction", ms(d.react)],
-      ["Te contre", pct(d.ctr), "après son esquive"],
-      ["Retient", nb(d.memory) + " coups"],
-    ]) + tip("Pour le battre", CONSEILS[r.i]),
+    `<p><strong>Sa spécialité.</strong> ${d.sign}</p>` +
+      tiles([
+        ["Armement direct", ms(armement(r.i, "jab"))],
+        ["Armement crochet", ms(armement(r.i, "hookL"))],
+        ["Armement uppercut", ms(armement(r.i, "upper"))],
+        ["Coups par minute", nb(m.coupsMin)],
+        ["Une attaque toutes les", sec(m.intervalle)],
+        ["Entre 2 coups d’une série", ms(trou(r.i))],
+        [
+          "Attaques en série",
+          pct(m.series),
+          m.series3 >= 0.005 ? "dont " + pct(m.series3) + " à 3 coups" : "jamais 3 coups",
+        ],
+        ["Feintes", pct(m.feintes), "de ses attaques"],
+        ["Change de coup", pct(m.feintesAvancees), "de ses coups"],
+        ["Esquive", pct(m.esquive), "de tes coups"],
+        ["Pare", pct(m.parade), "de tes coups"],
+        ["Touche", pct(m.precision), "de ses coups"],
+        ["Temps de réaction", ms(d.react)],
+        ["Te contre", pct(d.ctr), "après son esquive"],
+        ["Retient", nb(d.memory) + " coups"],
+      ]) +
+      tip("Pour le battre", CONSEILS[r.i]),
     { sur: `${eloTexte(r)} · ${r.salle}`, image: photo("rang-" + r.i), accent: r.couleur, place: "50% 33%" },
   );
 };
@@ -116,14 +117,46 @@ const bots = [
     "L’essentiel",
     points([
       "Tous les bots ont <strong>100 PV</strong> et font <strong>les mêmes dégâts que toi</strong>. Ce qui change, c’est leur vitesse et leur tête.",
-      "<strong>Rookie et Bronze ont le même bot.</strong> Les réglages commencent à changer à partir d’Argent.",
+      "<strong>Chaque rang a sa spécialité.</strong> Tu dois jouer autrement à chaque montée.",
       `L’armement baisse jusqu’à <strong>Platine</strong> (${ms(armement(4, "jab"))} au direct), puis ne bouge plus.`,
-      `Au-dessus, ils deviennent durs autrement : moins de pauses, plus d’esquives (${pct(mes(4).esquive)} à Platine, ${pct(mes(8).esquive)} à Royale), plus de contres.`,
-      `Leur garde sert de moins en moins : levée ${pct(mes(0).gardeTemps)} du temps à Rookie, ${pct(mes(8).gardeTemps)} à Royale. Ils préfèrent esquiver.`,
-      `Même à Royale, ils ne parent que <strong>${pct(mes(8).parade)}</strong> de tes coups.`,
-      "Une feinte marche <strong>une fois sur trois environ</strong>, à tous les rangs.",
+      "À partir de <strong>Diamant</strong>, ils retiennent tous tes <strong>25 derniers coups</strong>. Ce qui change, c’est ce qu’ils en font.",
+      `Leurs parades montent à chaque rang : ${[4, 5, 6, 7].map((i) => pct(mes(i).parade)).join(", ")}, puis <strong>${pct(mes(8).parade)} à Royale</strong>.`,
+      `Ils esquivent de plus en plus : ${pct(mes(0).esquive)} de tes coups à Rookie, ${pct(mes(4).esquive)} à Platine, près de 40 % à Champion.`,
+      "Une feinte marche entre <strong>une fois sur quatre et une fois sur deux</strong>. En haut, c’est ta meilleure arme.",
     ]) +
-      '<h2>D’où viennent les chiffres</h2><p><strong>Réglé</strong> : lu dans le code du jeu. <strong>Mesuré</strong> : 8 100 combats classés joués en accéléré avec les vraies règles, contre un joueur-test piloté par ordinateur.</p><p class="note">Ce joueur-test a trois niveaux : débutant (tente d’esquiver 50 % des coups), régulier (72 %) et fort (88 %). Un vrai joueur aura des résultats un peu différents, mais la comparaison entre rangs reste juste.</p>',
+      '<h2>D’où viennent les chiffres</h2><p><strong>Réglé</strong> : lu dans le code du jeu. <strong>Mesuré</strong> : 10 800 combats classés joués en accéléré avec les vraies règles, contre un joueur-test piloté par ordinateur.</p><p class="note">Ce joueur-test a quatre niveaux : débutant (tente d’esquiver 50 % des coups), régulier (72 %), fort (88 %) et très fort (97 %, et il varie son jeu). Un vrai joueur aura des résultats un peu différents, mais la comparaison entre rangs reste juste.</p>',
+  ),
+  page(
+    "Une spécialité par rang",
+    table(
+      ["Rang", "Ce qu’il fait de mieux"],
+      RANGS.map((r) => [nomRang(r), regle(r.i).sign]),
+      { cls: "text" },
+    ) + "<p>Cette phrase est aussi écrite dans le jeu, sur l’écran de ton rang.</p>",
+  ),
+  page(
+    "Comment il te lit",
+    "<p>Il regarde ce que tu fais, puis choisit une réponse. Si elle marche, il la garde. Sinon, il en essaie une autre.</p>" +
+      table(
+        ["Ce que tu fais", "Ce qu’il répond"],
+        [
+          ["Tu n’attaques plus", "Il te presse, te teste, ou attend aussi"],
+          ["Tu attaques beaucoup", "Il te coupe, ou te laisse venir"],
+          ["Tu places plusieurs coups", "Il casse ton temps fort"],
+          ["Tu restes en garde", "Il feinte pour user ta garde"],
+          ["Tu n’as plus de souffle", "Il accélère"],
+          ["Tu attends pour contrer", "Il feinte"],
+          ["Tu feintes beaucoup", "Il ne bouge plus trop tôt"],
+          ["Tu es presque K.O.", "Il ouvre un faux passage"],
+          ["Il est presque K.O.", "Il esquive et pare jusqu’à la cloche"],
+        ],
+        { cls: "text" },
+      ) +
+      points([
+        "Tout ça commence un peu à <strong>Platine</strong> et devient complet à <strong>Royale</strong>.",
+        "Il ne lit <strong>jamais tes touches</strong> : il ne connaît que les coups déjà vus.",
+        "« <strong>LU !</strong> » : il avait deviné ton coup. « <strong>PIÈGE !</strong> » : tu as frappé dans sa fausse ouverture.",
+      ]),
   ),
   page(
     "Vitesse d’attaque",
@@ -151,7 +184,7 @@ const bots = [
     "<p>Le nombre de vrais coups lancés par minute (feintes non comptées).</p>" +
       bars(RANGS.map((r) => [nomRang(r), mes(r.i).coupsMin, nb(mes(r.i).coupsMin)])) +
       points([
-        "Entre Rookie et Royale, il lance environ <strong>un tiers de coups en plus</strong>.",
+        `Entre Rookie et Royale, il lance <strong>${pct(mes(8).coupsMin / mes(0).coupsMin - 1)} de coups en plus</strong>.`,
         "Un combat dure en moyenne " + nb(mes(0).duree) + " s à Rookie et " + nb(mes(8).duree) + " s à Royale.",
       ]),
     { image: photo("rang-2"), haut: 46, place: "50% 34%" },
@@ -203,7 +236,8 @@ const bots = [
       { note: mention + " Esquive et parade : part de tes vrais coups. Garde levée : part du combat." },
     ) +
       points([
-        `Il lève la garde ${nb(mes(0).gardesMin)} fois par minute à Rookie, ${nb(mes(8).gardesMin)} à Royale, et de moins en moins longtemps.`,
+        `<strong>Argent</strong> est celui qui se cache le plus : garde levée ${pct(mes(2).gardeTemps)} du temps.`,
+        "Aux petits rangs, il réagit peu, donc il mord moins à tes feintes. Plus haut, il réagit à tout : la feinte devient ta meilleure arme.",
         `Aux petits rangs, il <strong>panique</strong> : environ ${nb(mes(0).faussesEsquives)} esquives au hasard par combat à Rookie, presque aucune dès Légendaire.`,
         "Si tu lances beaucoup de coups d’affilée, il se sent sous pression : il esquive plus, et contre plus.",
       ]),
@@ -211,17 +245,17 @@ const bots = [
   page(
     "Son cerveau",
     table(
-      ["Rang", "Réaction", "Retient", "Te contre", "Coupe ton<br>attaque"],
+      ["Rang", "Réaction", "Retient", "Te contre", "Envie de<br>te couper"],
       RANGS.map((r) => {
         const d = regle(r.i);
-        return [nomRang(r), ms(d.react), nb(d.memory) + " coups", pct(d.ctr), pct(coupure(d))];
+        return [nomRang(r), ms(d.react), nb(d.memory) + " coups", pct(d.ctr), pct(d.intr)];
       }),
       { note: "Réglé. Ce sont les valeurs de départ : la personnalité du bot les fait bouger un peu." },
     ) +
       points([
         "<strong>Retient</strong> : il se souvient de tes derniers coups et cherche ce que tu répètes.",
         "<strong>Te contre</strong> : sa chance de frapper juste après avoir esquivé.",
-        "<strong>Coupe ton attaque</strong> : une fois ton rythme lu, sa chance de frapper pile avant toi.",
+        "<strong>Envie de te couper</strong> : sa chance d’essayer de frapper juste avant toi. À partir de Champion, il choisit son moment selon ton rythme.",
       ]) +
       tip(
         "Personnalité",
@@ -234,21 +268,22 @@ const bots = [
       lines(
         ["Roo", "Bro", "Arg", "Or", "Pla", "Dia", "Cha", "Lég", "Roy"],
         [
+          ["champion", "Très fort"],
           ["fort", "Fort"],
           ["regulier", "Régulier"],
           ["debutant", "Débutant"],
         ].map(([k, nom]) => ({ nom, couleur: NIVEAUX[k], valeurs: RANGS.map((r) => M[`rang:${r.i}/${k}`].victoires) })),
       ) +
       table(
-        ["Rang", "Débutant", "Régulier", "Fort", "Durée"],
+        ["Rang", "Débutant", "Régulier", "Fort", "Très fort", "Durée"],
         RANGS.map((r) => [
           nomRang(r),
-          ...["debutant", "regulier", "fort"].map((k) => pct(M[`rang:${r.i}/${k}`].victoires)),
+          ...["debutant", "regulier", "fort", "champion"].map((k) => pct(M[`rang:${r.i}/${k}`].victoires)),
           nb(mes(r.i).duree) + " s",
         ]),
         { note: "300 combats par case. Durée : temps de combat réel, sans le décompte ni la pause." },
       ) +
-      "<p>La difficulté monte à chaque rang, sans mur. Le débutant gagne un combat sur deux vers <strong>Or</strong>, le régulier entre <strong>Champion et Légendaire</strong>, le fort seulement à <strong>Royale</strong>.</p>",
+      "<p>Le débutant gagne un combat sur deux entre <strong>Argent et Or</strong>, le régulier entre <strong>Platine et Diamant</strong>, le fort entre <strong>Diamant et Champion</strong>, le très fort vers <strong>Légendaire</strong>.</p>",
   ),
   ...RANGS.map(rangPage),
 ];
@@ -260,28 +295,28 @@ const NIV = [
     nom: "Facile",
     rang: 1,
     c: "#5fd3c4",
-    mot: "Le même bot que Rookie et Bronze. Parfait pour apprendre à lire un armement.",
+    mot: "Le bot du rang Bronze. Il attaque beaucoup mais se défend peu : parfait pour apprendre à esquiver puis répondre.",
   },
   {
     k: "normal",
     nom: "Normal",
     rang: 3,
     c: "#7fb4ff",
-    mot: "Le bot du rang Or. Il commence à enchaîner : attends la fin de sa série avant de répondre.",
+    mot: "Le bot du rang Or, celui qui enchaîne le plus : attends la fin de sa série avant de répondre.",
   },
   {
     k: "difficile",
     nom: "Difficile",
     rang: 5,
     c: "#f2c14e",
-    mot: "Le bot du rang Diamant. Armement au minimum du jeu, contres fréquents.",
+    mot: "Le bot du rang Diamant. Il retient 25 coups : il pare et esquive celui que tu répètes.",
   },
   {
     k: "legende",
     nom: "Légende",
     rang: 7,
     c: "#c77dff",
-    mot: "Le bot du rang Légendaire. Il retient 20 coups : change sans arrêt.",
+    mot: "Le bot du rang Légendaire. Il change de coup en route, vers ton point faible : bouge au dernier moment.",
   },
 ];
 const E = C.entrainement;
@@ -335,14 +370,14 @@ const difficulte = [
           ["Réaction", (d) => ms(d.react)],
           ["Retient", (d) => nb(d.memory) + " coups"],
           ["Te contre", (d) => pct(d.ctr)],
-          ["Coupe ton attaque", (d) => pct(coupure(d))],
-        ].map(([nom, f]) => [nom, ...NIV.map((n) => f(C.regles[n.rang - 1]))]),
+          ["Envie de te couper", (d) => pct(d.intr)],
+        ].map(([nom, f]) => [nom, ...NIV.map((n) => f(regle(n.rang)))]),
         { note: "Réglé." },
       ),
   ),
   ...NIV.map((n) => {
     const m = M["niveau:" + n.k],
-      d = C.regles[n.rang - 1];
+      d = regle(n.rang);
     return page(
       n.nom,
       tiles([
@@ -1141,11 +1176,31 @@ const argent = [
         ]),
       ) +
       points([
-        `Tes <strong>5 premiers combats</strong> comptent double : ${C.eloDebut} Elo.`,
         "L’adversaire est tiré à 70 Elo près autour du tien.",
-        "À partir de <strong>3 victoires de suite</strong>, tu peux tomber sur un bot plus fort que ton rang : 5 % de chance, puis jusqu’à 25 % à partir de 8. Jamais deux fois de suite.",
+        `<strong>Smurf</strong> : un rival un ou deux rangs plus fort. Possible à <strong>tous les rangs</strong>, Royale compris. ${pct(C.smurf[0][1])} de chance par combat, puis ${C.smurf
+          .slice(1)
+          .map(([, v]) => pct(v))
+          .join(", ")} après 2, 3, 4 et 5 victoires de suite. Jamais deux fois de suite.`,
       ]),
     { image: photo("rang-5"), haut: 70, place: "50% 30%" },
+  ),
+  page(
+    "Reconnaissance",
+    `<p>Tes <strong>${C.reconnaissance.combats} premiers combats</strong> se jouent dans la salle Rookie. Ton Elo ne bouge pas avant la fin : il tombe d’un coup après le dernier.</p>` +
+      "<h2>Ce qui compte</h2>" +
+      points([
+        "<strong>Tes victoires</strong>, et le niveau du rival à chaque fois.",
+        "<strong>Ta vitesse</strong> : un K.O. rapide vaut plus qu’une victoire aux juges.",
+        "<strong>Ta défense</strong> : la part des coups que tu esquives ou que tu pares.",
+        "<strong>Ta précision</strong> : la part de tes coups qui touchent.",
+        "<strong>Tes PV</strong> à la fin.",
+      ]) +
+      "<h2>Le résultat</h2>" +
+      points([
+        "Le rival devient plus fort si tu gagnes, plus faible si tu perds. Les derniers combats comptent plus.",
+        `Tu peux démarrer entre <strong>${nb(C.reconnaissance.bas)} et ${nb(C.reconnaissance.haut)} Elo</strong>. Diamant et au-dessus se gagnent en classé.`,
+        "Cinq victoires ne donnent pas toujours le même Elo : tout dépend de la manière.",
+      ]),
   ),
   page(
     "Quel coffre tombe",

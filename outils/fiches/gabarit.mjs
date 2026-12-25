@@ -1,4 +1,5 @@
 /* Mise en page des fiches : une page de la taille d'un écran de téléphone, aux couleurs du jeu */
+import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -13,7 +14,11 @@ export const avecCoffre = (name, text) =>
 export const BLEU = "#338ced";
 export const ORANGE = "#e76624";
 export const VERT = "#00a888";
-export const NIVEAUX = { debutant: "#1757ac", regulier: "#338ced", fort: "#9dc8f7" };
+const VERSION = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version.replace(
+  /\.0$/,
+  "",
+);
+export const NIVEAUX = { debutant: "#1757ac", regulier: "#338ced", fort: "#9dc8f7", champion: "#e6f2ff" };
 
 export const nb = (value, digits = 0) =>
   value == null
@@ -26,8 +31,8 @@ export const pct = (value, digits = 0) => (value == null ? "–" : nb(value * 10
 export const ms = (value) => nb(Math.round(value / 5) * 5) + " ms";
 export const sec = (value, digits = 1) => nb(value / 1000, digits) + " s";
 
-export const table = (head, rows, { wide = true, note = "" } = {}) =>
-  `<table class="${wide ? "wide" : ""}"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows
+export const table = (head, rows, { wide = true, note = "", cls = "" } = {}) =>
+  `<table class="${wide ? "wide" : ""} ${cls}"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows
     .map((row) => `<tr>${row.map((cell, i) => (i ? `<td>${cell}</td>` : `<th>${cell}</th>`)).join("")}</tr>`)
     .join("")}</tbody></table>${note ? `<p class="note">${note}</p>` : ""}`;
 
@@ -53,7 +58,7 @@ export const bars = (rows, { max = Math.max(...rows.map((r) => r[1])), color = B
 export const lines = (labels, series, { height = 196 } = {}) => {
   const W = 420,
     L = 40,
-    R = 74,
+    R = 104,
     T = 12,
     B = 30;
   const x = (i) => L + (i * (W - L - R)) / (labels.length - 1);
@@ -65,6 +70,13 @@ export const lines = (labels, series, { height = 196 } = {}) => {
     )
     .join("");
   const names = labels.map((l, i) => `<text x="${x(i)}" y="${height - 9}" text-anchor="middle">${l}</text>`).join("");
+  /* étiquettes de fin : jamais l'une sur l'autre, on les empile du bas vers le haut */
+  const places = new Map();
+  let floor = Infinity;
+  for (const { nom, valeurs } of [...series].sort((a, b) => a.valeurs.at(-1) - b.valeurs.at(-1))) {
+    floor = Math.min(y(valeurs.at(-1)) + 4, floor - 15);
+    places.set(nom, floor);
+  }
   const paths = series
     .map(({ nom, couleur, valeurs }) => {
       const end = valeurs.at(-1);
@@ -74,7 +86,7 @@ export const lines = (labels, series, { height = 196 } = {}) => {
         )
         .join(
           "",
-        )}<text class="end" x="${W - R + 11}" y="${y(end) + 0}">${nom}</text><text class="val" x="${W - R + 11}" y="${y(end) + 14}">${pct(end)}</text>`;
+        )}<path d="M${W - R + 6} ${y(end)}L${W - R + 15} ${places.get(nom) - 4}" stroke="${couleur}" fill="none"/><text class="end" x="${W - R + 19}" y="${places.get(nom)}">${nom} <tspan class="val">${pct(end)}</tspan></text>`;
     })
     .join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${height}">${grid}${names}${paths}</svg>`;
@@ -93,7 +105,7 @@ export const page = (
   }<header>${sur ? `<small>${sur}</small>` : ""}<h1>${title}</h1></header><main>${body}</main></section>`;
 
 export const cover = (title, text, image, place = "50% 40%") =>
-  `<section class="cover"><div class="full" style="background-image:url('${image}');background-position:${place}"></div><footer><small>SWB · STICKMAN WORLD BOXING · VERSION 6.3</small><h1>${title}</h1><p>${text}</p></footer></section>`;
+  `<section class="cover"><div class="full" style="background-image:url('${image}');background-position:${place}"></div><footer><small>SWB · STICKMAN WORLD BOXING · VERSION ${VERSION}</small><h1>${title}</h1><p>${text}</p></footer></section>`;
 
 export const full = (image, title, sub, text, accent) =>
   `<section class="cover plate" style="--accent:${accent}"><div class="full" style="background-image:url('${image}');background-position:50% 50%"></div><footer><small>${sub}</small><h1>${title}</h1><p>${text}</p></footer></section>`;
@@ -166,7 +178,7 @@ main>*{flex-shrink:0}
 .chart{display:block;width:100%;background:#131b30;border-radius:2.6mm;margin-bottom:2.6mm}
 .chart text{font:500 12px Barlow;fill:#a9b7d6}
 .chart text.end{font:700 13.5px Barlow;fill:#e8eefb}
-.chart text.val{font:600 12.5px Barlow;fill:#e8eefb}
+.chart .val{font-weight:600;fill:#c9d5ee}
 .chart text.w{fill:#fff;font-weight:700}
 .legend{display:flex;gap:5mm;flex-wrap:wrap;font-weight:600;font-size:11pt;margin-bottom:2mm}
 .photo{padding-top:0}

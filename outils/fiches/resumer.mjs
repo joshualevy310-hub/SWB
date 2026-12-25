@@ -73,6 +73,7 @@ export function group(fights) {
     faussesEsquives: b("flinch") / fights.length,
     essouffle: b("winded") / fights.length,
     interruptions: p("interrupts") / fights.length,
+    coupes: mean(fights.map((f) => f.reads?.cut || 0)),
     joueurDegatsMin: p("dmg") / minutes,
   };
 }
