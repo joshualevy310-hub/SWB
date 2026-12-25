@@ -11,12 +11,12 @@ SWB.combat.newStamina = function (staminaMax, t, full) {
   };
 };
 
-SWB.combat.staminaAvailable = function (foeAttack) {
-  return foeAttack.v >= 1;
+SWB.combat.staminaAvailable = function (stamina) {
+  return stamina.v >= 1;
 };
 
-SWB.combat.staminaWinded = function (myAttack) {
-  return !!myAttack && myAttack.max < 99 && myAttack.v < 1;
+SWB.combat.staminaWinded = function (stamina) {
+  return !!stamina && stamina.max < 99 && stamina.v < 1;
 };
 
 SWB.combat.staminaPassive = function (fight, t) {
@@ -55,22 +55,22 @@ SWB.combat.staminaGain = function (e, t = 1) {
   e.v = Math.min(e.max, e.v + t);
 };
 
-SWB.combat.staminaWhiff = function (myAttack) {
+SWB.combat.staminaWhiff = function (stamina) {
   if (
-    !(myAttack?.free481 || !myAttack || myAttack.max >= 99) &&
-    ((myAttack.whiff = Math.min(WHIFF.max, (myAttack.whiff || 0) + 1)),
-    (myAttack.whiffT = game.t),
-    myAttack.who === "p" &&
-      myAttack.whiff >= 2 &&
+    !(stamina?.free481 || !stamina || stamina.max >= 99) &&
+    ((stamina.whiff = Math.min(WHIFF.max, (stamina.whiff || 0) + 1)),
+    (stamina.whiffT = game.t),
+    stamina.who === "p" &&
+      stamina.whiff >= 2 &&
       (SWB.ui.fx(
-        `SOUFFLE COURT · ×${(1 + WHIFF.k * myAttack.whiff).toFixed(1).replace(".", ",")}`,
+        `SOUFFLE COURT · ×${(1 + WHIFF.k * stamina.whiff).toFixed(1).replace(".", ",")}`,
         viewW / 2,
         viewH * 0.7,
         "#ff9a4d",
         18,
         900,
       ),
-      myAttack.whiff === 2))
+      stamina.whiff === 2))
   )
     try {
       SWB.training.trainingTip("whiff", "Tes coups ratés te coupent le souffle : feinte ou garde avant de relancer");
@@ -79,25 +79,25 @@ SWB.combat.staminaWhiff = function (myAttack) {
     }
 };
 
-SWB.combat.staminaTick = function (myAttack, t, s) {
-  if (game.t < (myAttack.creditUntil || 0) || game.t - myAttack.last <= STAMINA_DELAY_MS) return;
+SWB.combat.staminaTick = function (stamina, t, s) {
+  if (game.t < (stamina.creditUntil || 0) || game.t - stamina.last <= STAMINA_DELAY_MS) return;
   const fight = game.vs;
-  if (fight && ((fight.guard && myAttack.who === "p") || (fight.bGuard && myAttack.who === "b"))) return;
-  if (fight && myAttack.who === "p" && SWB.combat.staminaPassive(fight, "p")) {
+  if (fight && ((fight.guard && stamina.who === "p") || (fight.bGuard && stamina.who === "b"))) return;
+  if (fight && stamina.who === "p" && SWB.combat.staminaPassive(fight, "p")) {
     if (!fight.passWarn) {
       fight.passWarn = true;
       SWB.ui.fx("PASSIF · ATTAQUE POUR RESPIRER", viewW / 2, viewH * 0.7, COLORS.red, 18, 1200);
     }
     return;
   }
-  if (myAttack.whiff && game.t - (myAttack.whiffT || 0) > WHIFF.decay) {
-    myAttack.whiff--;
-    myAttack.whiffT = game.t;
+  if (stamina.whiff && game.t - (stamina.whiffT || 0) > WHIFF.decay) {
+    stamina.whiff--;
+    stamina.whiffT = game.t;
   }
-  const a = 1 + WHIFF.k * (myAttack.whiff || 0);
-  myAttack.v = Math.min(
-    myAttack.max,
-    myAttack.v + t / (((myAttack.v < 1 ? myAttack.regen * 1.3 : myAttack.regen) * a) / (s ? 1.35 : 0.85)),
+  const a = 1 + WHIFF.k * (stamina.whiff || 0);
+  stamina.v = Math.min(
+    stamina.max,
+    stamina.v + t / (((stamina.v < 1 ? stamina.regen * 1.3 : stamina.regen) * a) / (s ? 1.35 : 0.85)),
   );
 };
 

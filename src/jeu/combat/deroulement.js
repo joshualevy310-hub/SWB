@@ -242,7 +242,6 @@ SWB.combat.start = function (e) {
     punchUntil: 0,
     rng: null,
     attackN: 0,
-    lives: 3,
     countEnd: 0,
     flowUntil: 0,
     flowHits: [],

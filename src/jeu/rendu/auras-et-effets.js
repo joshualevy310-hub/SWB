@@ -1610,14 +1610,14 @@ SWB.render.drawSeason3Eggs = function (pen, t, s, n, a, l, r, d) {
   }
 };
 
-SWB.render.drawAuraFx = function (pen, aura, lerp2, n, a, l, r, d) {
+SWB.render.drawAuraFx = function (pen, aura, x, n, a, l, r, d) {
   if (!SWB.render.auraIntensity() || save.settings.dfx === "off") return;
   const f = auraOpacity;
   pen.save();
   try {
     pen.globalAlpha *= SWB.render.auraIntensity() / 100;
     auraOpacity = pen.globalAlpha;
-    SWB.render.drawAuraFxBase(pen, aura, lerp2, n, a, l, reducedMotion ? 0 : r, d);
+    SWB.render.drawAuraFxBase(pen, aura, x, n, a, l, reducedMotion ? 0 : r, d);
   } finally {
     pen.restore();
     auraOpacity = f;

@@ -36,8 +36,8 @@ SWB.duel.breakSeries = function (fight, t) {
   }
 };
 
-SWB.duel.competitiveRules = function (rankIndexOf) {
-  const t = Math.max(1, Math.min(8, rankIndexOf));
+SWB.duel.competitiveRules = function (rank) {
+  const t = Math.max(1, Math.min(8, rank));
   const s = (t - 1) / 7;
   const n = [0, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1][t];
   return {
@@ -68,12 +68,12 @@ SWB.duel.competitiveRules = function (rankIndexOf) {
   };
 };
 
-SWB.duel.setupCompetitor = function (event) {
-  const t = event.train?.type === "duel" ? event.train.lvl : event.key;
-  if (event.aca || !Object.hasOwn(BOTS, t)) return;
-  const rankIndexOf = { facile: 1, normal: 3, difficile: 5, legende: 7 }[t];
-  event.d = { ...event.d, ...SWB.duel.competitiveRules(rankIndexOf), reward: event.d.reward };
-  event.bAtk.regen = STAMINA_REGEN_MS;
+SWB.duel.setupCompetitor = function (fight) {
+  const t = fight.train?.type === "duel" ? fight.train.lvl : fight.key;
+  if (fight.aca || !Object.hasOwn(BOTS, t)) return;
+  const rank = { facile: 1, normal: 3, difficile: 5, legende: 7 }[t];
+  fight.d = { ...fight.d, ...SWB.duel.competitiveRules(rank), reward: fight.d.reward };
+  fight.bAtk.regen = STAMINA_REGEN_MS;
 };
 
 SWB.duel.chooseGuardTime = function (fight) {
@@ -83,11 +83,11 @@ SWB.duel.chooseGuardTime = function (fight) {
     : randomBetween(1150 - 850 * skill, 2050 - 1350 * skill);
 };
 
-SWB.duel.dodgeChance = function (fight, sound) {
-  if (!fight.d.rank) return SWB.duel.stiaDodgeChance(fight, sound);
+SWB.duel.dodgeChance = function (fight, attack) {
+  if (!fight.d.rank) return SWB.duel.stiaDodgeChance(fight, attack);
   const skill = fight.d.skill;
   return clamp(
-    fight.d.dodgeP + (SWB.duel.underPressure(fight) ? 0.08 + 0.04 * skill : 0) - (sound.adv ? 0.23 - 0.16 * skill : 0),
+    fight.d.dodgeP + (SWB.duel.underPressure(fight) ? 0.08 + 0.04 * skill : 0) - (attack.adv ? 0.23 - 0.16 * skill : 0),
     0.08,
     0.88,
   );
@@ -216,11 +216,11 @@ SWB.duel.renderProfilePicker = function () {
   byId("mindForget").hidden = !save.mem46 || !Object.keys(save.mem46).length;
 };
 
-SWB.duel.assignPersonality = function (event) {
-  if (!Object.prototype.hasOwnProperty.call(BOTS, event.key) && event.key !== "ranked" && event.train?.type !== "duel")
+SWB.duel.assignPersonality = function (fight) {
+  if (!Object.prototype.hasOwnProperty.call(BOTS, fight.key) && fight.key !== "ranked" && fight.train?.type !== "duel")
     return;
   let selectedProfile = SWB.duel.selectedProfile();
-  if (selectedProfile < 0 || event.key === "ranked") {
+  if (selectedProfile < 0 || fight.key === "ranked") {
     const last = SWB.duel.assignPersonality.last;
     selectedProfile = Math.floor(Math.random() * (last == null ? 7 : 6));
     if (selectedProfile >= last && last != null) {
@@ -228,7 +228,7 @@ SWB.duel.assignPersonality = function (event) {
     }
     SWB.duel.assignPersonality.last = selectedProfile;
   }
-  event.mind46 = {
+  fight.mind46 = {
     id: selectedProfile,
     turn: 0,
     phase: 0,
@@ -238,7 +238,7 @@ SWB.duel.assignPersonality = function (event) {
     stance: selectedProfile,
     lastChange: 0,
   };
-  event.d = { ...event.d, hand: "amb", name: event.d.name + " · " + STRATEGIES[selectedProfile][0] };
+  fight.d = { ...fight.d, hand: "amb", name: fight.d.name + " · " + STRATEGIES[selectedProfile][0] };
 };
 
 SWB.duel.botMemory = function (fight, t) {
@@ -453,10 +453,10 @@ SWB.duel.restThreshold = function (fight) {
   return fight.d.rank ? 1 + 2 * fight.d.skill + (t?.stance === 3 ? 0.35 : 0) : t?.stance === 3 ? 3.35 : 2.5;
 };
 
-SWB.duel.trackStrategy = function (event, judge, judge2) {
+SWB.duel.trackStrategy = function (fight, judge, judge2) {
   var l;
-  if (!event.mind46 || !BOTS[event.key] || event.quit || !event.started || game.free || game.tuto) return;
-  const n = event.key + "-" + event.mind46.id;
+  if (!fight.mind46 || !BOTS[fight.key] || fight.quit || !fight.started || game.free || game.tuto) return;
+  const n = fight.key + "-" + fight.mind46.id;
   const a = (l = save.record46 ?? (save.record46 = {}))[n] ?? (l[n] = { w: 0, d: 0, l: 0 });
   a[judge2 ? "d" : judge ? "w" : "l"]++;
 };
@@ -908,11 +908,11 @@ SWB.duel.botThink = function (e) {
   }
 };
 
-SWB.duel.botMistake = function (sound) {
+SWB.duel.botMistake = function (attack) {
   const fight = game.vs;
   if (fight.noDef || !SWB.combat.staminaAvailable(fight.bDef) || Math.random() > (1 - fight.d.dodgeP) * 0.45) return;
   SWB.combat.staminaUse(fight.bDef);
-  const list = ["left", "right", "down", "back"].filter((n) => n !== dodgeDirection(sound.type));
+  const list = ["left", "right", "down", "back"].filter((n) => n !== dodgeDirection(attack.type));
   SWB.duel.botMove(list[Math.floor(Math.random() * list.length)]);
 };
 

@@ -401,8 +401,8 @@ SWB.duel.criteriaRival = function (index, lca, s) {
   };
 };
 
-SWB.duel.judgeScore = function (index, reportRoundLoser, s) {
-  return Object.values(SWB.duel.criteriaRival(index, reportRoundLoser, s)).reduce((total, a) => total + a, 0);
+SWB.duel.judgeScore = function (index, round, s) {
+  return Object.values(SWB.duel.criteriaRival(index, round, s)).reduce((total, a) => total + a, 0);
 };
 
 SWB.duel.reasonRival = function (card, lca) {
@@ -421,10 +421,10 @@ SWB.duel.reasonRival = function (card, lca) {
   );
 };
 
-SWB.duel.judgeCards = function (reportRoundLoser) {
+SWB.duel.judgeCards = function (round) {
   const list = JUDGES.map((judge, index) => {
-    const judgeScore = SWB.duel.judgeScore(index, reportRoundLoser, "p");
-    const judgeScore2 = SWB.duel.judgeScore(index, reportRoundLoser, "b");
+    const judgeScore = SWB.duel.judgeScore(index, round, "p");
+    const judgeScore2 = SWB.duel.judgeScore(index, round, "b");
     const p = (g, b) => {
       const y = g - b;
       return Math.abs(y) < 1.5 ? [10, 10] : y > 0 ? [10, 9 - (y > 15 ? 1 : 0)] : [9 - (y < -15 ? 1 : 0), 10];

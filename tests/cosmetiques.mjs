@@ -32,7 +32,8 @@ const report = await page.evaluate(() => {
         let filled = 0;
         for (let k = 3; k < data.length; k += 40) if (data[k]) filled++;
         /* les entrées en scène commencent sur un ring vide : on les juge une fois le boxeur arrivé */
-        if (filled < 150 && !(item.id.startsWith("en-") && t < 2600)) problems.push(`${item.id} : dessin vide à ${t} ms`);
+        if (filled < 150 && !(item.id.startsWith("en-") && t < 2600))
+          problems.push(`${item.id} : dessin vide à ${t} ms`);
       }
   SWB.engine.reportIncident = original;
   return { articles: ITEMS.length, drawings, problems: [...new Set(problems)] };

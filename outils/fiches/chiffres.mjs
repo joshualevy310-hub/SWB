@@ -1,0 +1,30 @@
+/* Lit les réglages dans le jeu lui-même : node outils/fiches/chiffres.mjs <sortie.json> */
+import fs from "node:fs";
+import { openGame } from "../../tests/commun.mjs";
+
+const { browser, page } = await openGame();
+const values = await page.evaluate(() =>
+  window.__T.ev(
+    `({
+    rangs: RANKS, salles: HALL_NAMES.map((h) => h[0]), couleurs: HALL_NAMES.map((h) => h.slice(1)),
+    regles: [1,2,3,4,5,6,7,8].map((n) => SWB.duel.competitiveRules(n)),
+    armement: TRAINING_STRIKES, frappe: BOT_STRIKE, degats: DUEL_DAMAGE, garde: GUARD, tenue: GUARD_HOLD, parade: PARRY,
+    essoufflement: WHIFF, avancee: QUEUE_DELAY, change: COUNTER_OF, fenetres: DUEL_WINDOWS, ouverture: BOT_OPENING_MS, piege: TRAP_STUN_MS,
+    expose: { esquive: [1,2,3].map((n) => SWB.duel.exposure(n, false)), parade: [1,2,3].map((n) => SWB.duel.exposure(n, true)) },
+    gardePart: [1, 0.75, 0.5, 0.25, 0].map((n) => guardDamageShare(n)), gardeFenetre: [1, 0.75, 0.5, 0.25, 0].map((n) => guardRegenDelay ? guardRegenDelay(n) : 0),
+    personnalites: STRATEGIES, bots: BOTS, eloBots: BOT_ELO, sangsue: Array.from({ length: 15 }, (e, i) => SWB.combat.sangsueDifficulty(i + 1)), sangsueNoms: SANGSUE_NAMES, sangsuePv: SANGSUE_HP, sangsueRegles: SANGSUE_RULES,
+    sangsueCoffre: [1,2,3,5,8,10,13,15].map((n) => [n, sangsueChestMinutes("sang", n), sangsueChestMinutes("hemo", n)]),
+    entrainement: Object.fromEntries(["atk","dodge","duel"].flatMap((type) => ["facile","normal","difficile","legende","impossible"].map((lvl) => [type + "-" + lvl, SWB.training.trainingDifficulty({ type, lvl })]))),
+    ennemis: ENEMY_TYPES, vagues: WAVES, feinteVague: URBAN_FEINT_WAVE, solo: { coups: ATTACKS, juste: JUST_WINDOW, marge: PERFECT_MARGIN, tot: EARLY_LEAD, flow: FLOW, flowUrbain: FLOW_DODGE },
+    vagueReglages: [1,2,3,4,5,6,8,10,15].map((n) => { const w = game.wave; game.wave = n; const r = SWB.combat.urbanParamsBase(); game.wave = w; return [n, r]; }),
+    ultime: [0,10,20,30,40,50,58].map((n) => { game.game = "ultimate"; game.streak = n; game.uBonus = 0; game.uAdv = null; game.uUI = 0; game.uResetAt = null; const r = SWB.combat.baseParams(); return [n, r]; }),
+    classique: [1,2,3,4,5,6,7,8,9].map((n) => { game.game = "classic"; game.round = n; return [n, SWB.combat.baseParams()]; }),
+    evenements: URBAN_EVENTS, bonus: URBAN_BOOSTS, boss: BOSSES, juges: JUDGES,
+    eco: ECO, coffres: CHESTS, coffresRang: RANK_CHEST_ODDS, coffresChances: CHEST_ODDS, coffresArticles: CHEST_ITEM_COUNT, hemo: HEMO_ODDS_BASE,
+    elo: [-70, -35, 0, 35, 70].map((n) => [n, SWB.network.transferElo(1500, 1500 + n, false), SWB.network.transferElo(1500 + n, 1500, false)]), eloDebut: SWB.network.transferElo(1000, 1000, true),
+    passXp: PASS_XP_PER_HOUR, coffresHorsLigne: CHEST_ODDS_PLUS, coffreSang: [1, 5, 10, 15, 20].map((lv) => [lv, SWB.chests.chestOdds({ t: "sang", lv }), SWB.chests.chestCoinRange({ t: "sang", lv }), SWB.chests.chestOdds({ t: "hemo", lv }), SWB.chests.chestCoinRange({ t: "hemo", lv })]), prix: PRICE_RANGES,
+  })`.replace("guardRegenDelay ? guardRegenDelay(n) : 0", "parryWindow(n)"),
+  ),
+);
+fs.writeFileSync(process.argv[2] || "chiffres.json", JSON.stringify(values, null, 1));
+await browser.close();

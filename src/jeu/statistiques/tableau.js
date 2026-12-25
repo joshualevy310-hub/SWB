@@ -14,9 +14,9 @@ SWB.stats.statsState = function () {
   });
 };
 
-SWB.stats.statsMode = function (currentStatsMode) {
+SWB.stats.statsMode = function (mode) {
   const statsState = SWB.stats.statsState();
-  return fillDefaults(statsState.m[currentStatsMode] || (statsState.m[currentStatsMode] = {}), {
+  return fillDefaults(statsState.m[mode] || (statsState.m[mode] = {}), {
     g: 0,
     w: 0,
     l: 0,
@@ -37,9 +37,9 @@ SWB.stats.statsMode = function (currentStatsMode) {
   });
 };
 
-SWB.stats.statsDay = function (dayKey2 = dayKey()) {
+SWB.stats.statsDay = function (date = dayKey()) {
   const statsState = SWB.stats.statsState();
-  const fillDefaults2 = fillDefaults(statsState.days[dayKey2] || (statsState.days[dayKey2] = {}), {
+  const fillDefaults2 = fillDefaults(statsState.days[date] || (statsState.days[date] = {}), {
     c: 0,
     s: 0,
     g: 0,
@@ -83,13 +83,13 @@ SWB.stats.statsHook = function (e, t = 1) {
   }
 };
 
-SWB.stats.statsRun = function (currentStatsMode, t) {
+SWB.stats.statsRun = function (mode, t) {
   if (game.free || game.tuto || game.stDone) return;
   game.stDone = true;
   const secs = Math.round((game.t || 0) / 1000);
   const runCoins = game.runCoins || 0;
   const dayKey2 = dayKey();
-  const statsMode = SWB.stats.statsMode(currentStatsMode);
+  const statsMode = SWB.stats.statsMode(mode);
   const statsState = SWB.stats.statsState();
   const statsDay = SWB.stats.statsDay(dayKey2);
   statsMode.g++;
@@ -98,7 +98,7 @@ SWB.stats.statsRun = function (currentStatsMode, t) {
   statsState.secs += secs;
   statsDay.s += secs;
   statsDay.g++;
-  if (isUrbanMode(currentStatsMode)) {
+  if (isUrbanMode(mode)) {
     if (t === "quit") {
       statsMode.q++;
     }
@@ -124,7 +124,7 @@ SWB.stats.statsRun = function (currentStatsMode, t) {
   const coins = save.periods57?.coins;
   if (coins) {
     coins.best ?? (coins.best = {});
-    coins.best[currentStatsMode] = Math.max(coins.best[currentStatsMode] || 0, f);
+    coins.best[mode] = Math.max(coins.best[mode] || 0, f);
   }
   SWB.engine.persist();
 };

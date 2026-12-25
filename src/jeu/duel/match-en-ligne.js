@@ -575,8 +575,8 @@ SWB.combat.leaveMatch = function (match) {
   pushPresence({ st: "idle", acc: null, offer: null, elo: net.profile.elo });
 };
 
-SWB.combat.botWinEmo = function (event) {
-  const t = BOT_VICTORY_EMOTES[event.key] ? event.key : event.ranked || event.career ? "difficile" : "normal";
+SWB.combat.botWinEmo = function (fight) {
+  const t = BOT_VICTORY_EMOTES[fight.key] ? fight.key : fight.ranked || fight.career ? "difficile" : "normal";
   const botVictoryEmote = BOT_VICTORY_EMOTES[t].filter((n) => EMOTES[n]);
   return botVictoryEmote.length ? botVictoryEmote[Math.floor(Math.random() * botVictoryEmote.length)] : "e-poing";
 };

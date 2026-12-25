@@ -269,11 +269,11 @@ HALLS[8] = {
     });
     T.g(0, 380, 170, "#ffe0a0", "59");
   },
-  dark(circle, V) {
+  dark(brush, V) {
     const gradient = V.d.createRadialGradient(0, 430, 200, 0, 430, Math.max(620, V.hw));
     gradient.addColorStop(0, "#1a040a00");
     gradient.addColorStop(1, "#1a040a80");
-    circle.r(-V.hw, 0, 2 * V.hw, V.bot, gradient);
+    brush.r(-V.hw, 0, 2 * V.hw, V.bot, gradient);
   },
   ring: {
     x: 330,

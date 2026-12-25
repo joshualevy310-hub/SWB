@@ -159,11 +159,11 @@ HALLS[7] = {
     }
     T.g(0, 385, 150, "#d9c8ff", "55");
   },
-  dark(circle, V) {
+  dark(brush, V) {
     const gradient = V.d.createRadialGradient(0, 430, 180, 0, 430, Math.max(580, V.hw));
     gradient.addColorStop(0, "#0d062400");
     gradient.addColorStop(1, "#0d062494");
-    circle.r(-V.hw, 0, 2 * V.hw, V.bot, gradient);
+    brush.r(-V.hw, 0, 2 * V.hw, V.bot, gradient);
   },
   ring: {
     x: 330,

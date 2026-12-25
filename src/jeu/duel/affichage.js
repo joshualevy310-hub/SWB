@@ -1,14 +1,14 @@
 /* Barre du haut, compteur de table, notes de contact */
 
-SWB.duel.topBarName = function (event) {
-  return event.mind46 && !event.ranked
-    ? STRATEGIES[event.mind46.id][0].toUpperCase()
+SWB.duel.topBarName = function (fight) {
+  return fight.mind46 && !fight.ranked
+    ? STRATEGIES[fight.mind46.id][0].toUpperCase()
     : (
-        (event.ghost && !String(event.ghost).startsWith("demo:")
+        (fight.ghost && !String(fight.ghost).startsWith("demo:")
           ? "Fantôme de "
-          : event.ghost || event.ranked || event.key === "clone" || event.career || event.online || event.sg
+          : fight.ghost || fight.ranked || fight.key === "clone" || fight.career || fight.online || fight.sg
             ? ""
-            : "Bot ") + event.d.name
+            : "Bot ") + fight.d.name
       ).toUpperCase();
 };
 

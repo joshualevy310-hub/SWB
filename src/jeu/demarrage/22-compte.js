@@ -143,15 +143,15 @@ byId("accExport").onclick = () =>
   SWB.account.accountRun(async () => {
     const value = byId("accPass").value;
     if (value.length < 8) throw userError("Choisis un mot de passe de fichier de 8 caractères minimum.");
-    const base64ToBytes = crypto.getRandomValues(new Uint8Array(16));
-    const accountKey = await SWB.account.accountKey(value, base64ToBytes, KEY_ITERATIONS);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const accountKey = await SWB.account.accountKey(value, salt, KEY_ITERATIONS);
     const accountSeal = await SWB.account.accountSeal(accountKey);
     const n = JSON.stringify({
       game: "stickman-esquive",
       v: 1,
       it: KEY_ITERATIONS,
       pseudo: account.pseudo || "SWB",
-      salt: bytesToBase64(base64ToBytes),
+      salt: bytesToBase64(salt),
       iv: accountSeal.iv,
       data: accountSeal.data,
       at: Date.now(),

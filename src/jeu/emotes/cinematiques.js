@@ -1,7 +1,7 @@
 /* Mise en scène des emotes filmées */
 
-SWB.emotes.isFilmCinematic = function (victoryEmote2) {
-  return victoryEmote2 === "e-ragebait" || victoryEmote2 === "e-imprevisibilite";
+SWB.emotes.isFilmCinematic = function (emoteId) {
+  return emoteId === "e-ragebait" || emoteId === "e-imprevisibilite";
 };
 
 SWB.emotes.castCinematic = function () {
@@ -12,21 +12,21 @@ SWB.emotes.actorCinematic = function () {
   return { ox: 0, oy: 0, sc: 1, sq: 0, hit: 0, hitDir: 0, stance: "center", phys: newHairPhysics(), dbg: {} };
 };
 
-SWB.emotes.beginCinematic = function (fight, victoryEmote2) {
+SWB.emotes.beginCinematic = function (fight, emoteId) {
   if (
-    !SWB.emotes.isFilmCinematic(victoryEmote2) ||
+    !SWB.emotes.isFilmCinematic(emoteId) ||
     fight?.end44 !== "ko" ||
     fight.botHp > 0 ||
     game.hp <= 0 ||
-    (victoryEmote2 === UNPREDICTABLE && (!fight.hammer452 || !emoteAllowed(victoryEmote2) || !isOwned(HAMMER_GLOVES)))
+    (emoteId === UNPREDICTABLE && (!fight.hammer452 || !emoteAllowed(emoteId) || !isOwned(HAMMER_GLOVES)))
   )
     return null;
   const s = (fight.film452 = SWB.emotes.castCinematic());
-  s.id = victoryEmote2;
+  s.id = emoteId;
   s.start = performance.now();
   s.me = fight.career ? SWB.engine.lookFrom({}) : SWB.engine.look();
   s.them = fight.look || SWB.engine.lookFrom({ gloves: "g-rouge" });
-  return victoryEmote2;
+  return emoteId;
 };
 
 SWB.emotes.cueCinematic = function (e, t, s, n, a) {
@@ -380,11 +380,11 @@ SWB.emotes.rollCinematic = function (e) {
   }
 };
 
-SWB.emotes.previewFilmCinematic = function (previewEmote) {
-  if (!filmPreview || previewEmote !== filmPreview.id || filmPreview.eq !== save.equip.gloves) {
+SWB.emotes.previewFilmCinematic = function (emoteId) {
+  if (!filmPreview || emoteId !== filmPreview.id || filmPreview.eq !== save.equip.gloves) {
     filmPreview = {
       ...SWB.emotes.castCinematic(),
-      id: previewEmote,
+      id: emoteId,
       startPreview: game.vt,
       eq: save.equip.gloves,
       me: SWB.engine.look(),
@@ -392,7 +392,7 @@ SWB.emotes.previewFilmCinematic = function (previewEmote) {
     };
   }
   const t =
-    FILM_FADE_MS + ((game.vt - filmPreview.startPreview) % (SWB.emotes.emoteLength(previewEmote) - FILM_FADE_MS + 500));
+    FILM_FADE_MS + ((game.vt - filmPreview.startPreview) % (SWB.emotes.emoteLength(emoteId) - FILM_FADE_MS + 500));
   SWB.emotes.sceneCinematic(previewCtx, filmPreview, previewW, previewH, t);
 };
 

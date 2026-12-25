@@ -191,12 +191,12 @@ SWB.emotes.playEmote = function (emo) {
   }
 };
 
-const mixVectors = (list, e, easeInOutQuad2) => list.map((s, index) => s + (e[index] - s) * easeInOutQuad2);
+const mixVectors = (list, e, ratio) => list.map((s, index) => s + (e[index] - s) * ratio);
 
-const mixArm = (list, e, easeInOutQuad2) => {
+const mixArm = (list, e, ratio) => {
   const distance = Math.hypot(list[0], list[1]);
   const distance2 = Math.hypot(e[0], e[1]);
-  if (distance < 0.3 || distance2 < 0.3) return mixVectors(list, e, easeInOutQuad2);
+  if (distance < 0.3 || distance2 < 0.3) return mixVectors(list, e, ratio);
   const angle = Math.atan2(list[1], list[0]);
   let l = Math.atan2(e[1], e[0]) - angle;
   for (; l > Math.PI;) {
@@ -211,9 +211,9 @@ const mixArm = (list, e, easeInOutQuad2) => {
       l = f;
     }
   }
-  if (Math.abs(l) < 0.35) return mixVectors(list, e, easeInOutQuad2);
-  const r = angle + l * easeInOutQuad2;
-  const d = distance + (distance2 - distance) * easeInOutQuad2;
+  if (Math.abs(l) < 0.35) return mixVectors(list, e, ratio);
+  const r = angle + l * ratio;
+  const d = distance + (distance2 - distance) * ratio;
   return [Math.cos(r) * d, Math.sin(r) * d];
 };
 

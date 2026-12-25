@@ -57,7 +57,8 @@ export function assemble({ code, styles, page, names }) {
     .replace("@@JEU@@", () => game)
     .replace("@@STYLES@@", () => reduceStyles(styles).trim())
     .replaceAll("@@VERSION@@", VERSION);
-  if (html.includes("@@")) throw Error("repère non remplacé : " + html.slice(html.indexOf("@@"), html.indexOf("@@") + 40));
+  if (html.includes("@@"))
+    throw Error("repère non remplacé : " + html.slice(html.indexOf("@@"), html.indexOf("@@") + 40));
   return html;
 }
 
@@ -72,7 +73,10 @@ export function writeSite(folder, html, { test = false } = {}) {
   );
   const patch = (file, mark, value) => {
     const target = path.join(out, file);
-    fs.writeFileSync(target, fs.readFileSync(target, "utf8").replace(mark, () => value));
+    fs.writeFileSync(
+      target,
+      fs.readFileSync(target, "utf8").replace(mark, () => value),
+    );
   };
   patch("_headers", "@@EMPREINTES@@", [...new Set(hashes)].join(" ") + (test ? " 'unsafe-eval'" : ""));
   /* le cache du téléphone change de nom dès que la page change */

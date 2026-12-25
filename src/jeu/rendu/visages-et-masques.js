@@ -802,22 +802,17 @@ SWB.render.emoteColor = function (auraColorOf, t, tint) {
       : "#7fe9ff";
 };
 
-SWB.render.emoteTongue = function (pen, lerp2, lerp3, n, a, l, r, emoteColor, f) {
+SWB.render.emoteTongue = function (pen, x, y, n, a, l, r, emoteColor, f) {
   const u = -a;
   const p = n;
-  const c = lerp2 + n * l;
-  const h = lerp3 + a * l;
+  const c = x + n * l;
+  const h = y + a * l;
   pen.fillStyle = hexAlpha(emoteColor, f);
   pen.beginPath();
-  pen.moveTo(lerp2 - u * r, lerp3 - p * r);
-  pen.quadraticCurveTo(lerp2 + n * l * 0.55 - u * r * 0.9, lerp3 + a * l * 0.55 - p * r * 0.9, c, h);
-  pen.quadraticCurveTo(
-    lerp2 + n * l * 0.55 + u * r * 0.9,
-    lerp3 + a * l * 0.55 + p * r * 0.9,
-    lerp2 + u * r,
-    lerp3 + p * r,
-  );
-  pen.quadraticCurveTo(lerp2 - n * r * 0.8, lerp3 - a * r * 0.8, lerp2 - u * r, lerp3 - p * r);
+  pen.moveTo(x - u * r, y - p * r);
+  pen.quadraticCurveTo(x + n * l * 0.55 - u * r * 0.9, y + a * l * 0.55 - p * r * 0.9, c, h);
+  pen.quadraticCurveTo(x + n * l * 0.55 + u * r * 0.9, y + a * l * 0.55 + p * r * 0.9, x + u * r, y + p * r);
+  pen.quadraticCurveTo(x - n * r * 0.8, y - a * r * 0.8, x - u * r, y - p * r);
   pen.fill();
 };
 

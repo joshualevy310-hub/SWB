@@ -270,7 +270,7 @@ SWB.render.drawHammer = function (pen, x2, y2, angle, a, l, r = {}) {
   }
 };
 
-SWB.render.hammerFlight = function (pen, point, point2, point22, a, l, r, d, lerp2, u = true) {
+SWB.render.hammerFlight = function (pen, point, point2, point22, a, l, r, d, width, u = true) {
   const p = (h) =>
     point22
       ? SWB.engine.bezier(point, point22, point2, h)
@@ -289,7 +289,7 @@ SWB.render.hammerFlight = function (pen, point, point2, point22, a, l, r, d, ler
     pen.restore();
   }
   const point3 = p(a);
-  SWB.render.drawHammer(pen, point3.x, point3.y, lerp2, lerp(l, r, a), d);
+  SWB.render.drawHammer(pen, point3.x, point3.y, width, lerp(l, r, a), d);
   return point3;
 };
 

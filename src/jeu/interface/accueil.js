@@ -26,8 +26,8 @@ SWB.ui.rankEmblem = function (o) {
   );
 };
 
-SWB.ui.ladderLine = (rankStep2) =>
-  rankStep2.next ? "Encore " + rankStep2.left + " Elo avant " + rankStep2.next[1] : "Sommet du classement";
+SWB.ui.ladderLine = (step) =>
+  step.next ? "Encore " + step.left + " Elo avant " + step.next[1] : "Sommet du classement";
 
 /* compteur vivant : la valeur monte jusqu'au nouveau solde */
 const tally = {};
@@ -347,8 +347,8 @@ SWB.ui.pickMode = function (o) {
 const homeSceneCache = new Map();
 const HOME_RIVALS = ["voyou", "rapide", "bagarreur"];
 
-const homeSceneBackdrop = function (mode, width, height, rankIndexOf2) {
-  if (mode === "ranked" || mode === "online") return SWB.ui.hallShowcase(width, height, rankIndexOf2);
+const homeSceneBackdrop = function (mode, width, height, rankIndex) {
+  if (mode === "ranked" || mode === "online") return SWB.ui.hallShowcase(width, height, rankIndex);
   const key = [mode, width, height].join("/");
   if (homeSceneCache.has(key)) return homeSceneCache.get(key);
   const devicePixelRatio = Math.min(1.6, window.devicePixelRatio || 1);
@@ -373,7 +373,7 @@ const homeSceneBackdrop = function (mode, width, height, rankIndexOf2) {
     pen.restore();
   } catch (err) {
     SWB.engine.reportIncident("ui.sceneBg60", err);
-    pen.drawImage(SWB.ui.hallShowcase(width, height, rankIndexOf2), 0, 0, width, height);
+    pen.drawImage(SWB.ui.hallShowcase(width, height, rankIndex), 0, 0, width, height);
   }
   const gradient = pen.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, "rgba(5,7,16,.35)");

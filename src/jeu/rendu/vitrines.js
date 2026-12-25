@@ -13,16 +13,16 @@ SWB.ui.circuitShowcase = function () {
 };
 
 /* salle figée (carte de boxeur, films) : les éléments vivants y sont posés */
-SWB.ui.hallShowcase = function (cardWidth, cardHeight, rankIndexOf2, n = false) {
-  return hallStill(cardWidth, cardHeight, rankIndexOf2, n);
+SWB.ui.hallShowcase = function (cardWidth, cardHeight, rankIndex, n = false) {
+  return hallStill(cardWidth, cardHeight, rankIndex, n);
 };
 
-SWB.ui.stageShowcase = function (ctx, viewW, viewH, circuitShowcase, a) {
+SWB.ui.stageShowcase = function (ctx, viewW, viewH, rankIndex, a) {
   drawHall(
     ctx,
     viewW,
     viewH,
-    circuitShowcase,
+    rankIndex,
     !!game.tuto || Math.max(120, Math.round(viewH * 0.155)),
     reducedMotion ? 1300 : a,
   );

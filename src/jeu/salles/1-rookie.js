@@ -287,13 +287,13 @@ HALLS[0] = {
     T.p(T.v(180, 480, "#a8c6ff40", "#a8c6ff00"), [94, 176, 176, 190, 60, 480, -70, 480]);
     T.g(0, 372, 170, "#ffb560", "4d", 1.05);
   },
-  dark(circle, V) {
+  dark(brush, V) {
     const { d: pen, hw, bot } = V;
     const gradient = pen.createRadialGradient(0, 470, 90, 0, 470, Math.max(420, hw));
     gradient.addColorStop(0, "#02030a00");
     gradient.addColorStop(0.45, "#02030a4a");
     gradient.addColorStop(1, "#02030aa6");
-    circle.r(-hw, 0, 2 * hw, bot, gradient);
+    brush.r(-hw, 0, 2 * hw, bot, gradient);
   },
   ring: {
     x: 300,

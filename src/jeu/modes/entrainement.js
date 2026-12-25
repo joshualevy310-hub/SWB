@@ -66,21 +66,21 @@ SWB.training.drillTraining = function (fight) {
   return fight.train?.lvl === "impossible" && !fight.aca && !fight.noDef;
 };
 
-SWB.training.windupDuration = function (event, t) {
-  return event.d?.rank
+SWB.training.windupDuration = function (fight, t) {
+  return fight.d?.rank
     ? Math.round(t)
-    : (event.ranked
-          ? event.ranked.opp >= 1500
-          : event.train
-            ? ["difficile", "legende", "impossible"].includes(event.train.lvl)
-            : event.phase451 != null ||
-              event.sg ||
-              event.stia ||
-              event.ghost ||
-              event.career ||
-              ["difficile", "legende"].includes(event.key)) &&
-        !event.online &&
-        !event.aca
+    : (fight.ranked
+          ? fight.ranked.opp >= 1500
+          : fight.train
+            ? ["difficile", "legende", "impossible"].includes(fight.train.lvl)
+            : fight.phase451 != null ||
+              fight.sg ||
+              fight.stia ||
+              fight.ghost ||
+              fight.career ||
+              ["difficile", "legende"].includes(fight.key)) &&
+        !fight.online &&
+        !fight.aca
       ? Math.max(235, Math.round(t * 1.075))
       : Math.max(150, t);
 };

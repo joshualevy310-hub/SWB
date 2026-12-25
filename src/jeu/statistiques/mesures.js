@@ -231,10 +231,10 @@ SWB.stats.flushEvents = async function () {
   }
 };
 
-SWB.stats.failureTelemetry = function (event) {
+SWB.stats.failureTelemetry = function (error) {
   SWB.stats.recordEvent("error", {
     site: "save",
-    type: event.message?.includes("SWB_WALLET") ? "wallet" : String(event.code || "sync").slice(0, 32),
+    type: error.message?.includes("SWB_WALLET") ? "wallet" : String(error.code || "sync").slice(0, 32),
   });
 };
 

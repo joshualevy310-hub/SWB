@@ -214,9 +214,9 @@ SWB.render.currentArena = function () {
 };
 
 SWB.render.drawArena = function (currentArena) {
-  const circuitShowcase = SWB.ui.circuitShowcase();
-  if (circuitShowcase >= 0) {
-    SWB.ui.stageShowcase(ctx, viewW, viewH, circuitShowcase, game.vt);
+  const rankIndex = SWB.ui.circuitShowcase();
+  if (rankIndex >= 0) {
+    SWB.ui.stageShowcase(ctx, viewW, viewH, rankIndex, game.vt);
     return;
   }
   ctx.drawImage(SWB.render.arenaCanvas(currentArena), 0, 0, viewW, viewH);

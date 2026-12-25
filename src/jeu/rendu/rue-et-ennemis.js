@@ -361,7 +361,7 @@ SWB.render.drawFoe = function (body, t, s) {
         ? SWB.render.guardPose(s.look.guard, -side, x, body.hy, { x: x, y: body.neck }, 0.5, n, game.vt)
         : null;
     const P = s.ko ? clamp(s.ko, 0, 1) : 0;
-    const circle = P
+    const brush = P
       ? {
           x: point.x + side * lerp(0.5, side > 0 ? -0.1 : 0.55, P) * n,
           y: point.y + lerp(0.95, side > 0 ? 1.35 : 1.15, P) * n,
@@ -375,15 +375,15 @@ SWB.render.drawFoe = function (body, t, s) {
             ? { x: 2 * x - guardPose.gl.x, y: guardPose.gl.y + 0.15 * n, r: 0.26 * n }
             : SWB.engine.guardPos(body, side);
     if (body.trip && !v) {
-      circle.y += n * body.trip.drop * 0.78;
-      circle.x += side * n * body.trip.drop * 0.17;
+      brush.y += n * body.trip.drop * 0.78;
+      brush.x += side * n * body.trip.drop * 0.17;
     }
     if (transfer && !v && !g) {
-      circle.x += transfer.x * n;
-      circle.y += (transfer.y + transfer.limp) * n;
+      brush.x += transfer.x * n;
+      brush.y += (transfer.y + transfer.limp) * n;
     }
     if (v && foeHammerPose?.flight) {
-      Object.assign(circle, SWB.engine.guardPos(body, side));
+      Object.assign(brush, SWB.engine.guardPos(body, side));
       t.hide31 = true;
     }
     if (v && foeHammerPose && t.front) {
@@ -391,41 +391,41 @@ SWB.render.drawFoe = function (body, t, s) {
       if (foeHammerPose.thr) {
         const guardPos = SWB.engine.guardPos(body, side);
         const smoothPose = foeHammerPose.thr === "back" ? 1 : SWB.render.smoothPose(foeHammerPose.k);
-        const mixPose = SWB.render.mixPose(circle, guardPos, smoothPose);
+        const mixPose = SWB.render.mixPose(brush, guardPos, smoothPose);
         t.hide31 = true;
-        Object.assign(circle, mixPose, { r: lerp(circle.r, guardPos.r, smoothPose) });
+        Object.assign(brush, mixPose, { r: lerp(brush.r, guardPos.r, smoothPose) });
       } else if (foeHammerPose.h === side) {
         const strike = hamF.ph === "follow" ? 1 : hamF.k;
         const poseAngle = SWB.render.poseAngle(hamF.att, hamF.v, side, { wind: 1, strike: strike, returning: 0 });
         const E = t.r * 1.55 * (foeHammerPose.pom ? -0.36 : 1.12) * SWB.render.smoothPose((strike - 0.44) / 0.56);
-        circle.x -= E * Math.cos(poseAngle);
-        circle.y -= E * Math.sin(poseAngle);
+        brush.x -= E * Math.cos(poseAngle);
+        brush.y -= E * Math.sin(poseAngle);
       }
     }
     const point2 = P
-      ? { x: (point.x + circle.x) / 2 + side * (side > 0 ? 0.02 : 0.22) * n, y: (point.y + circle.y) / 2 }
+      ? { x: (point.x + brush.x) / 2 + side * (side > 0 ? 0.02 : 0.22) * n, y: (point.y + brush.y) / 2 }
       : emotePose && emotePose.e
         ? { x: point.x + side * emotePose.e[0] * n * 0.85, y: point.y + emotePose.e[1] * n * 0.85 }
         : v && t.type === "upper"
           ? {
-              x: lerp(point.x, circle.x, 0.52) + side * 0.32 * n,
-              y: Math.max(circle.y + 0.46 * n, lerp(point.y, circle.y, 0.36) + 0.32 * n),
+              x: lerp(point.x, brush.x, 0.52) + side * 0.32 * n,
+              y: Math.max(brush.y + 0.46 * n, lerp(point.y, brush.y, 0.36) + 0.32 * n),
             }
           : guardPose
             ? { x: 2 * x - guardPose.el.x, y: guardPose.el.y + 0.15 * n }
-            : { x: (point.x + circle.x) / 2 + side * 0.45 * n, y: (point.y + circle.y) / 2 + 0.35 * n };
+            : { x: (point.x + brush.x) / 2 + side * 0.45 * n, y: (point.y + brush.y) / 2 + 0.35 * n };
     pen.save();
     pen.globalAlpha *= v && t.alpha !== undefined ? Math.max(0.15, t.alpha) : 1;
     pen.lineWidth = (s.rival ? 0.17 : 0.15) * n;
     pen.strokeStyle = look?.bodyCol || (look?.body === "b-athlete" ? look.skinHead : COLORS.ink);
-    SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, circle.x, circle.y);
+    SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, brush.x, brush.y);
     if (s.rival) {
       pen.strokeStyle = SWB.combat.fighterIdentity(s.rival)[1];
       pen.lineWidth = n * (s.big ? 0.26 : 0.19);
       SWB.engine.line(pen, point.x, point.y, point2.x, point2.y);
       pen.strokeStyle = s.glove;
       pen.lineWidth = 0.105 * n;
-      SWB.engine.line(pen, lerp(point2.x, circle.x, 0.62), lerp(point2.y, circle.y, 0.62), circle.x, circle.y);
+      SWB.engine.line(pen, lerp(point2.x, brush.x, 0.62), lerp(point2.y, brush.y, 0.62), brush.x, brush.y);
     }
     if (outfit?.sleeve && outfit.sleeve !== "none") {
       const L = outfit.sleeve === "short" ? 0.55 : outfit.sleeve === "puff" ? 0.4 : 1;
@@ -433,7 +433,7 @@ SWB.render.drawFoe = function (body, t, s) {
       const list = [point.x, point.y, lerp(point.x, point2.x, L), lerp(point.y, point2.y, L)];
       if (L === 1) {
         const E = outfit.sleeve === "three" ? 0.45 : 0.74;
-        list.push(lerp(point2.x, circle.x, E), lerp(point2.y, circle.y, E));
+        list.push(lerp(point2.x, brush.x, E), lerp(point2.y, brush.y, E));
       }
       pen.strokeStyle = COLORS.ink;
       pen.lineWidth = lineWidth + 0.08 * n;
@@ -453,10 +453,7 @@ SWB.render.drawFoe = function (body, t, s) {
       }
       hemoGlovePass = false;
     }
-    if (
-      foeHammerPose &&
-      ((h[side] = { x: circle.x, y: circle.y, r: circle.r || 0.26 * n }), foeHammerPose.h === side)
-    ) {
+    if (foeHammerPose && ((h[side] = { x: brush.x, y: brush.y, r: brush.r || 0.26 * n }), foeHammerPose.h === side)) {
       const hamF = game.vs.hamF;
       const att = hamF && hamF.att;
       const I = -Math.PI / 2 + side * 0.45;
@@ -490,15 +487,15 @@ SWB.render.drawFoe = function (body, t, s) {
             : lerpAngle(I, D, smoothPose);
         const $ = n * 0.65 * (foeHammerPose.scrape ? 1 + 0.25 * smoothPose : 1);
         try {
-          SWB.render.drawHammer(pen, circle.x, circle.y, angle, $, game.vt, { ph: 0.5 });
+          SWB.render.drawHammer(pen, brush.x, brush.y, angle, $, game.vt, { ph: 0.5 });
         } catch (err) {
           SWB.engine.reportIncident("render.drawFoe.2", err);
         }
         if (g) {
           g.g = {
-            x: circle.x - Math.cos(angle) * $ * 0.24,
-            y: circle.y - Math.sin(angle) * $ * 0.24,
-            r: (circle.r || 0.26 * n) * 0.92,
+            x: brush.x - Math.cos(angle) * $ * 0.24,
+            y: brush.y - Math.sin(angle) * $ * 0.24,
+            r: (brush.r || 0.26 * n) * 0.92,
           };
         }
         if (foeHammerPose.scrape && smoothPose > 0.3)
@@ -506,7 +503,7 @@ SWB.render.drawFoe = function (body, t, s) {
             SWB.render.hammerVariantFx(
               pen,
               { scrape: 1 },
-              { x: circle.x, y: circle.y, a: angle, s: $, sk: 0 },
+              { x: brush.x, y: brush.y, a: angle, s: $, sk: 0 },
               (hamF.fx = hamF.fx || { t0: game.t - 10, w: 1, sk: 1e9 }),
               n,
               game.vt,
@@ -518,7 +515,7 @@ SWB.render.drawFoe = function (body, t, s) {
     }
     if (!(v && t.front && !t.hide31)) {
       if (s.fist) {
-        SWB.render.drawGlove(pen, circle.x, circle.y, circle.r * 0.85, s.glove, v ? t.glow : 0);
+        SWB.render.drawGlove(pen, brush.x, brush.y, brush.r * 0.85, s.glove, v ? t.glow : 0);
       } else {
         if (v && t.glow) {
           pen.save();
@@ -526,7 +523,7 @@ SWB.render.drawFoe = function (body, t, s) {
           pen.fillStyle = "rgba(242,193,78,0.45)";
           pen.shadowColor = COLORS.gold;
           pen.shadowBlur = 8 + t.glow * 24;
-          SWB.engine.circle(pen, circle.x, circle.y, circle.r * 1.05);
+          SWB.engine.circle(pen, brush.x, brush.y, brush.r * 1.05);
           pen.fill();
           pen.restore();
         }
@@ -540,17 +537,17 @@ SWB.render.drawFoe = function (body, t, s) {
           !s.ko &&
           side === stanceSign(game.vs.online ? game.vs.oppHand : game.vs.d.hand, true)
         ) {
-          SWB.combat.drawHandGlow(pen, circle.x, circle.y, circle.r);
+          SWB.combat.drawHandGlow(pen, brush.x, brush.y, brush.r);
         }
         SWB.render.drawPlayerGlove(
           pen,
-          circle.x,
-          circle.y,
-          circle.r * 0.95,
+          brush.x,
+          brush.y,
+          brush.r * 0.95,
           s.look || { gloves: s.glove, box: true },
           game.vt,
           side,
-          Math.atan2(circle.y - point2.y, circle.x - point2.x),
+          Math.atan2(brush.y - point2.y, brush.x - point2.x),
         );
         pen.restore();
       }
@@ -558,21 +555,21 @@ SWB.render.drawFoe = function (body, t, s) {
   }
   if (g && !g.front && g.g)
     try {
-      const circle = g.g;
+      const brush = g.g;
       const point = g.sh;
-      const point2 = { x: (point.x + circle.x) / 2 - 0.15 * n, y: (point.y + circle.y) / 2 + 0.4 * n };
+      const point2 = { x: (point.x + brush.x) / 2 - 0.15 * n, y: (point.y + brush.y) / 2 + 0.4 * n };
       pen.strokeStyle = COLORS.ink;
       pen.lineWidth = n * 0.15;
-      SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, circle.x, circle.y);
+      SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, brush.x, brush.y);
       SWB.render.drawPlayerGlove(
         pen,
-        circle.x,
-        circle.y,
-        circle.r * 0.95,
+        brush.x,
+        brush.y,
+        brush.r * 0.95,
         s.look || { gloves: s.glove, box: true },
         game.vt,
         -1,
-        Math.atan2(circle.y - point2.y, circle.x - point2.x),
+        Math.atan2(brush.y - point2.y, brush.x - point2.x),
       );
     } catch (err) {
       SWB.engine.reportIncident("render.drawFoe.4", err);

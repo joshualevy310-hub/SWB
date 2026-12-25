@@ -100,7 +100,7 @@ SWB.emotes.drawRageAstral = function (pen, t, y2, n, a, l, r) {
   pen.restore();
 };
 
-SWB.emotes.drawRageShield = function (pen, x, y, radius, guardLevel, ratio, r) {
+SWB.emotes.drawRageShield = function (pen, x, y, radius, strength, ratio, r) {
   const d = 0.55 + 0.45 * Math.sin(game.vt / 300);
   pen.save();
   pen.globalAlpha = 0.45 + 0.5 * ratio;
@@ -116,9 +116,9 @@ SWB.emotes.drawRageShield = function (pen, x, y, radius, guardLevel, ratio, r) {
   pen.fill();
   pen.shadowColor = "#ff1a2a";
   pen.shadowBlur = r * 0.4 * d;
-  pen.strokeStyle = guardLevel > 0.5 ? "#c4001f" : guardLevel > 0.25 ? "#ff5a3a" : "#ff9a8a";
+  pen.strokeStyle = strength > 0.5 ? "#c4001f" : strength > 0.25 ? "#ff5a3a" : "#ff9a8a";
   pen.lineWidth = Math.max(2, r * 0.1);
-  pen.setLineDash(guardLevel < 0.3 ? [r * 0.25, r * 0.18] : []);
+  pen.setLineDash(strength < 0.3 ? [r * 0.25, r * 0.18] : []);
   pen.beginPath();
   pen.arc(x, y, radius, Math.PI * 1.08, Math.PI * 1.92);
   pen.stroke();

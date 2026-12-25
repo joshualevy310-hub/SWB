@@ -121,8 +121,8 @@ SWB.progress.renderChallenges = function () {
   }
 };
 
-SWB.progress.trophyProgressEconomy = function (event) {
-  const text = event.id;
+SWB.progress.trophyProgressEconomy = function (trophy) {
+  const text = trophy.id;
   const s = save.best43 || {};
   const parseInt2 = parseInt(text.match(/\d+/)?.[0] || 1);
   if (text === "rankOr" || text === "rankDiam")
@@ -147,8 +147,8 @@ SWB.progress.trophyProgressEconomy = function (event) {
     just: "Esquive",
     feints: "Esquive",
   };
-  return event.key && event.goal
-    ? [(l[event.key] || "Combat") + " · cumul", SWB.progress.lifeVal(event.key), event.goal]
+  return trophy.key && trophy.goal
+    ? [(l[trophy.key] || "Combat") + " · cumul", SWB.progress.lifeVal(trophy.key), trophy.goal]
     : text.startsWith("rue") || text === "exo-urb"
       ? ["Urbain · vague terminée", s.wave, text === "exo-urb" ? 25 : parseInt2]
       : text.startsWith("serie")
@@ -205,7 +205,7 @@ SWB.progress.trophyProgressEconomy = function (event) {
 /* palmarès : d'abord ce qui est à portée, une ligne par objectif */
 let trophyTab = "near";
 
-const trophyGrade = (circle) => clamp(Math.ceil(circle.r / 10), 1, 5);
+const trophyGrade = (brush) => clamp(Math.ceil(brush.r / 10), 1, 5);
 
 SWB.progress.renderAchievements = function () {
   const o = ["", "Découverte", "Facile", "Intermédiaire", "Difficile", "Maîtrise"];

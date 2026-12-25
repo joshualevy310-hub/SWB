@@ -1,16 +1,16 @@
 /* Historique et fiche de chaque combat */
 
-SWB.duel.fightLogAdd = function (event, t, s) {
-  if (game.free || game.tuto || event.aca || event.train || event.key === "intro" || event.logged) return;
-  event.logged = true;
+SWB.duel.fightLogAdd = function (fight, t, s) {
+  if (game.free || game.tuto || fight.aca || fight.train || fight.key === "intro" || fight.logged) return;
+  fight.logged = true;
   const list = (save.fights = save.fights || []);
   list.unshift({
     t: Date.now(),
-    m: fightLabel(event),
+    m: fightLabel(fight),
     w: s ? 0.5 : t ? 1 : 0,
-    hp: [Math.max(0, Math.round(game.hp)), Math.max(0, Math.round(event.botHp))],
-    q: !!event.quit,
-    o: SWB.duel.fightOpp(event, t),
+    hp: [Math.max(0, Math.round(game.hp)), Math.max(0, Math.round(fight.botHp))],
+    q: !!fight.quit,
+    o: SWB.duel.fightOpp(fight, t),
   });
   list.splice(20);
   SWB.engine.persist();

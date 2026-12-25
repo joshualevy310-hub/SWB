@@ -29,9 +29,9 @@ const cardPoses = () =>
   );
 
 /* le même écusson que dans le jeu, tracé dans le canvas */
-const drawRankCrest = function (pen, rankIndexOf2, t, s, n) {
-  const a = RANKS[clamp(rankIndexOf2, 0, RANKS.length - 1)][2];
-  const l = rankIndexOf2 < 3 ? 0 : rankIndexOf2 < 6 ? 1 : 2;
+const drawRankCrest = function (pen, rankIndex, t, s, n) {
+  const a = RANKS[clamp(rankIndex, 0, RANKS.length - 1)][2];
+  const l = rankIndex < 3 ? 0 : rankIndex < 6 ? 1 : 2;
   const r = (d, color) => {
     pen.fillStyle = color;
     return pen.fill(new Path2D(d));
@@ -54,7 +54,7 @@ const drawRankCrest = function (pen, rankIndexOf2, t, s, n) {
         : "M27 20a5 5 0 1 0 10 0a5 5 0 1 0-10 0z",
     mixHexColors2,
   );
-  for (let i = 0; i <= rankIndexOf2 % 3; i++) r("M20 " + (43 - i * 6) + "l12 6 12-6v4.5l-12 6-12-6z", mixHexColors2);
+  for (let i = 0; i <= rankIndex % 3; i++) r("M20 " + (43 - i * 6) + "l12 6 12-6v4.5l-12 6-12-6z", mixHexColors2);
   pen.restore();
 };
 

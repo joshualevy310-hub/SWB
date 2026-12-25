@@ -1055,7 +1055,7 @@ Ultime|Ultimate|Definitivo|Supremo
 Sangsue|Leech|Sanguijuela|Sanguessuga
 Un adversaire de ton niveau. Gagne : ton rang monte et tu reçois un coffre.|An opponent at your level. Win: your rank goes up and you get a chest.|Un rival de tu nivel. Gana: sube tu rango y recibes un cofre.|Um adversário do teu nível. Ganha: o teu rank sobe e recebes um baú.
 Les mêmes duels, contre de vrais joueurs.|The same duels, against real players.|Los mismos duelos, contra jugadores reales.|Os mesmos duelos, contra jogadores reais.
-Esquive le plus longtemps possible. Tu as trois vies.|Dodge for as long as you can. You have three lives.|Esquiva todo el tiempo que puedas. Tienes tres vidas.|Esquiva-te o máximo de tempo possível. Tens três vidas.
+Esquive le plus longtemps possible. Tu as 100 PV.|Dodge for as long as you can. You have 100 HP.|Esquiva todo el tiempo que puedas. Tienes 100 PV.|Esquiva-te o máximo de tempo possível. Tens 100 PV.
 Seul contre tous dans la rue, une vague après l’autre.|Alone against everyone in the street, wave after wave.|Solo contra todos en la calle, oleada tras oleada.|Sozinho contra todos na rua, vaga após vaga.
 Un géant différent chaque semaine, avec sa récompense.|A different giant every week, with its own reward.|Un gigante distinto cada semana, con su recompensa.|Um gigante diferente todas as semanas, com a sua recompensa.
 De plus en plus vite. Un coup reçu et c’est fini.|Faster and faster. One hit taken and it’s over.|Cada vez más rápido. Un golpe recibido y se acabó.|Cada vez mais rápido. Um golpe sofrido e acabou.

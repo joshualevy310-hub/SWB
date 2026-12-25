@@ -1,0 +1,1314 @@
+/* Fabrique les fiches PDF : node outils/fiches/creer.mjs [dossier]
+   Réglages lus dans le jeu (mesures/chiffres.json), combats mesurés (mesures/resume.json),
+   fenêtres vérifiées en jeu (mesures/fenetres.json), photos (docs/photos). */
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import {
+  BLEU,
+  NIVEAUX,
+  ORANGE,
+  VERT,
+  bars,
+  avecCoffre,
+  cover,
+  document,
+  dot,
+  full,
+  lines,
+  ms,
+  nb,
+  page,
+  pct,
+  photo,
+  points,
+  sec,
+  table,
+  tiles,
+  tip,
+} from "./gabarit.mjs";
+
+const here = import.meta.dirname;
+const out = path.resolve(process.argv[2] || path.join(here, "../../docs"));
+const read = (name) => JSON.parse(fs.readFileSync(path.join(here, "mesures", name), "utf8"));
+const C = read("chiffres.json");
+const M = read("resume.json");
+
+const RANGS = C.rangs.map(([elo, nom, couleur], i) => ({
+  i,
+  elo,
+  nom,
+  couleur,
+  salle: C.salles[i],
+  fin: C.rangs[i + 1]?.[0],
+}));
+const regle = (i) => C.regles[Math.max(1, i) - 1];
+const mes = (i) => M["rang:" + i];
+const FRAPPE = C.frappe.strike;
+const BASE = {
+  jab: C.armement.jab.wind + 50,
+  hookL: C.armement.hookL.wind + 60,
+  hookR: C.armement.hookR.wind + 60,
+  upper: C.armement.upper.wind + 70,
+};
+const armement = (i, type) => (BASE[type] * regle(i).wind) / 220;
+const trou = (i) => {
+  const s = regle(i).skill;
+  return 155 - 85 * s + (125 - 95 * s) + (80 - 60 * s);
+};
+const nomRang = (r) => dot(r.couleur) + r.nom;
+const eloTexte = (r) => (r.fin ? `${nb(r.elo)} à ${nb(r.fin - 1)} Elo` : `${nb(r.elo)} Elo et plus`);
+const coupure = (d) => Math.max(d.intr, d.stia * 0.7);
+const mention = "Mesuré : 900 combats par rang.";
+
+/* ---------- 1. Les bots, rang par rang ---------- */
+const CONSEILS = [
+  "Il esquive moins d’un coup sur cinq. Attaque souvent, varie les coups, et apprends à regarder son armement : il est lent.",
+  "Même bot que Rookie. Profite de ses grandes pauses : place un coup juste après chacune de tes esquives.",
+  "Il enchaîne deux coups une fois sur trois, et trois coups de temps en temps. Attends la fin de sa série avant de répondre.",
+  "C’est le rang qui enchaîne le plus, avec beaucoup plus de séries de trois. Après une esquive, reste prêt pour le coup suivant.",
+  "Son armement atteint le minimum du jeu. Ici, on ne réagit plus, on lit : regarde quel gant recule.",
+  "Il change de coup au dernier moment une fois sur vingt. Ne bouge pas trop tôt, sinon il te punit.",
+  "Il retient tes 16 derniers coups. Si tu répètes la même attaque, il l’attend. Mélange.",
+  "Ses pauses fondent. Garde du souffle pour esquiver : à zéro, tes esquives partent en retard.",
+  "Il esquive quatre coups sur dix et répond aussitôt. Frappe surtout quand il est paralysé, après une esquive de justesse ou une parade.",
+];
+
+const rangPage = (r) => {
+  const m = mes(r.i),
+    d = regle(r.i);
+  return page(
+    r.nom,
+    tiles([
+      ["Armement direct", ms(armement(r.i, "jab"))],
+      ["Armement crochet", ms(armement(r.i, "hookL"))],
+      ["Armement uppercut", ms(armement(r.i, "upper"))],
+      ["Coups par minute", nb(m.coupsMin)],
+      ["Une attaque toutes les", sec(m.intervalle)],
+      ["Entre 2 coups d’une série", ms(trou(r.i))],
+      [
+        "Attaques en série",
+        pct(m.series),
+        m.series3 >= 0.005 ? "dont " + pct(m.series3) + " à 3 coups" : "jamais 3 coups",
+      ],
+      ["Feintes", pct(m.feintes), "de ses attaques"],
+      ["Change de coup", pct(m.feintesAvancees), "de ses coups"],
+      ["Esquive", pct(m.esquive), "de tes coups"],
+      ["Pare", pct(m.parade), "de tes coups"],
+      ["Touche", pct(m.precision), "de ses coups"],
+      ["Temps de réaction", ms(d.react)],
+      ["Te contre", pct(d.ctr), "après son esquive"],
+      ["Retient", nb(d.memory) + " coups"],
+    ]) + tip("Pour le battre", CONSEILS[r.i]),
+    { sur: `${eloTexte(r)} · ${r.salle}`, image: photo("rang-" + r.i), accent: r.couleur, place: "50% 33%" },
+  );
+};
+
+const bots = [
+  cover(
+    "Les bots, rang par rang",
+    "Vitesse d’attaque, feintes, séries, esquives et parades des 9 rangs du duel classé.",
+    photo("rang-8"),
+    "50% 0%",
+  ),
+  page(
+    "L’essentiel",
+    points([
+      "Tous les bots ont <strong>100 PV</strong> et font <strong>les mêmes dégâts que toi</strong>. Ce qui change, c’est leur vitesse et leur tête.",
+      "<strong>Rookie et Bronze ont le même bot.</strong> Les réglages commencent à changer à partir d’Argent.",
+      `L’armement baisse jusqu’à <strong>Platine</strong> (${ms(armement(4, "jab"))} au direct), puis ne bouge plus.`,
+      `Au-dessus, ils deviennent durs autrement : moins de pauses, plus d’esquives (${pct(mes(4).esquive)} à Platine, ${pct(mes(8).esquive)} à Royale), plus de contres.`,
+      `Leur garde sert de moins en moins : levée ${pct(mes(0).gardeTemps)} du temps à Rookie, ${pct(mes(8).gardeTemps)} à Royale. Ils préfèrent esquiver.`,
+      `Même à Royale, ils ne parent que <strong>${pct(mes(8).parade)}</strong> de tes coups.`,
+      "Une feinte marche <strong>une fois sur trois environ</strong>, à tous les rangs.",
+    ]) +
+      '<h2>D’où viennent les chiffres</h2><p><strong>Réglé</strong> : lu dans le code du jeu. <strong>Mesuré</strong> : 8 100 combats classés joués en accéléré avec les vraies règles, contre un joueur-test piloté par ordinateur.</p><p class="note">Ce joueur-test a trois niveaux : débutant (tente d’esquiver 50 % des coups), régulier (72 %) et fort (88 %). Un vrai joueur aura des résultats un peu différents, mais la comparaison entre rangs reste juste.</p>',
+  ),
+  page(
+    "Vitesse d’attaque",
+    `<p>L’<strong>armement</strong> est le temps où le gant recule. Le coup touche ensuite <strong>${FRAPPE} ms</strong> plus tard.</p>` +
+      table(
+        ["Rang", "Direct", "Crochet", "Uppercut", "Direct :<br>temps total"],
+        RANGS.map((r) => [
+          nomRang(r),
+          ms(armement(r.i, "jab")),
+          ms(armement(r.i, "hookL")),
+          ms(armement(r.i, "upper")),
+          ms(armement(r.i, "jab") + FRAPPE),
+        ]),
+        { note: "Réglé. Temps total : du début de l’armement jusqu’à l’impact." },
+      ) +
+      points([
+        "Le <strong>2<sup>e</sup> coup</strong> d’une série s’arme 10 % plus vite.",
+        "S’il <strong>répète</strong> le même coup, il s’arme 15 % plus lentement, puis 30 %.",
+        "S’il est <strong>essoufflé</strong>, son armement est 60 % plus long.",
+        "Une <strong>feinte</strong> dure " + ms(360) + " (plus à Rookie, Bronze, Argent et Or).",
+      ]),
+  ),
+  page(
+    "Rythme",
+    "<p>Le nombre de vrais coups lancés par minute (feintes non comptées).</p>" +
+      bars(RANGS.map((r) => [nomRang(r), mes(r.i).coupsMin, nb(mes(r.i).coupsMin)])) +
+      points([
+        "Entre Rookie et Royale, il lance environ <strong>un tiers de coups en plus</strong>.",
+        "Un combat dure en moyenne " + nb(mes(0).duree) + " s à Rookie et " + nb(mes(8).duree) + " s à Royale.",
+      ]),
+    { image: photo("rang-2"), haut: 46, place: "50% 34%" },
+  ),
+  page(
+    "Ses temps morts",
+    "<p>Le temps où il ne frappe pas. C’est là que tu peux placer tes coups.</p>" +
+      table(
+        ["Rang", "Entre deux<br>attaques", "Dans une<br>série"],
+        RANGS.map((r) => [nomRang(r), sec(mes(r.i).intervalle), ms(trou(r.i))]),
+        {
+          note: "Entre deux attaques : mesuré, valeur du milieu. Dans une série : réglé, de l’impact au début de l’armement suivant.",
+        },
+      ),
+    { image: photo("rang-4"), haut: 46, place: "50% 34%" },
+  ),
+  page(
+    "Ses attaques",
+    table(
+      ["Rang", "Séries", "dont 3<br>coups", "Feintes", "Change<br>de coup"],
+      RANGS.map((r) => {
+        const m = mes(r.i);
+        return [nomRang(r), pct(m.series), pct(m.series3), pct(m.feintes), pct(m.feintesAvancees)];
+      }),
+      {
+        note:
+          mention +
+          " Séries et feintes : part de ses attaques. « Change de coup » : il commence un coup et en lance un autre (la feinte avancée).",
+      },
+    ) +
+      "<h2>Quels coups il choisit</h2>" +
+      table(
+        ["Rang", "Direct", "Crochet G", "Crochet D", "Uppercut"],
+        [0, 3, 5, 8].map((i) => {
+          const c = mes(i).choix;
+          return [nomRang(RANGS[i]), pct(c.jab), pct(c.hookL), pct(c.hookR), pct(c.upper)];
+        }),
+      ) +
+      "<p>Le choix change peu d’un rang à l’autre, mais il s’adapte à toi : il insiste sur le coup que tu esquives le moins bien.</p>",
+  ),
+  page(
+    "Sa défense",
+    table(
+      ["Rang", "Esquive", "Pare", "Garde<br>levée", "Mord à<br>ta feinte"],
+      RANGS.map((r) => {
+        const m = mes(r.i);
+        return [nomRang(r), pct(m.esquive), pct(m.parade), pct(m.gardeTemps), pct(m.mord)];
+      }),
+      { note: mention + " Esquive et parade : part de tes vrais coups. Garde levée : part du combat." },
+    ) +
+      points([
+        `Il lève la garde ${nb(mes(0).gardesMin)} fois par minute à Rookie, ${nb(mes(8).gardesMin)} à Royale, et de moins en moins longtemps.`,
+        `Aux petits rangs, il <strong>panique</strong> : environ ${nb(mes(0).faussesEsquives)} esquives au hasard par combat à Rookie, presque aucune dès Légendaire.`,
+        "Si tu lances beaucoup de coups d’affilée, il se sent sous pression : il esquive plus, et contre plus.",
+      ]),
+  ),
+  page(
+    "Son cerveau",
+    table(
+      ["Rang", "Réaction", "Retient", "Te contre", "Coupe ton<br>attaque"],
+      RANGS.map((r) => {
+        const d = regle(r.i);
+        return [nomRang(r), ms(d.react), nb(d.memory) + " coups", pct(d.ctr), pct(coupure(d))];
+      }),
+      { note: "Réglé. Ce sont les valeurs de départ : la personnalité du bot les fait bouger un peu." },
+    ) +
+      points([
+        "<strong>Retient</strong> : il se souvient de tes derniers coups et cherche ce que tu répètes.",
+        "<strong>Te contre</strong> : sa chance de frapper juste après avoir esquivé.",
+        "<strong>Coupe ton attaque</strong> : une fois ton rythme lu, sa chance de frapper pile avant toi.",
+      ]) +
+      tip(
+        "Personnalité",
+        "En classé, chaque bot reçoit au hasard une des 7 personnalités (voir la fiche des difficultés). Tu ne tombes jamais deux fois de suite sur la même.",
+      ),
+  ),
+  page(
+    "Qui gagne ?",
+    "<p>Part de victoires du joueur-test, selon son niveau et le rang du bot.</p>" +
+      lines(
+        ["Roo", "Bro", "Arg", "Or", "Pla", "Dia", "Cha", "Lég", "Roy"],
+        [
+          ["fort", "Fort"],
+          ["regulier", "Régulier"],
+          ["debutant", "Débutant"],
+        ].map(([k, nom]) => ({ nom, couleur: NIVEAUX[k], valeurs: RANGS.map((r) => M[`rang:${r.i}/${k}`].victoires) })),
+      ) +
+      table(
+        ["Rang", "Débutant", "Régulier", "Fort", "Durée"],
+        RANGS.map((r) => [
+          nomRang(r),
+          ...["debutant", "regulier", "fort"].map((k) => pct(M[`rang:${r.i}/${k}`].victoires)),
+          nb(mes(r.i).duree) + " s",
+        ]),
+        { note: "300 combats par case. Durée : temps de combat réel, sans le décompte ni la pause." },
+      ) +
+      "<p>La difficulté monte à chaque rang, sans mur. Le débutant gagne un combat sur deux vers <strong>Or</strong>, le régulier entre <strong>Champion et Légendaire</strong>, le fort seulement à <strong>Royale</strong>.</p>",
+  ),
+  ...RANGS.map(rangPage),
+];
+
+/* ---------- 2. Les bots par difficulté ---------- */
+const NIV = [
+  {
+    k: "facile",
+    nom: "Facile",
+    rang: 1,
+    c: "#5fd3c4",
+    mot: "Le même bot que Rookie et Bronze. Parfait pour apprendre à lire un armement.",
+  },
+  {
+    k: "normal",
+    nom: "Normal",
+    rang: 3,
+    c: "#7fb4ff",
+    mot: "Le bot du rang Or. Il commence à enchaîner : attends la fin de sa série avant de répondre.",
+  },
+  {
+    k: "difficile",
+    nom: "Difficile",
+    rang: 5,
+    c: "#f2c14e",
+    mot: "Le bot du rang Diamant. Armement au minimum du jeu, contres fréquents.",
+  },
+  {
+    k: "legende",
+    nom: "Légende",
+    rang: 7,
+    c: "#c77dff",
+    mot: "Le bot du rang Légendaire. Il retient 20 coups : change sans arrêt.",
+  },
+];
+const E = C.entrainement;
+const difficulte = [
+  cover(
+    "Les bots par difficulté",
+    "Facile, Normal, Difficile, Légende, l’entraînement et les 7 personnalités.",
+    photo("rang-5"),
+    "50% 0%",
+  ),
+  page(
+    "Quatre niveaux",
+    "<p>En duel, chaque difficulté reprend le cerveau d’un bot classé.</p>" +
+      table(
+        ["Difficulté", "Bot du rang"],
+        NIV.map((n) => [dot(n.c) + n.nom, RANGS[n.rang].nom]),
+      ) +
+      "<h2>Vitesse et rythme</h2>" +
+      table(
+        ["", ...NIV.map((n) => n.nom)],
+        [
+          ["Armement direct", ...NIV.map((n) => ms(armement(n.rang, "jab")))],
+          ["Armement crochet", ...NIV.map((n) => ms(armement(n.rang, "hookL")))],
+          ["Armement uppercut", ...NIV.map((n) => ms(armement(n.rang, "upper")))],
+          ["Dans une série", ...NIV.map((n) => ms(trou(n.rang)))],
+          ["Entre 2 attaques", ...NIV.map((n) => sec(M["niveau:" + n.k].intervalle))],
+          ["Coups par minute", ...NIV.map((n) => nb(M["niveau:" + n.k].coupsMin))],
+        ],
+        { note: "Armement et séries : réglé. Le reste : mesuré." },
+      ),
+  ),
+  page(
+    "Leurs mécaniques",
+    table(
+      ["", ...NIV.map((n) => n.nom)],
+      [
+        ["Séries", "series"],
+        ["Feintes", "feintes"],
+        ["Change de coup", "feintesAvancees"],
+        ["Esquive", "esquive"],
+        ["Pare", "parade"],
+        ["Garde levée", "gardeTemps"],
+        ["Touche", "precision"],
+      ].map(([nom, k]) => [nom, ...NIV.map((n) => pct(M["niveau:" + n.k][k]))]),
+      { note: "Mesuré : 900 combats par difficulté." },
+    ) +
+      "<h2>Leur cerveau</h2>" +
+      table(
+        ["", ...NIV.map((n) => n.nom)],
+        [
+          ["Réaction", (d) => ms(d.react)],
+          ["Retient", (d) => nb(d.memory) + " coups"],
+          ["Te contre", (d) => pct(d.ctr)],
+          ["Coupe ton attaque", (d) => pct(coupure(d))],
+        ].map(([nom, f]) => [nom, ...NIV.map((n) => f(C.regles[n.rang - 1]))]),
+        { note: "Réglé." },
+      ),
+  ),
+  ...NIV.map((n) => {
+    const m = M["niveau:" + n.k],
+      d = C.regles[n.rang - 1];
+    return page(
+      n.nom,
+      tiles([
+        ["Coups par minute", nb(m.coupsMin)],
+        ["Une attaque toutes les", sec(m.intervalle)],
+        ["Dégâts par minute", nb(m.degatsMin), "face au joueur-test"],
+        ["Attaques en série", pct(m.series)],
+        ["Feintes", pct(m.feintes)],
+        ["Change de coup", pct(m.feintesAvancees)],
+        ["Esquive", pct(m.esquive), "de tes coups"],
+        ["Pare", pct(m.parade), "de tes coups"],
+        ["Mord à ta feinte", pct(m.mord)],
+        ["Temps de réaction", ms(d.react)],
+        ["Te contre", pct(d.ctr)],
+        ["Retient", nb(d.memory) + " coups"],
+      ]) +
+        "<h2>Victoires du joueur-test</h2>" +
+        bars(
+          [
+            ["Débutant", "debutant"],
+            ["Régulier", "regulier"],
+            ["Fort", "fort"],
+          ].map(([nom, k]) => {
+            const v = M[`niveau:${n.k}/${k}`].victoires;
+            return [nom, v, pct(v)];
+          }),
+          { max: 1 },
+        ) +
+        tip("À savoir", n.mot),
+      {
+        sur: "Même bot que le rang " + RANGS[n.rang].nom,
+        image: photo("rang-" + n.rang),
+        accent: n.c,
+        haut: 51,
+        place: "50% 33%",
+      },
+    );
+  }),
+  page(
+    "Entraînement",
+    "<h2>Attaquant : il ne fait que frapper</h2>" +
+      table(
+        ["Niveau", "Armement", "Pause", "Séries", "Feintes"],
+        [
+          ["Facile", "atk-facile"],
+          ["Normal", "atk-normal"],
+          ["Difficile", "atk-difficile"],
+          ["Légende", "atk-legende"],
+          ["Impossible", "atk-impossible"],
+        ].map(([nom, k]) => {
+          const e = E[k];
+          return [
+            nom,
+            ms(e.wind),
+            nb((e.idle[0] * 0.8) / 1000, 1) + " à " + sec(e.idle[1] * 0.8),
+            pct(e.combo),
+            pct(e.feint),
+          ];
+        }),
+      ) +
+      "<h2>Esquiveur : il ne fait qu’éviter</h2>" +
+      table(
+        ["Niveau", "Réaction", "Esquive", "Mord à<br>ta feinte"],
+        [
+          ["Facile", "dodge-facile"],
+          ["Normal", "dodge-normal"],
+          ["Difficile", "dodge-difficile"],
+          ["Légende", "dodge-legende"],
+        ].map(([nom, k]) => {
+          const e = E[k];
+          return [nom, ms(e.react), pct(e.dodgeP), pct(e.biteP)];
+        }),
+        {
+          note: "Réglé. Les armements de l’Attaquant sont des bases : le jeu les ajuste un peu selon le coup et la série.",
+        },
+      ) +
+      points([
+        "<strong>Impossible</strong> (esquiveur ou duel) : il évite <strong>tous</strong> tes coups simples. Seules la feinte avancée et une ouverture passent.",
+        "<strong>Duel d’entraînement</strong> : même cerveau que Facile, Normal, Difficile et Légende.",
+        "<strong>Sac de frappe</strong> : 100 PV, ne bouge pas, ne frappe pas.",
+      ]),
+  ),
+  page(
+    "7 personnalités",
+    "<p>Le même bot ne joue pas pareil selon son caractère. En duel, tu peux le choisir ou le laisser au hasard.</p>" +
+      points(C.personnalites.map(([nom, texte]) => `<strong>${nom}</strong> : ${texte}`)) +
+      "<h2>Ton clone</h2><p>Il copie <strong>ta</strong> façon de jouer : ton rythme, tes coups préférés, tes feintes, tes séries. Plus tu joues, plus il te ressemble.</p>" +
+      tip(
+        "Mémoire",
+        "Hors du classé aussi, chaque personnalité garde un souvenir de tes combats contre elle. Le bouton « Oublier mes habitudes » remet tout à zéro.",
+      ),
+  ),
+];
+
+/* ---------- 3. Tes stats ---------- */
+const F = read("fenetres.json");
+const coup = (mode, type) => F.coups[`${mode}:${type}`];
+const COUPS = [
+  ["Direct", "jab"],
+  ["Crochet gauche", "hookL"],
+  ["Crochet droit", "hookR"],
+  ["Uppercut", "upper"],
+];
+const D = C.degats;
+const garde = (d, i, frais) => Math.max(1, Math.round(d * C.gardePart[i] * (frais ? 0.74 : 1)));
+const cout = { jab: 1, hookL: 1.5, hookR: 1.5, upper: 2 };
+const tesStats = [
+  cover(
+    "Tes stats",
+    "Dégâts, armement, vitesse, souffle, garde et séries : tout ce que font tes coups.",
+    photo("rang-1"),
+    "50% 0%",
+  ),
+  page(
+    "Tes coups",
+    table(
+      ["Coup", "Dégâts", "Souffle", "Pour un KO"],
+      COUPS.map(([nom, k]) => [nom, nb(D[k]), nb(cout[k], cout[k] % 1 ? 1 : 0), Math.ceil(100 / D[k]) + " coups"]),
+      {
+        note: "Droitier : crochet droit +1 (8 dégâts). Gaucher : crochet gauche +1 (8 dégâts). Ça se choisit dans les réglages.",
+      },
+    ) +
+      "<h2>Comment les lancer</h2>" +
+      table(
+        ["Action", "Sur téléphone"],
+        [
+          ["Direct", "tape en haut, au centre"],
+          ["Crochets", "tape à gauche ou à droite"],
+          ["Uppercut", "tape en bas"],
+          ["Feinte", "tape 2 fois vite, même endroit"],
+          ["Esquive", "glisse le doigt"],
+          ["Garde", "garde le doigt posé 145 ms"],
+          ["Parade", "relâche la garde au bon moment"],
+        ],
+        { note: "Au clavier : garde avec G ou Maj, feinte avec Espace." },
+      ) +
+      "<p>Tes cosmétiques ne changent ni tes dégâts ni tes PV. Seule exception : le <strong>Marteau de la sentence</strong> enchaîne ses séries 50 ms plus lentement.</p>",
+  ),
+  page(
+    "Ta vitesse",
+    "<h2>En duel classé et contre les bots</h2>" +
+      table(
+        ["Coup", "Armement", "Touche<br>après", "Coup<br>suivant"],
+        COUPS.map(([nom, k]) => {
+          const c = coup("ranked", k);
+          return [nom, ms(c.hit - FRAPPE), ms(c.hit), ms(c.cycle)];
+        }),
+      ) +
+      "<h2>En Sangsue et en ligne</h2>" +
+      table(
+        ["Coup", "Armement", "Touche<br>après", "Coup<br>suivant"],
+        COUPS.map(([nom, k]) => {
+          const c = coup("sangsue", k);
+          return [nom, ms(c.hit - FRAPPE), ms(c.hit), ms(c.cycle)];
+        }),
+        { note: "Vérifié en jeu, à la milliseconde. « Coup suivant » : quand tu peux relancer un coup simple." },
+      ),
+    { image: photo("rang-2"), haut: 46, place: "50% 34%" },
+  ),
+  page(
+    "Séries et répétition",
+    points([
+      "<strong>Change de zone</strong> à chaque coup : deux fois le même coup ne s’enchaînent pas.",
+      "3 coups maximum. Le coup suivant part <strong>110 ms</strong> après l’impact (60 ms en ligne).",
+      "Le <strong>2<sup>e</sup> coup</strong> s’arme 10 % plus vite.",
+      "Le <strong>3<sup>e</sup> coup</strong> coûte 0,5 souffle de plus.",
+      "Les <strong>3 coups touchent</strong> : l’adversaire est sonné <strong>650 ms</strong>.",
+    ]) +
+      "<h2>Les meilleures séries (droitier)</h2>" +
+      table(
+        ["Série", "Dégâts", "Souffle"],
+        [
+          ["Uppercut · crochet D · uppercut", 26, 6],
+          ["Crochet D · uppercut · crochet D", 25, 5.5],
+          ["Crochet G · crochet D · uppercut", 24, 5.5],
+          ["Direct · crochet D · uppercut", 22, 5],
+          ["Direct · crochet D · direct", 18, 4],
+        ].map(([a, b, c]) => [a, b, nb(c, c % 1 ? 1 : 0)]),
+      ) +
+      "<h2>Si tu répètes le même coup</h2>" +
+      table(
+        ["Fois de suite", "Armement", "Souffle"],
+        [
+          ["2<sup>e</sup> fois", "+15 %", "normal"],
+          ["3<sup>e</sup> fois et plus", "+30 %", "+0,5"],
+        ],
+        { note: "Ça s’efface si tu changes de coup, si tu réussis une esquive, ou après 2 s sans rien faire." },
+      ),
+  ),
+  page(
+    "Ton souffle",
+    "<p>Tu as <strong>10 points</strong>. Sans assez de souffle, ton coup s’arme 60 % plus lentement. Sous 1 point, tes esquives partent en retard.</p>" +
+      table(
+        ["Ce qui coûte", "Souffle"],
+        [
+          ["Direct", "1"],
+          ["Crochet", "1,5"],
+          ["Uppercut", "2"],
+          ["Esquive", "1"],
+          ["Feinte", "1"],
+          ["2 feintes de suite", "2"],
+          ["Garde levée", "0,25 par seconde"],
+          ["Coup reçu en garde", "0,3 à 0,5"],
+          ["Feinte avancée", "+1, et les deux coups"],
+        ],
+      ) +
+      table(
+        ["Ce qui en rend", "Souffle"],
+        [
+          ["Esquive parfaite", "+2"],
+          ["Esquive normale ou de justesse", "+1"],
+          ["Feinte lue sans bouger", "+1"],
+          ["Il mord à ta feinte", "+1"],
+          ["Coup simple qui touche", "+0,5"],
+        ],
+      ),
+  ),
+  page(
+    "Récupérer",
+    points([
+      "Au centre, sans rien faire : <strong>1 point toutes les 220 ms</strong>. En action : 350 ms.",
+      "Rien ne revient pendant les 320 ms après une action, ni garde levée.",
+      "Coups dans le vide : récupération jusqu’à <strong>2,4 fois plus lente</strong>.",
+      "Plus de 4,2 s sans attaquer : tu ne récupères plus.",
+    ]) +
+      "<h2>Temps pour remplir la jauge (10 points)</h2>" +
+      bars([
+        ["Au centre", 2.2, "2,2 s"],
+        ["En action", 3.5, "3,5 s"],
+        ["1 raté", 3, "3 s au centre"],
+        ["4 ratés", 5.3, "5,3 s au centre"],
+      ]) +
+      '<p class="note">Chaque raté ralentit la récupération de 35 %, jusqu’à quatre ratés. Toucher l’adversaire efface tout ; sinon, un raté s’oublie toutes les 3 s.</p>' +
+      tip(
+        "En pratique",
+        "Le meilleur moyen de récupérer n’est pas d’attendre : c’est une esquive parfaite (+2) suivie d’un coup simple qui touche (+0,5).",
+      ),
+    { image: photo("rang-6"), haut: 46, place: "50% 34%" },
+  ),
+  page(
+    "Ta garde",
+    "<p>Dégâts reçus selon l’état de ta garde. « Fraîche » : levée depuis moins de 0,55 s.</p>" +
+      table(
+        ["Jauge", "Direct", "Crochet", "Crochet<br>fort", "Uppercut"],
+        [
+          ["Sans garde", 5, 7, 8, 9],
+          ["Pleine et fraîche", ...[5, 7, 8, 9].map((d) => garde(d, 0, true))],
+          ["Pleine", ...[5, 7, 8, 9].map((d) => garde(d, 0))],
+          ["À moitié", ...[5, 7, 8, 9].map((d) => garde(d, 2))],
+          ["Presque vide", ...[5, 7, 8, 9].map((d) => garde(d, 4))],
+        ],
+        { note: "Crochet fort : celui de la main forte de l’adversaire (8 dégâts)." },
+      ) +
+      table(
+        ["Ta jauge de garde", ""],
+        [
+          ["Coup bloqué", "−12 %"],
+          ["Uppercut bloqué", "−18 %"],
+          ["Feinte reçue en garde", "−10 %"],
+          ["Garde levée", "−2,5 % par seconde, puis plus vite après 3 s"],
+          ["Esquive parfaite", "+5 %"],
+          ["Entre les deux rounds", "+25 %"],
+          ["Repos", "+1 à +4,5 % par seconde selon ton souffle"],
+        ].map(([a, b]) => [a, b]),
+      ) +
+      points([
+        "Elle remonte seulement après <strong>1,5 s</strong> sans garder.",
+        "À 0 %, elle casse : tu es sonné <strong>400 ms</strong>, et sans garde pendant 1,4 s.",
+      ]),
+  ),
+  page(
+    "Feintes et ouvertures",
+    "<h2>Ta feinte</h2>" +
+      points([
+        "Deux appuis rapides sur le même coup (moins de <strong>260 ms</strong>). Elle dure <strong>360 ms</strong>.",
+        "Il mord : il est paralysé <strong>650 ms</strong>. Il ne bouge pas : tu perds 0,5 souffle.",
+        "3 feintes de suite : la troisième se voit, elle ne marche plus.",
+      ]) +
+      "<h2>La feinte avancée</h2><p>Pendant l’armement, tape <strong>deux fois</strong> un autre coup : tu changes d’attaque au dernier moment.</p>" +
+      table(
+        ["Coup de départ", "Devient", "Armement"],
+        [
+          ["Direct", "Crochet gauche", ms(C.avancee.hookL)],
+          ["Crochet gauche", "Direct", ms(C.avancee.jab)],
+          ["Crochet droit", "Uppercut", ms(C.avancee.upper)],
+          ["Uppercut", "Crochet droit", ms(C.avancee.hookR)],
+        ],
+        { note: "Le coup avancé fait 2 dégâts de moins." },
+      ),
+    { image: photo("rang-7"), haut: 46, place: "50% 34%" },
+  ),
+  page(
+    "Quand tu rates",
+    "<p>Un coup esquivé ou paré peut te <strong>figer</strong>. Plus tu es loin dans ta série, plus c’est long.</p>" +
+      table(
+        ["Ton coup", "Esquivé", "Paré"],
+        ["1<sup>er</sup>", "2<sup>e</sup> de la série", "3<sup>e</sup> de la série"].map((n, i) => [
+          n,
+          ms(C.expose.esquive[i]),
+          ms(C.expose.parade[i]),
+        ]),
+        {
+          note: "Un premier coup esquivé ne te fige que si l’esquive est de justesse. Le deuxième, si elle est parfaite ou de justesse. Le troisième, toujours.",
+        },
+      ) +
+      points([
+        "Un coup qui touche pendant ton armement <strong>l’annule</strong>.",
+        "Si tu te fais piéger par une feinte : figé <strong>650 ms</strong>.",
+        "Garde cassée : <strong>400 ms</strong>.",
+        "3 coups encaissés dans la même série : sonné <strong>650 ms</strong>.",
+      ]) +
+      tip(
+        "À retenir",
+        "Le 3<sup>e</sup> coup rapporte gros (tu le sonnes), mais il coûte gros aussi : raté, il te fige jusqu’à 0,7 s.",
+      ),
+    { image: photo("rang-4"), haut: 46, place: "50% 34%" },
+  ),
+  page(
+    "Ordre de grandeur",
+    "<h2>Ce que peut faire un joueur</h2>" +
+      table(
+        ["", "Débutant", "Régulier", "Fort"],
+        [
+          ["Dégâts par minute", "joueurDegatsMin", (v) => nb(v)],
+          ["Coups qui touchent", "touche", pct],
+          ["Coups esquivés par le bot", "esquive", pct],
+        ].map(([nom, k, f]) => [nom, ...["debutant", "regulier", "fort"].map((l) => f(M["rang:4/" + l][k]))]),
+        { note: "Mesuré contre le bot de Platine, avec le joueur-test." },
+      ) +
+      "<h2>Le combat</h2>" +
+      points([
+        "100 PV chacun. Décompte de 3 s.",
+        "2 rounds de <strong>35 s</strong>, pause de 4,2 s.",
+        "À la pause, tu récupères ce que tu as perdu, jusqu’à <strong>20 PV</strong>. Lui aussi.",
+        "Pas de KO : trois juges décident.",
+      ]) +
+      "<h2>Ce que regardent les juges</h2>" +
+      points([
+        "<strong>La bagarre</strong> : coups placés, dégâts, précision, séries, initiative.",
+        "<strong>L’esquive</strong> : défense réussie, parades, justesse, feintes, calme.",
+        "<strong>La tactique</strong> : ouvertures punies, variété, interruptions, adaptation entre les rounds. Répéter et rester passif coûte des points.",
+      ]),
+  ),
+];
+
+/* ---------- 4. Parade et esquives ---------- */
+const frise = (segments, total, { impact = true } = {}) => {
+  const W = 420,
+    x = (v) => W - 26 - (v * (W - 44)) / total;
+  return `<svg class="chart" viewBox="0 0 ${W} 92">${segments
+    .map(
+      ([a, b, color, nom]) =>
+        `<rect x="${x(b) + 1}" y="34" width="${x(a) - x(b) - 2}" height="22" rx="2" fill="${color}"/>${nom ? `<text x="${(x(a) + x(b)) / 2}" y="25" text-anchor="middle" class="w">${nom}</text>` : ""}`,
+    )
+    .join(
+      "",
+    )}${[...new Set(segments.flatMap(([a, b]) => [a, b]))].map((v) => `<text x="${x(v)}" y="73" text-anchor="middle">${v}</text>`).join("")}${impact ? `<line x1="${x(0)}" x2="${x(0)}" y1="28" y2="62" stroke="#e8eefb" stroke-width="2"/><text x="${W - 26}" y="88" text-anchor="middle" class="w">impact</text>` : ""}<text x="18" y="88">ms avant l’impact</text></svg>`;
+};
+const W = C.fenetres;
+const essouffle = {
+  jab: F.essoufflee.jab.at(2)[0],
+  hookL: F.essoufflee.hookL.at(2)[0],
+  hookR: F.essoufflee.hookR.at(2)[0],
+  upper: F.essoufflee.upper.at(2)[0],
+};
+const parades = [
+  cover(
+    "Parade et esquives",
+    "Quelle esquive contre quel coup, et combien de temps tu as pour chaque réussite.",
+    photo("rang-3"),
+    "50% 0%",
+  ),
+  page(
+    "La bonne esquive",
+    table(
+      ["Il lance", "Tu fais", "Glisse"],
+      [
+        ["Direct", "Baisse-toi", "vers le bas"],
+        ["Crochet gauche", "Penche à droite", "vers la droite"],
+        ["Crochet droit", "Penche à gauche", "vers la gauche"],
+        ["Uppercut", "Recule", "vers le haut"],
+      ],
+    ) +
+      "<h2>Le temps pour réussir en duel</h2><p>Tu dois bouger <strong>avant</strong> l’impact. Plus c’est tard, mieux c’est.</p>" +
+      frise(
+        [
+          [0, W.just, ORANGE, "Justesse"],
+          [W.just, W.perf, VERT, "Parfait"],
+          [W.perf, W.earlyMin, BLEU, "Esquivé"],
+        ],
+        W.earlyMin,
+      ) +
+      table(
+        ["Esquive", "Tu bouges", "Souffle", "Garde"],
+        [
+          [dot(ORANGE) + "Justesse", `0 à ${W.just} ms avant`, "+1", "–"],
+          [dot(VERT) + "Parfaite", `${W.just} à ${W.perf} ms avant`, "+2", "+5 %"],
+          [dot(BLEU) + "Normale", `${W.perf} à ${W.earlyMin} ms avant`, "+1", "–"],
+          ["Trop tôt", `plus de ${W.earlyMin} ms avant`, "0", "–"],
+        ],
+        { note: "Vérifié en jeu, à 5 ms près : ces temps sont les mêmes pour les quatre coups et à tous les rangs." },
+      ) +
+      tip(
+        "Trop tôt ?",
+        "Contre un bot classé, même un uppercut dure moins de 520 ms à partir de Platine. Si tu attends de voir l’armement, tu n’es jamais « trop tôt ».",
+      ),
+  ),
+  page(
+    "Ce que ça rapporte",
+    "<p>Une bonne esquive peut <strong>figer</strong> l’adversaire. Ça dépend de la place du coup dans sa série.</p>" +
+      table(
+        ["Son coup", "Figé si l’esquive est…", "Durée"],
+        [
+          ["1<sup>er</sup>", "de justesse", ms(C.expose.esquive[0])],
+          ["2<sup>e</sup> de la série", "parfaite ou de justesse", ms(C.expose.esquive[1])],
+          ["3<sup>e</sup> de la série", "réussie", ms(C.expose.esquive[2])],
+        ],
+      ) +
+      "<h2>Le temps que tu as pour réagir</h2><p>Du début de son armement jusqu’à l’impact.</p>" +
+      table(
+        ["Rang du bot", "Direct", "Crochet", "Uppercut"],
+        [1, 2, 3, 4, 8].map((i) => [
+          i === 4 ? dot(RANGS[4].couleur) + "Platine à Royale" : i === 8 ? "Sangsue, table 10" : nomRang(RANGS[i]),
+          ...(i === 8
+            ? ["jab", "hookL", "upper"].map((t) => ms(M["table:10"].armement[t] + 170))
+            : ["jab", "hookL", "upper"].map((t) => ms(armement(i, t) + FRAPPE))),
+        ]),
+      ) +
+      "<p>Un humain met environ 250 ms à réagir à ce qu’il voit. Contre un direct de Platine, il te reste donc à peu près <strong>130 ms</strong> : il faut lire le geste, pas attendre le coup.</p>",
+  ),
+  page(
+    "Essoufflé",
+    "<p>Sous 1 point de souffle, ton corps bouge moins vite. Il faut partir au moins :</p>" +
+      table(
+        ["Contre", "Avant l’impact"],
+        [
+          ["Un crochet", ms(essouffle.hookL)],
+          ["Un uppercut", ms(essouffle.upper)],
+          ["Un direct", ms(essouffle.jab)],
+        ],
+        { note: "Vérifié en jeu. Au-dessous, le coup te touche : « Trop lent »." },
+      ) +
+      points([
+        "Contre un direct ou un uppercut, l’esquive parfaite devient <strong>impossible</strong>. Contre un crochet, elle reste possible.",
+        "Une esquive coûte 1 souffle : garde toujours <strong>2 points de réserve</strong>.",
+        "La garde, elle, marche même essoufflé.",
+      ]) +
+      tip(
+        "Pourquoi",
+        "Pencher la tête d’un côté est le mouvement le plus rapide du jeu. Se baisser et reculer demandent de bouger tout le corps.",
+      ),
+    { image: photo("rang-8"), haut: 46, place: "50% 34%" },
+  ),
+  page(
+    "La parade",
+    "<p>Lève la garde au moins <strong>120 ms</strong>, puis <strong>lâche juste avant l’impact</strong>.</p>" +
+      frise([[0, 140, VERT, "Parade réussie, garde pleine"]], 200) +
+      table(
+        ["Ta garde", "Tu lâches", "Si tu viens<br>de parer"],
+        [
+          ["Pleine", 1],
+          ["75 %", 0.75],
+          ["50 %", 0.5],
+          ["25 %", 0.25],
+          ["Vide", 0],
+        ].map(([nom, ,], i) => [
+          nom,
+          `0 à ${C.gardeFenetre[i]} ms avant`,
+          `0 à ${Math.round(C.gardeFenetre[i] * 0.79)} ms`,
+        ]),
+        {
+          note: "Vérifié en jeu, à la milliseconde. « Tu viens de parer » : moins de 2,3 s après un essai, 3,1 s après une réussite.",
+        },
+      ) +
+      "<h2>Ce que ça rapporte</h2>" +
+      table(
+        ["Tu pares son…", "Il est figé"],
+        ["1<sup>er</sup> coup", "2<sup>e</sup> coup d’une série", "3<sup>e</sup> coup d’une série"].map((n, i) => [
+          n,
+          ms(C.expose.parade[i]),
+        ]),
+      ) +
+      points([
+        "Aucun dégât, et sa série s’arrête.",
+        "Une seule garde pare <strong>tous</strong> les coups : pas besoin de deviner lequel arrive.",
+        "S’il feinte dans les 260 ms après ton lâcher, tu es piégé.",
+      ]),
+    { cls: "dense" },
+  ),
+  page(
+    "Les feintes",
+    "<h2>Ne pas se faire piéger</h2>" +
+      points([
+        "Une feinte dure <strong>360 ms</strong> d’armement, sans coup derrière. Un vrai direct part après 230 ms, un uppercut après 350 ms.",
+        "Tu es piégé si tu bouges dans la <strong>deuxième moitié</strong> de sa feinte.",
+        "Si tu tombes dedans : figé <strong>650 ms</strong>, et 1 souffle perdu.",
+        "Si tu ne bouges pas : <strong>+1 souffle</strong> pour toi.",
+      ]) +
+      "<h2>Parade ou esquive ?</h2>" +
+      table(
+        ["", "Esquive", "Parade"],
+        [
+          ["Temps pour réussir", "520 ms", "90 à 140 ms"],
+          ["Il faut lire le coup", "oui", "non"],
+          ["Souffle", "−1, puis +1 ou +2", "0,25 par seconde"],
+          ["Fige l’adversaire", "parfois", "toujours"],
+          ["Durée", "180 à 600 ms", "300 à 700 ms"],
+          ["Trop tôt", "ça passe quand même", "dégâts pleins"],
+          ["Trop tard", "dégâts pleins", "coup bloqué"],
+        ],
+      ) +
+      tip(
+        "En pratique",
+        "Esquive par défaut. Garde la parade pour le 2<sup>e</sup> ou le 3<sup>e</sup> coup d’une série : tu sais qu’il arrive, et elle le fige longtemps.",
+      ),
+  ),
+  page(
+    "Hors du duel",
+    "<p>Classique, Ultime, Urbain et Boss laissent plus de temps.</p>" +
+      frise(
+        [
+          [0, 90, ORANGE, "Justesse"],
+          [90, 240, VERT, "Parfait"],
+          [240, 835, BLEU, "Esquivé"],
+        ],
+        835,
+      ) +
+      table(
+        ["Esquive", "Tu bouges", "Points<br>Classique", "Points<br>Urbain"],
+        [
+          [dot(ORANGE) + "Justesse", "0 à 90 ms avant", "30", "20"],
+          [dot(VERT) + "Parfaite", "90 à 240 ms avant", "20", "15"],
+          [dot(BLEU) + "Normale", "240 à 835 ms avant", "10", "10"],
+          ["Trop tôt", "encore avant", "10", "5"],
+        ],
+        {
+          note: "Au round 1 du Classique. Quand le jeu accélère, ces temps se resserrent : parfaite jusqu’à 195 ms, normale jusqu’à 450 ms. Les points sont multipliés tous les 5 esquives de suite.",
+        },
+      ) +
+      "<h2>Dégâts reçus</h2>" +
+      table(
+        ["Coup", "Classique"],
+        [
+          ["Direct", "18"],
+          ["Crochet", "20"],
+          ["Uppercut", "25"],
+          ["Piégé par une feinte", "6"],
+        ],
+      ) +
+      "<h2>Le Flow</h2><p>3 esquives en 1,3 s (Classique, Ultime) ou 5 en 3,2 s (Urbain) : le temps ralentit à 60 % pendant 4,5 s.</p>",
+  ),
+];
+
+/* ---------- 5. Les arènes ---------- */
+const HISTOIRES = [
+  "Une ampoule, un sol cassé, une vieille affiche de champion. Personne ne te regarde : tout commence ici.",
+  "Les briques, les tuyaux, le sac réparé au ruban. On s’entraîne sous la ville.",
+  "La lumière du jour, la vue sur l’eau, les copains du club au bord du ring.",
+  "La salle de la ville : les fanions, le jury, la caméra. Tes premiers vrais matchs.",
+  "Tout est mesuré : le dôme de verre, les écrans, les lignes de lumière.",
+  "Une salle taillée dans le cristal, qui renvoie la lumière partout.",
+  "Les tribunes pleines, les projecteurs, la ceinture en jeu sur l’écran.",
+  "Les colonnes, les statues et les ailes : on se bat devant les légendes.",
+  "Le trône, le vitrail et la garde. Il n’y a rien au-dessus.",
+];
+const arenes = [
+  cover(
+    "Les arènes",
+    "Une salle par rang, photographiée pendant un vrai combat. Puis les autres décors du jeu.",
+    photo("rang-7"),
+    "50% 0%",
+  ),
+  ...RANGS.map((r) => full(photo("rang-" + r.i), r.salle, `${r.nom} · ${eloTexte(r)}`, HISTOIRES[r.i], r.couleur)),
+  full(
+    photo("sangsue-1"),
+    "Le Colisée",
+    "Mode Sangsue",
+    "Le gagnant reste. Le panneau TABLE bascule à chaque adversaire battu.",
+    "#ff6a78",
+  ),
+  full(
+    photo("classique"),
+    "Le grand ring",
+    "Modes Classique et Ultime",
+    "Le ring blanc des combats principaux.",
+    "#7fb4ff",
+  ),
+  full(photo("urbain"), "La rue", "Mode Urbain", "Seul contre tous, une vague après l’autre.", "#ff9a4d"),
+  full(
+    photo("boss"),
+    "L’antre du boss",
+    "Boss de la semaine",
+    "Ici, L’Ombre. Le boss change chaque semaine.",
+    "#b46bff",
+  ),
+];
+
+/* ---------- 6. Les autres modes ---------- */
+const tableSg = (n) => M["table:" + n];
+const autres = [
+  cover(
+    "Les autres modes",
+    "Sangsue, Classique, Ultime, Urbain et les boss, chiffre par chiffre.",
+    photo("sangsue-1"),
+    "50% 0%",
+  ),
+  page(
+    "Sangsue : les tables",
+    table(
+      ["Table", "PV", "Direct", "Coups<br>/min", "Esquive", "Séries"],
+      C.sangsue.map((s, i) => [
+        `${i + 1}. ${C.sangsueNoms[i]}`,
+        nb(s.hp),
+        ms(tableSg(i + 1).armement.jab),
+        nb(tableSg(i + 1).coupsMin),
+        pct(tableSg(i + 1).esquive),
+        pct(tableSg(i + 1).series),
+      ]),
+      {
+        note: "PV : réglé. Direct : armement moyen mesuré, comme le reste (240 combats par table). Esquive : part de tes coups.",
+      },
+    ) +
+      "<p>Après la table 15, les adversaires s’appellent « Le Prétendant » et la force ne monte presque plus : <strong>320 PV</strong> au maximum.</p>",
+  ),
+  page(
+    "Sangsue : les règles",
+    points([
+      "Tu gardes tes PV d’une table à l’autre. Chaque victoire te rend <strong>20 %</strong> des PV perdus.",
+      "Pas de rounds ni de juges : le KO, c’est tout.",
+      "Une esquive de justesse le fige environ 0,5 s, une parfaite 0,3 s. Un peu moins à chaque table.",
+      "Ils font les mêmes dégâts que toi à toutes les tables.",
+      "1 essai gratuit par jour, puis <strong>60 pièces</strong>.",
+      "KO : tu peux continuer une fois pour <strong>50 pièces</strong>, avec 50 PV.",
+    ]),
+    { image: photo("sangsue-1"), haut: 92, place: "50% 45%", accent: "#ff6a78" },
+  ),
+  page(
+    "Sangsue : jusqu’où ?",
+    "<p>Part de victoires du joueur-test, table par table.</p>" +
+      table(
+        ["Table", "Débutant", "Régulier", "Fort"],
+        [1, 3, 4, 5, 6, 7, 8, 10].map((n) => [
+          nb(n),
+          ...["debutant", "regulier", "fort"].map((k) => pct(M[`table:${n}/${k}`].victoires)),
+        ]),
+        { note: "Avec 100 PV au départ de chaque table. En vrai, tu arrives déjà blessé : c’est encore plus dur." },
+      ) +
+      "<h2>Le coffre qui grossit</h2>" +
+      table(
+        ["Tables gagnées", "Attente", "Pièces dedans"],
+        C.coffreSang.slice(0, 4).map(([n, , p]) => {
+          const d = C.sangsueCoffre.find((c) => c[0] === n)[1];
+          return [
+            nb(n),
+            d < 60 ? d + " min" : Math.floor(d / 60) + " h " + String(d % 60).padStart(2, "0"),
+            `${p[0]} à ${p[1]}`,
+          ];
+        }),
+      ),
+  ),
+  page(
+    "Classique",
+    "<p>8 esquives font un round. Chaque round gagné rend 10 PV, et le jeu accélère.</p>" +
+      table(
+        ["Round", "Armement", "Pause", "Uppercut", "Feintes", "Séries"],
+        C.classique.map(([n, r]) => [
+          n === 9 ? "9 et plus" : nb(n),
+          ms(r.wind),
+          ms(r.idle),
+          r.upper ? "oui" : "non",
+          pct(r.feint),
+          pct(r.combo),
+        ]),
+        {
+          note: "Réglé. Le coup touche 170 ms après l’armement. Un joueur débutant a droit à un armement 35 % plus lent. La pause descend encore jusqu’à 220 ms au round 10.",
+        },
+      ),
+    { image: photo("classique"), haut: 62, place: "50% 42%", accent: "#7fb4ff" },
+  ),
+  page(
+    "Ultime",
+    "<p>Un seul coup reçu et c’est fini. Le jeu accélère jusqu’à ta <strong>58<sup>e</sup></strong> esquive.</p>" +
+      table(
+        ["Esquives", "Vitesse", "Armement", "Pause", "Séries"],
+        C.ultime.map(([n, r]) => [
+          n === 58 ? "58 et plus" : nb(n),
+          "×" + nb(820 / r.wind, 2),
+          ms(r.wind),
+          ms(r.idle),
+          pct(r.combo),
+        ]),
+        { note: "Feintes dès 15 esquives (10 %). Séries de 3 dès 45." },
+      ) +
+      points([
+        "Un bouclier peut encaisser le coup de trop : il y en a un tous les 25.",
+        "Tous les 10, une courte pause pour souffler.",
+        "Mêmes esquives et mêmes fenêtres qu’en Classique, mais elles se resserrent avec la vitesse.",
+      ]),
+    { image: photo("ultime"), haut: 56, place: "50% 42%", accent: "#ff9a4d" },
+  ),
+  page(
+    "Ultime : les surprises",
+    "<h2>Les événements</h2><p>Le premier arrive vers 22 esquives, puis toutes les 20 à 29.</p>" +
+      points(Object.values(C.evenements).map(([nom, , t]) => `<strong>${nom}</strong> : ${t}.`)) +
+      "<h2>Les bonus</h2><p>Dès 12 esquives. Tape pour toucher l’adversaire <strong>et</strong> esquive son coup : tu as 2,1 s.</p>" +
+      points(Object.values(C.bonus).map(([nom, , t]) => `<strong>${nom}</strong> : ${t}.`)),
+    { image: photo("ultime"), place: "50% 44%", accent: "#ff9a4d" },
+  ),
+  page(
+    "Urbain",
+    table(
+      ["Ennemi", "PV", "Armement", "Dégâts", "Feintes", "Séries"],
+      Object.entries(C.ennemis).map(([k, e]) => [
+        e.name,
+        e.hp,
+        ms(e.wind),
+        e.dmg,
+        pct(e.feint),
+        pct({ voyou: 0.1, bagarreur: 0.3, rapide: 0.42, costaud: 0.15 }[k]),
+      ]),
+      {
+        note: "Vague 1. Avant la vague 8, aucune feinte ; ensuite, elles montent petit à petit jusqu’à la moitié de ces chances.",
+      },
+    ) +
+      "<h2>Vague après vague</h2>" +
+      table(
+        ["Vague", "Armement", "Temps pour<br>contrer", "Attaquants<br>à la fois"],
+        C.vagueReglages
+          .filter(([n]) => n < 15)
+          .map(([n, r]) => [n === 10 ? "10 et plus" : nb(n), "×" + nb(r.mul, 2), ms(r.open), nb(r.maxAtk)]),
+      ),
+  ),
+  page(
+    "Urbain : ton contre",
+    "<p>Après une esquive, l’ennemi est ouvert un court instant. Tes dégâts dépendent de la qualité de l’esquive.</p>" +
+      table(
+        ["Après une esquive…", "Contre manuel", "Contre auto"],
+        [
+          ["de justesse", "6 dégâts", "3"],
+          ["parfaite", "4", "2"],
+          ["normale", "2", "1"],
+          ["trop tôt", "il esquive", "il esquive"],
+        ],
+        { note: "+1 pendant le Flow (+2 en manuel). Contrer dans le vide te fige 380 ms." },
+      ) +
+      "<h2>Les vagues</h2>" +
+      table(
+        ["Vague", "Ennemis"],
+        C.vagues.map((v, i) => [nb(i + 1), `<span class="t">${v.map((k) => C.ennemis[k].name).join(", ")}</span>`]),
+        { note: "À partir de la vague 6 : quatre ennemis tirés au hasard, sans voyou." },
+      ),
+  ),
+  page(
+    "Les boss",
+    table(
+      ["Boss", "PV", "Armement", "Dégâts", "Feintes", "Séries"],
+      C.boss.map((b) => [b.name, b.hp, ms(b.wind), b.dmg, pct(b.feint), "jusqu’à " + b.comboMax]),
+    ) +
+      points(C.boss.map((b) => `<strong>${b.name}</strong> : ${b.sub}`)) +
+      points([
+        "Un boss différent chaque semaine.",
+        "À la moitié de ses PV, <strong>il enrage</strong> : armement 20 % plus court, un coup de plus dans ses séries, plus de feintes, 360 ms pour contrer au lieu de 460. Et seules les esquives parfaites ou de justesse l’ouvrent.",
+      ]),
+    { image: photo("boss"), place: "50% 24%", accent: "#b46bff" },
+  ),
+];
+
+/* ---------- 7. Elo, coffres et pièces ---------- */
+const COFFRES = ["rang", "or", "perdu", "gros", "luxe", "intelligent", "interdit", "legendaire", "obsidienne"];
+const duree = (m) => (m < 60 ? m + " min" : m / 60 + " h");
+const eco = C.eco;
+const argent = [
+  cover(
+    "Elo, coffres et pièces",
+    "Ce que tu gagnes, ce que tu perds, et les chances de chaque coffre.",
+    photo("rang-6"),
+    "50% 0%",
+  ),
+  page(
+    "Elo",
+    table(
+      ["Rang", "À partir de", "Salle"],
+      RANGS.map((r) => [nomRang(r), nb(r.elo) + " Elo", r.salle]),
+    ) + "<p>Au-dessus de 3 000 Elo, tu restes Royale, mais ton Elo continue de monter.</p>",
+    { image: photo("rang-8"), haut: 70, place: "50% 20%" },
+  ),
+  page(
+    "Gagner de l’Elo",
+    "<p>Plus l’adversaire est fort, plus la victoire rapporte et moins la défaite coûte.</p>" +
+      table(
+        ["L’adversaire a…", "Victoire", "Défaite"],
+        C.elo.map(([n, v, d]) => [
+          n === 0 ? "le même Elo" : Math.abs(n) + (n > 0 ? " de plus" : " de moins"),
+          "+" + v,
+          "−" + d,
+        ]),
+      ) +
+      points([
+        `Tes <strong>5 premiers combats</strong> comptent double : ${C.eloDebut} Elo.`,
+        "L’adversaire est tiré à 70 Elo près autour du tien.",
+        "À partir de <strong>3 victoires de suite</strong>, tu peux tomber sur un bot plus fort que ton rang : 5 % de chance, puis jusqu’à 25 % à partir de 8. Jamais deux fois de suite.",
+      ]),
+    { image: photo("rang-5"), haut: 70, place: "50% 30%" },
+  ),
+  page(
+    "Quel coffre tombe",
+    "<p>Chaque victoire en duel donne un coffre, s’il te reste une place.</p>" +
+      table(
+        ["Coffre", "Chance", "Attente", "Pièces"],
+        COFFRES.map((k) => {
+          const c = C.coffres[k];
+          const p = k === "rang" ? [eco.chestCoins.rang[0][0], eco.chestCoins.rang[8][1]] : eco.chestCoins[k];
+          return [
+            avecCoffre(
+              k === "rang" ? "rang-5" : k,
+              c[1]
+                .replace("Coffre d’", "D’")
+                .replace("Coffre de ", "De ")
+                .replace("Coffre ", "")
+                .replace(/^./, (x) => x.toUpperCase()),
+            ),
+            nb(c[2], c[2] % 1 ? 2 : 0) + " %",
+            duree(c[3]),
+            `${p[0]} à ${p[1]}`,
+          ];
+        }),
+        { note: "Coffre de rang : 5 à 10 pièces à Rookie, 32 à 50 à Royale. Celui du dessin est au rang Diamant." },
+      ),
+  ),
+  page(
+    "Coffre de rang",
+    "<p>Plus ton rang est haut, plus tu as de chances d’avoir un bel article.</p>" +
+      table(
+        ["Rang", "Commun", "Rare", "Épique", "Légendaire"],
+        RANGS.map((r) => [
+          avecCoffre("rang-" + r.i, r.nom),
+          ...C.coffresRang[r.i].map((v) => nb(v, v % 1 ? 1 : 0) + " %"),
+        ]),
+      ),
+  ),
+  page(
+    "Dans les autres coffres",
+    table(
+      ["Coffre", "Commun", "Rare", "Épique", "Lég."],
+      [
+        ["Perdu", "perdu"],
+        ["Gros (3 articles)", "gros"],
+        ["De luxe", "luxe"],
+        ["Intelligent", "intelligent"],
+        ["Interdit", "interdit"],
+        ["Légendaire", "legendaire"],
+      ].map(([nom, k]) => [avecCoffre(k, nom), ...C.coffresHorsLigne[k].map((v) => nb(v, v % 1 ? 1 : 0) + " %")]),
+      {
+        note: "Coffres gagnés contre les bots. En ligne, les chances sont un peu meilleures (coffre de luxe : 57 % d’épique, 3 % de légendaire).",
+      },
+    ) +
+      points([
+        "Le <strong>coffre d’obsidienne</strong> contient un article d’obsidienne.",
+        "S’il ne te reste rien à gagner, tu reçois des pièces à la place : la moitié du prix moyen.",
+      ]) +
+      "<h2>Coffre Sangsue</h2>" +
+      table(
+        ["Tables gagnées", "Commun", "Rare", "Épique", "Lég."],
+        C.coffreSang
+          .filter(([n]) => [1, 5, 10, 20].includes(n))
+          .map(([n, odds]) => [avecCoffre("sang", n), ...odds.map((v) => nb(v, v < 10 ? 1 : 0) + " %")]),
+      ),
+  ),
+  page(
+    "Pièces et gemmes",
+    table(
+      ["Tu gagnes", ""],
+      [
+        ["Combat", `${eco.combat.base} pièces par heure de combat`],
+        ["Si tu gagnes", `+${eco.combat.win} par heure`],
+        ["Connexion du jour", nb(eco.login)],
+        ["7 jours d’affilée", `une tenue, ou ${eco.login7} si tu les as toutes`],
+        ["Leçon d’Académie", nb(eco.lesson)],
+        ["Tutoriel", nb(eco.tutorial)],
+        ["Vidéo", nb(eco.video)],
+      ],
+    ) +
+      points([
+        `<strong>1 gemme = ${eco.gem} pièces</strong>, partout dans le jeu.`,
+        `Le Pass+ coûte ${nb(eco.passCoins)} pièces, ou ${nb(eco.passCoins / eco.gem)} gemmes.`,
+        `Le coffre mystère de la boutique coûte ${eco.chest} pièces.`,
+        `Le pass avance de ${C.passXp} XP par heure de combat.`,
+      ]) +
+      "<h2>Prix d’un article</h2>" +
+      table(
+        ["Rareté", "Pièces", "Temps de combat<br>(une victoire sur deux)"],
+        [
+          ["Commun", 1],
+          ["Rare", 2],
+          ["Épique", 3],
+          ["Légendaire", 4],
+          ["Obsidienne", 6],
+        ].map(([nom, k]) => {
+          const heures = C.prix[k].map((v) => Math.max(1, Math.round(v / (eco.combat.base + eco.combat.win / 2))));
+          return [
+            nom,
+            `${nb(C.prix[k][0])} à ${nb(C.prix[k][1])}`,
+            heures[1] === 1 ? "moins d’une heure" : `${heures[0]} à ${heures[1]} h`,
+          ];
+        }),
+        { note: "Sans compter les pièces des coffres, du pass et des objectifs." },
+      ),
+    { cls: "dense" },
+  ),
+];
+
+const FICHES = {
+  "1-bots-rang-par-rang": ["SWB · Les bots, rang par rang", bots],
+  "2-bots-par-difficulte": ["SWB · Les bots par difficulté", difficulte],
+  "3-tes-stats": ["SWB · Tes stats", tesStats],
+  "4-parade-et-esquives": ["SWB · Parade et esquives", parades],
+  "5-arenes": ["SWB · Les arènes", arenes],
+  "6-autres-modes": ["SWB · Les autres modes", autres],
+  "7-elo-coffres-pieces": ["SWB · Elo, coffres et pièces", argent],
+};
+
+const require = createRequire(import.meta.url);
+let playwright;
+try {
+  playwright = require("playwright");
+} catch {
+  playwright = createRequire(process.env.PLAYWRIGHT_DIR || "/opt/node22/lib/node_modules/")("playwright");
+}
+const browser = await playwright.chromium.launch();
+const tab = await browser.newPage({ viewport: { width: 454, height: 805 } });
+fs.mkdirSync(out, { recursive: true });
+for (const [name, [title, sections]] of Object.entries(FICHES)) {
+  const temp = path.join(here, `.${name}.html`);
+  const height = name.includes("arenes") ? 260 : 213; /* les arènes : la photo entière, à la taille d’un écran */
+  fs.writeFileSync(temp, document(title, sections, height));
+  await tab.goto(pathToFileURL(temp).href, { waitUntil: "networkidle" });
+  /* une page trop pleine se voit ici, avant de se voir dans le PDF */
+  const over = await tab.evaluate(() =>
+    [...globalThis.document.querySelectorAll("section")].flatMap((section, i) => {
+      const main = section.querySelector("main");
+      const extra = main ? main.scrollHeight - main.clientHeight : 0;
+      const wide = [...section.querySelectorAll("table,.tiles b,.bars b")].some(
+        (el) =>
+          el.scrollWidth > el.clientWidth + 1 ||
+          el.getBoundingClientRect().right > section.getBoundingClientRect().right - 8,
+      );
+      return extra > 1 || wide
+        ? [`p${i + 1} ${extra > 1 ? "dépasse de " + extra + " px" : ""}${wide ? " trop large" : ""}`]
+        : [];
+    }),
+  );
+  await tab.pdf({
+    path: path.join(out, name + ".pdf"),
+    width: "120mm",
+    height: height + "mm",
+    printBackground: true,
+    preferCSSPageSize: true,
+  });
+  fs.unlinkSync(temp);
+  console.log(
+    name,
+    sections.length,
+    "pages",
+    (fs.statSync(path.join(out, name + ".pdf")).size / 1e6).toFixed(2),
+    "Mo",
+    over.join(" | "),
+  );
+}
+await browser.close();

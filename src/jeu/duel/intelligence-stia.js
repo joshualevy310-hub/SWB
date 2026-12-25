@@ -144,16 +144,16 @@ SWB.duel.stiaSpam = function (fight, type) {
   return last.length >= 3 && last.slice(-3).every((n) => n === type);
 };
 
-SWB.duel.stiaDodgeChance = function (fight, sound) {
+SWB.duel.stiaDodgeChance = function (fight, attack) {
   const stiaLevel = SWB.duel.stiaLevel(fight);
   const dodgeP = fight.d.dodgeP;
   if (!stiaLevel) return dodgeP;
   const stiaPredict = SWB.duel.stiaPredict(fight);
   let l = dodgeP;
-  if (stiaPredict && stiaPredict.type === sound.type) {
+  if (stiaPredict && stiaPredict.type === attack.type) {
     l += stiaLevel * 0.8 * Math.max(0, stiaPredict.p - 0.25);
   }
-  if (SWB.duel.stiaSpam(fight, sound.type)) {
+  if (SWB.duel.stiaSpam(fight, attack.type)) {
     l += stiaLevel * 0.45;
   }
   if (isSmartBot(fight) && SWB.duel.stiaSummary(fight).press) {

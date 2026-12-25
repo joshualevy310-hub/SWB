@@ -20,8 +20,9 @@ npm run servir         → http://localhost:8100
 | `src/styles/` | l'apparence, un fichier par écran ; l'ordre des numéros compte |
 | `src/page/` | la page, le pont avec Supabase, la vidéo |
 | `public/` | sons, polices, icônes, page d'observation, mode hors ligne |
-| `docs/` | les fiches PDF : bots, tes stats, parade et esquives, arènes, économie |
+| `docs/` | les 7 fiches PDF (bots, tes stats, parade et esquives, arènes, autres modes, Elo et coffres) et leurs photos |
 | `tests/` | les tests qui jouent vraiment au jeu |
+| `outils/` | le petit serveur local, et `fiches/` qui mesure les combats et fabrique les PDF |
 | `construire.mjs` | assemble le tout |
 
 ### Dans `src/jeu/`
@@ -51,7 +52,9 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 
 | Je veux changer… | Fichier |
 | --- | --- |
-| la force d'un bot, les dégâts, l'armement, le souffle, la parade | `donnees/bots-et-duel.js` |
+| la force des bots, rang par rang et par difficulté | `duel/intelligence-bots.js`, fonction `competitiveRules` |
+| les dégâts, le souffle, la garde, la parade | `donnees/bots-et-duel.js` |
+| la vitesse des coups | `duel/intelligence-bots.js`, `TRAINING_STRIKES` et `strikeWind` |
 | les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
 | les rangs et leur Elo | `donnees/classement.js` |
 | les prix, les gains, les gemmes | `donnees/economie.js` |
@@ -73,6 +76,22 @@ node tests/cosmetiques.mjs                 → dessine chaque article, de face e
 ```
 
 Ils ont besoin de [Playwright](https://playwright.dev) (`npm install --no-save playwright`).
+
+## Refaire les fiches PDF
+
+Après un changement de réglage, dans cet ordre (jeu d'essai construit et servi sur le port 8101) :
+
+```
+node outils/fiches/chiffres.mjs outils/fiches/mesures/chiffres.json      → lit les réglages dans le jeu
+node outils/fiches/mesurer.mjs a.json rang:0,rang:1 300                  → joue 300 combats par rang et par niveau
+node outils/fiches/resumer.mjs outils/fiches/mesures/resume.json a.json  → regroupe toutes les mesures
+node outils/fiches/verifier.mjs outils/fiches/mesures/fenetres.json      → vérifie parade, esquives et vitesse en jeu
+node outils/fiches/photos.mjs docs/photos rang-0,rang-1                  → photographie les salles
+node outils/fiches/coffres.mjs                                           → dessine les coffres
+node outils/fiches/creer.mjs                                             → fabrique les PDF dans docs/
+```
+
+`resumer.mjs` repart de zéro : donne-lui toutes les mesures (9 rangs, 4 difficultés, 15 tables). Les conseils et les commentaires des fiches sont écrits à la main dans `creer.mjs` : relis-les si les chiffres bougent beaucoup.
 
 ## À savoir
 

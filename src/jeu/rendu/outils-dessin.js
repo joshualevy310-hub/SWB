@@ -5,8 +5,8 @@ SWB.render.smoothPose = function (e) {
   return ratio * ratio * (3 - 2 * ratio);
 };
 
-SWB.render.mixPose = function (point, point2, smoothPose) {
-  return { x: lerp(point.x, point2.x, smoothPose), y: lerp(point.y, point2.y, smoothPose) };
+SWB.render.mixPose = function (point, point2, ratio) {
+  return { x: lerp(point.x, point2.x, ratio), y: lerp(point.y, point2.y, ratio) };
 };
 
 SWB.render.clockPoseNotification = function (hamA) {

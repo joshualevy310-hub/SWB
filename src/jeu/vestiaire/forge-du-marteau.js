@@ -393,14 +393,14 @@ SWB.wardrobe.openHammer = function () {
   }
 };
 
-SWB.wardrobe.cardHammer = function (itemSet, list, setPrice, n, a) {
+SWB.wardrobe.cardHammer = function (itemSet, list, price, n, a) {
   const l = { cyber: 3, instinct: 4, nuit: 3, legende: 5, reflexe: 5 }[itemSet.id];
   const [r, d] = BASE_RARITIES[l] || ["Exotique", "#52ebcf"];
   const f = list.reduce((total, c) => total + ITEM_BY_ID[c].price, 0);
   const u = list.length
     ? itemSet.exo
       ? "Voir les conditions"
-      : (a ? "Acheter " : "") + SWB.eco.tag(setPrice)
+      : (a ? "Acheter " : "") + SWB.eco.tag(price)
     : n
       ? "Porté"
       : "Équiper";

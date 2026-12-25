@@ -2901,7 +2901,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         point.y + (0.12 + side * (transfer?.tilt || 0)) * f,
       );
   const Vd = !l && !c;
-  const circle = { x: S, y: P, r: x * (look.mask && look.mask !== "m-aucun" ? 1.105 : 1.02) };
+  const brush = { x: S, y: P, r: x * (look.mask && look.mask !== "m-aucun" ? 1.105 : 1.02) };
   function zu() {
     const Y = (ce) => {
       const path = new Path2D();
@@ -2910,7 +2910,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.clip(path, "evenodd");
     };
     const pen2 = new Path2D();
-    pen2.arc(S, P, circle.r, 0, 2 * Math.PI);
+    pen2.arc(S, P, brush.r, 0, 2 * Math.PI);
     Y(pen2);
     const pen4 = new Path2D();
     const oe = (G ? 0.36 : 0.135) * f * F;

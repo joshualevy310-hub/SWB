@@ -146,11 +146,11 @@ HALLS[6] = {
       for (let x = 146; x < hw; x += 80) T.t(side * x, 463, 15, "SWB", "#fff3dc", { sk: -0.16 });
     }
   },
-  dark(circle, V) {
+  dark(brush, V) {
     const gradient = V.d.createRadialGradient(0, 430, 200, 0, 430, Math.max(600, V.hw));
     gradient.addColorStop(0, "#0a020800");
     gradient.addColorStop(1, "#0a020880");
-    circle.r(-V.hw, 0, 2 * V.hw, V.bot, gradient);
+    brush.r(-V.hw, 0, 2 * V.hw, V.bot, gradient);
   },
   ring: {
     x: 330,

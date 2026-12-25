@@ -6,10 +6,10 @@ SWB.account.accountMessage = function (e, t) {
   accMsgEl.classList.toggle("err", !!t);
 };
 
-SWB.account.accountKey = async function (value, base64ToBytes, keyIterations = 150000) {
+SWB.account.accountKey = async function (value, salt, keyIterations = 150000) {
   const n = await crypto.subtle.importKey("raw", textEncoder.encode(value), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: base64ToBytes, iterations: keyIterations, hash: "SHA-256" },
+    { name: "PBKDF2", salt: salt, iterations: keyIterations, hash: "SHA-256" },
     n,
     { name: "AES-GCM", length: 256 },
     true,
@@ -18,15 +18,11 @@ SWB.account.accountKey = async function (value, base64ToBytes, keyIterations = 1
 };
 
 SWB.account.accountSeal = async function (accountKey) {
-  const base64ToBytes = crypto.getRandomValues(new Uint8Array(12));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
   const base64ToBytes2 = new Uint8Array(
-    await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: base64ToBytes },
-      accountKey,
-      textEncoder.encode(JSON.stringify(save)),
-    ),
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, accountKey, textEncoder.encode(JSON.stringify(save))),
   );
-  return { iv: bytesToBase64(base64ToBytes), data: bytesToBase64(base64ToBytes2) };
+  return { iv: bytesToBase64(iv), data: bytesToBase64(base64ToBytes2) };
 };
 
 SWB.account.accountOpen = async function (accountKey, salt, data) {
@@ -104,24 +100,24 @@ SWB.account.regresses = function (save, doc) {
     : ["games", "wins", "losses", "draws", "peak"].some((a) => (+off2[a] || 0) < (+off[a] || 0));
 };
 
-SWB.account.friendlyResult = function (event) {
-  return event.user
-    ? event.message
-    : event.message?.includes("SWB_REGRESSION")
+SWB.account.friendlyResult = function (error) {
+  return error.user
+    ? error.message
+    : error.message?.includes("SWB_REGRESSION")
       ? "Historique incomplet. Les matchs enregistrés sur le serveur sont protégés."
-      : event.message?.includes("SWB_WALLET")
+      : error.message?.includes("SWB_WALLET")
         ? "Solde incohérent. Exporte ta sauvegarde locale avant de recharger le profil en ligne."
-        : event.code === "23505"
+        : error.code === "23505"
           ? "Ce pseudo est déjà pris. Choisis-en un autre."
-          : event.code === "invalid_credentials"
+          : error.code === "invalid_credentials"
             ? "E-mail ou mot de passe incorrect."
-            : event.code === "email_not_confirmed"
+            : error.code === "email_not_confirmed"
               ? "Confirme ton adresse e-mail avant de te connecter."
-              : event.status === 429
+              : error.status === 429
                 ? "Trop de tentatives. Réessaie plus tard."
-                : event.message?.includes("SWB_CONFLICT")
+                : error.message?.includes("SWB_CONFLICT")
                   ? "Une autre sauvegarde est disponible. Exporte ta partie locale avant de charger celle du serveur."
-                  : event.code === "PGRST205" || event.code === "PGRST202" || event.code === "42501"
+                  : error.code === "PGRST205" || error.code === "PGRST202" || error.code === "42501"
                     ? "Base SWB indisponible. Vérifie l’installation SQL du projet."
                     : "Connexion impossible. Vérifie le réseau et les réglages du compte.";
 };
@@ -411,10 +407,10 @@ SWB.account.signIn = async function (e) {
 const PROFILE_KEY = "swb41-profile";
 const account = { id: null, pseudo: null, revision: 0, active: false, busyUI: false, reset: false };
 
-const bytesToBase64 = (base64ToBytes) => {
+const bytesToBase64 = (bytes) => {
   let e = "";
-  for (let t = 0; t < base64ToBytes.length; t += 32768) {
-    e += String.fromCharCode.apply(null, base64ToBytes.subarray(t, t + 32768));
+  for (let t = 0; t < bytes.length; t += 32768) {
+    e += String.fromCharCode.apply(null, bytes.subarray(t, t + 32768));
   }
   return btoa(e);
 };

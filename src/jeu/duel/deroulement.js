@@ -645,33 +645,33 @@ SWB.duel.fightEnd = function (e) {
   }, delay);
 };
 
-SWB.duel.fightOpp = function (event, t) {
+SWB.duel.fightOpp = function (fight, t) {
   const name =
-    event.d && event.d.name
-      ? ((event.ghost && !String(event.ghost).startsWith("demo:") ? "Fantôme de " : "") + event.d.name).replace(
+    fight.d && fight.d.name
+      ? ((fight.ghost && !String(fight.ghost).startsWith("demo:") ? "Fantôme de " : "") + fight.d.name).replace(
           / · \d+$/,
           "",
         )
       : "Adversaire";
   const elo = Math.round(
-    event.online
-      ? event.online.oppElo || 1000
-      : event.ranked
-        ? event.ranked.opp
-        : event.sg
+    fight.online
+      ? fight.online.oppElo || 1000
+      : fight.ranked
+        ? fight.ranked.opp
+        : fight.sg
           ? 850 + 110 * ((game.sg && game.sg.n) || 1)
-          : BOT_ELO[event.key] || 1000,
+          : BOT_ELO[fight.key] || 1000,
   );
   return {
-    hand: event.online ? event.oppHand : event.d.hand,
+    hand: fight.online ? fight.oppHand : fight.d.hand,
     name: name,
     elo: elo,
-    peak: event.online?.oppPeak,
-    smurf: !!event.ranked?.smurf,
-    eq: { ...(event.oppEq || {}) },
-    visual: event.look || null,
-    st: event.online && event.online.oppStat ? event.online.oppStat : null,
-    real: !!(event.online || event.ranked),
+    peak: fight.online?.oppPeak,
+    smurf: !!fight.ranked?.smurf,
+    eq: { ...(fight.oppEq || {}) },
+    visual: fight.look || null,
+    st: fight.online && fight.online.oppStat ? fight.online.oppStat : null,
+    real: !!(fight.online || fight.ranked),
   };
 };
 
@@ -1297,7 +1297,7 @@ SWB.duel.fightImpact = function (e) {
         : fight.d.rank
           ? 0
           : ((fight.d.rank && game.t - fight.bGuard.t0 < PARRY.minHold ? 0 : botParryChance(fight)) *
-              guardRegenDelay(guardLevel(fight, "b")) *
+              parryWindow(guardLevel(fight, "b")) *
               (game.t < (fight.bRecover47 || 0) ? 0.79 : 1)) /
             240;
     fight.bGuard = null;

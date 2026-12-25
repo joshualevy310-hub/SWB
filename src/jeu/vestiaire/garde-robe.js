@@ -102,7 +102,7 @@ SWB.wardrobe.filterWardrobe = function () {
   element.showModal();
 };
 
-SWB.wardrobe.pairWardrobe = function (pen, t, lookFrom) {
+SWB.wardrobe.pairWardrobe = function (pen, t, look) {
   const width = previewW;
   const height = previewH;
   const l = Math.min(height * 0.156, width * 0.088);
@@ -134,7 +134,7 @@ SWB.wardrobe.pairWardrobe = function (pen, t, lookFrom) {
         __souls: previewRig.__souls,
       });
     }
-    SWB.catalog.drawFighter(pen, rig, { x: f, y: height * 0.208, u: l, ground: height * 0.797 }, lookFrom, t, u);
+    SWB.catalog.drawFighter(pen, rig, { x: f, y: height * 0.208, u: l, ground: height * 0.797 }, look, t, u);
     pen.restore();
   }
 };

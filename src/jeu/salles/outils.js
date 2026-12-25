@@ -418,9 +418,9 @@ const drawFlame = function (T, x, y, s, t, c) {
   }
 };
 
-const drawGlint = function (T, x, y, s, pulseAt, c = "#ffffff") {
-  if (pulseAt <= 0.02) return;
-  T.d.globalAlpha = Math.min(1, pulseAt);
+const drawGlint = function (T, x, y, s, at, c = "#ffffff") {
+  if (at <= 0.02) return;
+  T.d.globalAlpha = Math.min(1, at);
   T.p(c, [
     x,
     y - s,
@@ -697,14 +697,14 @@ const drawCrack = function (T, c, x, y, n, s, a, col, w = 1.6) {
   T.l(col, w, list);
 };
 
-const drawBricks = function (circle, c, x0, y0, x1, y1, w, h, pal, mortar) {
-  circle.r(x0, y0, x1 - x0, y1 - y0, mortar);
+const drawBricks = function (brush, c, x0, y0, x1, y1, w, h, pal, mortar) {
+  brush.r(x0, y0, x1 - x0, y1 - y0, mortar);
   for (let r = 0, y = y0; y < y1; r++, y += h)
     for (let x = Math.floor(x0 / w) * w - (r % 2) * w * 0.5; x < x1; x += w) {
       const a = Math.max(x + 0.8, x0);
       const b = Math.min(x + w - 0.8, x1);
       if (b <= a) continue;
-      circle.r(a, y + 0.8, b - a, h - 1.6, pal[Math.floor(c() ** 1.4 * pal.length)]);
-      circle.r(a, y + 0.8, b - a, 1.1, "#ffffff14");
+      brush.r(a, y + 0.8, b - a, h - 1.6, pal[Math.floor(c() ** 1.4 * pal.length)]);
+      brush.r(a, y + 0.8, b - a, 1.1, "#ffffff14");
     }
 };

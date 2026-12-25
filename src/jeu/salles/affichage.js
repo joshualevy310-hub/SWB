@@ -28,7 +28,7 @@ const haloSprite = (c) => {
 };
 
 /* n : vrai = sans nom, nombre = hauteur du nom à l'écran */
-const hallFrame = function (pen, width, height, circuitShowcase, n) {
+const hallFrame = function (pen, width, height, rankIndex, n) {
   const k = (height * 0.565) / HALL_FLOOR_Y;
   const sy = Math.min(196, Math.max(128, (n > 1 ? n : 0) / k));
   return {
@@ -38,9 +38,9 @@ const hallFrame = function (pen, width, height, circuitShowcase, n) {
     bot: height / k,
     sy,
     nm: n !== true,
-    name: HALL_NAMES[circuitShowcase][0].toUpperCase(),
+    name: HALL_NAMES[rankIndex][0].toUpperCase(),
     win: { x: -46, y: sy + 26, w: 92, h: 40 },
-    rnd: decor.rnd(6200 + circuitShowcase * 31),
+    rnd: decor.rnd(6200 + rankIndex * 31),
     spr(x, y, r, c, a = 1) {
       const globalAlpha = pen.globalAlpha;
       pen.globalAlpha = globalAlpha * a;
@@ -55,27 +55,20 @@ const hallSharpness = (cardWidth, cardHeight) =>
   cardWidth * cardHeight > 1000000 ? 1 : Math.min(2, window.devicePixelRatio || 1);
 
 /* le sol de la salle, autour du ring */
-const drawHallFloor = function (circle, V, out) {
-  circle.r(-V.hw, 479, 2 * V.hw, V.bot - 479, circle.v(479, V.bot, out[0], out[1]));
+const drawHallFloor = function (brush, V, out) {
+  brush.r(-V.hw, 479, 2 * V.hw, V.bot - 479, brush.v(479, V.bot, out[0], out[1]));
   for (let k = -14; k <= 14; k++) {
     if (Math.abs(k) > 2) {
-      circle.l(out[2], 1.6, [...projectFloor(k * 64, 1), ...projectFloor(k * 64, 2.7)]);
+      brush.l(out[2], 1.6, [...projectFloor(k * 64, 1), ...projectFloor(k * 64, 2.7)]);
     }
   }
   for (let f = 1.12; f < 2.7; f *= 1.2)
-    circle.l(out[2], 1.2 * f, [-V.hw, projectFloor(0, f)[1], V.hw, projectFloor(0, f)[1]]);
+    brush.l(out[2], 1.2 * f, [-V.hw, projectFloor(0, f)[1], V.hw, projectFloor(0, f)[1]]);
 };
 
-const hallLayers = function (viewW, viewH, circuitShowcase, n) {
+const hallLayers = function (viewW, viewH, rankIndex, n) {
   const hallSharpness2 = hallSharpness(viewW, viewH);
-  const key = [
-    Math.round(viewW),
-    Math.round(viewH),
-    circuitShowcase,
-    hallSharpness2,
-    n,
-    isFontReady("20px Anton"),
-  ].join("/");
+  const key = [Math.round(viewW), Math.round(viewH), rankIndex, hallSharpness2, n, isFontReady("20px Anton")].join("/");
   if (hallLayerCache.has(key)) return hallLayerCache.get(key);
   const mk = () => {
     const canvas = document.createElement("canvas");
@@ -86,9 +79,9 @@ const hallLayers = function (viewW, viewH, circuitShowcase, n) {
   };
   const [c0, d0] = mk();
   const [c1, d1] = mk();
-  const hall = HALLS[circuitShowcase];
+  const hall = HALLS[rankIndex];
   const go = (pen, fn) => {
-    const hallFrame2 = hallFrame(pen, viewW, viewH, circuitShowcase, n);
+    const hallFrame2 = hallFrame(pen, viewW, viewH, rankIndex, n);
     pen.setTransform(
       hallSharpness2 * hallFrame2.k,
       0,
@@ -99,11 +92,11 @@ const hallLayers = function (viewW, viewH, circuitShowcase, n) {
     );
     fn(createPen(pen), hallFrame2);
   };
-  go(d0, (circle, V) => {
-    circle.r(-V.hw, 0, 2 * V.hw, V.bot, hall.floor || "#0c0f18");
-    hall.back(circle, V);
-    drawHallFloor(circle, V, hall.out);
-    return hall.dark && hall.dark(circle, V);
+  go(d0, (brush, V) => {
+    brush.r(-V.hw, 0, 2 * V.hw, V.bot, hall.floor || "#0c0f18");
+    hall.back(brush, V);
+    drawHallFloor(brush, V, hall.out);
+    return hall.dark && hall.dark(brush, V);
   });
   go(d1, (T, V) => {
     drawHallRing(T, V, hall.ring);
@@ -135,13 +128,13 @@ const hallLayers = function (viewW, viewH, circuitShowcase, n) {
 };
 
 /* une image de la salle à l'instant t */
-const paintHall = function (pen, hallLayers, width, height, circuitShowcase, n, t) {
-  const hall = HALLS[circuitShowcase];
+const paintHall = function (pen, hallLayers, width, height, rankIndex, n, t) {
+  const hall = HALLS[rankIndex];
   pen.drawImage(hallLayers.bg, 0, 0, width, height);
   /* crayon et repère gardés d'une image à l'autre */
   if (hallLayers.d !== pen) {
     hallLayers.d = pen;
-    hallLayers.V = hallFrame(pen, width, height, circuitShowcase, n);
+    hallLayers.V = hallFrame(pen, width, height, rankIndex, n);
     hallLayers.T = createPen(pen);
   }
   const { V, T } = hallLayers;
@@ -164,18 +157,18 @@ const paintHall = function (pen, hallLayers, width, height, circuitShowcase, n, 
   }
 };
 
-const drawHall = (ctx, viewW, viewH, circuitShowcase, n, t) =>
-  paintHall(ctx, hallLayers(viewW, viewH, circuitShowcase, n), viewW, viewH, circuitShowcase, n, t);
+const drawHall = (ctx, viewW, viewH, rankIndex, n, t) =>
+  paintHall(ctx, hallLayers(viewW, viewH, rankIndex, n), viewW, viewH, rankIndex, n, t);
 
 /* la salle figée en une seule image */
 const hallStillCache = new Map();
 
-const hallStill = function (cardWidth, cardHeight, rankIndexOf2, n) {
+const hallStill = function (cardWidth, cardHeight, rankIndex, n) {
   const hallSharpness2 = hallSharpness(cardWidth, cardHeight);
   const key = [
     Math.round(cardWidth),
     Math.round(cardHeight),
-    rankIndexOf2,
+    rankIndex,
     hallSharpness2,
     n,
     isFontReady("20px Anton"),
@@ -186,7 +179,7 @@ const hallStill = function (cardWidth, cardHeight, rankIndexOf2, n) {
   canvas.height = Math.ceil(cardHeight * hallSharpness2);
   const pen = canvas.getContext("2d");
   pen.scale(hallSharpness2, hallSharpness2);
-  paintHall(pen, hallLayers(cardWidth, cardHeight, rankIndexOf2, n), cardWidth, cardHeight, rankIndexOf2, n, 1300);
+  paintHall(pen, hallLayers(cardWidth, cardHeight, rankIndex, n), cardWidth, cardHeight, rankIndex, n, 1300);
   if (hallStillCache.size >= 2) {
     hallStillCache.delete(hallStillCache.keys().next().value);
   }

@@ -153,14 +153,14 @@ const emoteAllowed = (emote) =>
   !(ITEM_BY_ID[emote] && ITEM_BY_ID[emote].needHam) || save.equip.gloves === "g-hemo-sentence";
 
 /* gros soldes en court (98,7 M) : la barre du haut garde toujours sa place */
-const shortNumber = (lerp) =>
-  lerp < 100000
-    ? formatNumber(lerp)
-    : lerp < 1000000
-      ? Math.floor(lerp / 1000) + " k"
-      : (Math.floor(lerp / (lerp < 1e9 ? 100000 : 1e8)) / 10).toLocaleString(lang || "fr", {
+const shortNumber = (count) =>
+  count < 100000
+    ? formatNumber(count)
+    : count < 1000000
+      ? Math.floor(count / 1000) + " k"
+      : (Math.floor(count / (count < 1e9 ? 100000 : 1e8)) / 10).toLocaleString(lang || "fr", {
           maximumFractionDigits: 1,
-        }) + (lerp < 1e9 ? " M" : " Md");
+        }) + (count < 1e9 ? " M" : " Md");
 
 const pushPresence = (o) => {
   if (net.room) {
@@ -247,8 +247,7 @@ const hexToRgb = (text) => {
 
 const rainbow = (o, e = 0) => `hsl(${(((o / 6 + e) % 360) + 360) % 360},100%,62%)`;
 
-const lerpAngle = (o, e, smoothPose) =>
-  o + (((((e - o) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * smoothPose;
+const lerpAngle = (o, e, ratio) => o + (((((e - o) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * ratio;
 
 const auraColorOf = (look) =>
   look

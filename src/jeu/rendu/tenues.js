@@ -1,6 +1,6 @@
 /* Tenues, capes et épaulières */
 
-SWB.render.patternIn = function (pen, lerp, s, n, a, l, r, d, f, u, p = true) {
+SWB.render.patternIn = function (pen, x, s, n, a, l, r, d, f, u, p = true) {
   const c = pen.getTransform();
   const list = [];
   const g = (y, v) => {
@@ -12,7 +12,7 @@ SWB.render.patternIn = function (pen, lerp, s, n, a, l, r, d, f, u, p = true) {
     const v = p && b % 2 ? r / 2 : 0;
     const A = Math.ceil((a - n) / r) + 1;
     for (let S = -A; S <= A; S++) {
-      const P = lerp + v + S * r;
+      const P = x + v + S * r;
       if (!(P < n || P > a)) {
         if (
           g(P, y) &&
@@ -2693,7 +2693,7 @@ SWB.render.leatherOutfit = function (pen, t, s) {
   pen.restore();
 };
 
-SWB.wardrobe.poseCosmetic = function (rig, value, s, lookFrom, a, l, r) {
+SWB.wardrobe.poseCosmetic = function (rig, value, s, look, a, l, r) {
   rig.mood482 = value?.startsWith("face482-") ? value.slice(8) : null;
   const d = s % 1240;
   const f = Math.floor(s / 1240);
@@ -2736,7 +2736,7 @@ SWB.wardrobe.poseCosmetic = function (rig, value, s, lookFrom, a, l, r) {
       : d < 490
         ? 0.12 + 0.88 * SWB.render.smoothPose((d - 290) / 200)
         : 1 - SWB.render.smoothPose((d - 490) / 260);
-  if (lookFrom.gfx === "hammer") {
+  if (look.gfx === "hammer") {
     rig.hamA = {
       type: h,
       tg: rig.punchTarget,
@@ -2950,11 +2950,11 @@ SWB.wardrobe.cuffCosmetic = function (pen, x, y, n, angle, l, r) {
   pen.restore();
 };
 
-SWB.wardrobe.highAuraCosmetic = function (pen, look, lerp2, y, a, l) {
+SWB.wardrobe.highAuraCosmetic = function (pen, look, x, y, a, l) {
   const r = look.tierAura39;
   if (!r || r < 5 || save.settings.dauraf === "on" || save.settings.dfx === "off") return;
   pen.save();
-  pen.translate(lerp2, y);
+  pen.translate(x, y);
   pen.scale(a, a);
   const d = reducedMotion ? 0 : l / 1050;
   const color = r === 5 ? "#b8ffe6" : r === 6 ? "#b378ff" : "#ff343f";

@@ -38,7 +38,7 @@ SWB.combat.guardTick = function (fight, t) {
       fight.ps.attempts = (fight.ps.attempts || 0) + 1;
       fight.parryAt = game.t;
       const f = game.t < (fight.recover47 || 0) && !fight.aca;
-      fight.parryWin = f ? Math.round(guardRegenDelay(fight.pG) * 0.79) : guardRegenDelay(fight.pG);
+      fight.parryWin = f ? Math.round(parryWindow(fight.pG) * 0.79) : parryWindow(fight.pG);
       if (
         f &&
         ((fight.pG = Math.max(0, fight.pG - 0.04)),
@@ -191,7 +191,7 @@ SWB.combat.botGuardTick = function (fight, bot, s, n = 16) {
     fight.bGuard = null;
     fight.bGOff = game.t;
     fight.bGuardCd = game.t + BOT_GUARD.cd;
-    fight.bParryUntil = game.t + Math.round(guardRegenDelay(fight.bG) * (d ? 0.79 : 1));
+    fight.bParryUntil = game.t + Math.round(parryWindow(fight.bG) * (d ? 0.79 : 1));
     fight.bRecover47 = game.t + 2300;
     if (d) {
       fight.bG = Math.max(0, fight.bG - 0.04);
@@ -351,8 +351,8 @@ SWB.combat.drawGuard = function (pen, body, player) {
   pen.restore();
 };
 
-SWB.combat.guardRegen = function (myAttack) {
-  const t = Math.floor(myAttack.v);
+SWB.combat.guardRegen = function (stamina) {
+  const t = Math.floor(stamina.v);
   return t >= 9 ? 0.045 : t >= 7 ? 0.035 : t >= 5 ? 0.025 : t >= 3 ? 0.015 : 0.01;
 };
 
@@ -362,6 +362,6 @@ SWB.combat.guardDrain = function (e) {
 
 const hasRageAura = (look) => !!(SWB.render.auraIntensity() && look && look.aura && look.aura.style === "rageastral");
 
-const guardDamageShare = (guardLevel) => 0.5 + 0.3 * (1 - clamp(guardLevel, 0, 1));
+const guardDamageShare = (level) => 0.5 + 0.3 * (1 - clamp(level, 0, 1));
 
-const guardRegenDelay = (o) => Math.round(90 + 50 * clamp(o, 0, 1));
+const parryWindow = (o) => Math.round(90 + 50 * clamp(o, 0, 1));

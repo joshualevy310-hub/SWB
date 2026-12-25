@@ -36,7 +36,7 @@ const HOME_MODES = {
   },
   classic: {
     n: "Classique",
-    d: "Esquive le plus longtemps possible. Tu as trois vies.",
+    d: "Esquive le plus longtemps possible. Tu as 100 PV.",
     c: "#5fa8ff",
     rec: () => (save.bestC ? "Record " + save.bestC : "Survie"),
     val: () => save.bestC || 0,

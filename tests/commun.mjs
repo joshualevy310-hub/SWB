@@ -29,10 +29,11 @@ export const PLAYER = {
   off: { elo: 1180, games: 24, wins: 14, losses: 10, peak: 1210 },
 };
 
-export async function openGame({ width = 390, height = 844 } = {}) {
+export async function openGame({ width = 390, height = 844, scale = 1 } = {}) {
   const browser = await playwright.chromium.launch();
   const context = await browser.newContext({
     viewport: { width, height },
+    deviceScaleFactor: scale,
     hasTouch: true,
     isMobile: true,
     serviceWorkers: "block",

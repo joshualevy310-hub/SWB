@@ -197,18 +197,18 @@ SWB.combat.drawPoster = function (element, rival) {
   }
 };
 
-SWB.combat.renderBossPage = function (weeklyBoss2) {
-  const [t, s, text] = SWB.combat.fighterIdentity(weeklyBoss2.id);
+SWB.combat.renderBossPage = function (boss) {
+  const [t, s, text] = SWB.combat.fighterIdentity(boss.id);
   const bossScrEl = byId("bossScr");
   bossScrEl.style.setProperty("--tone", t);
   bossScrEl.style.setProperty("--shade", s);
   byId("bossRole").textContent = text;
   byId("bossNumbers").innerHTML = SWB.combat.statTiles([
-    [weeklyBoss2.hp, "PV"],
-    [weeklyBoss2.dmg, "Dégâts"],
-    [weeklyBoss2.comboMax, "Série max."],
+    [boss.hp, "PV"],
+    [boss.dmg, "Dégâts"],
+    [boss.comboMax, "Série max."],
   ]);
-  SWB.combat.drawPoster(byId("bossPicture"), weeklyBoss2.id);
+  SWB.combat.drawPoster(byId("bossPicture"), boss.id);
 };
 
 SWB.combat.statTiles = function (list) {

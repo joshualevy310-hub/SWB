@@ -576,13 +576,13 @@ SWB.engine.soundOutput = function () {
   return soundBus;
 };
 
-SWB.engine.playSample = function (whooshBuffer, t = {}) {
-  if (!(!audioCtx || !soundOn || !whooshBuffer) && audioCtx.state !== "closed")
+SWB.engine.playSample = function (buffer, t = {}) {
+  if (!(!audioCtx || !soundOn || !buffer) && audioCtx.state !== "closed")
     try {
       const source = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       const a = audioCtx.currentTime + (t.delay || 0);
-      source.buffer = whooshBuffer;
+      source.buffer = buffer;
       source.playbackRate.value = t.rate || 1;
       gain.gain.value = (t.gain == null ? 1 : t.gain) * (t.raw ? 1 : (save.settings.dvol ?? 100) / 100);
       let sound = gain;
