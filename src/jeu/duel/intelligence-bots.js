@@ -1,47 +1,5 @@
 /* Réflexion des bots : choix des coups, esquive, feinte, contre */
 
-/* --- des yeux et un doigt, comme un humain (réglages : BOT_HUMAN) --------- */
-
-/* temps minimum entre ce qui se passe et la réponse du bot */
-SWB.duel.botLag = function (foreseen) {
-  return BOT_HUMAN.click + (foreseen ? 0 : BOT_HUMAN.see);
-};
-
-/* avait-il deviné ce coup avant qu'il parte ? */
-SWB.duel.botForesaw = function (fight, attack) {
-  if (SWB.duel.readerForce(fight, "defend")) return attack.guess.sure > 0.42 && attack.guess.type === attack.type;
-  if (!fight.d.rank) return SWB.duel.stiaForesaw(fight, attack.type);
-  const pattern = SWB.duel.readPattern(fight);
-  return !!pattern && pattern.p > 0.5 && pattern.type === attack.type;
-};
-
-/* il l'a lu jusqu'au bout : coup deviné, ou feinte à laquelle il s'attendait */
-SWB.duel.botHasRead = function (attack) {
-  return !!attack.foreseen || !!(attack.feint && attack.plan?.hold);
-};
-
-/* la feinte vient de finir, mais son doigt partait déjà pour esquiver : il ne l'a pas vue finir à temps, il va mordre
-   (sauf s'il s'attendait à une feinte ; et sa garde, déjà levée, il peut la garder) */
-SWB.duel.botPressing = function (fight, attack) {
-  if (!fight.d.rank || attack.reacted || attack.plan?.hold) return false;
-  const limit = attack.t0 + attack.w + SWB.duel.botLag(false);
-  return game.t < limit && attack.reactAt < limit;
-};
-
-/* un coup du joueur occupe-t-il le bot ? Il ne le sait qu'après l'avoir vu partir, puis après l'avoir vu passer */
-SWB.duel.botBusy = function (fight) {
-  const attack = fight.my;
-  if (!attack) return false;
-  const lag = SWB.duel.botLag(SWB.duel.botHasRead(attack));
-  const end = attack.t0 + attack.w + (attack.feint ? 0 : BOT_STRIKE.strike);
-  return game.t - attack.t0 >= lag && (!attack.resolved || game.t < end + lag);
-};
-
-/* la garde du joueur, une fois vue */
-SWB.duel.botSeesGuard = function (fight) {
-  return !!fight.guard && game.t - fight.guard.t0 >= SWB.duel.botLag(false);
-};
-
 SWB.duel.feintFallChance = function (fight) {
   if (fight.d.rank) return SWB.duel.stiaFeintFall(fight);
   const t = fight.d;
@@ -121,7 +79,10 @@ SWB.duel.dodgeChance = function (fight, attack) {
   if (!fight.d.rank) return SWB.duel.stiaDodgeChance(fight, attack);
   const skill = fight.d.skill;
   return clamp(
-    fight.d.dodgeP + (SWB.duel.underPressure(fight) ? 0.08 + 0.04 * skill : 0) - (attack.adv ? 0.23 - 0.16 * skill : 0),
+    fight.d.dodgeP +
+      0.1 * SWB.duel.botDanger(fight) +
+      (SWB.duel.underPressure(fight) ? 0.08 + 0.04 * skill : 0) -
+      (attack.adv ? 0.23 - 0.05 * skill : 0),
     0.08,
     0.88,
   );
@@ -148,7 +109,11 @@ SWB.duel.abandonWindup = function (fight, bot, s) {
   const force = SWB.duel.readerForce(fight, "defend");
   /* avec la lecture, elle compte aussi le temps de sa frappe : inutile de partir si le joueur touche avant */
   if (a < 40 || n + (force ? BOT_STRIKE.strike - 20 : 0) < a) return;
-  const l = (SWB.duel.underPressure(fight) ? 0.14 : 0.04) + fight.d.skill * 0.36 + force * 0.35;
+  const l =
+    (SWB.duel.underPressure(fight) ? 0.14 : 0.04) +
+    fight.d.skill * 0.36 +
+    force * 0.35 +
+    0.25 * SWB.duel.botCareful(fight);
   if (!(Math.random() >= l)) {
     bot.queue = [];
     bot.stepShot = null;
@@ -194,13 +159,17 @@ SWB.duel.readMotion = function (fight, bot, s) {
   const skill = fight.d.skill;
   const a = game.t - s.t0;
   const l = (s.adv ? QUEUE_DELAY[s.type] : SWB.duel.strikeWind(fight, s.type)) + BOT_STRIKE.strike;
+  if (s.adv && fight.botStance !== "center" && ["idle", "recover"].includes(bot.phase) && !fight.bGuard) {
+    SWB.duel.botSecondDodge(fight, s);
+    return;
+  }
   if (!s.plan) {
     s.plan = SWB.duel.readerDefend(fight, s, l);
   }
   if (!s.plan) {
     const pattern = SWB.duel.readPattern(fight);
     const committed = pattern && pattern.p > 0.5 && Math.random() < skill * pattern.p * 0.64;
-    const p = !committed && Math.random() < 0.08 + 0.68 * skill ? l - randomBetween(18, 175 - 88 * skill) : a;
+    const p = !committed && Math.random() < 0.08 + 0.68 * skill ? l - bellBetween(8, 185 - 88 * skill) : a;
     s.plan = { at: s.t0 + p, guess: committed ? pattern.type : s.type, committed: committed };
   }
   if (game.t < s.plan.at) {
@@ -212,7 +181,7 @@ SWB.duel.readMotion = function (fight, bot, s) {
   if (fight.bGuard) {
     const bGuard = fight.bGuard;
     if (!bGuard.release && Math.random() < fight.d.parry) {
-      bGuard.release = Math.max(bGuard.t0 + PARRY.minHold, s.t0 + l - randomBetween(25, 210 - 95 * skill));
+      bGuard.release = Math.max(bGuard.t0 + PARRY.minHold, s.t0 + l - bellBetween(12, 223 - 95 * skill));
     }
     return;
   }
@@ -227,7 +196,7 @@ SWB.duel.readMotion = function (fight, bot, s) {
     if (bot.phase === "recover") {
       SWB.combat.setPhase("idle", 420);
     }
-    const release = s.t0 + l - randomBetween(22, 128 - 40 * skill);
+    const release = s.t0 + l - bellBetween(12, 138 - 40 * skill);
     fight.bGuard = { t0: game.t, until: release + 260, release: Math.max(game.t + PARRY.minHold, release) };
     return;
   }
@@ -236,7 +205,7 @@ SWB.duel.readMotion = function (fight, bot, s) {
     !SWB.duel.readerBluff(fight) &&
     game.t >= (fight.bGuardCd || 0) &&
     fight.bG > 0.2 &&
-    Math.random() < fight.d.guardP
+    Math.random() < fight.d.guardP * SWB.duel.botCover(fight)
   ) {
     fight.bGuard = { t0: game.t, until: game.t + SWB.duel.chooseGuardTime(fight) };
     return;
@@ -255,7 +224,7 @@ SWB.duel.readMotion = function (fight, bot, s) {
     SWB.duel.readerTells(fight, s.plan.right);
   }
   if (Math.random() < SWB.duel.riposteChance(fight)) {
-    fight.ctrAt = s.t0 + l + SWB.duel.botLag(s.foreseen) + randomBetween(5, 195 - 160 * skill);
+    fight.ctrAt = s.t0 + l + SWB.duel.botLag(s.foreseen) + bellBetween(0, 205 - 160 * skill);
   }
 };
 
@@ -389,6 +358,10 @@ SWB.duel.planAttack = function (fight) {
   if (n < (s.rank ? 2 + 2 * s.skill : 4) || h) {
     y = 1;
   }
+  /* en danger, le bot lucide n'ouvre plus par une série : elle le laisserait à découvert */
+  if (!counterHit && Math.random() < SWB.duel.botCareful(fight)) {
+    y = 1;
+  }
   if (stance === 3 && (n < 6 || t.conserve)) {
     y = 1;
   }
@@ -421,6 +394,10 @@ SWB.duel.planAttack = function (fight) {
   }
   if (s.rank && t.previous && !counterHit && Math.random() < 0.25 * (1 - s.skill)) {
     S = t.previous;
+  }
+  /* le coup que le joueur a le plus de mal à éviter passe avant les goûts du bot */
+  if (s.rank && Math.random() < 0.15 + 0.6 * s.skill) {
+    S = SWB.duel.readerTarget(fight, "");
   }
   if (SWB.duel.underPressure(fight)) {
     if (Math.random() < 0.6 + 0.35 * s.skill) {
@@ -507,7 +484,9 @@ SWB.duel.planAttack = function (fight) {
 
 SWB.duel.restThreshold = function (fight) {
   const t = fight.mind46;
-  return fight.d.rank ? 1 + 2 * fight.d.skill + (t?.stance === 3 ? 0.35 : 0) : t?.stance === 3 ? 3.35 : 2.5;
+  /* en danger, il garde de quoi esquiver deux fois de plus */
+  const spare = 1.6 * SWB.duel.botCareful(fight);
+  return spare + (fight.d.rank ? 1 + 2 * fight.d.skill + (t?.stance === 3 ? 0.35 : 0) : t?.stance === 3 ? 3.35 : 2.5);
 };
 
 SWB.duel.trackStrategy = function (fight, judge, judge2) {
@@ -612,8 +591,8 @@ SWB.duel.botThink = function (e) {
     isSmartBot(fight) &&
     bot.chainPos === 0 &&
     bot.chainLen === 1 &&
-    n >= bot.dur * 0.6 &&
-    n < bot.dur * 0.75 &&
+    n >= bot.dur * (bot.turnAt ??= bellBetween(0.42, 0.74)) &&
+    n < bot.dur * 0.78 &&
     game.t >= (fight.bAdvNext || 0) &&
     fight.bAtk.v >= 2 &&
     ((bot.advChk = true),
@@ -637,7 +616,7 @@ SWB.duel.botThink = function (e) {
       SWB.stats.botShotTelemetry(fight, bot.att, "tries", -1);
       SWB.stats.botShotTelemetry(fight, r, "tries");
       /* changer de coup lui demande deux appuis, comme au joueur : pendant ce temps son bras quitte le premier geste */
-      const presses = 2 * BOT_HUMAN.click;
+      const presses = bellBetween(...BOT_HUMAN.click) + bellBetween(...BOT_HUMAN.click);
       bot.swap = { at: game.t, ms: presses + 60, glove: bot.shown, pose: SWB.render.transfer(true) };
       bot.adv = true;
       bot.att = r;
@@ -921,6 +900,7 @@ SWB.duel.botThink = function (e) {
       bot.adv = false;
       bot.swap = null;
       bot.advChk = false;
+      bot.turnAt = null;
       bot.change = fight.change;
       bot.stiaCtr = !!(fight.counterHit && fight.stiaCtr);
       fight.stiaCtr = false;
@@ -940,7 +920,7 @@ SWB.duel.botThink = function (e) {
       SWB.duel.readerLearns(fight, bot.trapped);
       if (a.rank && bot.trapped && fight.bAtk.v >= 1 && Math.random() < a.skill) {
         bot.queue = [];
-        fight.ctrAt = game.t + 145;
+        fight.ctrAt = game.t + SWB.duel.botVary(145);
       }
       SWB.combat.setPhase("recover", fight.ctrAt && bot.trapped ? 135 : bot.queue.length ? 110 : 260);
     } else if (bot.feint) {
@@ -954,10 +934,16 @@ SWB.duel.botThink = function (e) {
   } else if (bot.phase === "strike" && n >= bot.dur) {
     SWB.duel.fightResolve();
     if (game.mode === "play" && bot.phase === "strike") {
-      SWB.combat.setPhase("follow", bot.queue.length && !fight.aca ? (a.rank ? 155 - 85 * a.skill : 155) : 200);
+      SWB.combat.setPhase(
+        "follow",
+        bot.queue.length && !fight.aca ? SWB.duel.botVary(a.rank ? 155 - 85 * a.skill : 155) : 200,
+      );
     }
   } else if (bot.phase === "follow" && n >= bot.dur)
-    SWB.combat.setPhase("recover", bot.queue.length && !fight.aca ? (a.rank ? 125 - 95 * a.skill : 125) : 160);
+    SWB.combat.setPhase(
+      "recover",
+      bot.queue.length && !fight.aca ? SWB.duel.botVary(a.rank ? 125 - 95 * a.skill : 125) : 160,
+    );
   else if (bot.phase === "recover" && n >= bot.dur) {
     if (a.tired && !bot.queue.length && fight.bAtk.v < 1) {
       fight.botOpen = game.t + 1100;
@@ -972,10 +958,8 @@ SWB.duel.botThink = function (e) {
       SWB.combat.setPhase(
         "idle",
         bot.queue.length
-          ? a.rank
-            ? 80 - 60 * a.skill
-            : 80
-          : randomBetween(a.idle[0], a.idle[1]) *
+          ? SWB.duel.botVary(a.rank ? 80 - 60 * a.skill : 80)
+          : SWB.duel.botPause(fight) *
               BOT_IDLE_SCALE *
               l *
               SWB.duel.decisionWeight(fight, "rest", SWB.duel.stiaIdleFactor(fight)) *

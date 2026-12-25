@@ -1083,7 +1083,7 @@ SWB.duel.fightAttack = function (atk, t = false) {
     openStart: game.t < fight.botOpen && fight.botOpen !== fight.parryEnd42,
     openMul: 1,
     resolved: false,
-    reactAt: game.t + fight.d.react * randomBetween(0.8, 1.25),
+    reactAt: game.t + SWB.duel.botChoice(fight),
     reacted: false,
     bit: false,
     cost50: spent,
@@ -1091,6 +1091,7 @@ SWB.duel.fightAttack = function (atk, t = false) {
     linked: chain > 1 ? fight.my.type : null,
   };
   SWB.duel.readerStart(fight, fight.my);
+  SWB.duel.botPulse(fight);
   if (!fight.online) {
     /* `react` est le temps de choisir ; un bot surpris doit en plus voir le coup, puis appuyer */
     fight.my.foreseen = SWB.duel.botForesaw(fight, fight.my);
@@ -1328,7 +1329,7 @@ SWB.duel.fightImpact = function (e) {
       fight.q = [];
       SWB.combat.staminaWhiff(fight.pAtk);
       game.player.stunUntil = Math.max(game.player.stunUntil, game.t + SWB.duel.exposure(e.chain, true));
-      fight.ctrAt = game.t + 160;
+      fight.ctrAt = game.t + SWB.duel.botVary(160);
       SWB.ui.fx("PARÉ !", foePosition.x, foePosition.y - 20, "#7fd6ff", 28, 900);
       SWB.ui.fx("TU ES DÉSÉQUILIBRÉ", viewW / 2, viewH * 0.62, COLORS.red, 18, 800);
       try {
@@ -1528,8 +1529,8 @@ SWB.duel.fightResolve = function () {
       fight.botOpen = fight.botPara = game.t + SWB.duel.exposure(bot.chainPos + 1, false);
       fight.botOpenMul = 1;
     }
+    SWB.duel.botSawResult(fight, bot.att, false);
     if (fight.ai) {
-      fight.ai.dg[bot.att]++;
       fight.ai.botStreak = 0;
     }
     SWB.duel.readerLearns(fight, false);
@@ -1686,8 +1687,8 @@ SWB.duel.fightResolve = function () {
     fight.taken++;
     SWB.combat.styleHit();
     SWB.stats.statsHook("hit");
+    SWB.duel.botSawResult(fight, bot.att, true);
     if (fight.ai) {
-      fight.ai.ht[bot.att]++;
       fight.ai.botStreak++;
     }
     SWB.duel.readerLearns(fight, true);

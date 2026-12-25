@@ -42,7 +42,7 @@ await Promise.all(
                 if (pressed && fight.my && fight.my.resolved && game.t - fight.my.t0 > fight.my.w + 150 + 15) { game.paused = true; window.__shot = 1; }
                 if (pressed && game.t - pressed > 1500) pressed = 0;
               } else {
-                if (bot.phase === "strike" && !bot.feint && !pressed) { SWB.combat.press(dodgeDirection(bot.att), 600); pressed = game.t; }
+                if (bot.phase === "strike" && !bot.feint && !pressed) { SWB.combat.press(ATTACKS[bot.att].dodge, 600); pressed = game.t; }
                 if (pressed && game.t - pressed > 105) { if (bot.phase === "strike" || bot.phase === "follow") { game.paused = true; window.__shot = 1; } else pressed = 0; }
               }
             } else if (mode === "urban" || mode === "boss") {

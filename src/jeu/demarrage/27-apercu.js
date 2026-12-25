@@ -175,7 +175,7 @@ if (!labLocked && location.hash === "#solstice") {
     ],
     [
       "Il lit ton jeu",
-      "Dès Diamant, tous les bots retiennent tes 25 derniers coups. Diamant pare et esquive ton coup préféré, Champion te coupe, Légendaire te ment, Royale répond à tout. Varie tes frappes, ton rythme et tes feintes.",
+      "Dès Diamant, tous les bots retiennent tes habitudes, puis les oublient si tu changes. Diamant pare et esquive ton coup préféré, Champion te coupe, Légendaire te ment, Royale répond à tout. Varie tes frappes, ton rythme et tes feintes.",
     ],
     [
       "Fausse ouverture",

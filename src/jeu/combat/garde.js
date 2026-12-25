@@ -241,7 +241,9 @@ SWB.combat.botGuardTick = function (fight, bot, s, n = 16) {
   if (
     Math.random() <
     (SWB.duel.underPressure(fight) ? 0.05 : 0) +
-      SWB.duel.decisionWeight(fight, "guard", fight.d.guardP ?? 0.05 + 0.18 * stia) * (r ? 1.6 : 1)
+      SWB.duel.decisionWeight(fight, "guard", fight.d.guardP ?? 0.05 + 0.18 * stia) *
+        (r ? 1.6 : 1) *
+        SWB.duel.botCover(fight)
   ) {
     fight.bGuard = { t0: game.t, until: game.t + SWB.duel.chooseGuardTime(fight) };
     bot.dur = Math.max(bot.dur, s + 120);

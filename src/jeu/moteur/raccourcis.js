@@ -13,6 +13,8 @@ const easeOutQuad = (ratio) => 1 - (1 - ratio) * (1 - ratio);
 const easeInQuad = (ratio) => ratio * ratio;
 
 const randomBetween = (o, e) => o + Math.random() * (e - o);
+/* tirage en cloche : le plus souvent au milieu, rarement près des bords, jamais au-delà */
+const bellBetween = (low, high) => low + ((high - low) * (Math.random() + Math.random() + Math.random())) / 3;
 
 const rarityByPrice = (price) =>
   price <= 0

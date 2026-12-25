@@ -65,7 +65,7 @@ const BOTS = {
 
 /* LES BOTS CLASSÉS, RANG PAR RANG. C'est ici qu'on règle leur force.
    Chaque rang garde ce que savait faire le rang d'avant et ajoute sa spécialité (`sign`, affichée dans le jeu).
-     skill    niveau général, de 0 à 1            memory   nombre de tes derniers coups retenus
+     skill    niveau général, de 0 à 1            memory   nombre de tes derniers coups retenus (un humain : 5 à 9)
      speed    vitesse d'armement (1 = la tienne)  idle     pause entre deux attaques, en ms
      react    temps pour choisir, en ms (*)       dodgeP   chance d'esquiver un coup vu
      guardP   envie de lever la garde             parryP   chance de parer un coup vu
@@ -85,7 +85,7 @@ const RANK_BOTS = [
     memory: 2,
     speed: 0.8,
     idle: [900, 1500],
-    react: 300,
+    react: 280,
     dodgeP: 0.2,
     guardP: 0.06,
     parryP: 0,
@@ -102,7 +102,7 @@ const RANK_BOTS = [
     memory: 3,
     speed: 0.86,
     idle: [420, 800],
-    react: 270,
+    react: 250,
     dodgeP: 0.27,
     guardP: 0.05,
     parryP: 0,
@@ -116,10 +116,10 @@ const RANK_BOTS = [
   {
     sign: "Il se protège : sa garde est souvent levée.",
     skill: 0.15,
-    memory: 5,
+    memory: 4,
     speed: 0.9,
     idle: [480, 860],
-    react: 248,
+    react: 228,
     dodgeP: 0.41,
     guardP: 0.34,
     parryP: 0.03,
@@ -133,10 +133,10 @@ const RANK_BOTS = [
   {
     sign: "Il enchaîne : ses coups arrivent en série.",
     skill: 0.29,
-    memory: 8,
+    memory: 5,
     speed: 0.95,
     idle: [390, 710],
-    react: 225,
+    react: 205,
     dodgeP: 0.51,
     guardP: 0.14,
     parryP: 0.04,
@@ -150,10 +150,10 @@ const RANK_BOTS = [
   {
     sign: "Il contre : chaque coup raté se paie.",
     skill: 0.43,
-    memory: 12,
+    memory: 6,
     speed: 1,
     idle: [365, 660],
-    react: 209,
+    react: 189,
     dodgeP: 0.6,
     guardP: 0.13,
     parryP: 0.06,
@@ -165,12 +165,12 @@ const RANK_BOTS = [
     reading: { defend: 0.2, lure: 0.3, time: 0.05, attack: 0.25, bait: 0, clock: 0.2, plan: 0.35 },
   },
   {
-    sign: "Il retient 25 coups : il pare et esquive ton préféré.",
+    sign: "Il retient tes habitudes : il pare et esquive ton coup préféré.",
     skill: 0.57,
-    memory: 25,
+    memory: 7,
     speed: 1,
     idle: [340, 610],
-    react: 194,
+    react: 174,
     dodgeP: 0.65,
     guardP: 0.08,
     parryP: 0.14,
@@ -184,10 +184,10 @@ const RANK_BOTS = [
   {
     sign: "Il connaît ton rythme : il te coupe avant ton coup.",
     skill: 0.72,
-    memory: 25,
+    memory: 8,
     speed: 1,
     idle: [270, 490],
-    react: 181,
+    react: 161,
     dodgeP: 0.72,
     guardP: 0.06,
     parryP: 0.21,
@@ -201,10 +201,10 @@ const RANK_BOTS = [
   {
     sign: "Il ment : feintes avancées vers ton point faible.",
     skill: 0.86,
-    memory: 25,
+    memory: 8,
     speed: 1,
     idle: [210, 390],
-    react: 169,
+    react: 149,
     dodgeP: 0.78,
     guardP: 0.05,
     parryP: 0.36,
@@ -219,10 +219,10 @@ const RANK_BOTS = [
   {
     sign: "Il lit tout : pièges, chrono, et une réponse à chacun de tes gestes.",
     skill: 1,
-    memory: 25,
+    memory: 9,
     speed: 1,
     idle: [155, 310],
-    react: 158,
+    react: 138,
     dodgeP: 0.83,
     guardP: 0.04,
     parryP: 0.62,
@@ -236,14 +236,19 @@ const RANK_BOTS = [
 ];
 
 /* adversaire surprise au rang Royale : le même, en plus vif (il n'y a pas de rang au-dessus) */
-const TOP_SMURF = { react: 150, dodgeP: 0.86, parryP: 0.75, idle: [130, 260] };
+const TOP_SMURF = { react: 130, dodgeP: 0.86, parryP: 0.75, idle: [130, 260] };
 
 const DUEL_DAMAGE = { jab: 5, hookL: 7, hookR: 7, upper: 9 };
-/* Les yeux et le doigt d'un bot, en ms : les mêmes pour tous les bots.
-     see    temps pour voir ce que l'adversaire vient de faire (délai de visualisation)
-     click  temps pour chaque appui (délai de clic)
-   Surpris, il paie les deux. Ce qu'il avait deviné (coup déjà vu, rythme calé) est prêt d'avance : il ne paie pas `see`. */
-const BOT_HUMAN = { see: 40, click: 40 };
+/* CE QUI REND LES BOTS HUMAINS : les mêmes réglages pour tous les bots (le code est dans duel/traits-humains.js).
+     see     temps pour voir ce que l'adversaire vient de faire, en ms (délai de visualisation) : le plus court, le plus long
+     click   temps pour chaque appui, en ms (délai de clic)
+             tirés en cloche à chaque geste, le plus souvent au milieu. Surpris, il paie les deux ;
+             ce qu'il avait deviné (coup déjà vu, rythme calé) est prêt d'avance : il ne paie pas `see`
+     spread  ses autres temps (enchaîner, contrer, souffler) varient de ± cette part : jamais deux fois le même
+     danger  sous ce nombre de PV, il commence à jouer sa peau ; à fond quand un seul coup peut le coucher
+     learn   poids de son dernier essai quand il juge si un coup passe (0 : il n'apprend rien, 1 : il ne voit que le dernier)
+     forget  une habitude pas revue depuis ce temps, en ms, ne compte plus qu'à moitié */
+const BOT_HUMAN = { see: [40, 60], click: [40, 60], spread: 0.25, danger: 36, learn: 0.3, forget: 14000 };
 const BOT_STRIKE = { wind: 220, strike: 150, follow: 160 };
 const BOT_WIND_SCALE = 0.75;
 const BOT_IDLE_SCALE = 0.8;

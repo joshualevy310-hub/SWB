@@ -23,6 +23,8 @@ const READER_ANSWERS = {
   tricky: { cut: 0.4, press: 0.34, wait: 0.26 },
   /* il est presque KO et moi non : je fais croire à une ouverture */
   finish: { bait: 0.5, probe: 0.26, press: 0.24 },
+  /* un seul coup peut le coucher : il laisse venir, il teste, il coupe, il ne se jette plus */
+  danger: { wait: 0.36, probe: 0.3, cut: 0.24, press: 0.1 },
   /* rien de net */
   open: { press: 0.27, probe: 0.28, cut: 0.2, wait: 0.13, bait: 0.12 },
 };
@@ -133,6 +135,7 @@ SWB.duel.readerSees = function (fight, attack, lure) {
     for (const attackType of ATTACK_TYPES) book.types[attackType] *= 0.84;
     book.types[attack.type]++;
     book.n++;
+    book.at = game.t;
     book.lure = lerp(book.lure, +lure, 0.24);
     if (way === "moment" && !attack.linked && attack.wait < 3200) {
       book.waits.push(attack.wait);
@@ -141,6 +144,9 @@ SWB.duel.readerSees = function (fight, attack, lure) {
       }
     }
   }
+  /* une tête humaine ne garde pas tout : la plus vieille habitude laisse sa place */
+  const kept = Object.keys(reader.seen).sort((a, b) => reader.seen[b].at - reader.seen[a].at);
+  for (const key of kept.slice(fight.d.memory + 3)) delete reader.seen[key];
   reader.lure = lerp(reader.lure, +lure, 0.17);
   reader.lureOf[attack.type] = lerp(reader.lureOf[attack.type], +lure, 0.26);
 };
@@ -156,14 +162,17 @@ SWB.duel.readerGuess = function (fight, keys) {
   for (const way in keys) {
     const book = reader.seen[keys[way]];
     if (!book) continue;
-    lure += book.lure * Math.min(1, book.n / 3);
-    weight += Math.min(1, book.n / 3);
-    if (book.n < 2) continue;
+    /* souvenir frais ou presque oublié ? */
+    const fresh = 0.5 ** ((game.t - book.at) / BOT_HUMAN.forget);
+    lure += book.lure * Math.min(1, (book.n * fresh) / 3);
+    weight += Math.min(1, (book.n * fresh) / 3);
+    if (book.n * fresh < 1.5) continue;
     const best = ATTACK_TYPES.reduce((top, attackType) =>
       book.types[attackType] > book.types[top] ? attackType : top,
     );
     bets[way] = best;
-    const trust = (book.types[best] / (totalAttacks(book.types) + 0.3)) * (0.35 + 0.65 * reader.trust[way]);
+    const trust =
+      (book.types[best] / (totalAttacks(book.types) + 0.3)) * (0.35 + 0.65 * reader.trust[way]) * (0.6 + 0.4 * fresh);
     if (trust > sure) {
       sure = trust;
       type = best;
@@ -191,6 +200,7 @@ SWB.duel.readerState = function (fight) {
   const dodged = reader.seen.dodged ? reader.seen.dodged.n : 0;
   const total = totalAttacks(fight.ai.pa);
   if (game.hp <= 16 && fight.botHp > game.hp + 14) return "finish";
+  if (SWB.duel.botCareful(fight) > 0.4) return "danger";
   if (fight.pAtk.v < 1.6 && fight.pAtk.max < 99) return "winded";
   if (fight.guard || reader.guardMs > 900) return "guard";
   if (landed >= 2) return "hot";
@@ -278,7 +288,7 @@ SWB.duel.readerTick = function (fight, elapsed) {
     (clock && clock !== reader.plan && Math.random() < SWB.duel.readerForce(fight, "clock")) ||
     /* une nouvelle situation nette demande une nouvelle réponse */
     (game.t > reader.until - 1300 &&
-      ["finish", "winded", "guard", "hot"].includes(SWB.duel.readerState(fight)) &&
+      ["finish", "danger", "winded", "guard", "hot"].includes(SWB.duel.readerState(fight)) &&
       SWB.duel.readerState(fight) !== reader.state)
   ) {
     SWB.duel.readerPlan(fight);
@@ -319,6 +329,7 @@ SWB.duel.readerDefend = function (fight, attack, impact) {
   const parry =
     fight.d.parryP *
     (READER_PARRY[reader.plan] || 1) *
+    (1 - 0.35 * SWB.duel.botCareful(fight)) *
     (known ? 1 + 0.6 * force : 1) *
     clamp(1.25 - 1.7 * lure * SWB.duel.readerForce(fight, "lure"), 0.25, 1.1);
   const ready =
@@ -332,11 +343,13 @@ SWB.duel.readerDefend = function (fight, attack, impact) {
     return { at: game.t, guess: attack.type, parry: true };
   }
   if (!force || Math.random() > 0.3 + 0.7 * force) return null;
-  const calm = reader.plan === "bait" ? 0.45 : reader.plan === "stall" ? 0.7 : 1;
+  /* en danger, le doigt est déjà sur l'esquive : il se retient moins bien de bouger au premier geste */
+  const jumpy = 1 - SWB.duel.botDanger(fight) * (0.65 - 0.35 * SWB.duel.botCool(fight));
+  const calm = (reader.plan === "bait" ? 0.45 : reader.plan === "stall" ? 0.7 : 1) * jumpy;
   /* il feinte souvent ici : ne pas bouger au premier geste (mais l'esquive devient plus serrée) */
   if (!attack.adv && Math.random() < SWB.duel.readerForce(fight, "lure") * calm * clamp((lure - 0.05) * 2.9, 0, 0.92)) {
     reader.tally.hold++;
-    return { at: attack.t0 + Math.max(364, impact - randomBetween(14, 52)), guess: attack.type, hold: true };
+    return { at: attack.t0 + Math.max(364, impact - bellBetween(8, 58)), guess: attack.type, hold: true };
   }
   const sure = guess.sure > 0.42 && Math.random() < force * (0.45 + guess.sure * 0.6);
   const right = sure && guess.type === attack.type;
@@ -347,7 +360,7 @@ SWB.duel.readerDefend = function (fight, attack, impact) {
   /* mauvaise lecture : elle peut encore se corriger, sinon elle part du mauvais côté */
   const wrong = sure && !right && Math.random() > 0.45 + 0.45 * force;
   return {
-    at: attack.t0 + Math.min(impact - randomBetween(40, 112), randomBetween(272, 352)),
+    at: attack.t0 + Math.min(impact - bellBetween(28, 124), bellBetween(260, 364)),
     guess: wrong ? guess.type : attack.type,
     right: right,
     late: sure && !right,
@@ -372,13 +385,15 @@ SWB.duel.readerDodge = function (fight, plan) {
 /* coup que le joueur encaisse le plus : c'est celui qu'elle veut placer
    (avec `feared`, l'inverse : le coup qu'il esquive toujours, donc le meilleur à feinter) */
 SWB.duel.readerTarget = function (fight, avoid, feared) {
-  const { dg: dodged, ht: hurt } = fight.ai;
+  const touch = SWB.duel.botTouch(fight);
   const sharp = 2 + 4.5 * SWB.duel.readerForce(fight, "attack");
   let total = 0;
   const list = ATTACK_TYPES.map((attackType) => {
-    const seen = (feared ? dodged : hurt)[attackType];
-    const weak = (seen + 0.7) / (hurt[attackType] + dodged[attackType] + 1.8);
-    const weight = Math.exp(sharp * weak) * (attackType === avoid ? 0.45 : 1);
+    const weak = feared ? 1 - touch[attackType] : touch[attackType];
+    const weight =
+      Math.exp(sharp * weak) *
+      (attackType === avoid ? 0.45 : 1) *
+      (feared ? 1 : SWB.duel.botReadsBars(fight, attackType));
     total += weight;
     return [attackType, weight];
   });
@@ -414,7 +429,7 @@ SWB.duel.readerAttack = function (fight) {
       direct: odds.direct + style.direct,
       feint: breath >= 2.5 ? odds.feint * 1.25 + 0.07 + style.feint : -1,
       change: breath >= 3.5 && game.t >= (fight.bAdvNext || 0) ? odds.change * 1.12 + 0.05 + style.change : -1,
-      chain: breath >= 4 ? odds.chain * 1.1 - 0.02 + style.chain : -1,
+      chain: breath >= 4 ? odds.chain * 1.1 - 0.02 + style.chain - 0.25 * SWB.duel.botCareful(fight) : -1,
     };
     /* varier son jeu : une arme délaissée redevient tentante, une arme répétée lasse */
     for (const key in wish) wish[key] += 0.035 * Math.min(6, reader.idle[key]);

@@ -149,7 +149,7 @@ SWB.duel.stiaDodgeChance = function (fight, attack) {
   const dodgeP = fight.d.dodgeP;
   if (!stiaLevel) return dodgeP;
   const stiaPredict = SWB.duel.stiaPredict(fight);
-  let l = dodgeP;
+  let l = dodgeP + 0.1 * SWB.duel.botDanger(fight);
   if (stiaPredict && stiaPredict.type === attack.type) {
     l += stiaLevel * 0.8 * Math.max(0, stiaPredict.p - 0.25);
   }
@@ -257,7 +257,7 @@ SWB.duel.stiaPick = function (fight) {
   let f = -1;
   for (const attackType of ATTACK_TYPES) {
     const c = s.dg[attackType] + s.ht[attackType];
-    const h = (s.ht[attackType] + 0.5) / (c + 1.5);
+    const h = SWB.duel.botTouch(fight)[attackType];
     const g = (s.pf[attackType] + 0.3) / (s.dg[attackType] + 1);
     if (c >= 2 && h > f) {
       f = h;
@@ -266,7 +266,8 @@ SWB.duel.stiaPick = function (fight) {
     l[attackType] =
       Math.max(0.03, n.weights ? n.weights[attackType] : 0.25) *
       (1 + stiaLevel * 8 * h * h) *
-      (1 - stiaLevel * 0.5 * Math.min(1, g));
+      (1 - stiaLevel * 0.5 * Math.min(1, g)) *
+      SWB.duel.botReadsBars(fight, attackType);
     r += l[attackType];
   }
   if (f > 0.4 && a >= 6) {

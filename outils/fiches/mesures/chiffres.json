@@ -105,7 +105,7 @@
     900,
     1500
    ],
-   "react": 300,
+   "react": 280,
    "dodgeP": 0.2,
    "guardP": 0.06,
    "parryP": 0,
@@ -147,7 +147,7 @@
     420,
     800
    ],
-   "react": 270,
+   "react": 250,
    "dodgeP": 0.27,
    "guardP": 0.05,
    "parryP": 0,
@@ -183,13 +183,13 @@
   {
    "sign": "Il se protège : sa garde est souvent levée.",
    "skill": 0.15,
-   "memory": 5,
+   "memory": 4,
    "speed": 0.9,
    "idle": [
     480,
     860
    ],
-   "react": 248,
+   "react": 228,
    "dodgeP": 0.41,
    "guardP": 0.34,
    "parryP": 0.03,
@@ -225,13 +225,13 @@
   {
    "sign": "Il enchaîne : ses coups arrivent en série.",
    "skill": 0.29,
-   "memory": 8,
+   "memory": 5,
    "speed": 0.95,
    "idle": [
     390,
     710
    ],
-   "react": 225,
+   "react": 205,
    "dodgeP": 0.51,
    "guardP": 0.14,
    "parryP": 0.04,
@@ -267,13 +267,13 @@
   {
    "sign": "Il contre : chaque coup raté se paie.",
    "skill": 0.43,
-   "memory": 12,
+   "memory": 6,
    "speed": 1,
    "idle": [
     365,
     660
    ],
-   "react": 209,
+   "react": 189,
    "dodgeP": 0.6,
    "guardP": 0.13,
    "parryP": 0.06,
@@ -307,15 +307,15 @@
    "reward": 0
   },
   {
-   "sign": "Il retient 25 coups : il pare et esquive ton préféré.",
+   "sign": "Il retient tes habitudes : il pare et esquive ton coup préféré.",
    "skill": 0.57,
-   "memory": 25,
+   "memory": 7,
    "speed": 1,
    "idle": [
     340,
     610
    ],
-   "react": 194,
+   "react": 174,
    "dodgeP": 0.65,
    "guardP": 0.08,
    "parryP": 0.14,
@@ -351,13 +351,13 @@
   {
    "sign": "Il connaît ton rythme : il te coupe avant ton coup.",
    "skill": 0.72,
-   "memory": 25,
+   "memory": 8,
    "speed": 1,
    "idle": [
     270,
     490
    ],
-   "react": 181,
+   "react": 161,
    "dodgeP": 0.72,
    "guardP": 0.06,
    "parryP": 0.21,
@@ -393,13 +393,13 @@
   {
    "sign": "Il ment : feintes avancées vers ton point faible.",
    "skill": 0.86,
-   "memory": 25,
+   "memory": 8,
    "speed": 1,
    "idle": [
     210,
     390
    ],
-   "react": 169,
+   "react": 149,
    "dodgeP": 0.78,
    "guardP": 0.05,
    "parryP": 0.36,
@@ -439,13 +439,13 @@
   {
    "sign": "Il lit tout : pièges, chrono, et une réponse à chacun de tes gestes.",
    "skill": 1,
-   "memory": 25,
+   "memory": 9,
    "speed": 1,
    "idle": [
     155,
     310
    ],
-   "react": 158,
+   "react": 138,
    "dodgeP": 0.83,
    "guardP": 0.04,
    "parryP": 0.62,
@@ -503,8 +503,18 @@
   "follow": 160
  },
  "mains": {
-  "see": 40,
-  "click": 40
+  "see": [
+   40,
+   60
+  ],
+  "click": [
+   40,
+   60
+  ],
+  "spread": 0.25,
+  "danger": 36,
+  "learn": 0.3,
+  "forget": 14000
  },
  "degats": {
   "jab": 5,

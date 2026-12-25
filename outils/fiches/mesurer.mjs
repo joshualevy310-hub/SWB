@@ -9,13 +9,17 @@ import { openGame } from "../../tests/commun.mjs";
 const [out = "mesures.json", list = "rang:1", countText = "40", levels = "debutant,regulier,fort"] =
   process.argv.slice(2);
 
-/* esquive : part des coups qu'il essaie d'esquiver · avance : quand il bouge avant l'impact (ms, puis écart)
+/* reflexe : temps pour voir le coup, choisir entre quatre côtés et appuyer sur un écran (ms, puis écart) : trop tard, il est touché
+   erreur : part des esquives du mauvais côté
+   esquive : part des coups qu'il essaie d'esquiver · avance : quand il bouge avant l'impact (ms, puis écart)
    lecture : part des feintes reconnues · garde : part des coups pris en garde · repos : pause entre ses attaques */
 const PLAYERS = {
   debutant: {
+    reflexe: [520, 110],
+    erreur: 0.18,
     esquive: 0.5,
     avance: [190, 95],
-    lecture: 0.25,
+    lecture: 0.15,
     garde: 0.1,
     contre: 0.35,
     serie: 0.15,
@@ -23,9 +27,11 @@ const PLAYERS = {
     repos: [900, 1900],
   },
   regulier: {
-    esquive: 0.72,
+    reflexe: [440, 80],
+    erreur: 0.12,
+    esquive: 0.68,
     avance: [140, 65],
-    lecture: 0.45,
+    lecture: 0.28,
     garde: 0.12,
     contre: 0.6,
     serie: 0.3,
@@ -33,9 +39,11 @@ const PLAYERS = {
     repos: [650, 1400],
   },
   fort: {
-    esquive: 0.88,
+    reflexe: [390, 65],
+    erreur: 0.08,
+    esquive: 0.8,
     avance: [100, 45],
-    lecture: 0.7,
+    lecture: 0.4,
     garde: 0.1,
     contre: 0.8,
     serie: 0.42,
@@ -44,9 +52,11 @@ const PLAYERS = {
   },
   /* un très bon joueur humain : il punit les ouvertures, feinte, hésite quand l'adversaire feinte beaucoup */
   expert: {
-    esquive: 0.94,
+    reflexe: [355, 52],
+    erreur: 0.05,
+    esquive: 0.86,
     avance: [85, 32],
-    lecture: 0.55,
+    lecture: 0.45,
     hesite: 0.55,
     garde: 0.04,
     contre: 0.9,
@@ -57,9 +67,11 @@ const PLAYERS = {
   },
   /* le même, mais toujours la même suite de coups au même rythme : l'IA doit le lire et le battre */
   repetitif: {
-    esquive: 0.94,
+    reflexe: [355, 52],
+    erreur: 0.05,
+    esquive: 0.86,
     avance: [85, 32],
-    lecture: 0.55,
+    lecture: 0.45,
     hesite: 0.55,
     garde: 0.04,
     contre: 0.9,
@@ -71,9 +83,11 @@ const PLAYERS = {
   },
   /* il fonce : il attaque même quand l'adversaire arme déjà son coup */
   fonceur: {
-    esquive: 0.7,
+    reflexe: [390, 65],
+    erreur: 0.08,
+    esquive: 0.68,
     avance: [105, 45],
-    lecture: 0.5,
+    lecture: 0.4,
     hesite: 0.3,
     garde: 0.03,
     contre: 0.9,
@@ -85,9 +99,11 @@ const PLAYERS = {
   },
   /* le meilleur joueur-test : réflexes et lecture de très haut niveau */
   champion: {
-    esquive: 0.97,
+    reflexe: [335, 45],
+    erreur: 0.04,
+    esquive: 0.9,
     avance: [68, 22],
-    lecture: 0.8,
+    lecture: 0.55,
     hesite: 0.65,
     garde: 0.02,
     contre: 0.95,
@@ -99,9 +115,11 @@ const PLAYERS = {
   },
   /* comme l'expert, mais il lit l'IA : il change selon ce qui marche, attend quand elle tend un piège, presse quand elle se cache */
   lecteur: {
-    esquive: 0.95,
+    reflexe: [350, 50],
+    erreur: 0.05,
+    esquive: 0.87,
     avance: [80, 28],
-    lecture: 0.68,
+    lecture: 0.5,
     hesite: 0.75,
     garde: 0.05,
     contre: 0.85,
@@ -125,6 +143,7 @@ const SIMULATOR = `(() => {
   SWB.duel.fightEnd = (how) => { end = how; game.vs.over = true; };
   const normal = (mean, gap) => mean + gap * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
   const between = (range) => range[0] + Math.random() * (range[1] - range[0]);
+  const side = (who) => (Math.random() < who.erreur ? ["left", "right", "down", "back"][Math.floor(Math.random() * 4)] : ATTACKS[game.bot.att].dodge);
   const TYPES = ["jab", "hookL", "hookR", "upper"];
   const setPhase = SWB.combat.setPhase;
   let winds = null, waits = null;
@@ -170,10 +189,11 @@ const SIMULATOR = `(() => {
             : !!who.hesite && bot.chainPos === 0 && Math.random() < who.hesite * Math.max(0, feintRate - 0.12);
           if (bot.chainPos === 0) feintRate = feintRate * 0.86 + (bot.feint ? 0.14 : 0);
           const roll = Math.random();
-          plan = read ? null : roll < who.garde ? { guard: true, at: game.t + 110, out: bot.start + expected + 150 - normal(75, 45) }
-            : roll < who.garde + who.esquive ? { at: Math.max(game.t + 90, bot.start + expected + 150 - normal(...who.avance)), dir: dodgeDirection(bot.att), type: bot.att } : null;
+          const reflex = Math.max(170, normal(...who.reflexe));
+          plan = read ? null : roll < who.garde ? { guard: true, at: game.t + 0.7 * reflex, out: bot.start + expected + 150 - normal(75, 45) }
+            : roll < who.garde + who.esquive ? { at: Math.max(game.t + reflex, bot.start + expected + 150 - normal(...who.avance)), dir: side(who), type: bot.att } : null;
         }
-        if (plan && plan.type && bot.att !== plan.type && bot.phase === "windup" && bot.adv && Math.random() < 0.5) plan = { at: Math.max(game.t + 170, bot.start + bot.dur + 150 - normal(...who.avance)), dir: dodgeDirection(bot.att), type: bot.att };
+        if (plan && plan.type && bot.att !== plan.type && bot.phase === "windup" && bot.adv && Math.random() < 0.5) plan = { at: Math.max(game.t + Math.max(170, normal(...who.reflexe)), bot.start + bot.dur + 150 - normal(...who.avance)), dir: side(who), type: bot.att };
         if (plan && plan.guard) {
           if (game.t >= plan.out) { guardKeyHeld = false; plan = null; } else if (game.t >= plan.at) guardKeyHeld = true;
         } else if (plan && game.t >= plan.at) { SWB.combat.press(plan.dir, 420); plan = null; }

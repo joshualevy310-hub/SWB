@@ -10,13 +10,13 @@
    Chaque choix a une note en PV (dégâts mis − dégâts pris, puis valeur de la suite). */
 
 export const HUMANS = {
-  /* réaction : moyenne puis écart (ms) · doigt : écart sur le moment voulu (ms) · erreur : part des mauvaises directions */
-  tresfort: { reaction: [210, 25], doigt: 28, erreur: 0.03 },
-  bon: { reaction: [240, 35], doigt: 42, erreur: 0.06 },
-  moyen: { reaction: [275, 45], doigt: 60, erreur: 0.1 },
+  /* réaction : temps pour voir et choisir entre quatre côtés, moyenne puis écart (ms) · doigt : écart sur le moment voulu (ms) · erreur : part des mauvaises directions */
+  tresfort: { reaction: [300, 35], doigt: 28, erreur: 0.03 },
+  bon: { reaction: [340, 45], doigt: 42, erreur: 0.06 },
+  moyen: { reaction: [390, 60], doigt: 60, erreur: 0.1 },
   /* les mêmes, mais qu'on peut surprendre : contrés en pleine action, ils voient le coup plus tard, ou se figent */
-  tresfortsurpris: { reaction: [210, 25], doigt: 28, erreur: 0.03, surprise: { retard: 110, fige: 0.12 } },
-  bonsurpris: { reaction: [240, 35], doigt: 42, erreur: 0.06, surprise: { retard: 130, fige: 0.18 } },
+  tresfortsurpris: { reaction: [300, 35], doigt: 28, erreur: 0.03, surprise: { retard: 110, fige: 0.12 } },
+  bonsurpris: { reaction: [340, 45], doigt: 42, erreur: 0.06, surprise: { retard: 130, fige: 0.18 } },
 };
 
 export const LEARNER = `(() => {
@@ -169,7 +169,7 @@ export const LEARNER = `(() => {
             if (!plan.up) { plan.up = game.t; taps = []; guardKeyHeld = true; if (plan.parry) plan.out = Math.max(plan.out, game.t + (fight.guard ? 0 : 135)); }
             if (game.t >= plan.out) { guardKeyHeld = false; plan = null; next = Math.max(next, game.t + 60); }
           } else if (game.t >= plan.at) {
-            if (game.t >= player.stunUntil) { taps = []; guardKeyHeld = false; SWB.combat.press(dodgeDirection(plan.type), 420); plan = null; next = Math.max(next, game.t + 160); }
+            if (game.t >= player.stunUntil) { taps = []; guardKeyHeld = false; SWB.combat.press(ATTACKS[plan.type].dodge, 420); plan = null; next = Math.max(next, game.t + 160); }
             else if (game.t > plan.impact) plan = null;
           }
         }

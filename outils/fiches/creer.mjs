@@ -44,8 +44,10 @@ const RANGS = C.rangs.map(([elo, nom, couleur], i) => ({
   fin: C.rangs[i + 1]?.[0],
 }));
 const regle = (i) => C.regles[i];
-/* temps de réaction quand le bot n'a pas deviné : voir, choisir, appuyer */
-const surpris = (d) => d.react + C.mains.see + C.mains.click;
+/* temps de réaction moyen quand le bot n'a pas deviné : voir, choisir, appuyer */
+const milieu = ([bas, haut]) => (bas + haut) / 2;
+const surpris = (d) => d.react + milieu(C.mains.see) + milieu(C.mains.click);
+const entre = ([bas, haut]) => `${bas} à ${ms(haut)}`;
 const mes = (i) => M["rang:" + i];
 const FRAPPE = C.frappe.strike;
 const BASE = {
@@ -70,7 +72,7 @@ const CONSEILS = [
   "C’est lui qui se cache le plus. Use sa garde avec des uppercuts, ou fais-la baisser avec une feinte.",
   "Presque une attaque sur deux est une série. Après une esquive, reste prêt pour le coup suivant.",
   "Il répond juste après ses esquives. Ne frappe pas au hasard : attends une ouverture, ou feinte d’abord.",
-  "Il retient 25 coups. Si tu as un coup préféré, il l’esquive ou le pare. Partage tes frappes entre les quatre.",
+  "Il retient tes habitudes. Si tu as un coup préféré, il l’esquive ou le pare. Partage tes frappes entre les quatre.",
   "Il apprend ton rythme et frappe juste avant toi. Change la durée de tes pauses, et feinte quand il veut te couper.",
   "Un coup sur quatre change en route, vers l’endroit où tu te défends mal. Regarde le dernier geste, pas le premier.",
   "S’il baisse les bras avec une jauge de souffle pleine, c’est un piège : n’y va pas. Change tout, tout le temps.",
@@ -121,13 +123,13 @@ const bots = [
       "Tous les bots ont <strong>100 PV</strong> et font <strong>les mêmes dégâts que toi</strong>. Ce qui change, c’est leur vitesse et leur tête.",
       "<strong>Chaque rang a sa spécialité.</strong> Tu dois jouer autrement à chaque montée.",
       `L’armement baisse jusqu’à <strong>Platine</strong> (${ms(armement(4, "jab"))} au direct), puis ne bouge plus.`,
-      "À partir de <strong>Diamant</strong>, ils retiennent tous tes <strong>25 derniers coups</strong>. Ce qui change, c’est ce qu’ils en font.",
+      `Leur mémoire est celle d’un humain : ${nb(regle(0).memory)} coups à Rookie, ${nb(regle(5).memory)} à Diamant, <strong>${nb(regle(8).memory)} à Royale</strong>. Ce que tu ne fais plus, ils l’oublient.`,
       `Leurs parades montent à chaque rang : ${[4, 5, 6, 7].map((i) => pct(mes(i).parade)).join(", ")}, puis <strong>${pct(mes(8).parade)} à Royale</strong>.`,
       `Ils esquivent de plus en plus : ${pct(mes(0).esquive)} de tes coups à Rookie, ${pct(mes(4).esquive)} à Platine, près de 40 % à Champion.`,
       `Une feinte les trompe <strong>${pct(mes(0).mord)} du temps à Rookie, ${pct(mes(5).mord)} à Diamant, ${pct(mes(8).mord)} à Royale</strong>, qui s’en méfie.`,
-      `Ils ont des yeux et un doigt : surpris, il leur faut <strong>${ms(C.mains.see)}</strong> pour voir ton coup et <strong>${ms(C.mains.click)}</strong> pour appuyer, en plus du temps de choisir.`,
+      `Ils ont des yeux et un doigt : surpris, il leur faut <strong>${entre(C.mains.see)}</strong> pour voir ton coup et <strong>${entre(C.mains.click)}</strong> pour appuyer, en plus du temps de choisir.`,
     ]) +
-      '<h2>D’où viennent les chiffres</h2><p><strong>Réglé</strong> : lu dans le code du jeu. <strong>Mesuré</strong> : 10 800 combats classés joués en accéléré avec les vraies règles, contre un joueur-test piloté par ordinateur.</p><p class="note">Ce joueur-test a quatre niveaux : débutant (tente d’esquiver 50 % des coups), régulier (72 %), fort (88 %) et très fort (97 %, et il varie son jeu). Un vrai joueur aura des résultats un peu différents, mais la comparaison entre rangs reste juste.</p>',
+      '<h2>D’où viennent les chiffres</h2><p><strong>Réglé</strong> : lu dans le code du jeu. <strong>Mesuré</strong> : 10 800 combats classés joués en accéléré avec les vraies règles, contre un joueur-test piloté par ordinateur.</p><p class="note">Ce joueur-test réagit comme un humain, à quatre niveaux : débutant (520 ms pour esquiver, il essaie une fois sur deux), régulier (440 ms, 68 % des coups), fort (390 ms, 80 %) et très fort (335 ms, 90 %, et il varie son jeu). Il ne se fatigue pas et ne stresse pas : en vrai, gagner est plus dur.</p>',
   ),
   page(
     "Une spécialité par rang",
@@ -226,7 +228,7 @@ const bots = [
           return [nomRang(RANGS[i]), pct(c.jab), pct(c.hookL), pct(c.hookR), pct(c.upper)];
         }),
       ) +
-      "<p>Le choix change peu d’un rang à l’autre, mais il s’adapte à toi : il insiste sur le coup que tu esquives le moins bien.</p>",
+      "<p>Il insiste sur le coup que tu esquives le moins bien, et change d’avis si tu te corriges.</p>",
   ),
   page(
     "Sa défense",
@@ -240,7 +242,7 @@ const bots = [
     ) +
       points([
         `<strong>Argent</strong> est celui qui se cache le plus : garde levée ${pct(mes(2).gardeTemps)} du temps.`,
-        "Aux petits rangs, il réagit peu, donc il mord moins à tes feintes. C’est à Diamant qu’il mord le plus. Ensuite il s’en méfie, surtout Royale.",
+        "Aux petits rangs, il réagit peu, donc il mord moins à tes feintes. C’est à Diamant et à Champion qu’il mord le plus. Ensuite il s’en méfie, surtout Royale.",
         `Aux petits rangs, il <strong>panique</strong> : environ ${nb(mes(0).faussesEsquives)} esquives au hasard par combat à Rookie, presque aucune dès Légendaire.`,
         "Si tu lances beaucoup de coups d’affilée, il se sent sous pression : il esquive plus, et contre plus.",
       ]),
@@ -256,14 +258,32 @@ const bots = [
       { note: "Réglé. Ce sont les valeurs de départ : la personnalité du bot les fait bouger un peu." },
     ) +
       points([
-        `<strong>Surpris</strong> : ${ms(C.mains.see)} pour voir, ${ms(C.mains.click)} pour appuyer, plus le temps de choisir.`,
-        "<strong>Retient</strong> : il se souvient de tes derniers coups et cherche ce que tu répètes.",
+        `<strong>Surpris</strong> : ${entre(C.mains.see)} pour voir, ${entre(C.mains.click)} pour appuyer, plus le temps de choisir. Ce sont des moyennes : il ne met jamais deux fois le même temps.`,
+        "<strong>Retient</strong> : il cherche ce que tu répètes dans tes derniers coups, puis il oublie.",
         "<strong>Te contre</strong> : sa chance de frapper juste après avoir esquivé.",
         "<strong>Envie de te couper</strong> : sa chance d’essayer de frapper juste avant toi. À partir de Champion, il choisit son moment selon ton rythme.",
       ]) +
       tip(
         "Personnalité",
         "En classé, chaque bot reçoit au hasard une des 7 personnalités (voir la fiche des difficultés). Jamais deux fois de suite la même.",
+      ),
+  ),
+  page(
+    "Ce qui les rend humains",
+    "<p>Des traits que tous les bots partagent. Plus le rang est haut, plus ils se voient.</p>" +
+      points([
+        `<strong>Il lit les barres.</strong> Sous ${nb(C.mains.danger)} PV, il commence à jouer sa peau. À fond quand un seul coup peut le coucher (${nb(C.degats.upper)} PV) : moins de séries, plus de souffle gardé pour esquiver.`,
+        "<strong>Le doigt prêt.</strong> En danger, il esquive plus et plus vite. Mais il est nerveux : <strong>il mord plus à tes feintes</strong>. C’est le moment d’en faire.",
+        "<strong>Une mémoire d’humain.</strong> Il retient peu, et il oublie. Une habitude pas revue depuis " +
+          nb(C.mains.forget / 1000) +
+          " s ne compte plus qu’à moitié.",
+        "<strong>Il vise ton point faible.</strong> Il compte surtout ses derniers essais : corrige-toi, et il change de cible.",
+        `<strong>Jamais deux fois le même temps.</strong> Voir : ${entre(C.mains.see)}. Appuyer : ${entre(C.mains.click)}. Le plus souvent au milieu.`,
+        "<strong>La double esquive.</strong> Piégé par ta feinte avancée, il peut se rattraper de l’autre côté. Ça lui coûte du souffle, et il ne peut plus contrer.",
+      ]) +
+      tip(
+        "Quand il est presque K.O.",
+        "Mesuré, Royale à 8 PV au lieu de 100 : il esquive 54 % de tes coups (au lieu de 33 %), mais il mord à 30 % de tes feintes (au lieu de 10 %). Feinte, puis frappe. À Rookie et Bronze, presque rien ne change.",
       ),
   ),
   page(
@@ -287,7 +307,7 @@ const bots = [
         ]),
         { note: "300 combats par case. Durée : temps de combat réel, sans le décompte ni la pause." },
       ) +
-      "<p>Le débutant gagne un combat sur deux entre <strong>Argent et Or</strong>, le régulier entre <strong>Platine et Diamant</strong>, le fort entre <strong>Diamant et Champion</strong>, le très fort vers <strong>Légendaire</strong>.</p>",
+      "<p>Le débutant gagne un combat sur deux entre <strong>Argent et Or</strong>, le régulier entre <strong>Diamant et Champion</strong>. Royale prend un combat sur sept au fort. Le très fort ne perd pas : aucun humain ne reste aussi concentré.</p>",
   ),
   ...RANGS.map(rangPage),
 ];
@@ -313,7 +333,7 @@ const NIV = [
     nom: "Difficile",
     rang: 5,
     c: "#f2c14e",
-    mot: "Le bot du rang Diamant. Il retient 25 coups : il pare et esquive celui que tu répètes.",
+    mot: "Le bot du rang Diamant. Il retient tes habitudes : il pare et esquive le coup que tu répètes.",
   },
   {
     k: "legende",

@@ -37,7 +37,7 @@ const FIGHTS = `(() => {
     if (phase === "strike" && change) {
       const time = game.t - change;
       log.changes++;
-      if (time < 2 * BOT_HUMAN.click + QUEUE_DELAY[bot.att] - 17) log.bad.push("feinte avancée du bot en " + Math.round(time) + " ms");
+      if (time < 2 * BOT_HUMAN.click[0] + QUEUE_DELAY[bot.att] - 17) log.bad.push("feinte avancée du bot en " + Math.round(time) + " ms");
       log.change = time;
     }
     if (phase !== "windup" || !bot.adv) change = null;
@@ -85,10 +85,10 @@ const { browser, page, errors } = await openGame();
 await page.evaluate((code) => window.__T.ev(code), FIGHTS);
 let failures = 0;
 for (const human of [
-  { see: 40, click: 40 },
-  { see: 90, click: 70 },
+  { see: [40, 60], click: [40, 60] },
+  { see: [90, 120], click: [70, 90] },
 ]) {
-  console.log(`voir ${human.see} ms, appuyer ${human.click} ms`);
+  console.log(`voir ${human.see.join("-")} ms, appuyer ${human.click.join("-")} ms`);
   for (const bot of BOTS) {
     const log = await page.evaluate(({ bot, human }) => window.play(bot, 40, human), { bot, human });
     const good = !log.bad.length && log.dodges > 3 && log.starts > 20;

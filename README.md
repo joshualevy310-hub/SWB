@@ -53,7 +53,7 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | Je veux changer… | Fichier |
 | --- | --- |
 | la force et la spécialité des bots, rang par rang | `donnees/bots-et-duel.js`, tableau `RANK_BOTS` |
-| le temps que met un bot à voir et à appuyer (délai de visualisation, délai de clic) | `donnees/bots-et-duel.js`, `BOT_HUMAN` |
+| ce qui rend les bots humains : temps pour voir et appuyer, peur du K.O., oubli | `donnees/bots-et-duel.js`, `BOT_HUMAN` (code : `duel/traits-humains.js`) |
 | ce que l'IA fait de ce qu'elle lit chez le joueur | `duel/lecture-du-joueur.js`, tableaux `READER_…` |
 | la reconnaissance (5 premiers combats classés) | `reseau/reconnaissance.js` |
 | la chance de tomber sur un smurf | `reseau/classement.js`, fonction `smurfChance` |
@@ -80,6 +80,7 @@ node tests/modes.mjs                       → joue tous les modes jusqu'à l'é
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)
+node tests/traits.mjs                      → les traits humains des bots : temps variés, barres, mémoire, coup faible, double esquive
 ```
 
 Ils ont besoin de [Playwright](https://playwright.dev) (`npm install --no-save playwright`).
