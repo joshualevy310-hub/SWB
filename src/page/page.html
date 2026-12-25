@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SWB · Stickman World Boxing</title>
+<meta name="description" content="Jeu de boxe stickman gratuit : esquive au bon moment, contre-attaque, survis aux vagues de la rue. Cosmétiques, boss, pass de saison.">
+<meta name="theme-color" content="#190d09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Esquive">
+<link rel="preload" href="fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SWB · Stickman World Boxing">
+<meta property="og:description" content="Esquive. Contre. Survis. Le jeu de boxe stickman qui se joue au doigt.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>@@STYLES@@</style>
+
+
+</head><body>
+<div class="app">
+  <header class="hud"><canvas id="hudPortrait" width="136" height="136" aria-hidden="true"></canvas>
+    <div class="hp"><span class="lbl" id="hpLbl">Toi</span><div class="bar"><u id="hudLoss"></u><i id="hpFill"></i></div></div>
+    <div class="score"><b id="score">0</b><span id="combo"></span></div>
+    <div class="meta">
+      <span id="round">Round 1</span>
+      <div class="row"><span class="purse"><i class="coin"></i><span id="coins">0</span></span><button id="mute" aria-label="Son" type="button" aria-pressed="true">Son</button></div>
+    </div><button hidden type="button" aria-label="Pause" id="hudPause"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+  </header>
+
+  <div class="loadscr" id="loadScr"><div class="lc"><canvas id="loadCv" aria-hidden="true"></canvas><div class="ll"><svg viewBox="0 0 295 82" aria-label="SWB" role="img"><g transform="translate(18 2) skewX(-12)" fill="#fff7ed"><path d="M12 0H82L77 17H22V29H66L77 40V65L65 77H-1L3 59H55V47H11L0 36V12Z"/><path d="M84 0H106L109 45L125 12H145L150 45L166 0H189L159 77H136L131 44L115 77H92Z"/><path fill="#ffb535" fill-rule="evenodd" d="M194 0H258L270 12V32L261 38L271 45V65L259 77H194ZM216 17V30H246V17ZM216 46V60H248V46Z"/></g></svg></div><div class="lm" id="loadMode">Stickman World Boxing</div></div><div class="lbot"><div class="lt" id="loadTip"></div><div class="lrow"><span>Chargement</span><b id="loadPct">0 %</b></div><div class="lb"><u id="loadBar"></u></div></div></div>
+  <main class="stage">
+    <div class="oppcard" id="oppCard" hidden></div>
+    <canvas id="ring" aria-label="Zone de combat : glisse le doigt pour esquiver"></canvas>
+    <canvas id="vsTopCv" class="vstopcv" hidden aria-hidden="true"></canvas>
+    <div class="elopop" id="stuPop" hidden><div class="elocard" id="stuCard"></div></div>
+    <div class="elopop" id="dsPop" hidden><div class="elocard" id="dsCard"></div></div>
+    <div class="elopop" id="eloPop" hidden><div class="elocard" id="eloCard"></div></div>
+    <section class="overlay passPlusOwned" id="academy" hidden>
+      <div class="card">
+        <div class="headrow"><h2>Académie</h2><span class="count" id="acaProg">0/13</span></div>
+        <div class="acapr"><span>Ta progression</span><i><u id="acaBar" style="width:0%"></u></i></div>
+        <div id="acaList"></div>
+        <button type="button" class="ghost" data-go="menu">Retour</button>
+      </div>
+    </section>
+    <div class="elopop" id="acaPop" hidden><div class="elocard acac" id="acaCard"></div></div>
+    <div class="elopop" id="chPop" hidden><div class="elocard" id="chPopCard"></div></div>
+    <div class="chopen" id="chOpen" hidden><canvas id="chOpenCv" aria-hidden="true"></canvas></div>
+    <div class="chx" id="chx" hidden><canvas id="chxCv" aria-hidden="true"></canvas><div class="chxtop"><b id="chxName"></b><small id="chxFlav"></small><div class="chxcnt" id="chxCnt"></div></div><div class="chxcard" id="chxCard" hidden></div><div class="chxsum" id="chxSum" hidden></div><div class="chxhint" id="chxHint"></div><button type="button" class="chxskip" id="chxSkip" hidden>Tout voir ›</button></div>
+    <div class="chestfx" id="chestFx" hidden><div class="cfx-rays"></div><div class="cfx-box"><div class="cfx-lid"></div><div class="cfx-base"><i></i></div></div><div class="cfx-card" id="cfxCard"><span class="cfx-sw"></span><small id="cfxRar"></small><b id="cfxName"></b><span id="cfxSub"></span><em class="cfx-dup" id="cfxDup" hidden><b>DOUBLON</b><i id="cfxVal"></i></em></div><div class="cfx-conf" id="cfxConf"></div><p class="cfx-tap">Touche pour continuer</p></div>
+    <button class="quitbtn" id="quitBtn" type="button" hidden aria-label="Quitter la partie">✕</button>
+    <button class="quitbtn pausebtn" id="pauseBtn" type="button" hidden aria-label="Pause">❚❚</button>
+    <div class="pauseov" id="pauseOv" hidden><div class="pc"><div class="pt">PAUSE</div><div class="ps" id="pauseSub"></div><button class="cta" type="button" id="pauseGo">Reprendre</button><button class="ghost" type="button" id="pauseQuit">Quitter la partie</button><button class="ghost pmute" type="button" id="pauseMute">Son : activé</button></div></div>
+    <button class="emobtn" id="emoBtn" type="button" aria-label="Emote" hidden><svg class="iconSmile" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.5" fill="#fff6dc" stroke="#3a2208" stroke-width="3"/><ellipse cx="14.6" cy="17.5" rx="2.1" ry="3" fill="#3a2208"/><path d="M22.6 18.2q2.6-2.6 5.4 0" fill="none" stroke="#3a2208" stroke-width="2.6" stroke-linecap="round"/><path d="M12.6 23.6h14.8q-1 7.2-7.4 7.2t-7.4-7.2z" fill="#c8323c" stroke="#3a2208" stroke-width="2.4" stroke-linejoin="round"/></svg><svg class="iconClose" viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12l16 16M28 12L12 28" stroke="#ffe08a" stroke-width="4.6" stroke-linecap="round"/></svg></button>
+    <div class="emobar" id="emoBar" hidden></div>
+    <button class="modq" id="modQ" type="button" hidden>MOD</button>
+    <div class="modpanel" id="modPanel" hidden></div>
+    <div class="chancepop" id="chancePop" hidden><b>Seconde chance ?</b><span id="chanceTxt"></span><p>Tu repars avec 50 PV. Mais ce score ne comptera plus au classement.</p><button class="cta" id="chanceYes" type="button">Continuer</button><button class="ghost" id="chanceNo" type="button">Abandonner</button></div>
+    <div class="chancepop" id="sgContPop" hidden><b>Continuer la soirée ?</b><span id="sgContTxt"></span><p>Une seule fois par soirée : tu remontes sur la même table avec 50 PV et ton coffre garde son niveau.</p><button class="cta" id="sgContYes" type="button">Continuer</button><button class="ghost" id="sgContNo" type="button">Arrêter là</button></div>
+    <div class="emowheel" id="emoWheel" hidden></div>
+    <span class="recdot" id="recDot" hidden>● REC</span>
+    <button class="tskip" id="tutoSkip" type="button" hidden>Passer au combat d'introduction →</button>
+    <div class="tuto" id="tutoBox" hidden><button id="tutorialRetry" type="button">Rejouer</button><small id="tStep"></small><b id="tTitle"></b><span id="tText"></span><i id="tProg"></i></div>
+    <div class="toast" id="toast" role="status" hidden><div class="medal"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M24 1 45 9 42 32 24 47 6 32 3 9Z"/><path fill="#161927" d="M24 4 42 11 39 30 24 43 9 30 6 11Z"/><path fill="currentColor" d="M15 12H33V14H39Q39 25 31 25L26 29V32H31V35H17V32H22V29L17 25Q9 25 9 14H15ZM15 17H12Q12 21 16 22ZM33 17 32 22Q36 21 36 17Z" fill-rule="evenodd"/><path fill="#161927" d="M24 14 26 18 30 18 27 21 28 25 24 23 20 25 21 21 18 18 22 18Z"/></svg></div><div><small>Trophée débloqué</small><br><b></b><br><span></span></div></div>
+
+    <section class="overlay" id="menu">
+      <div class="card home homeCard">
+        <header class="homeTop">
+          <button type="button" class="fansButton" id="heroFans" data-go="fans" aria-label="Ton niveau de fans"><i id="fansRing"><b id="mFansLv">0</b></i><span><b id="profileName"></b><small><b id="mFans">0</b> fans</small></span></button>
+          <button type="button" class="wallet" id="wallet" aria-label="Boutique"><span><i class="coin"></i><b id="mCoins">0</b></span><span id="gemCount"></span></button>
+          <button type="button" class="passButton" id="passW" aria-label="Pass de saison"><svg viewBox="0 0 28 24" aria-hidden="true"><path fill="currentColor" d="M3 3h22a2 2 0 0 1 2 2v4a3 3 0 0 0 0 6v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4a3 3 0 0 0 0-6V5a2 2 0 0 1 2-2z"/><path class="st" d="m14 6.4 1.7 3.5 3.9.6-2.8 2.7.7 3.8-3.5-1.8-3.5 1.8.7-3.8-2.8-2.7 3.9-.6z"/></svg><span><small id="passSub">Pass</small><b id="passLv">0</b></span><u><s id="passBar"></s></u><i id="passBadge" hidden>0</i></button>
+        </header>
+        <div class="heroStage" id="hero">
+          <canvas id="heroPv" aria-label="Ton stickman"></canvas>
+          <h1 class="swb"><span>SW<em>B</em></span></h1>
+          <div class="heroSide"><button type="button" class="roundIcon" data-go="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+          <button type="button" class="rankButton" id="rankButton" aria-label="Ton rang"><i class="rankEmblem" id="rankEmblem"></i><span class="rankLabel"><b id="heroRank">Rookie</b><em id="eloValue">1000</em></span><span class="rankLadder"><u><s id="rankLadder"></s></u><small id="rankNext"></small></span></button>
+        </div>
+        <button id="heroVest" type="button" hidden>Personnaliser</button>
+        <div class="duelButton">
+          <button type="button" class="goButton" id="duelGo"><i class="sheen" aria-hidden="true"></i><small id="goTop">Duel classé</small><b id="goName">Combattre</b><em id="duelSub"></em><i class="art60" id="goArt" aria-hidden="true"></i></button>
+          <button type="button" class="modesButton" id="openModes" aria-haspopup="dialog" aria-label="Choisir un mode"><svg class="glove60" viewBox="0 0 72 72" aria-hidden="true"><g class="gl"><g transform="rotate(10 36 40)"><path d="M22 47h30l4 19q-19 6-38 0z" fill="#f4f7fd" stroke="#1c0710" stroke-width="3" stroke-linejoin="round"/><path d="M19.8 57.500q17 4.5 34.3 0" fill="none" stroke="#ee2e3e" stroke-width="5"/><path d="M22 50C17 44 15 37 15 28 15 12 24 4 40 4c15 0 24 8 24 23 0 10-4 17-10 23q-16 4-32 0z" fill="#ee2e3e" stroke="#1c0710" stroke-width="3" stroke-linejoin="round"/><path d="M62.5 26c0 10-3.5 16-9.2 22.600q-15.3 3.6-30.3.1c-1.3-1.5-2.3-3-3.2-4.7 8 2 19 2 27-2 8.5-4.2 12-11 11-22-.3-4-1.5-7-3-9.5 5 3.5 7.7 8.5 7.7 15.5z" fill="#b3122b"/><path d="M42 21.5c6-1.5 11-1 15.5.8" fill="none" stroke="#8f0d23" stroke-width="2.6" stroke-linecap="round"/><path d="M26 13c4-3.4 9-4.6 14.5-4.4" fill="none" stroke="#ffc6bd" stroke-width="4.4" stroke-linecap="round"/><path d="M24 45C13 45 4.5 38 4.5 28.5 4.5 21 13 18.5 17 24.5c2.5 3.8 6 5 12 4.5 9-.8 14.5 2 14.5 7.5 0 6-8 8.5-19.5 8.5z" fill="#ff5059" stroke="#1c0710" stroke-width="3" stroke-linejoin="round"/><path d="M10 28.5c.3 3 2 5.5 4.5 7.2" fill="none" stroke="#ffd0c8" stroke-width="3" stroke-linecap="round"/></g></g></svg><b>Modes</b></button>
+        </div>
+        <section class="goalsButton" id="goalsButton">
+          <header><b id="homeGoalsTitle">Objectifs</b><button id="dailyBtn" type="button"><span>Défis du jour</span><em id="dSum">0/3</em></button></header>
+          <div id="homeGoals"></div>
+        </section>
+        <div class="slotbox home"><div class="sthd"><b>Coffres de duel</b><span id="keyCnt"></span></div><div class="slots" id="chSlots"></div><section id="vault" class="vault" hidden></section></div>
+      </div>
+    </section>
+
+    <div class="modeSheet" id="modeSheet" role="dialog" aria-modal="true" aria-label="Choisir un mode" hidden><div class="modeSheetBody">
+      <header><h2>Choisis ton mode</h2><button type="button" class="roundIcon" id="modeSheetClose" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
+      <div class="modeList" id="modeList"></div>
+      <h3>Progresser</h3>
+      <nav class="moreLinks" aria-label="Progresser"><button class="homeTile train" type="button" data-go="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 2h6v3h1.5L18 20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7.5 5H9zm.3 6-.3 3h6l-.3-3z"/></svg><b>Entraînement</b><em>Sans enjeu</em></button><button class="homeTile aca" type="button" data-go="academy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9zm-7 9.2V16c0 2 3.1 4 7 4s7-2 7-4v-3.8l-7 3.8z"/></svg><b>Académie</b><em id="mAca"></em></button><button class="homeTile rul" type="button" data-go="rules"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2zm2 14v2h10v-2zM9 7v2h6V7z"/></svg><b>Règles</b><em>Comment jouer</em></button><button class="homeTile rkm" type="button" data-go="ranks" id="rankPathButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4h6v16H9zM2 10h6v10H2zm14 4h6v6h-6z"/></svg><b>Records</b><em>Classement</em></button><button class="homeTile sta" type="button" data-go="stats" id="statsBtn" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z"/></svg><b>Statistiques</b><em>Tes chiffres</em></button><button class="homeTile free" type="button" id="playRep" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7a5 5 0 0 1 5 5v5a5 5 0 0 1-3 4.6V21H7v-4a5 5 0 0 1-3-4.6V9a3 3 0 0 1 3-3zm0 5a1.3 1.3 0 0 0-1.3 1.3v2A1.7 1.7 0 0 0 7.4 13H13v-2H8.6V8zM8 18.5V20h7v-1.5z"/></svg><b>Replays</b><em id="mRep">0 replay</em></button><button class="homeTile free" type="button" id="playF" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7a5 5 0 0 1 5 5v5a5 5 0 0 1-3 4.6V21H7v-4a5 5 0 0 1-3-4.6V9a3 3 0 0 1 3-3zm0 5a1.3 1.3 0 0 0-1.3 1.3v2A1.7 1.7 0 0 0 7.4 13H13v-2H8.6V8zM8 18.5V20h7v-1.5z"/></svg><b>Mode libre</b><em>Test</em></button><button class="homeTile car" type="button" id="playK" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.3 6.8.7-5 4.7 1.3 6.8L12 17.1l-6 3.4 1.3-6.8-5-4.7 6.8-.7z"/></svg><b>Carrière</b><em id="mCar"></em></button><button class="homeTile vs" type="button" id="playV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a8 8 0 0 0-8 8v12l3-2.2 2.5 2.2 2.5-2.2 2.5 2.2 2.5-2.2L20 22V10a8 8 0 0 0-8-8zM9 12.5A1.7 1.7 0 1 1 9 9a1.7 1.7 0 0 1 0 3.5zm6 0A1.7 1.7 0 1 1 15 9a1.7 1.7 0 0 1 0 3.5z"/></svg><b>Fantômes</b><em id="mVs"></em></button></nav>
+    </div></div>
+
+    <section class="overlay passPlusOwned" id="rules" hidden>
+      <div class="card">
+        <h2>Comment jouer ?</h2>
+        <input id="rulesSearch" type="search" aria-label="Chercher une règle" placeholder="Rechercher un mode, un coup…" autocomplete="off">
+        <div id="rulesBook"></div>
+        <p id="rulesEmpty" hidden>Aucune règle trouvée. Essaie « garde » ou « crochet ».</p>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="replays" hidden>
+      <div class="card">
+        <h2>Replays</h2>
+        <p class="small">Visible seulement par toi. Les 3 dernières parties sont gardées sur cet appareil, et la plus ancienne est supprimée automatiquement. Rien n'est envoyé sur internet : tu télécharges seulement celles que tu veux.</p>
+        <button type="button" class="tog" id="recTog"><b>Enregistrer mes parties</b><span>La vidéo du combat, avec le son du jeu.</span><i></i></button>
+        <button class="ghost" type="button" id="recTest">Tester l'enregistrement (3 s)</button>
+        <p class="small" id="repDiag"></p>
+        <div class="replist" id="repList"></div>
+        <p class="small" id="repMsg"></p>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="career" hidden>
+      <div class="card">
+        <p class="crch" id="crCh">Chapitre 1</p>
+        <h2 id="crTitle">Sous la pluie</h2>
+        <p class="crstory" id="crStory"></p>
+        <div class="crfoe" id="crFoe"></div>
+        <button class="cta" id="crFight" type="button">Combattre</button>
+        <button class="ghost" id="crTrain" type="button">S'entraîner</button>
+        <div class="styleCard">
+          <div class="headrow"><h3>Ton boxeur</h3><b id="crStars">0 ★</b></div>
+          <p class="small">1 étoile = 1 niveau. 5 niveaux max par stat. En carrière, tu portes la tenue de base : les skins se méritent ailleurs.</p>
+          <div class="crstats" id="crStats"></div>
+        </div>
+        <button class="ghost" id="crReset" type="button">Recommencer la carrière</button>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+<section class="overlay passPlusOwned" id="account" hidden>
+ <div class="card">
+  <h2>Mon compte</h2>
+  <div id="accOut">
+   <p class="small">Connecte-toi avec ton e-mail pour retrouver ta progression. Ton pseudo est visible en ligne.</p>
+   <label class="fld"><span>E-mail</span><input id="accountEmail" type="email" autocomplete="email" autocapitalize="off" placeholder="toi@exemple.fr"></label>
+   <label class="fld"><span>Mot de passe</span><input id="accountPassword" type="password" maxlength="128" autocomplete="current-password" placeholder="8 caractères min. à la création"></label>
+   <label class="fld"><span>Pseudo · création uniquement</span><input id="accPseudo" maxlength="16" autocomplete="nickname" placeholder="3 à 16 caractères"></label>
+   <div class="accountGrid"><button class="cta" id="accLogin">Se connecter</button><button class="ghost" id="accCreate">Créer mon compte</button></div>
+   <button class="ghost" id="forgotPassword">Mot de passe oublié</button>
+  </div>
+  <div id="passwordReset" hidden>
+   <label class="fld"><span>Nouveau mot de passe</span><input type="password" id="newPassword" autocomplete="new-password" maxlength="128"></label>
+   <button class="cta" id="changePassword">Modifier le mot de passe</button>
+  </div>
+  <div id="accIn" hidden>
+   <p class="acchead">Connecté · <b id="accName"></b></p>
+   <p class="small" id="accState"></p>
+   <div id="firstRun" hidden>
+    <p class="small">La progression sera sauvegardée sur Supabase. Seul ton compte y accède dans le jeu. Les administrateurs du projet peuvent la lire.</p>
+    <label class="fld"><span>Pseudo public</span><input id="accountPseudo" maxlength="16"></label>
+    <button class="cta" id="sendLink">Enregistrer ma progression locale</button>
+   </div>
+   <button class="cta" id="accSync">Sauvegarder maintenant</button>
+   <button class="ghost" id="pullProgress">Charger la sauvegarde en ligne</button>
+   <button class="ghost" id="accOutBtn">Se déconnecter</button>
+  </div>
+  <p class="accmsg" id="accMsg" role="status"></p>
+  <details><summary>Importer ou exporter un fichier</summary>
+   <p class="small">Choisis un mot de passe de fichier distinct. Pour un ancien fichier, saisis son keypass.</p>
+   <label class="fld"><span>Mot de passe du fichier</span><input id="accPass" type="password" autocomplete="off" maxlength="128"></label>
+   <div class="accountGrid"><button class="ghost" id="accExport">Exporter</button><button class="ghost" id="accImport">Importer</button></div>
+   <input id="accFile" type="file" accept=".json,application/json" hidden>
+  </details>
+  <button class="ghost" id="accBack">Retour</button>
+ </div>
+</section>
+
+    <section class="overlay" id="welcome" hidden>
+      <div class="card wl">
+<div class="introRing">
+<canvas id="wCv" aria-hidden="true"></canvas>
+<h1 class="introBrand"><svg viewBox="0 0 295 82" aria-label="SWB" role="img"><g transform="translate(18 2) skewX(-12)" fill="#fff7ed"><path d="M12 0H82L77 17H22V29H66L77 40V65L65 77H-1L3 59H55V47H11L0 36V12Z"/><path d="M84 0H106L109 45L125 12H145L150 45L166 0H189L159 77H136L131 44L115 77H92Z"/><path fill="#ffb535" fill-rule="evenodd" d="M194 0H258L270 12V32L261 38L271 45V65L259 77H194ZM216 17V30H246V17ZM216 46V60H248V46Z"/></g></svg><small>Stickman World Boxing</small></h1>
+</div>
+<div class="introActions">
+<p class="introMotto">Esquive. Contre. <strong>Domine.</strong></p>
+<div class="introTypes">Duels 1v1 <i></i> Classé Elo <i></i> Coffres &amp; tenues</div>
+<button id="wGo" type="button"><span>C’est parti<small>Entraînement guidé · 2 min</small></span><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M2 4h10l10 14-10 14H2l10-14Z" opacity=".42"/><path d="M17 4h10l10 14-10 14H17l10-14Z"/></svg></button>
+<div class="wrow">
+<button id="wSkip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 22 2m-5 5V2m0 5h5"/></svg>Aller aux tests</button>
+<button id="wSkipAll" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 11 7-11 7Zm15 0v14"/></svg>Passer l’intro</button>
+</div>
+<button id="wAcc" type="button">Déjà un compte ? <b>Se connecter</b></button>
+</div>
+
+
+
+
+
+
+
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="daily" hidden>
+      <div class="card">
+        <h2>Défis du jour</h2>
+        <p class="small">3 nouveaux défis chaque jour à minuit. La progression compte dans tous les modes, sauf le mode libre.</p>
+        <ul class="chl" id="dList"></ul>
+        <h3>Connexion · 7 jours</h3>
+        <div class="login" id="dLogin"></div>
+        <p class="small" id="dLoginTxt"></p>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="bossScr" hidden>
+      <div class="card">
+<div class="bossPoster"><canvas width="400" height="400" id="bossPicture"></canvas><span class="bossTag">Boss de la semaine</span><h2 id="bName"></h2><b id="bossRole"></b></div><div class="bossFacts" id="bossNumbers"></div>
+
+        <p id="bSub"></p>
+        <p class="small" id="bReward"></p>
+        <ul class="chl" id="bList"></ul>
+        <p class="small" id="bTime"></p>
+        <div class="btnrow">
+          <button class="cta" id="bGo" type="button">Affronter</button>
+          <button class="ghost" type="button" data-go="menu">Retour</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="vsPick" hidden>
+      <div class="card">
+        <h2>Fantômes</h2>
+        <p class="small">Ton fantôme, c'est un bot qui copie ta façon de jouer : tes attaques préférées, ton rythme, tes feintes, ton timing d'esquive, et ton look. Envoie ton code à tes potes : ils affrontent ton fantôme même quand tu n'es pas là. Chaque combat 1v1 que tu fais affine ton fantôme.</p>
+        <div class="styleCard">
+          <div class="headrow"><h3>Ton fantôme</h3><b id="stName">Équilibré</b></div>
+          <p class="small" id="stDesc"></p>
+          <div class="stbars" id="stBars"></div>
+          <p class="small" id="cloneNote"></p>
+          <label class="fld"><span>Nom de ton fantôme</span><input id="ghName" type="text" maxlength="16" placeholder="Ton pseudo" autocomplete="off"></label>
+          <div class="accountGrid"><button class="cta" id="ghShare" type="button">Partager mon fantôme</button><button class="ghost" id="cloneGo" type="button">Affronter mon clone</button></div>
+          <textarea class="ghcode" id="ghOut" readonly hidden rows="3"></textarea>
+          <p class="accmsg" id="ghMsg" role="status"></p>
+        </div>
+        <h3>Fantômes de tes potes</h3>
+        <div class="ghlist" id="ghList"></div>
+        <textarea class="ghcode" id="ghIn" rows="2" placeholder="Colle ici le code fantôme qu'un pote t'a envoyé"></textarea>
+        <button class="ghost" id="ghAdd" type="button">Ajouter ce fantôme</button>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="train" hidden>
+      <div class="card">
+        <button class="ghost" type="button" data-go="menu">← Accueil</button><header class="trainingHero"><small>SWB  /  SPARRING</small><h2>Salle de boxe</h2><span id="trainingFormat"></span></header>
+        <div class="trn" id="trn">
+          <div class="trnlbl">Partenaire</div>
+          <div class="trainingButtons" data-tkey="type"><button type="button" data-v="duel">Duel complet</button><button type="button" data-v="passif">Sac de frappe</button><button type="button" data-v="atk">Attaquant</button><button type="button" data-v="dodge">Esquiveur</button></div>
+          <div class="trnlbl" id="tLvlL">Niveau</div>
+          <div class="trainingButtons" data-tkey="lvl" id="tLvl"><button type="button" data-v="facile">Facile</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="difficile">Difficile</button><button type="button" data-v="legende">Légende</button><button type="button" data-v="impossible">Impossible</button></div>
+          <p id="tDesc"></p>
+          <details id="trainingRoutes"><summary>Les quatre feintes avancées</summary><p>Pendant l’armé, tape deux fois la zone associée.</p><b>Crochet gauche ↔ Direct</b><b>Crochet droit ↔ Uppercut</b></details>
+          <div class="mindPanel"><div class="mindCorner"><svg aria-hidden="true" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="mindCrest"/></svg><div><label for="mindPanel">Personnalité</label><select id="mindPanel"></select></div></div><p id="mindHint"></p><button type="button" id="mindForget">Oublier mes habitudes</button>
+          </div>
+       
+          <div class="trainingLimits">
+           <div><div class="trnlbl">Vie des deux</div><div class="trainingButtons" data-tkey="inf"><button type="button" data-v="0">Normale</button><button type="button" data-v="1">Illimitée</button></div></div>
+           <div><div class="trnlbl">Ton endurance</div><div class="trainingButtons" data-tkey="energy"><button type="button" data-v="0">Normale</button><button type="button" data-v="1">Illimitée</button></div></div>
+          </div>
+          <small id="trainingTerms" aria-live="polite"></small>
+          <button class="cta" id="tGo" type="button">Démarrer la séance</button>
+        </div>
+        <details class="recordLine"><summary>Mes duels par personnalité</summary>
+          <select id="mindLevel" aria-label="Difficulté du bilan"><option value="facile">Facile</option><option value="normal" selected>Normal</option><option value="difficile">Difficile</option><option value="legende">Légende</option></select>
+          <div id="mindHistory"></div><small>Victoires · Nuls · Défaites. Hors abandons et classé.</small></details>
+        <h3>Défi ultime</h3>
+        <p class="small">Le meilleur de la planète. Endurance illimitée. Bats-le pour sa couronne, son peignoir et son sourire.</p>
+        <div class="ghlist" id="ghDemo"></div>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="free" hidden>
+      <div class="card">
+        <h2>Mode libre</h2>
+        <p class="small">Visible seulement par toi. Pas de pièces, pas de trophées, pas de records.</p>
+        <div class="set">
+          <div><b>Type de combat</b><span>Furtif : tu esquives, au mieux tu contres (comme Urbain, Boss, Ultime). Box to box : tu attaques, feintes et esquives en 1v1 (comme les duels et les bots).</span></div>
+          <div class="seg" data-fkey="type"><button type="button" data-v="furtif">Furtif</button><button type="button" data-v="box">Box to box</button></div>
+        </div>
+        <div class="set fbox">
+          <div><b>Adversaire</b><span>Tous les bots ont la STIA (Stickman Intelligence Adaptative), plus ou moins poussée.</span></div>
+          <select id="fBot"></select>
+        </div>
+        <div class="set ffur">
+          <div><b>Adversaires</b><span>De 1 à 7 en face de toi. Quand tu les as tous mis K.O., la même équipe revient.</span></div>
+          <div class="stepper"><button type="button" id="fMinus">−</button><b id="fN">4</b><button type="button" id="fPlus">+</button></div>
+        </div>
+        <div class="set ffur">
+          <div><b>Combattants</b><span>De gauche à droite.</span></div>
+          <div class="lineup" id="fLineup"></div>
+        </div>
+        <div class="set ffur">
+          <div><b>Contre-attaque</b><span>Désactivée : tu ne peux qu'esquiver, personne ne tombe. C'est de la survie pure.</span></div>
+          <div class="seg" data-fkey="counter"><button type="button" data-v="1">Activée</button><button type="button" data-v="0">Désactivée</button></div>
+        </div>
+        <div class="set ffur">
+          <div><b>Combos des adversaires</b><span>Enchaînements de 2 ou 3 coups.</span></div>
+          <div class="seg" data-fkey="combos"><button type="button" data-v="1">Activés</button><button type="button" data-v="0">Désactivés</button></div>
+        </div>
+        <div class="set ffur">
+          <div><b>Vitesse</b></div>
+          <div class="seg s4" data-fkey="speed"><button type="button" data-v="lent">Lent</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="rapide">Rapide</button><button type="button" data-v="fou">Fou</button></div>
+        </div>
+        <div class="set ffur">
+          <div><b>Coups en même temps</b><span>Nombre d'adversaires qui peuvent frapper ensemble.</span></div>
+          <div class="seg s3" data-fkey="maxAtk"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
+        </div>
+        <div class="btnrow">
+          <button class="cta" id="fGo" type="button">Lancer</button>
+          <button class="ghost" type="button" data-go="menu">Retour</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="modo" hidden><div class="card" id="modCard"></div></section>
+    <div class="elopop" id="modEco" hidden><div class="elocard" id="modEcoCard"></div></div>
+    <section class="overlay passPlusOwned" id="privacy" hidden>
+      <div class="card" style="text-align:left">
+        <h2>Données et confidentialité</h2>
+        <h3>Sur ton appareil</h3>
+        <p class="small">Ta progression (pièces, objets, trophées), tes réglages et tes statistiques sont enregistrés dans ton navigateur, sur ton appareil. Sans compte, rien n'est envoyé ailleurs.</p>
+        <h3>Si tu crées un compte</h3>
+        <p class="small">Supabase Auth gère ton e-mail et ton mot de passe. La sauvegarde en ligne est privée entre joueurs. Les administrateurs du projet peuvent la lire. Seuls les fichiers exportés sont chiffrés avec ton mot de passe de fichier.</p>
+        <h3>En ligne (duels, classement)</h3>
+        <p class="small">Les autres joueurs voient ton pseudo, ton Elo et ton rang, ta tenue équipée, ta statue, ton pays si tu l'as choisi, et si tu es en ligne.</p>
+        <h3>Suivi de la bêta</h3><p class="small">Dans Réglages, tu peux autoriser ou arrêter le partage des statistiques de combat, de progression, d’économie, de coffres et d’incidents. Les administrateurs peuvent les consulter avec ton pseudo sur 90 jours. Les avis envoyés volontairement sont séparés. Les contrôles de solde et identifiants de transactions sont conservés avec le compte pour éviter les doubles crédits.</p><h3>Ce qu'on ne fait pas</h3>
+        <p class="small">Pas de publicité, pas de traceur, pas de revente de données. Aucun achat en argent réel n'est possible pour l'instant. Des packs de gemmes payants sont prévus ; les gemmes se gagnent aussi en jouant. Les chances des coffres sont affichées avant chaque ouverture.</p>
+        <h3>Supprimer tes données</h3>
+        <p class="small">Ce bouton efface les données locales de SWB. Pour supprimer aussi ton compte distant, contacte le responsable du jeu. La suppression du compte Auth supprime les sauvegardes liées.</p>
+        <button class="ghost" type="button" id="privWipe" style="color:#ff8a7a;border-color:#ff8a7a55">Effacer mes données</button>
+        <p class="small" id="privMsg"></p>
+        <button class="ghost" type="button" data-go="settings">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="settings" hidden>
+      <div class="card">
+        <h2>Réglages</h2>
+<button class="accbtn mini" id="accBtn" type="button"><span id="accLbl">Créer un compte / Se connecter</span><small id="accSub">Garde ta progression sur tous tes appareils</small></button>
+<button class="cta modbtn" id="modBtn" type="button" hidden data-go="modo"> Mode modérateur</button>
+<div class="set">
+          <div><b>Langue du jeu</b><span>Le jeu redémarre pour tout traduire.</span></div>
+          <div class="seg s4" data-key="lang"><button type="button" data-v="fr">Français</button><button type="button" data-v="en">English</button><button type="button" data-v="es">Español</button><button type="button" data-v="pt">Português</button></div>
+        </div>
+        <details class="foldPanel"><summary><b>Son</b><small>Volumes, musique, mode silencieux</small></summary><div>
+<div class="set">
+          <label class="rng" for="volM"><b>Volume général</b><output id="volMv">80</output></label>
+          <input type="range" id="volM" min="0" max="100" step="5" value="80">
+          <label class="rng" for="volD"><b>Sons d'esquive</b><output id="volDv">100</output></label>
+          <input type="range" id="volD" min="0" max="150" step="5" value="100">
+          <label class="rng" for="volMu"><b>Musique</b><output id="volMuv">55</output></label>
+          <input type="range" id="volMu" min="0" max="100" step="5" value="55">
+          <label class="rng" for="volC"><b>Public (ring, stade)</b><output id="volCv">70</output></label>
+          <input type="range" id="volC" min="0" max="100" step="5" value="70">
+        </div>
+<div class="set">
+          <div><b>Sons du jeu et musique</b><span>Avec ma musique : les sons du jeu passent par-dessus Spotify, Apple Music… sans la couper (sur iPhone, ils suivent le bouton silencieux). Aucun son : le jeu ne touche jamais au son, ta musique ne sera jamais coupée. Prioritaires : le jeu coupe ta musique.</span></div>
+          <div class="seg s3" data-key="mix"><button type="button" data-v="mix">Avec ma musique</button><button type="button" data-v="off">Aucun son</button><button type="button" data-v="solo">Prioritaires</button></div>
+          <p class="small" id="mixNote" hidden>Ton téléphone ne sait pas mélanger les sons d'un site avec ta musique (iOS trop ancien). Mets à jour iOS, ou choisis « Aucun son » pour garder ta musique.</p>
+        </div>
+        </div></details>
+        <details class="foldPanel"><summary><b>Commandes</b><small>Boutons, joystick, contre-attaque, difficulté</small></summary><div>
+<div class="set">
+          <div><b>Difficulté</b><span>Débutant : les bots sont plus lents en Classique, Ultime, Urbain et Combat 1v1. Pas d'effet sur le duel en ligne, le boss ni le mode libre.</span></div>
+          <div class="seg" data-key="diff"><button type="button" data-v="debutant">Débutant</button><button type="button" data-v="normal">Normal</button></div>
+        </div>
+<div class="set">
+          <div><b>Contre-attaque (Urbain et Boss)</b><span>Auto : ton stickman contre tout seul dès qu'un adversaire s'ouvre. Manuel : tu tapes l'écran au bon moment, tu peux frapper dans le vide, mais en Urbain chaque contre fait deux fois plus de dégâts. En Boss, aucune différence de dégâts.</span></div>
+          <div class="seg" data-key="counter"><button type="button" data-v="manual">Manuel</button><button type="button" data-v="auto">Auto</button></div>
+        </div>
+<div class="set">
+          <div><b>Boutons d'esquive à l'écran</b><span>Masqués : tu esquives en glissant le doigt sur le combat, et l'écran est plus grand. Les attaques se font toujours aux gestes.</span></div>
+          <div class="seg" data-key="pad"><button type="button" data-v="0">Masqués</button><button type="button" data-v="1">Affichés</button></div>
+        </div>
+<div class="set">
+          <div><b>Joystick à l'écran</b><span>Le cercle qui apparaît sous ton doigt. Masqué, les glissements marchent exactement pareil.</span></div>
+          <div class="seg" data-key="joy"><button type="button" data-v="on">Affiché</button><button type="button" data-v="off">Masqué</button></div>
+        </div>
+<button type="button" class="coachbtn" data-go="coach"><span><b>Entraîneur</b><small id="coachSum">Désactivé</small></span><i>›</i></button>
+        </div></details>
+        <details class="foldPanel"><summary><b>Affichage du combat</b><small>Textes, repères, effets</small></summary><div>
+<div class="set"><b>Retours de combat</b><div class="seg" data-key="feedback37"><button type="button" data-v="learn">Guidé</button><button type="button" data-v="compact">Court</button><button type="button" data-v="pro">Pro</button></div></div>
+<div class="set togs">
+          <button type="button" class="tog" data-dk="dtext"><b>Textes de combat</b><span>ESQUIVÉ, PARFAIT, dégâts… Les grandes annonces restent.</span><i></i></button>
+          <button type="button" class="tog" data-dk="dhint"><b>Indications d'attaque</b><span>Nom du coup et flèche à suivre (le tutoriel les garde).</span><i></i></button>
+          <button type="button" class="tog" data-dk="dring"><b>Anneau d'esquive</b><span>Le cercle autour de toi à chaque esquive.</span><i></i></button>
+          <button type="button" class="tog" data-dk="dkeys"><b>Aide des touches</b><span>Crochet G, crochet D, direct, uppercut au début du combat. Se coupe seule après 10 combats.</span><i></i></button>
+          <button type="button" class="tog" data-dk="dshake"><b>Secousses de l'écran</b><span>Quand tu es touché ou que tu contres.</span><i></i></button>
+          <button type="button" class="tog" data-dk="dflash"><b>Flash rouge</b><span>L'écran rougit quand tu prends un coup.</span><i></i></button>
+          <button type="button" class="tog" data-dk="lca"><b>Cercles LCA</b><span>Zones sur la tête et les poings des deux boxeurs en duel.</span><i></i></button>
+          <button type="button" class="tog" data-dk="dfx"><b>Auras et effets</b><span>Masque tes effets cosmétiques en combat.</span><i></i></button>
+          <div id="auraRange"></div>
+        </div>
+<div class="set">
+          <div><b>Flou de mouvement</b><span>Des images rémanentes suivent ton stickman quand il esquive. En flow, il y en a encore plus.</span></div>
+          <div class="seg" data-key="blur"><button type="button" data-v="on">Activé</button><button type="button" data-v="off">Désactivé</button></div>
+        </div>
+        </div></details>
+        <details class="foldPanel"><summary><b>Confort et image</b><small>Taille du texte, contraste, animations, qualité</small></summary><div>
+<div class="set">
+          <div><b>Taille du texte</b><span>Agrandit les textes des menus, de la boutique et des écrans de fin. Le combat n'est pas touché.</span></div>
+          <div class="seg" data-key="txt"><button type="button" data-v="n">Normale</button><button type="button" data-v="l">Grande</button><button type="button" data-v="xl">Très grande</button></div>
+        </div>
+<div class="set">
+          <div><b>Contraste renforcé</b><span>Textes secondaires plus clairs et contours plus marqués, pour lire plus facilement en plein soleil ou si tu vois mal.</span></div>
+          <div class="seg" data-key="hc"><button type="button" data-v="off">Normal</button><button type="button" data-v="on">Renforcé</button></div>
+        </div>
+<div class="set">
+          <div><b>Animations</b><span>Réduites : pas de secousses, pas de flash, menus sans mouvement. Utile si les effets te fatiguent les yeux ou te donnent mal au cœur.</span></div>
+          <div class="seg" data-key="motion"><button type="button" data-v="full">Complètes</button><button type="button" data-v="low">Réduites</button></div>
+        </div>
+<div class="set"><div><b><label for="qualityPick">Qualité graphique</label></b><span>Réglage propre à cet appareil. La netteté s’adapte à la fluidité.</span></div>
+<select id="qualityPick" style="border:1px solid #ffffff44;border-radius:12px;background:#1a2030;color:#ffce70;padding:10px;font-size:16px;min-height:44px"><option value="high">Élevée</option><option value="standard">Standard</option><option value="low">Basse</option></select></div>
+<div class="set">
+          <div><b>Compteur de performance</b><span>Pour les tests sur téléphone : images par seconde, pires saccades et netteté de l'écran, en haut à gauche pendant les combats.</span></div>
+          <div class="seg" data-key="perf"><button type="button" data-v="off">Masqué</button><button type="button" data-v="on">Affiché</button></div>
+        </div>
+        </div></details>
+        <details class="foldPanel"><summary><b>Profil</b><small>Pays et offres</small></summary><div>
+<div class="set">
+          <div><b>Ton pays</b><span>Son drapeau s’affiche à côté de ton pseudo, sur l’accueil et en ligne.</span></div>
+          <select id="countrySel" class="countrysel" aria-label="Pays"></select>
+        </div>
+<label class="small"><input type="checkbox" id="skipOffers"> Masquer les offres de trésorerie</label>
+        </div></details>
+<details class="settingsOdds"><summary>Probabilités des coffres</summary><div id="settingsOdds"></div></details>
+<div class="betaPanel"><b>BÊTA • @@VERSION@@</b><button type="button" class="sec" id="betaFeedback">Donner mon avis</button>
+<label><input type="checkbox" id="betaOptIn"> Partager mes statistiques de bêta</label><p>Facultatif, sur ce navigateur et ce compte. Combats, progression, économie, coffres et diagnostics techniques sont consultables avec ton profil sur 90 jours. Décoche pour arrêter les envois. La sauvegarde et ses contrôles restent actifs.</p><small id="betaState"></small></div>
+        <button class="ghost" type="button" id="reTuto">Refaire le tutoriel</button>
+        <button class="ghost" type="button" data-go="privacy">Données et confidentialité</button>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="coach" hidden>
+      <div class="card">
+        <h2>Entraîneur</h2>
+        <p class="small">Une aide réglable pour apprendre à esquiver. Elle marche seulement hors ligne et contre les bots : jamais en duel en ligne ni en duel classé (Elo). Une partie jouée avec l’entraîneur ne compte ni pour les records ni pour le palmarès.</p>
+        <div class="set">
+          <div><b>Entraîneur</b><span>Active ou coupe toute l’aide d’un coup.</span></div>
+          <div class="seg" data-key="coach"><button type="button" data-v="on">Activé</button><button type="button" data-v="off">Désactivé</button></div>
+        </div>
+        <div class="set togs coachtogs">
+          <button type="button" class="tog" data-dk="cHint"><b>Annonce du coup</b><span>Le nom du coup et la direction à prendre, à chaque attaque (aussi contre les bots 1v1).</span><i></i></button>
+          <button type="button" class="tog" data-dk="cGauge"><b>Jauge de timing</b><span>Une barre montre quand esquiver : trop tôt, normale, parfaite, justesse.</span><i></i></button>
+          <button type="button" class="tog" data-dk="cFeint"><b>Alerte feinte</b><span>Te prévient quand le coup est une feinte : ne bouge pas.</span><i></i></button>
+          <button type="button" class="tog" data-dk="cTip"><b>Conseil après un coup reçu</b><span>Quand tu es touché, l’entraîneur te dit quelle esquive il fallait faire.</span><i></i></button>
+        </div>
+        <div class="set">
+          <div><b>Vitesse du combat</b><span>Ralentis tout le combat le temps de prendre les bons réflexes.</span></div>
+          <div class="seg s3" data-key="cSlow"><button type="button" data-v="1">Normale</button><button type="button" data-v="0.85">Ralentie</button><button type="button" data-v="0.7">Très lente</button></div>
+        </div>
+        <button class="ghost" type="button" data-go="settings">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="shop" hidden>
+      <div class="card">
+        <div class="headrow"><h2 id="shopTitle">Vestiaire</h2><button id="fittingOpen" type="button" hidden>Solstice</button><span class="purse"><i class="coin"></i><span id="shopCoins">0</span></span></div>
+        <div class="segmented trophy-tab" id="trophyShop" hidden></div>
+        <div class="shopnav" id="shopNav"><button type="button" data-view="vest">Vestiaire</button><button type="button" data-view="day">Du jour</button><button type="button" data-view="week">Semaine</button><button type="button" data-view="sets">Ensembles</button><button type="button" data-view="gems">Gemmes</button><button type="button" data-view="pass">Pass</button></div>
+        <div class="previewScene" id="previewScene"><canvas class="preview" id="preview" aria-label="Aperçu de ton stickman"></canvas>
+        <div class="pvrot" id="pvRot"><div class="previewLeft"><button type="button" id="openBody"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 2zM5 9.6h14v2.6h-4V22h-2.3v-5.3h-1.4V22H9v-9.8H5z"/></svg>Mon corps</button></div><div class="previewRight"><button type="button" id="previewPair" aria-label="Face et dos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="6" r="2.8"/><path d="M8 9v7M4.5 20L8 16l3.5 4M4.5 12h7"/><circle cx="17.5" cy="7" r="2.2" opacity=".6"/><path d="M17.5 9.5V16M15 19.5l2.5-3.5 2.5 3.5" opacity=".6"/></svg></button><button type="button" data-rot="1" aria-label="Tourner"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg></button><button type="button" id="previewZoom" aria-label="Mannequin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><span id="pvLbl">Face</span></div><p id="tryOnNote" hidden></p></div>
+<div id="forgeMirror" hidden><button id="forgeRotate">Tourner</button><button id="forgeCompare">Comparer</button><button id="forgeAction">Coups</button><button id="forgeDance">Danse</button></div>
+<dialog id="forge" aria-label="Techniques du marteau">
+<header><strong>La Sentence</strong><small id="skillCount"></small><button id="forgeClose">Fermer</button></header>
+<canvas id="forgeStage" width="560" height="500"></canvas><b id="forgeTitle"></b>
+<nav><button id="forgeFlip">Voir de face</button><button id="forgeReplay">Rejouer</button><select id="forgeRate" aria-label="Vitesse"><option value="1">× 1</option><option value=".5">× 0,5</option><option value=".25">× 0,25</option></select></nav>
+<section><p>Choisis un mouvement pour le revoir. Les quatre dernières techniques demandent le visage, la tenue et le marteau démoniaques équipés. Sans variante active, le coup reste classique.</p>
+<nav><button data-all="1">Tout activer</button><button data-all="0">Tout désactiver</button></nav>
+<div id="skillGrid"></div></section></dialog>
+        <div class="chest" id="chestWrap">
+          <div><b>Coffre mystère</b><span id="chestInfo">Un article au hasard</span></div>
+          <button class="cta" id="chestBtn" type="button"></button>
+        </div>
+        <div class="probab" id="probaBar" hidden><p id="probaTxt"></p><div><button class="ghost" type="button" data-pn="10">Ouvrir ×10</button><button class="ghost" type="button" data-pn="100">Ouvrir ×100</button><button class="ghost" type="button" data-pn="0">Remettre à zéro</button></div></div>
+        <div class="tabs" id="tabs" role="group"></div>
+        <div class="items" id="items"></div>
+        <aside id="hammerLoan" hidden><div><b>Marteau de la sentence</b><small></small></div><button type="button"></button></aside>
+<aside id="hammerTrial" hidden><div><b>Panoplie démoniaque</b><small id="forgeInfo"></small></div><button id="forgeWear"></button><button id="openSkills">Techniques du marteau</button></aside>
+        <button class="ghost" id="resetLook" type="button">Réinitialiser le stickman</button>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="stats" hidden>
+      <div class="card">
+        <div class="headrow"><h2>Statistiques</h2><span class="count" id="stSince"></span></div>
+        <div id="stBody"></div>
+        <div id="packetActions"></div>
+        <dialog id="packetDialog"><h3>Paquet prêt</h3><p id="packetFile"></p><p>Vérifie que tu as bien enregistré le fichier avant de remettre ces statistiques à zéro. Ton Elo, tes records de carrière et tes récompenses sont conservés.</p><button class="ghost" id="packetKeep" type="button">Garder mes statistiques</button><button class="cta" id="packetConfirm" type="button">Fichier enregistré · repartir à zéro</button></dialog>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="fans" hidden>
+      <div class="card fanscard">
+        <button type="button" class="ghost" style="min-height:44px" data-go="menu">‹ Retour au ring</button><div class="fhero"><canvas id="fanCrowd" aria-hidden="true"></canvas><div class="fhtop"><span class="ftier" id="fTier">Inconnu</span><span class="fname" id="fName"></span></div>
+          <div class="fhmid"><b id="fCount">0</b><span>fans</span></div><div class="fhring" id="fRing"></div></div>
+        <div id="fansBody"></div>
+        <div class="statbox" id="statBox"><div class="sthd"><b>Ta statue</b><span id="statVal">Valeur 0</span></div><canvas id="statCv" aria-label="Ta statue"></canvas><p class="small" id="statInfo">Tes adversaires la voient avant le combat. Plus elle est belle, plus tes fans te restent fidèles, et le bouche à oreille t’en ramène même quand tu ne joues pas.</p><div id="statue"></div><div class="stbtns" id="statBtns"></div></div>
+        <div class="hypebox" id="hypeBox"></div>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="ranks" hidden>
+      <div class="card">
+        <div class="headrow"><h2>Classement</h2><span class="count" id="rkFlag"></span></div>
+        <div id="rkBody"></div>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <section class="overlay passPlusOwned" id="trophies" hidden>
+      <div class="card">
+        <div class="headrow"><h2>Palmarès</h2><button type="button" class="shareCard" data-share-card><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12"/></svg>Ma carte</button><span class="count" id="tCount">0/0</span></div>
+        <div class="segmented trophy-tab"></div>
+        <ul class="troph" id="tList"></ul>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+<aside id="friendInvite" hidden aria-live="polite">
+<small>DUEL AMICAL <span id="friendClock"></span></small><strong id="friendChallenger"></strong>
+<button data-social="yes" type="button">Accepter</button><button type="button" data-social="no">Refuser</button></aside>
+    <span id="signalButton" hidden></span>
+    <section class="overlay passPlusOwned" id="online" hidden>
+      <div class="card duelPage">
+        <div class="headrow"><h2>Duel</h2></div>
+        <div class="duelRing" id="duelRing">
+          <div class="duelPreview"><canvas id="duelPv" aria-hidden="true"></canvas>
+            <div class="online-status"><i class="dot" id="oDot"></i><span id="oStatus">Connexion…</span></div>
+            <div class="elo-card"><i class="rankEmblem" id="oEmb"></i><div><b id="oElo">1000</b><span class="rank" id="oRank">Rookie</span></div><span class="wl" id="oWL">0 victoire · 0 défaite</span></div>
+          </div>
+          <button class="goButton" id="oSearch" type="button"></button>
+          <button class="goButton" id="connectButton" type="button"></button>
+          <p class="small" id="oNote"></p>
+        </div>
+        <div class="segmented sub" id="duelTabs" role="group"><button type="button" data-dt="fights">Combats</button><button type="button" data-dt="board">Classement</button><button type="button" data-dt="friends">Amis</button></div>
+        <div data-dq="fights">
+          <div id="offBox"></div>
+          <div class="fhist" id="fHist"></div>
+          <details hidden id="rivalsPanel"><summary>Mes rivalités</summary><div id="rivalRows"></div></details>
+          <button class="ghost" id="oGhost" type="button">S'entraîner contre un bot</button>
+        </div>
+        <div data-dq="board">
+          <div class="boardScope"><button type="button" id="countryScope" class="sec">Afficher mon pays</button><small id="boardRank"></small></div><ol class="board" id="oBoard"><li><span class="empty">Personne n'est encore classé.</span></li></ol>
+        </div>
+        <div data-dq="friends"><div id="friendsPanel">
+          <p>Défi amical · sans Elo, pièces ni coffre</p>
+          <div class="frbox"><input id="frIn" maxlength="16" placeholder="Pseudo d'un ami" autocomplete="off" aria-label="Pseudo d'un ami"><button class="ghost" id="frAdd" type="button">Demander</button></div>
+          <p class="small" id="frMsg"></p>
+          <ul class="frlist" id="frList"></ul>
+        </div></div>
+        <div class="handset">
+          <div><b>Main forte</b><span>Crochet fort : 8 dégâts, l’autre : 7.</span></div>
+          <div class="segmented sub" id="handSeg"><button type="button" data-h="Gp">Gaucher</button><button type="button" data-h="Dp">Droitier</button></div>
+        </div>
+        <button class="ghost" type="button" data-go="menu">Retour</button>
+      </div>
+    </section>
+
+    <div class="fcard" id="fCard" hidden></div>
+
+    <section class="overlay passPlusOwned" id="prep" hidden>
+      <div class="card">
+        <div class="preptop"><b id="prepStep">Ta tenue</b><span id="prepVs">contre …</span><em id="prepClock">15</em></div>
+        <canvas class="preview" id="prepPv" aria-label="Ton stickman"></canvas>
+        <div id="prepBody"></div>
+        <button class="cta" id="prepGo" type="button">Prêt</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="wait" hidden>
+      <div class="card">
+        <h2>En attente</h2>
+        <p id="waitTxt">Ton adversaire termine sa partie.</p>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" hidden>
+      <div class="card">
+        <canvas id="ovBlood" aria-hidden="true"></canvas>
+<div class="bossPoster" id="endCanvas" hidden><canvas width="400" height="400" id="endPicture"></canvas><span id="endMode"></span><b id="endTitle"></b><span id="endSub"></span></div><p id="endTip" hidden></p>
+        <h2 class="ko" id="koTitle">K.O.</h2>
+        <div class="ovr" id="ovRich" hidden></div>
+        <div class="stats">
+          <div><span class="lbl" id="l1"></span><b id="v1">0</b></div>
+          <div><span class="lbl" id="l2"></span><b id="v2">0</b></div>
+          <div><span class="lbl" id="l3"></span><b id="v3">0</b></div>
+          <div><span class="lbl" id="l4"></span><b id="v4">0</b></div>
+        </div>
+        <div class="gain"><i class="coin"></i><span id="gain">+0 pièces</span></div>
+        <div class="btnrow">
+          <button class="cta" id="again" type="button">Revanche</button>
+          <button class="ghost" type="button" id="overBack">Menu</button>
+        </div>
+        <div id="cornerAdvice" hidden><b>Le coin</b><span></span></div>
+        <button class="ghost" type="button" id="dsBtn" hidden>Bilan du duel</button>
+        <button class="cta" id="crNext" type="button" hidden>Continuer la carrière</button>
+        <button class="ghost" id="ghResult" type="button" hidden>Envoyer le résultat à ton pote</button>
+        <textarea class="ghcode" id="ghResOut" readonly hidden rows="3"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Navigation">
+    <button type="button" data-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0zm-1 4a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0zm7 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0z"/></svg><span>Boutique</span></button>
+    <button type="button" data-tab="vest"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 2l4 2 4-2 6 4-3 5-2-1v12H7V10l-2 1-3-5z"/></svg><span>Vestiaire</span></button>
+    <button type="button" data-tab="play" class="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 1L4 14h6l-2 9 10-14h-6z"/></svg><span>Combat</span></button>
+    <button type="button" data-tab="duel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2l8 8-2 2-8-8zm18 0L9.5 13.5l1.5 1.5L22.5 3.5zM6 15l3 3-2.5 1.5L5 21l-2-2 1.5-1.5zm12 0l1.5 2.5L21 19l-2 2-1.5-1.5L15 18z"/></svg><span>Duel</span></button>
+    <button type="button" data-tab="troph"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h12v2h4v3a5 5 0 0 1-4.6 5A6 6 0 0 1 13 15.9V19h4v3H7v-3h4v-3.1A6 6 0 0 1 6.6 12 5 5 0 0 1 2 7V4h4zm12 4v4a3 3 0 0 0 2-3V6zM4 6v1a3 3 0 0 0 2 3V6z"/></svg><span>Palmarès</span><em id="trBadge" hidden></em></button>
+  </nav>
+  <nav class="pad atkbar" id="atkbar" aria-label="Attaques" hidden>
+    <button type="button" data-atk="hookL"><span class="ar">G</span>Crochet</button>
+    <button type="button" data-atk="jab"><span class="ar">↑</span>Direct</button>
+    <button type="button" data-atk="upper"><span class="ar">⤴</span>Uppercut</button>
+    <button type="button" data-atk="hookR"><span class="ar">D</span>Crochet</button>
+    <button type="button" data-atk="feint" id="aFeint"><span class="ar">≈</span>Feinte</button>
+  </nav>
+  <nav class="pad" id="pad" aria-label="Esquives">
+    <button type="button" data-dir="left" id="bLeft"><span class="ar">←</span>Gauche</button>
+    <button type="button" data-dir="down" id="bDown"><span class="ar">↓</span>Baisse</button>
+    <button type="button" data-act="counter" id="bCounter" class="counter" hidden><span class="ar">✱</span>Contre</button>
+    <button type="button" data-dir="back" id="bBack"><span class="ar">↑</span>Recule</button>
+    <button type="button" data-dir="right" id="bRight"><span class="ar">→</span>Droite</button>
+  </nav>
+</div>
+
+<script>@@FICHIER mp4-muxer.js@@</script>
+<script>@@FICHIER sons.js@@</script>
+<script src="./supabase.js"></script>
+<script>@@FICHIER reseau.js@@</script>
+<script>@@JEU@@</script>
+
+
+
+<script>@@FICHIER version.js@@</script>
+</body></html>

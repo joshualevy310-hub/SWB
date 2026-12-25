@@ -1,0 +1,70 @@
+/* Lance le jeu */
+
+let lastFrameAt = performance.now();
+SWB.ui.applySettings();
+const isReturningPlayer =
+  save.total > 0 ||
+  save.bestC ||
+  save.bestU ||
+  save.bestR ||
+  Object.keys(save.owned).length ||
+  (save.rank && save.rank.games);
+
+if (!save.tuto && SWB.ui.boundedStyleIndex(save.tutoStep484)) {
+  byId("wGo").querySelector("span").innerHTML = "Reprendre<small>Étape " + (save.tutoStep484 + 1) + " sur 9</small>";
+}
+
+if (!save.tuto && !save.tutoStep484 && isReturningPlayer) {
+  save.tuto = true;
+  SWB.engine.persist();
+}
+
+if (location.hash === "#vestiaire") {
+  shopTab = "vest";
+  SWB.ui.show("shop");
+  showEverything = true;
+  SWB.wardrobe.selectWardrobe(["hair"], []);
+  tryOn = { hair: "longs" };
+  SWB.progress.renderShop();
+} else if (save.tuto) {
+  SWB.ui.show("menu");
+  SWB.stats.checkLogin();
+} else {
+  SWB.ui.show("welcome");
+}
+
+requestAnimationFrame(SWB.engine.frame);
+
+if (lang !== "fr") {
+  SWB.catalog.applyLang();
+}
+
+try {
+  SWB.network.developerOfflineUnlock();
+} catch (err) {
+  SWB.engine.reportIncident("099-boucle.1", err);
+}
+
+try {
+  SWB.tools.modApply();
+} catch (err) {
+  SWB.engine.reportIncident("099-boucle.2", err);
+}
+
+setTimeout(() => {
+  try {
+    SWB.network.rankRewards();
+  } catch (err) {
+    SWB.engine.reportIncident("099-boucle.3", err);
+  }
+}, 2500);
+
+SWB.ui.expireLoan();
+SWB.account.accountBoot();
+addEventListener("online", () => SWB.engine.netRetry());
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !net.db) {
+    SWB.engine.netRetry();
+  }
+});

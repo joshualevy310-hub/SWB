@@ -1,0 +1,106 @@
+/* Carte de boxeur */
+
+/* ===== 6.1 : carte de boxeur ===== */
+#boxerCard {
+  width: min(94vw, 430px);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0 14px 16px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  background: #131b36;
+  color: #fff;
+  outline: 0;
+  font: 600 16px var(--f-body);
+}
+#boxerCard::backdrop {
+  background: #050818cc;
+}
+#boxerCard[open] {
+  animation: slideUp 0.22s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+#boxerCard header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+#boxerCard header b {
+  font: 400 23px/1 var(--f-display);
+}
+#boxerCard header button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font: 700 17px var(--f-body);
+  cursor: pointer;
+}
+#boxerCard canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(96dvh - 220px);
+  margin: 0 auto;
+  border-radius: 16px;
+}
+.cardRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.altButton {
+  flex: 1;
+  min-height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #e6edff;
+  font: 700 16px/1 var(--f-body);
+  cursor: pointer;
+}
+.altButton[hidden] {
+  display: none;
+}
+.bigButton {
+  width: 100%;
+  min-height: 58px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 18px;
+  color: #fff;
+  font: 400 23px/1 var(--f-display);
+  cursor: pointer;
+  background: linear-gradient(165deg, #ff8a6f, #e5342f 55%, #a91827);
+  box-shadow: 0 5px 0 #6f1019;
+}
+.bigButton:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #6f1019;
+}
+.shareCard {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  margin-left: auto;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: 700 15px/1 var(--f-body);
+  cursor: pointer;
+}
+@media (max-width: 350px) {
+  #previewZoom {
+    display: none !important;
+  }
+  .shareCard {
+    padding: 0 10px;
+  }
+}

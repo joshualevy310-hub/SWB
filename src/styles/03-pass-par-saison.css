@@ -1,0 +1,518 @@
+/* Couleurs du pass selon la saison et fonds des onglets */
+
+/* ===== écran du pass, thématisé par saison ===== */
+#shop.v-pass.th-h1 {
+  background:
+    radial-gradient(70% 40% at 15% 0%, rgba(255, 138, 26, 0.28), transparent 70%),
+    radial-gradient(60% 50% at 100% 30%, rgba(122, 63, 214, 0.35), transparent 70%),
+    linear-gradient(180deg, #160a24 0%, #0f0818 50%, #08050e 100%);
+}
+#shop.v-pass.th-s2 {
+  background:
+    radial-gradient(70% 40% at 15% 0%, rgba(90, 255, 180, 0.18), transparent 70%),
+    radial-gradient(60% 50% at 100% 30%, rgba(232, 48, 58, 0.2), transparent 70%),
+    linear-gradient(180deg, #071428 0%, #0a1020 100%);
+}
+#shop.th-h1 #shopTitle {
+  font: 400 30px/1 var(--f-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffb347;
+  text-shadow: 0 0 18px rgba(255, 138, 26, 0.55);
+}
+#shop.th-s2 #shopTitle {
+  font: 400 30px/1 var(--f-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #eaf6ff;
+  text-shadow: 0 0 18px rgba(120, 200, 255, 0.5);
+}
+.phero {
+  grid-column: 1/-1;
+  position: relative;
+  height: 250px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 170, 80, 0.25);
+}
+.phero.s2 {
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(160, 220, 255, 0.3);
+}
+.phero ~ .passhd > b {
+  display: none;
+}
+.phero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.phtop {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.phtag {
+  align-self: flex-start;
+  font: 800 11px/1 var(--f-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(10, 4, 16, 0.6);
+  color: #ffcf8a;
+  border: 1px solid rgba(255, 170, 80, 0.45);
+  backdrop-filter: blur(4px);
+}
+.phero.s2 .phtag {
+  color: #cfeaff;
+  border-color: rgba(160, 220, 255, 0.45);
+}
+.phname {
+  font: 400 34px/0.95 var(--f-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff3e0;
+  text-shadow:
+    0 2px 0 #3a0d1a,
+    0 0 22px rgba(255, 138, 26, 0.7);
+}
+.phero.s2 .phname {
+  text-shadow:
+    0 2px 0 #0a1a33,
+    0 0 22px rgba(120, 200, 255, 0.7);
+}
+.phlv {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.phlv svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.phlv .bg {
+  fill: rgba(10, 4, 16, 0.7);
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 4;
+}
+.phlv .fg {
+  fill: none;
+  stroke: #ff8a1a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #ff8a1a);
+}
+.phero.s2 .phlv .fg {
+  stroke: #7fd6ff;
+  filter: drop-shadow(0 0 4px #7fd6ff);
+}
+.phlv b {
+  position: relative;
+  font: 400 24px/1 var(--f-display);
+  color: #fff;
+  margin-top: 6px;
+}
+.phlv small {
+  position: relative;
+  font: 800 8px/1 var(--f-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffcf8a;
+  margin-top: -14px;
+}
+.ptabs {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(10, 4, 16, 0.7);
+  border: 1px solid rgba(255, 170, 80, 0.25);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  backdrop-filter: blur(8px);
+}
+.ptabs.s2 {
+  border-color: rgba(160, 220, 255, 0.25);
+}
+.ptabs button {
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 6px;
+  background: none;
+  color: #c9b8d8;
+  font: 800 13px var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ptabs button i {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #ff3d5a;
+  color: #fff;
+  font-size: 11px;
+  margin-left: 4px;
+  padding: 0 4px;
+}
+.ptabs button[aria-pressed="true"] {
+  background: linear-gradient(160deg, #ffc070, #ff8a1a 55%, #d9620f);
+  color: #2a0d02;
+  box-shadow: 0 2px 12px rgba(255, 138, 26, 0.45);
+}
+.ptabs.s2 button[aria-pressed="true"] {
+  background: linear-gradient(160deg, #ffffff, #bfe6ff 55%, #7fd6ff);
+  color: #06213a;
+  box-shadow: 0 2px 12px rgba(120, 200, 255, 0.45);
+}
+.pobjs {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pohd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+.pohd b {
+  font: 400 22px/1 var(--f-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #ffb347;
+  text-shadow: 0 0 14px rgba(255, 138, 26, 0.4);
+}
+.pohd span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pobjs.s2 .pohd b {
+  color: #cfeaff;
+  text-shadow: 0 0 14px rgba(120, 200, 255, 0.4);
+}
+.pobj {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgba(60, 20, 80, 0.55), rgba(20, 10, 30, 0.85));
+  border: 1px solid rgba(255, 170, 80, 0.18);
+}
+.pobjs.s2 .pobj {
+  background: linear-gradient(120deg, rgba(20, 50, 90, 0.55), rgba(8, 16, 32, 0.85));
+  border-color: rgba(160, 220, 255, 0.18);
+}
+.poi {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.pot {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pot b {
+  font-size: 15px;
+  color: #fff;
+}
+.pot small {
+  font-size: 12px;
+  color: #bfb2cc;
+}
+.pot i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-top: 3px;
+}
+.pot u {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7a3fd6, #ff8a1a, #ffd23f);
+  text-decoration: none;
+  box-shadow: 0 0 8px rgba(255, 138, 26, 0.6);
+}
+.pobjs.s2 .pot u {
+  background: linear-gradient(90deg, #1f8a3b, #ffffff, #e8303a);
+}
+.pobj em {
+  font-style: normal;
+  text-align: right;
+  font-size: 12px;
+  color: #c9b8d8;
+  font-variant-numeric: tabular-nums;
+}
+.pobj em strong {
+  font-size: 14px;
+  color: #ffd23f;
+}
+.pobj.done {
+  border-color: rgba(125, 255, 106, 0.45);
+  background: linear-gradient(120deg, rgba(30, 80, 30, 0.5), rgba(10, 20, 14, 0.85));
+}
+.pobj.done .poi {
+  background: #2fa36b;
+  color: #fff;
+  font-weight: 900;
+}
+.pobj.done em strong {
+  color: #7dff6a;
+}
+.pobj.lock {
+  opacity: 0.55;
+}
+#shop.th-h1 .prow .pn {
+  background: #2a1238;
+  color: #ffcf8a;
+}
+#shop.th-h1 .prow.ok .pn {
+  background: linear-gradient(160deg, #ffc070, #ff8a1a);
+  color: #2a0d02;
+  box-shadow: 0 0 10px rgba(255, 138, 26, 0.5);
+}
+#shop.th-h1 .prow.cur .pn {
+  box-shadow:
+    0 0 0 3px #b46bff,
+    0 0 14px rgba(180, 107, 255, 0.7);
+}
+#shop.th-h1 .pr {
+  background: linear-gradient(140deg, rgba(50, 20, 70, 0.75), rgba(18, 10, 28, 0.92));
+  border-color: rgba(180, 107, 255, 0.25);
+}
+#shop.th-h1 .pr.gold {
+  border-color: rgba(255, 170, 80, 0.55);
+  background: linear-gradient(140deg, rgba(80, 40, 10, 0.75), rgba(24, 12, 10, 0.92));
+}
+#shop.th-h1 .pr button {
+  background: linear-gradient(160deg, #ffc070, #ff8a1a);
+  color: #2a0d02;
+}
+#shop.th-s2 .prow .pn {
+  background: #10243f;
+  color: #cfeaff;
+}
+#shop.th-s2 .prow.ok .pn {
+  background: linear-gradient(160deg, #ffffff, #7fd6ff);
+  color: #06213a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptabs {
+    backdrop-filter: none;
+  }
+}
+/* ===== fonds d'onglets ===== */
+#shop.v-store {
+  background:
+    radial-gradient(2px 2px at 12% 18%, rgba(255, 236, 170, 0.9), transparent 60%),
+    radial-gradient(1.5px 1.5px at 78% 12%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(2px 2px at 62% 34%, rgba(255, 214, 120, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 30% 46%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(2px 2px at 88% 58%, rgba(255, 226, 150, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 8% 72%, rgba(255, 255, 255, 0.55), transparent 60%),
+    conic-gradient(from 168deg at 18% -6%, transparent 0deg, rgba(255, 214, 120, 0.2) 10deg, transparent 22deg),
+    conic-gradient(from 172deg at 82% -6%, transparent 0deg, rgba(214, 150, 255, 0.2) 10deg, transparent 22deg),
+    conic-gradient(from 176deg at 50% -10%, transparent 0deg, rgba(255, 240, 200, 0.12) 8deg, transparent 16deg),
+    radial-gradient(70% 38% at 50% 0%, rgba(242, 193, 78, 0.28), transparent 70%),
+    radial-gradient(60% 40% at 0% 100%, rgba(180, 60, 255, 0.35), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, rgba(255, 61, 129, 0.25), transparent 70%),
+    linear-gradient(180deg, #1e0f33 0%, #140b26 45%, #0a0716 100%);
+  background-size:
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  animation: storeTw 9s linear infinite;
+}
+@keyframes storeTw {
+  to {
+    background-position:
+      0 260px,
+      0 -260px,
+      0 260px,
+      0 -260px,
+      0 260px,
+      0 -260px,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0;
+  }
+}
+#shop.v-store .headrow {
+  position: relative;
+  padding: 14px 14px 18px;
+  margin: 0 -2px;
+  border-radius: 0 0 18px 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 214, 120, 0.1), rgba(255, 214, 120, 0)),
+    linear-gradient(90deg, rgba(120, 40, 200, 0.35), rgba(255, 61, 129, 0.22));
+  border: 1px solid rgba(242, 193, 78, 0.35);
+  border-top: 0;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.35),
+    inset 0 -1px 0 rgba(255, 214, 120, 0.25);
+}
+#shop.v-store .headrow::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 5px;
+  background: radial-gradient(circle, #ffe7a3 0 1.6px, rgba(255, 200, 90, 0.35) 2.2px, transparent 3px) 0 50%/14px 5px
+    repeat-x;
+  animation: bulbs 1.2s steps(2) infinite;
+}
+@keyframes bulbs {
+  50% {
+    background-position: 7px 50%;
+  }
+}
+#shop.v-store #shopTitle {
+  font: 400 34px/1 var(--f-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff6d6 0%, #ffd76a 45%, #c98a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #6b3d05) drop-shadow(0 0 14px rgba(255, 200, 90, 0.45));
+}
+#shop.v-store .shopnav {
+  border-color: rgba(242, 193, 78, 0.3);
+  backdrop-filter: blur(6px);
+}
+#shop.v-store .shopnav button {
+  font-size: 13px;
+}
+#shop.v-store .shopnav button[aria-pressed="true"] {
+  background: linear-gradient(160deg, #fff0b8, #f2c14e 55%, #d99a2b);
+  box-shadow: 0 2px 10px rgba(242, 193, 78, 0.45);
+}
+#shop.v-store .preview {
+  background: radial-gradient(60% 70% at 50% 100%, rgba(242, 193, 78, 0.25), transparent 70%), #140b26;
+  box-shadow:
+    inset 0 0 0 1px rgba(242, 193, 78, 0.3),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+#shop.v-pass {
+  background:
+    radial-gradient(70% 40% at 50% 0%, rgba(57, 255, 20, 0.18), transparent 70%),
+    repeating-linear-gradient(120deg, rgba(57, 255, 20, 0.04) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg, #0e1f14, #0b1121);
+}
+#online {
+  background:
+    linear-gradient(
+        115deg,
+        transparent 49.7%,
+        rgba(255, 255, 255, 0.16) 49.9%,
+        rgba(255, 255, 255, 0.16) 50.1%,
+        transparent 50.3%
+      )
+      0 0/100% 260px no-repeat,
+    radial-gradient(40% 30% at 50% 210px, rgba(255, 255, 255, 0.18), transparent 70%),
+    radial-gradient(70% 55% at -10% 10%, rgba(255, 59, 59, 0.55), transparent 70%),
+    radial-gradient(70% 55% at 110% 10%, rgba(59, 140, 255, 0.55), transparent 70%),
+    linear-gradient(115deg, #3a0c18 0%, #1a0f26 50%, #0b1a3a 100%);
+  background-attachment: local;
+}
+#online .card {
+  position: relative;
+  isolation: isolate;
+}
+#online .card::before {
+  content: "VS";
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  z-index: -1;
+  font: 400 150px/1 var(--f-display);
+  font-style: italic;
+  background: linear-gradient(90deg, rgba(255, 80, 80, 0.16), rgba(80, 150, 255, 0.16));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  pointer-events: none;
+  animation: vsPulse 2.6s ease-in-out infinite;
+}
+@keyframes vsPulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.03);
+  }
+}
+#online h2 {
+  font: 400 32px/1 var(--f-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #ff5a5a, #fff 50%, #5aa8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#online .elo-card {
+  background: linear-gradient(115deg, rgba(255, 59, 59, 0.22), rgba(18, 27, 48, 0.85) 45%, rgba(59, 140, 255, 0.22));
+  border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+#online .cta#oSearch {
+  background: linear-gradient(115deg, #ff4d4d, #ff8a3d 45%, #ffd76a);
+  box-shadow:
+    0 4px 0 #8f1f19,
+    0 0 24px rgba(255, 90, 60, 0.4);
+}
+#online .set,
+#online .frbox,
+#online .board {
+  backdrop-filter: blur(4px);
+}

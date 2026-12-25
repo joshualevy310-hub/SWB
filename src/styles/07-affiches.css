@@ -1,0 +1,414 @@
+/* Titres, boutons et listes au style affiche de combat */
+
+/* ================= tout le jeu passe au langage « affiche de combat » ================= */
+.passPlusOwned {
+  --ac: #7fb4ff;
+  --act: #0d0a04;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 22px),
+    radial-gradient(75% 30% at 50% -4%, color-mix(in srgb, var(--ac) 26%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 100% 60%, rgba(122, 60, 255, 0.12), transparent 70%),
+    radial-gradient(60% 40% at 0% 95%, color-mix(in srgb, var(--ac) 10%, transparent), transparent 70%),
+    linear-gradient(180deg, #0d1328 0%, #0a0f20 55%, #080c19 100%) !important;
+  animation: none !important;
+  background-attachment: local !important;
+}
+#shop.passPlusOwned {
+  --ac: #f2c14e;
+}
+#online.passPlusOwned {
+  --act: #fff;
+}
+#trophies.passPlusOwned {
+  --ac: #f2c14e;
+}
+#ranks.passPlusOwned {
+  --ac: #7fb4ff;
+}
+#bossScr.passPlusOwned {
+  --ac: #f2c14e;
+}
+#settings.passPlusOwned {
+  --ac: #7fb4ff;
+}
+#fans.passPlusOwned {
+  --ac: #ff6ad5;
+}
+#daily.passPlusOwned {
+  --ac: #f2c14e;
+}
+#account.passPlusOwned {
+  --ac: #7fb4ff;
+}
+#coach.passPlusOwned {
+  --ac: #5fe39a;
+}
+/* titres */
+.passPlusOwned .card h2 {
+  font: 400 40px/0.95 var(--f-display) !important;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff !important;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  filter: none !important;
+  text-shadow:
+    0 0 24px color-mix(in srgb, var(--ac) 50%, transparent),
+    0 3px 0 rgba(0, 0, 0, 0.35) !important;
+}
+.passPlusOwned .card h3 {
+  font: 700 11px var(--f-body) !important;
+  letter-spacing: 0.26em !important;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ac) 70%, #fff) !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.passPlusOwned .card h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), transparent);
+}
+.passPlusOwned .headrow {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  align-items: flex-end;
+}
+.passPlusOwned .headrow::after {
+  display: none !important;
+}
+.passPlusOwned .headrow h2::before,
+#online.passPlusOwned h2::before,
+#settings.passPlusOwned .card h2::before {
+  display: block;
+  font: 700 11px var(--f-body);
+  letter-spacing: 0.26em;
+  color: color-mix(in srgb, var(--ac) 70%, #fff);
+  text-shadow: none;
+  margin-bottom: 6px;
+}
+#shop.passPlusOwned.v-store .headrow h2::before {
+  content: "Le marché";
+}
+#shop.passPlusOwned.v-pass .headrow h2::before {
+  content: "Saison";
+}
+#trophies.passPlusOwned .headrow h2::before {
+  content: "Tes exploits";
+}
+#academy.passPlusOwned .headrow h2::before {
+  content: "Tutoriel avancé";
+}
+#ranks.passPlusOwned .headrow h2::before {
+  content: "Hall of fame";
+}
+#online.passPlusOwned h2::before {
+  content: "Le ring";
+}
+#settings.passPlusOwned .card h2::before {
+  content: "Paramètres";
+}
+.passPlusOwned .headrow .purse,
+.passPlusOwned .headrow .count {
+  font: 400 20px/1 var(--f-display) !important;
+  color: #fff !important;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ac) 16%, rgba(255, 255, 255, 0.03));
+  border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent);
+  white-space: nowrap;
+}
+.passPlusOwned .headrow .count:empty {
+  display: none;
+}
+.passPlusOwned .topbar {
+  background: rgba(10, 15, 32, 0.88) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.passPlusOwned .card p {
+  color: #b9c4d8;
+}
+.passPlusOwned .card p.small {
+  color: #7f8ca6;
+}
+/* boutons */
+.passPlusOwned .cta {
+  border: 0 !important;
+  border-radius: 16px !important;
+  color: var(--act) !important;
+  text-shadow: none !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ac) 55%, #fff) 0%,
+    var(--ac) 55%,
+    color-mix(in srgb, var(--ac) 70%, #000) 100%
+  ) !important;
+  box-shadow:
+    0 8px 24px color-mix(in srgb, var(--ac) 35%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+#online.passPlusOwned .cta {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+.passPlusOwned .cta:active {
+  transform: translateY(2px) scale(0.99);
+}
+.passPlusOwned .cta:disabled {
+  filter: grayscale(0.8) brightness(0.6);
+  box-shadow: none !important;
+}
+.passPlusOwned .ghost {
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #e6ecf7;
+}
+.passPlusOwned .ghost.hot {
+  border-color: color-mix(in srgb, var(--ac) 60%, transparent) !important;
+  color: #fff;
+}
+/* contrôles segmentés */
+.passPlusOwned .shopnav,
+.passPlusOwned .seg {
+  background: rgba(5, 9, 20, 0.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  padding: 4px !important;
+  gap: 4px !important;
+  backdrop-filter: none !important;
+}
+.passPlusOwned .seg button,
+.passPlusOwned .shopnav button {
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: none !important;
+  color: #8e9ab2 !important;
+  font: 700 12px var(--f-body) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: none !important;
+  padding: 10px 4px !important;
+}
+.passPlusOwned .seg button[aria-pressed="true"],
+.passPlusOwned .shopnav button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ac) 24%, transparent) !important;
+  border-color: color-mix(in srgb, var(--ac) 60%, transparent) !important;
+  color: #fff !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ac) 22%, transparent) !important;
+}
+.passPlusOwned .tabs button {
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #aab6cc !important;
+  font-weight: 700;
+}
+.passPlusOwned .tabs button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--ac) 24%, transparent) !important;
+  border-color: color-mix(in srgb, var(--ac) 60%, transparent) !important;
+  color: #fff !important;
+}
+/* cartes et listes en verre */
+.passPlusOwned .set {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px;
+  padding: 12px 14px !important;
+}
+.passPlusOwned .set b {
+  color: #fff;
+}
+.passPlusOwned .set span {
+  color: #8e9ab2;
+}
+.passPlusOwned .set input[type="range"] {
+  accent-color: var(--ac);
+}
+.passPlusOwned .tog {
+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+}
+.passPlusOwned .tog[aria-pressed="true"] i {
+  background: var(--ac) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ac) 50%, transparent);
+}
+.passPlusOwned select,
+.passPlusOwned .countrysel {
+  background: rgba(5, 9, 20, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 14px !important;
+  color: #fff;
+}
+.passPlusOwned .chl li,
+.passPlusOwned .rkcard,
+.passPlusOwned .elo-card {
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ac) 10%, transparent), transparent 55%),
+    rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 16px !important;
+  backdrop-filter: none !important;
+}
+.passPlusOwned .chl .ct {
+  color: #fff;
+}
+.passPlusOwned .chl .cr {
+  color: #f2c14e;
+}
+.passPlusOwned .chl .cb {
+  height: 7px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+.passPlusOwned .chl .cb i {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ac) 70%, #fff), var(--ac)) !important;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ac) 45%, transparent);
+}
+.passPlusOwned .chl li.got {
+  border-color: rgba(242, 193, 78, 0.5) !important;
+}
+.passPlusOwned .elo-card b {
+  color: #fff;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--ac) 45%, transparent);
+}
+.passPlusOwned .rkcard.ult {
+  --rarity-soft: #ff4d4d;
+}
+.passPlusOwned .rkcard.urb {
+  --rarity-soft: #1fc8b4;
+}
+.passPlusOwned .rkcard.rk {
+  --rarity-soft: #f2c14e;
+}
+.passPlusOwned .rkcard.boss {
+  --rarity-soft: #f2c14e;
+}
+.passPlusOwned .rkcard[class*=" "] {
+  background:
+    radial-gradient(
+      110% 90% at 100% 0%,
+      color-mix(in srgb, var(--rarity-soft, var(--ac)) 24%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(165deg, #141b33, #0b1122) !important;
+  border-color: color-mix(in srgb, var(--rarity-soft, var(--ac)) 40%, rgba(255, 255, 255, 0.08)) !important;
+}
+/* palmarès */
+.passPlusOwned .troph {
+  border: 0 !important;
+  gap: 8px;
+}
+.passPlusOwned .troph li {
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px;
+  padding: 12px 14px !important;
+  background: rgba(255, 255, 255, 0.03);
+}
+.passPlusOwned .troph li.got {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(242, 193, 78, 0.16), transparent 60%), rgba(255, 255, 255, 0.035);
+  border-color: rgba(242, 193, 78, 0.45) !important;
+}
+.passPlusOwned .troph .medal {
+  border-radius: 9px !important;
+  transform: rotate(45deg) scale(0.82);
+  background: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+.passPlusOwned .troph li.got .medal {
+  background: linear-gradient(135deg, #fff3b0, #f2c14e 55%, #9a6a10) !important;
+  box-shadow: 0 0 12px rgba(242, 193, 78, 0.5) !important;
+}
+/* aperçus et objets */
+.passPlusOwned .preview {
+  border-radius: 22px !important;
+  background:
+    radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 70%),
+    radial-gradient(50% 18% at 50% 92%, color-mix(in srgb, var(--ac) 28%, transparent), transparent 70%),
+    linear-gradient(180deg, #141b33, #0b1122) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ac) 30%, rgba(255, 255, 255, 0.06)),
+    0 14px 34px rgba(0, 0, 0, 0.4) !important;
+}
+.passPlusOwned .pvrot {
+  background: rgba(8, 12, 26, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+.passPlusOwned .pvrot button {
+  color: var(--ac) !important;
+}
+.passPlusOwned .item {
+  border-radius: 14px !important;
+}
+.passPlusOwned .item:not(.r1):not(.r2):not(.r3):not(.r4):not(.r6):not(.r7) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.passPlusOwned .chest {
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ac) 16%, transparent), transparent 55%),
+    rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+#online.passPlusOwned .card::before {
+  opacity: 0.5;
+}
+/* barre d'onglets */
+.tabbar {
+  background: rgba(8, 12, 25, 0.94) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.tabbar button {
+  background: none !important;
+}
+.tabbar button svg {
+  transition:
+    transform 0.2s,
+    color 0.2s;
+}
+.tabbar button[aria-current="page"] {
+  color: #fff !important;
+  background: none !important;
+}
+.tabbar button[aria-current="page"] svg {
+  color: #f2c14e !important;
+  filter: drop-shadow(0 0 8px rgba(242, 193, 78, 0.55));
+}
+.tabbar button[aria-current="page"]:not(.mid)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: #f2c14e;
+  box-shadow: 0 0 10px #f2c14e;
+}
+.tabbar button.mid {
+  color: #120c02 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #fff1a8 0%, #f2c14e 55%, #b07812 100%) !important;
+  box-shadow:
+    0 8px 24px rgba(242, 193, 78, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+.tabbar button.mid svg {
+  color: #120c02 !important;
+  filter: none !important;
+}
+.tabbar button.mid[aria-current="page"]::after {
+  display: none;
+}

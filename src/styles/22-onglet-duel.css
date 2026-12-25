@@ -1,0 +1,288 @@
+/* Onglet Duel et gros boutons */
+
+/* ===== 6.1 : onglet Duel, rouge comme le gros bouton ===== */
+#online.passPlusOwned {
+  --ac: #ff6a4d;
+  --mc: #e8313c;
+  background:
+    radial-gradient(130% 44% at 50% 0, #a51f38, transparent 76%), linear-gradient(180deg, #3a0f20, #170812 62%) !important;
+}
+#online.passPlusOwned .card::before {
+  display: none;
+}
+#online .topbar {
+  background: #4a1226f2 !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+#online.passPlusOwned h2::before {
+  display: none !important;
+}
+#online.passPlusOwned h2 {
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+  color: #fff !important;
+}
+.duelRing {
+  display: grid;
+  gap: 14px;
+}
+.duelPreview {
+  position: relative;
+  height: clamp(236px, 37vh, 330px);
+  border-radius: 24px;
+  overflow: hidden;
+  background: #8a1730;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 20px 40px -22px #000;
+}
+#duelPv {
+  position: absolute;
+  inset: 0 0 80px;
+  width: 100%;
+  height: calc(100% - 80px);
+  display: block;
+}
+#online .duelPreview .online-status {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  margin: 0;
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 11px;
+  background: rgba(30, 5, 13, 0.6);
+  color: #ffe3da;
+  font: 600 14px/1 var(--f-body);
+}
+#online .duelPreview .elo-card {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid !important;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 12px;
+  margin: 0;
+  padding: 9px 14px 11px 12px;
+  height: 80px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #4a0f21, #2a0814);
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+#online .duelPreview .rankEmblem {
+  grid-row: 1/3;
+  width: 58px;
+  height: 58px;
+}
+#online .duelPreview .elo-card > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#online .duelPreview #oElo {
+  font: 400 36px/1 var(--f-display);
+  color: #fff;
+}
+#online .duelPreview .rank {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font: 700 14px/1 var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: #fff;
+  border: 0;
+  background: color-mix(in srgb, var(--rk, #ff8f73) 46%, #3a0c1b);
+}
+#online .duelPreview .wl {
+  grid-column: 2;
+  margin: 0;
+  font: 600 14px/1.2 var(--f-body);
+  color: #ffc9bb;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#online .duelRing .goButton {
+  --mc: #f0323c;
+  width: 100%;
+  min-height: 96px;
+  padding: 14px 20px;
+  margin: 0;
+}
+#online .duelRing .goButton b {
+  font-size: clamp(22px, 7.2vw, 31px);
+  text-transform: none;
+  margin: 6px 0 5px;
+}
+#online .duelRing .goButton small,
+#online .duelRing .goButton em {
+  letter-spacing: 0;
+  text-transform: none;
+}
+#online .duelRing .goButton.searching {
+  --mc: #7d2140;
+}
+#online .duelRing .goButton:disabled {
+  filter: none;
+  opacity: 0.6;
+}
+#online .duelRing .goButton[hidden],
+#online #oNote[hidden],
+#oNote:empty {
+  display: none;
+}
+#online #oNote {
+  margin: 0;
+  text-align: center;
+  color: #ffc9bb;
+}
+#online #duelTabs {
+  background: rgba(0, 0, 0, 0.26);
+}
+#online .segmented.sub button {
+  min-height: 46px;
+  color: #f3bdb0;
+  font-size: 17px;
+}
+#online .segmented.sub button[aria-pressed="true"] {
+  color: #3a0a18;
+  background: #fff;
+}
+#online [data-dq]:not([hidden]) {
+  display: grid;
+  gap: 10px;
+}
+#online .localBoard {
+  gap: 4px 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(0, 0, 0, 0.24) !important;
+  box-shadow: none !important;
+}
+#online .localBoard .rankEmblem {
+  width: 50px !important;
+  height: 50px !important;
+}
+#online .localBoard .offtop b {
+  font-size: 29px !important;
+  margin-top: 3px;
+}
+#online .localBoard .lbl {
+  color: #f3bdb0 !important;
+}
+#online .localBoard .wl {
+  color: #f3cfc6 !important;
+  font-size: 15px;
+}
+#online .offgraph {
+  height: 44px;
+}
+#online .frow {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(0, 0, 0, 0.24) !important;
+}
+#online .board,
+#online .frbox input {
+  background: rgba(0, 0, 0, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+#online .handset {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+#online .handset b {
+  display: block;
+  font: 700 17px/1.1 var(--f-body);
+  color: #fff;
+}
+#online .handset span {
+  display: block;
+  margin-top: 4px;
+  font: 600 13.5px/1.25 var(--f-body);
+  color: #f3bdb0;
+}
+#online .handset .segmented button {
+  font-size: 15px;
+  min-height: 44px;
+}
+#online .ghost {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffe3da !important;
+}
+#online.offline .elo-card,
+#online.offline .online-status,
+#online.offline .duelRing .goButton,
+#online.offline #oNote,
+#online.offline [data-dt="board"],
+#online.offline [data-dt="friends"],
+#online.offline #duelTabs {
+  display: none !important;
+}
+#online.offline .duelPreview {
+  height: clamp(190px, 30vh, 270px);
+}
+#online.offline #duelPv {
+  inset: 0;
+  height: 100%;
+}
+.soon-duel {
+  display: grid;
+  gap: 5px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+}
+.soon-duel b {
+  font: 700 19px/1.15 var(--f-body);
+  color: #fff;
+}
+.soon-duel span {
+  font: 600 15px/1.35 var(--f-body);
+  color: #f3cfc6;
+}
+@media (max-width: 350px) {
+  #online .duelPreview .wl {
+    font-size: 12.5px;
+  }
+  #online .duelPreview #oElo {
+    font-size: 30px;
+  }
+}
+#online .boardScope {
+  background: rgba(0, 0, 0, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+#online .boardScope .sec {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+#online .board li {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+#online #friendsPanel p,
+#online .small,
+#online .board .empty {
+  color: #f3cfc6;
+}

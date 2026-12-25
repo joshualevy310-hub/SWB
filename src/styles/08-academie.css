@@ -1,0 +1,319 @@
+/* Académie */
+
+/* Académie */
+#academy.passPlusOwned {
+  --ac: #5fe39a;
+}
+#academy .acapr {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(95, 227, 154, 0.16), transparent 55%), rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+#academy .acapr span {
+  font: 700 12px var(--f-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #aab6cc;
+}
+#academy .acapr i {
+  display: block;
+  height: 9px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0 calc(7.69% - 3px),
+    transparent calc(7.69% - 3px) 7.69%
+  );
+  overflow: hidden;
+}
+#academy .acapr u {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b8ffd8, #5fe39a);
+  box-shadow: 0 0 10px rgba(95, 227, 154, 0.5);
+}
+#acaList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.acal {
+  display: grid;
+  grid-template-columns: 44px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.035);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+.acal:active {
+  transform: scale(0.99);
+}
+.acal .an {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font: 400 20px/1 var(--f-display);
+  color: #7f8ca6;
+  background: #121a30;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.acal.ok {
+  border-color: rgba(95, 227, 154, 0.45);
+  background: radial-gradient(120% 140% at 0 0, rgba(95, 227, 154, 0.12), transparent 60%), rgba(255, 255, 255, 0.035);
+}
+.acal.ok .an {
+  background: linear-gradient(180deg, #b8ffd8, #5fe39a);
+  color: #0b1a12;
+  border-color: transparent;
+  box-shadow: 0 0 12px rgba(95, 227, 154, 0.45);
+}
+.acal .at {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.acal .at small {
+  font: 700 10px var(--f-body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #5fe39a;
+}
+.acal .at b {
+  font: 400 20px/1.05 var(--f-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.acal .at em {
+  font-style: normal;
+  font-size: 13px;
+  color: #8e9ab2;
+}
+.acal > i {
+  font-style: normal;
+  font-size: 22px;
+  color: #56627c;
+}
+#acaPop .elocard.acac {
+  position: relative;
+  padding: 18px 16px 16px;
+  gap: 12px;
+  background: radial-gradient(130% 45% at 50% 0%, rgba(95, 227, 154, 0.2), #0c1222 60%);
+  border: 1px solid rgba(95, 227, 154, 0.4);
+  max-height: 88vh;
+  overflow: auto;
+}
+.acac .chfx {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 14, 28, 0.6);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.acac .acahd small {
+  display: block;
+  font: 700 11px var(--f-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #5fe39a;
+}
+.acac .acahd h2 {
+  margin: 4px 0 6px;
+  font: 400 34px/1 var(--f-display);
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 22px rgba(95, 227, 154, 0.45);
+}
+.acac .chip.k {
+  display: inline-block;
+  font: 700 12px var(--f-body);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(95, 227, 154, 0.2);
+  border: 1px solid rgba(95, 227, 154, 0.55);
+  color: #fff;
+}
+.acac .acatx {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #c9d2e3;
+}
+.acac .acatx p {
+  margin: 0 0 8px;
+}
+.acac .acatx b {
+  color: #fff;
+}
+.acac .acatx ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.acac .acatx li {
+  padding: 8px 10px 8px 26px;
+  position: relative;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.acac .acatx li::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 14px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: #5fe39a;
+}
+.acac .acago {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(5, 9, 20, 0.5);
+  border: 1px solid rgba(95, 227, 154, 0.3);
+}
+.acac .acago small {
+  font: 700 10px var(--f-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #5fe39a;
+}
+.acac .acago b {
+  font: 400 20px/1.1 var(--f-display);
+  text-transform: uppercase;
+  color: #fff;
+}
+.acac .acago span {
+  font-size: 12px;
+  color: #7f8ca6;
+}
+.acac .cta {
+  border: 0;
+  border-radius: 16px;
+  padding: 15px;
+  font: 400 22px/1 var(--f-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0b1a12;
+  background: linear-gradient(180deg, #d8ffe8 0%, #5fe39a 55%, #2a9a5a 100%);
+  box-shadow:
+    0 8px 24px rgba(95, 227, 154, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+}
+#menu .mode.aca {
+  --mc: #5fe39a;
+}
+.acal.exam {
+  border-color: rgba(242, 193, 78, 0.5);
+  background:
+    radial-gradient(120% 140% at 100% 0, rgba(242, 193, 78, 0.16), transparent 55%), rgba(255, 255, 255, 0.035);
+}
+.acal.exam .at small {
+  color: #f2c14e;
+}
+.acal.exam .an {
+  color: #f2c14e;
+  border-color: rgba(242, 193, 78, 0.5);
+}
+.acal.lock {
+  opacity: 0.6;
+}
+.acasect {
+  margin: 10px 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 11px var(--f-body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #ff9a4d;
+}
+.acasect::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 154, 77, 0.4), transparent);
+}
+.acal.advl .at small {
+  color: #ff9a4d;
+}
+.acal .st {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+  text-decoration: none;
+}
+.acal .st i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.acal .st i.on {
+  background: #f2c14e;
+  box-shadow: 0 0 6px rgba(242, 193, 78, 0.6);
+}
+.acac .acalv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.acac .seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(5, 9, 20, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.acac .seg button {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: #8e9ab2;
+  font: 700 12px var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 10px 4px;
+  cursor: pointer;
+}
+.acac .seg button[aria-pressed="true"] {
+  background: rgba(95, 227, 154, 0.2);
+  border-color: rgba(95, 227, 154, 0.6);
+  color: #fff;
+}
+.acac .acalv small {
+  font: 700 10px var(--f-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #5fe39a;
+}

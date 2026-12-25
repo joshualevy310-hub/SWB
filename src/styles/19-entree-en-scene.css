@@ -1,0 +1,277 @@
+/* Face-à-face avant un duel */
+
+/* ===== 6.0 : face-à-face avant un duel ===== */
+.oppcard {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: #05070f;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.oppcard[hidden] {
+  display: none;
+}
+.introPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 56%;
+  overflow: hidden;
+  color: #fff;
+  will-change: transform;
+}
+.introPanel.them {
+  top: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+  background:
+    radial-gradient(75% 85% at 72% 58%, color-mix(in srgb, var(--c) 62%, transparent), transparent 74%),
+    linear-gradient(200deg, color-mix(in srgb, var(--c) 34%, #0a0d1b), #0a0d1b 78%);
+  animation: introFromLeft 0.34s cubic-bezier(0.15, 0.85, 0.3, 1) both;
+}
+.introPanel.me {
+  bottom: 0;
+  clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%);
+  background:
+    radial-gradient(75% 85% at 28% 62%, color-mix(in srgb, var(--c) 62%, transparent), transparent 74%),
+    linear-gradient(20deg, color-mix(in srgb, var(--c) 34%, #0a0d1b), #0a0d1b 78%);
+  animation: introFromRight 0.34s cubic-bezier(0.15, 0.85, 0.3, 1) both;
+}
+@keyframes introFromLeft {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes introFromRight {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.introPanel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-9deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 26px);
+}
+.introPanel canvas {
+  position: absolute;
+  width: 62%;
+  height: 86%;
+}
+.introPanel.them canvas {
+  right: -3%;
+  top: 1%;
+}
+.introPanel.me canvas {
+  left: -3%;
+  bottom: 2%;
+}
+.introText {
+  position: absolute;
+  width: 47%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--f-body);
+}
+.introPanel.them .introText {
+  left: 18px;
+  top: 27%;
+  align-items: flex-start;
+}
+.introPanel.me .introText {
+  right: 18px;
+  bottom: 15%;
+  align-items: flex-end;
+  text-align: right;
+}
+.introText .rankEmblem {
+  width: 58px;
+  height: 58px;
+}
+.introText b {
+  max-width: 100%;
+  font: 400 clamp(27px, 8.6vw, 42px)/1 var(--f-display);
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+.introText small {
+  font: 700 17px/1.1 var(--f-body);
+  color: color-mix(in srgb, var(--c) 55%, #fff);
+}
+.introText em {
+  font: 600 15px/1.2 var(--f-body);
+  font-style: normal;
+  color: #d5deee;
+}
+.introVs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 120px;
+  margin-top: -60px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.introVs::before {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 5px;
+  transform: rotate(calc(-1 * atan(0.12 * var(--vr, 2))));
+  background: linear-gradient(90deg, transparent, #fff 30%, #ffd23f 50%, #fff 70%, transparent);
+  box-shadow: 0 0 24px #ffb73f;
+  animation: introLine 0.3s 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes introLine {
+  from {
+    clip-path: inset(0 50%);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(-30px 0);
+  }
+}
+.introVs b {
+  position: relative;
+  padding: 0 8px;
+  font: 400 84px/1 var(--f-display);
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: #fff;
+  -webkit-text-stroke: 2px #1a0508;
+  paint-order: stroke fill;
+  text-shadow:
+    0 5px 0 #c3122c,
+    0 0 34px rgba(255, 120, 60, 0.9);
+  animation: introStamp 0.3s 0.26s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes introStamp {
+  0% {
+    transform: scale(3.4) rotate(-14deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.introVs::before {
+  top: 58px;
+}
+.introTop {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: #fff;
+  font-family: var(--f-body);
+  animation: fadeSheet 0.3s 0.2s both;
+}
+.introTop b {
+  font: 700 18px/1 var(--f-body);
+}
+.introTop span {
+  font: 600 15px/1.2 var(--f-body);
+  color: #d5deee;
+}
+.introTop span.hot {
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: #ffc93f;
+  color: #231300;
+  font-weight: 700;
+}
+.octap {
+  position: absolute;
+  right: 18px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  font: 600 15px/1 var(--f-body);
+  color: rgba(255, 255, 255, 0.75);
+  animation: fadeSheet 0.4s 0.6s both;
+}
+.oppcard.out {
+  background: none;
+  pointer-events: none;
+  transition: background 0s;
+}
+.oppcard.out .introPanel.them {
+  transition: transform 0.34s cubic-bezier(0.6, 0, 0.9, 0.4);
+  animation: none;
+  transform: translate(0, -101%);
+}
+.oppcard.out .introPanel.me {
+  transition: transform 0.34s cubic-bezier(0.6, 0, 0.9, 0.4);
+  animation: none;
+  transform: translate(0, 101%);
+}
+.oppcard.out :is(.introVs, .introTop, .octap) {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .introPanel {
+    top: 0 !important;
+    bottom: 0 !important;
+    height: auto;
+    width: 56%;
+  }
+  .introPanel.them {
+    left: auto;
+    clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .introPanel.me {
+    right: auto;
+    clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+  }
+  .introPanel canvas {
+    width: 60%;
+    height: 92%;
+  }
+  .introPanel.them canvas {
+    right: 0;
+    top: 4%;
+  }
+  .introPanel.me canvas {
+    left: 0;
+  }
+  .introPanel.them .introText {
+    left: 27%;
+    top: 28%;
+    width: 32%;
+  }
+  .introPanel.me .introText {
+    right: 27%;
+    bottom: 30%;
+    width: 32%;
+  }
+  .introVs::before {
+    height: 3px;
+    transform: rotate(-80deg);
+  }
+  .introText b {
+    font-size: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oppcard * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.rm .oppcard * {
+  animation: none !important;
+  transition: none !important;
+}

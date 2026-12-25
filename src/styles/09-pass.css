@@ -1,0 +1,784 @@
+/* Pass de saison */
+
+/* ================= pass de saison au même langage ================= */
+#shop.passPlusOwned.v-pass {
+  --ac: #7dff3a;
+}
+#shop.passPlusOwned.th-h1 {
+  --ac: #ff8a1a;
+}
+#shop.passPlusOwned.th-s2 {
+  --ac: #7fd6ff;
+}
+#shop.passPlusOwned.th-s3 {
+  --ac: #ffd23f;
+}
+#shop.passPlusOwned.th-s4 {
+  --ac: #ff9a4d;
+}
+#shop.passPlusOwned .phero {
+  border-radius: 24px;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px color-mix(in srgb, var(--ac) 40%, transparent) !important;
+}
+#shop.passPlusOwned .phero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgba(8, 12, 25, 0.85));
+  pointer-events: none;
+}
+#shop.passPlusOwned .phtop,
+#shop.passPlusOwned .phlv {
+  z-index: 1;
+}
+#shop.passPlusOwned .phtag {
+  font: 700 10px/1 var(--f-body) !important;
+  letter-spacing: 0.22em !important;
+  background: color-mix(in srgb, var(--ac) 18%, rgba(8, 12, 25, 0.6)) !important;
+  border: 1px solid color-mix(in srgb, var(--ac) 55%, transparent) !important;
+  color: #fff !important;
+}
+#shop.passPlusOwned .phname {
+  font-size: 38px !important;
+  color: #fff !important;
+  text-shadow:
+    0 0 24px color-mix(in srgb, var(--ac) 60%, transparent),
+    0 3px 0 rgba(0, 0, 0, 0.4) !important;
+}
+#shop.passPlusOwned .phlv .fg {
+  stroke: var(--ac) !important;
+  filter: drop-shadow(0 0 5px var(--ac)) !important;
+}
+#shop.passPlusOwned .phlv small {
+  color: color-mix(in srgb, var(--ac) 60%, #fff) !important;
+}
+#shop.passPlusOwned .ptabs {
+  position: static !important;
+  background: rgba(5, 9, 20, 0.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  padding: 4px !important;
+  backdrop-filter: none !important;
+}
+#shop.passPlusOwned .ptabs button {
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: none !important;
+  color: #8e9ab2 !important;
+  font: 700 12px var(--f-body) !important;
+  letter-spacing: 0.1em !important;
+  box-shadow: none !important;
+}
+#shop.passPlusOwned .ptabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ac) 24%, transparent) !important;
+  border-color: color-mix(in srgb, var(--ac) 60%, transparent) !important;
+  color: #fff !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ac) 22%, transparent) !important;
+}
+#shop.passPlusOwned .ppg {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#shop.passPlusOwned .ppg button {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #aab6cc;
+  font: 700 12px var(--f-body);
+  padding: 6px 12px;
+}
+#shop.passPlusOwned .ppg button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ac) 22%, transparent);
+  border-color: color-mix(in srgb, var(--ac) 60%, transparent);
+  color: #fff;
+}
+#shop.passPlusOwned .ppager > small {
+  color: #5f6b85;
+  font-size: 11px;
+}
+#shop.passPlusOwned .pact em.on {
+  border-radius: 14px !important;
+  color: #fff !important;
+  font: 700 12px var(--f-body) !important;
+  letter-spacing: 0.06em;
+  background: color-mix(in srgb, var(--ac) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ac) 50%, transparent) !important;
+}
+#shop.passPlusOwned .pact .ghost {
+  font: 700 12px var(--f-body);
+  letter-spacing: 0.08em;
+}
+#shop.passPlusOwned .passhd {
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ac) 16%, transparent), transparent 55%),
+    rgba(255, 255, 255, 0.035) !important;
+  padding: 14px !important;
+  gap: 8px !important;
+}
+#shop.passPlusOwned .passhd > span {
+  font: 700 11px var(--f-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #aab6cc;
+}
+#shop.passPlusOwned .passhd small {
+  color: #7f8ca6;
+  font-size: 12px;
+}
+#shop.passPlusOwned .passbar {
+  height: 9px !important;
+  border-radius: 2px !important;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0 calc(10% - 3px),
+    transparent calc(10% - 3px) 10%
+  ) !important;
+}
+#shop.passPlusOwned .passbar i {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ac) 60%, #fff), var(--ac)) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ac) 50%, transparent);
+  border-radius: 2px;
+}
+#shop.passPlusOwned .passbuy {
+  border-radius: 16px !important;
+  padding: 14px !important;
+  font: 400 20px/1 var(--f-display) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #120c02 !important;
+  background: linear-gradient(180deg, #fff1a8 0%, #f2c14e 55%, #b07812 100%) !important;
+  box-shadow:
+    0 8px 24px rgba(242, 193, 78, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+#shop.passPlusOwned .passplus {
+  color: #f2c14e !important;
+  font-size: 12px;
+}
+#shop.passPlusOwned .passplus.on {
+  color: var(--ac) !important;
+}
+#shop.passPlusOwned .pcols {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0 -2px;
+  font: 700 10px var(--f-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #7f8ca6;
+  text-align: center;
+}
+#shop.passPlusOwned .pcols b.g {
+  color: #f2c14e;
+}
+#shop.passPlusOwned .emoslots {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#shop.passPlusOwned .emoslots .es {
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 6px 6px 7px;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.03);
+}
+#shop.passPlusOwned .emoslots .es.on {
+  border-style: solid;
+  border-color: rgba(95, 211, 196, 0.55);
+  background: rgba(95, 211, 196, 0.08);
+}
+#shop.passPlusOwned .emoslots .es.fin {
+  border-color: rgba(242, 193, 78, 0.5);
+}
+#shop.passPlusOwned .emoslots .es.fin.on {
+  background: rgba(242, 193, 78, 0.12);
+}
+#shop.passPlusOwned .emoslots small {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #8fa0bd;
+}
+#shop.passPlusOwned .emoslots .es.fin small {
+  color: #f2c14e;
+}
+#shop.passPlusOwned .emoslots b {
+  font-size: 12px;
+  line-height: 1.1;
+  color: #e8ecf5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#shop.passPlusOwned .emohint {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: #8fa0bd;
+  margin: 0 0 8px;
+}
+#shop.passPlusOwned .pperk {
+  grid-column: 1/-1;
+  margin: 4px 0 6px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(242, 193, 78, 0.14), rgba(122, 60, 255, 0.1));
+  border: 1px solid rgba(242, 193, 78, 0.35);
+  font-size: 13px;
+  color: #e8ecf5;
+}
+#shop.passPlusOwned .pperk b {
+  color: #ffd166;
+}
+#shop.passPlusOwned .prow {
+  position: relative;
+  grid-template-columns: 40px 1fr 1fr !important;
+  gap: 8px !important;
+}
+#shop.passPlusOwned .prow::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: -10px;
+  bottom: -10px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.07);
+}
+#shop.passPlusOwned .prow.ok::before {
+  background: linear-gradient(180deg, var(--ac), color-mix(in srgb, var(--ac) 40%, transparent));
+}
+#shop.passPlusOwned .pn {
+  position: relative;
+  z-index: 1;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 11px !important;
+  justify-self: center;
+  background: #121a30 !important;
+  color: #7f8ca6 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font: 400 17px/1 var(--f-display) !important;
+  box-shadow: none !important;
+}
+#shop.passPlusOwned .prow.ok .pn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 55%, #fff), var(--ac)) !important;
+  color: #0b0f1a !important;
+  border-color: transparent;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--ac) 50%, transparent) !important;
+}
+#shop.passPlusOwned .prow.mile .pn {
+  width: 38px !important;
+  height: 38px !important;
+  border-color: rgba(242, 193, 78, 0.6);
+  color: #f2c14e !important;
+  font-size: 20px !important;
+}
+#shop.passPlusOwned .prow.mile.ok .pn {
+  background: linear-gradient(180deg, #fff1a8, #f2c14e 55%, #b07812) !important;
+  color: #120c02 !important;
+}
+#shop.passPlusOwned .prow.cur .pn {
+  border: 2px solid var(--ac) !important;
+  color: #fff !important;
+  animation: pnPulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes pnPulse {
+  to {
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--ac) 22%, transparent),
+      0 0 18px color-mix(in srgb, var(--ac) 50%, transparent);
+  }
+}
+#shop.passPlusOwned .pr {
+  border-radius: 14px !important;
+  padding: 10px 12px !important;
+  gap: 5px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+#shop.passPlusOwned .pr span {
+  color: #fff;
+  font: 700 13px/1.25 var(--f-body);
+}
+#shop.passPlusOwned .prow:not(.ok) .pr span {
+  color: #aab6cc;
+}
+#shop.passPlusOwned .pr b {
+  font: 700 10px var(--f-body) !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5f6b85 !important;
+}
+#shop.passPlusOwned .pr.gold {
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(242, 193, 78, 0.14), transparent 60%), rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(242, 193, 78, 0.32) !important;
+}
+#shop.passPlusOwned .pr.gold b {
+  color: #b0884a !important;
+}
+#shop.passPlusOwned .prow.ok .pr {
+  border-color: color-mix(in srgb, var(--ac) 35%, rgba(255, 255, 255, 0.08)) !important;
+}
+#shop.passPlusOwned .prow.ok .pr.gold {
+  border-color: rgba(242, 193, 78, 0.6) !important;
+}
+#shop.passPlusOwned .pr.got {
+  opacity: 0.45;
+}
+#shop.passPlusOwned .pr.got b {
+  color: var(--ac) !important;
+}
+#shop.passPlusOwned .pr.got b::before {
+  content: "✓ ";
+}
+#shop.passPlusOwned .pr button {
+  border-radius: 10px !important;
+  padding: 8px !important;
+  font: 400 15px/1 var(--f-display) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0b0f1a !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 55%, #fff), var(--ac)) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ac) 40%, transparent) !important;
+  animation: pnPulse 1.2s ease-in-out infinite alternate;
+}
+#shop.passPlusOwned .pr.gold button {
+  background: linear-gradient(180deg, #fff1a8, #f2c14e) !important;
+  box-shadow: 0 4px 14px rgba(242, 193, 78, 0.4) !important;
+}
+#shop.passPlusOwned .pr.exo {
+  border-radius: 14px !important;
+}
+#shop.passPlusOwned .pneed {
+  grid-column: 2/-1;
+  font-size: 11px;
+  color: #5f6b85;
+}
+#shop.passPlusOwned .pneed b {
+  color: color-mix(in srgb, var(--ac) 70%, #fff) !important;
+}
+#shop.passPlusOwned .p2lock {
+  border-radius: 16px;
+}
+
+.chodds {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.chodds td {
+  padding: 5px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.chodds td:last-child {
+  text-align: right;
+  font-weight: 700;
+}
+.chopen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 6, 14, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chopen canvas {
+  width: min(92vw, 420px);
+  height: min(92vw, 420px);
+}
+.slotbox.home {
+  margin: 10px 0 12px;
+  padding: 10px;
+}
+.slotbox.home .slots {
+  margin: 6px 0 4px;
+}
+.slotbox.home .slot {
+  aspect-ratio: 4/5;
+}
+
+.ppager {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 2px;
+}
+.ppager > small {
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+.ppg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(10, 4, 16, 0.6);
+}
+.ppg button {
+  flex: 1;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 4px;
+  background: none;
+  color: #c9b8d8;
+  font: 800 12px var(--f-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.ppg button[aria-pressed="true"] {
+  background: #fff;
+  color: #14102a;
+}
+.pact {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.pact > * {
+  flex: 1;
+  margin: 0;
+}
+.pact em.on {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 800;
+  color: #5fe39a;
+  border: 1px solid rgba(95, 227, 154, 0.4);
+  border-radius: 12px;
+  padding: 8px;
+}
+#shop.v-pass.th-s3 {
+  background:
+    radial-gradient(70% 40% at 15% 0%, rgba(255, 210, 63, 0.22), transparent 70%),
+    radial-gradient(60% 50% at 100% 30%, rgba(255, 156, 207, 0.25), transparent 70%),
+    linear-gradient(180deg, #0b0f2e, #1c1440 60%, #2a1a3e);
+}
+#shop.th-s3 #shopTitle {
+  font: 400 30px/1 var(--f-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff1a8;
+  text-shadow: 0 0 18px rgba(255, 210, 63, 0.55);
+}
+.phero.s3 {
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 210, 63, 0.35);
+}
+.phero.s3 .phtag {
+  color: #fff1a8;
+  border-color: rgba(255, 210, 63, 0.45);
+}
+.phero.s3 .phname {
+  text-shadow:
+    0 2px 0 #2a1a3e,
+    0 0 22px rgba(255, 156, 207, 0.8);
+}
+.phero.s3 .phlv .fg {
+  stroke: #ffd23f;
+  filter: drop-shadow(0 0 4px #ffd23f);
+}
+.ptabs.s3 {
+  border-color: rgba(255, 210, 63, 0.3);
+}
+.ptabs.s3 button[aria-pressed="true"] {
+  background: linear-gradient(160deg, #fff1a8, #ffd23f 55%, #ff9ccf);
+  color: #2a1a3e;
+  box-shadow: 0 2px 12px rgba(255, 210, 63, 0.45);
+}
+.passhd.s3 {
+  position: relative;
+  overflow: hidden;
+  border-color: #ffd23f;
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgba(255, 210, 63, 0.3), transparent 60%),
+    radial-gradient(70% 90% at 0% 100%, rgba(255, 156, 207, 0.35), transparent 60%),
+    linear-gradient(135deg, #1c1440, #0b0f2e);
+}
+.passhd.s3 b {
+  color: #fff;
+  font: 400 26px/1 var(--f-display);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 14px rgba(255, 210, 63, 0.5);
+}
+.passhd.s3 .passbar i {
+  background: linear-gradient(90deg, #ffd23f, #fff 50%, #ff9ccf);
+}
+.pobjs.s3 .pohd b {
+  color: #fff1a8;
+  text-shadow: 0 0 14px rgba(255, 210, 63, 0.4);
+}
+
+#over.rich .stats,
+#over.rich .gain {
+  display: none;
+}
+#over.rich #koTitle {
+  position: relative;
+  font: 400 64px/0.9 var(--f-display);
+  text-transform: uppercase;
+  margin: 0 0 4px;
+  text-align: center;
+  animation: ovIn 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+#over.rich #koTitle.win {
+  background: linear-gradient(100deg, #ffe680 0%, #ffd23f 35%, #fff 50%, #ffd23f 65%, #e7a12a 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    ovIn 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    ovShine 2.4s linear 0.6s infinite;
+  filter: drop-shadow(0 4px 0 #6b3d05) drop-shadow(0 0 22px rgba(255, 210, 63, 0.5));
+}
+#over.rich #koTitle.ko {
+  color: #ff5f5f;
+  filter: drop-shadow(0 4px 0 #4a0d0d);
+}
+#over.rich #koTitle.draw {
+  color: #cfd8ea;
+}
+@keyframes ovIn {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ovShine {
+  to {
+    background-position: -250% 0;
+  }
+}
+.ovr {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ovsub {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+  margin-top: -2px;
+  animation: ovUp 0.4s 0.25s both;
+}
+.ovstage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 80% at 50% 100%, rgba(255, 210, 63, 0.25), transparent 70%),
+    linear-gradient(180deg, #0b1124, #1a2340);
+  animation: ovUp 0.45s 0.15s both;
+}
+.ovstage.lose {
+  background:
+    radial-gradient(60% 80% at 50% 100%, rgba(255, 80, 80, 0.18), transparent 70%),
+    linear-gradient(180deg, #0b0d16, #1b1622);
+}
+.ovstage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ovhp {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  animation: ovUp 0.4s 0.3s both;
+}
+.ovhp .side {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ovhp .side.r {
+  text-align: right;
+}
+.ovhp .side b {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ovhp .bar {
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.ovhp .bar u {
+  display: block;
+  height: 100%;
+  width: 0;
+  transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s;
+}
+.ovhp .side.r .bar u {
+  margin-left: auto;
+}
+.ovhp .vs {
+  font: 400 22px/1 var(--f-display);
+  color: var(--muted);
+}
+.ovrw {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 6px;
+}
+.ovrw > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 4px;
+  animation: ovPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.ovrw b {
+  font: 400 24px/1 var(--f-display);
+}
+.ovrw small {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.ovrw i.e {
+  font-style: normal;
+}
+.ovrw .g b {
+  color: #ffd23f;
+}
+.ovrw .x b {
+  color: #7fd6ff;
+}
+.ovrw .f b {
+  color: #ff9cc0;
+}
+.ovrw .el b {
+  color: #5fe39a;
+}
+.ovrw .el.m b {
+  color: #ff7a5f;
+}
+.ovrw .ch {
+  border-color: var(--cc, #7fb4ff);
+}
+.ovrw .ch canvas {
+  width: 46px;
+  height: 34px;
+}
+@keyframes ovUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ovPop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dsgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0;
+}
+.dsgrid > div {
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(10, 14, 26, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.dsgrid h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.dsgrid svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.dsgrid .wide {
+  grid-column: 1/-1;
+}
+.dslg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.dslg i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+details.dsmore {
+  margin-top: 8px;
+}
+details.dsmore summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 6px 0;
+}
+.dskeys {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 210, 63, 0.12), rgba(20, 28, 52, 0.6));
+  border: 1px solid rgba(255, 210, 63, 0.3);
+}
+.dskeys h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #ffd23f;
+}
+.dskeys p {
+  margin: 4px 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.dskeys i {
+  font-style: normal;
+}

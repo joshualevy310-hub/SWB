@@ -1,0 +1,18 @@
+{
+  "name": "swb",
+  "version": "6.3.0",
+  "private": true,
+  "description": "SWB · Stickman World Boxing, jeu de boxe au doigt dans le navigateur",
+  "type": "module",
+  "scripts": {
+    "construire": "node construire.mjs",
+    "essai": "node construire.mjs --essai",
+    "servir": "node outils/servir.mjs site 8100",
+    "format": "prettier --write src outils tests construire.mjs"
+  },
+  "prettier": { "printWidth": 120, "trailingComma": "all" },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.0.0"
+  }
+}

@@ -1,0 +1,340 @@
+/* Boutique */
+
+/* ===== 6.1 : boutique, palmarès, onglets du bas ===== */
+#shop.passPlusOwned.v-store .headrow h2::before,
+#shop.passPlusOwned.v-pass .headrow h2::before,
+#trophies.passPlusOwned .headrow h2::before {
+  display: none !important;
+}
+#shop.passPlusOwned.v-store .headrow,
+#trophies.passPlusOwned .headrow {
+  align-items: center !important;
+}
+#shop.v-store .topbar,
+#trophies .topbar {
+  z-index: 9;
+}
+#shop.v-store #shopTitle,
+#trophies.passPlusOwned h2 {
+  font: 400 clamp(20px, 6.6vw, 28px)/1 var(--f-display) !important;
+  letter-spacing: 0.01em !important;
+}
+#shop.v-store .shopnav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+}
+#shop.v-store .shopnav[hidden] {
+  display: none;
+}
+#shop.v-store .shopnav button {
+  min-height: 44px;
+  padding: 0 2px !important;
+  color: #c3cede !important;
+  font: 700 16px/1 var(--f-body) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#shop.v-store .shopnav button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffe58f, #f2b93b) !important;
+  border-color: transparent !important;
+  color: #241500 !important;
+  box-shadow: 0 3px 0 #93600f;
+}
+#shop.v-store #previewScene::before {
+  background: #11132a;
+}
+#shop.v-store .todayhd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b9c6e0;
+  text-shadow: none;
+  font: 600 15px/1.25 var(--f-body);
+}
+#shop.v-store .todayhd b {
+  font: 700 19px/1.1 var(--f-body);
+  letter-spacing: 0;
+  color: #fff;
+}
+#shop.v-store .todayhd .devall {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6edff;
+  font: 700 14px/1 var(--f-body);
+}
+#shop.v-store #items {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px;
+}
+#shop.v-store #items > :not(.storeCard) {
+  grid-column: 1/-1;
+}
+#shop.v-store #items .storeCard {
+  --rc: #8fa0c4;
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 9px 10px !important;
+  overflow: hidden;
+  text-align: center;
+  opacity: 1 !important;
+  cursor: pointer;
+  animation: none !important;
+  border: 1px solid color-mix(in srgb, var(--rc) 40%, #1b2444) !important;
+  border-radius: 18px !important;
+  box-shadow: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 34%, #141d3b), #10172e 70%) !important;
+  transition: transform 0.08s;
+}
+#shop.v-store #items .storeCard:active {
+  transform: scale(0.975);
+}
+#shop.v-store #items .storeCard::before,
+#shop.v-store #items .storeCard::after {
+  display: none !important;
+}
+#shop.v-store #items .storeCard canvas {
+  display: block;
+  width: calc(100% + 18px);
+  height: 116px;
+  margin: 0 -9px;
+  object-fit: contain;
+  background: none !important;
+  border-radius: 0;
+  pointer-events: none;
+}
+#shop.v-store #items .storeCard .nm {
+  display: block;
+  width: 100%;
+  font: 700 17px/1.1 var(--f-body) !important;
+  color: #fff !important;
+  text-shadow: none !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#shop.v-store #items .storeCard .rr {
+  margin-bottom: 7px;
+  font: 600 14px/1.1 var(--f-body);
+  color: color-mix(in srgb, var(--rc) 66%, #fff);
+}
+#shop.v-store #items .storeCard .priceButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  box-sizing: border-box;
+  border-radius: 13px;
+  font: 400 19px/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #241500;
+  background: linear-gradient(180deg, #ffe58f, #f2b93b);
+  box-shadow: 0 3px 0 #93600f;
+}
+.priceButton .coin {
+  width: 16px;
+  height: 16px;
+}
+.priceButton .orgem {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 0 0 3px;
+  font: 700 14px/1 var(--f-body);
+  color: #4a3205;
+  opacity: 1;
+}
+.priceButton .orgem::before {
+  content: "ou";
+  margin-right: 2px;
+  font-weight: 600;
+}
+.priceButton .orgem svg {
+  width: 14px;
+  height: 14px;
+}
+.priceButton s {
+  font: 600 14px/1 var(--f-body);
+  opacity: 0.6;
+}
+.priceButton b {
+  font: 400 17px/1 var(--f-display);
+}
+#shop.v-store #items .storeCard .priceButton.own {
+  color: #dfe6fb;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  font: 700 16px/1 var(--f-body);
+}
+#shop.v-store #items .storeCard.poor .priceButton {
+  color: #d9c9a4;
+  background: rgba(242, 185, 59, 0.16);
+  box-shadow: none;
+}
+#shop.v-store #items .storeCard.poor .orgem {
+  color: #c5b78f;
+}
+#shop.v-store #items .storeCard.pend .priceButton {
+  color: #fff;
+  background: linear-gradient(170deg, #ff7a5e, #e5342f 62%, #b91f2b);
+  box-shadow: 0 3px 0 #6f1019;
+}
+#shop.v-store #items .storeCard.pend .orgem {
+  display: none;
+}
+#shop.v-store #items .storeCard.try {
+  border-color: #fff !important;
+  outline: 0 !important;
+  box-shadow: 0 0 0 1.5px #fff !important;
+}
+#shop.v-store #items .storeCard.eq {
+  border-color: #ff7a5e !important;
+  outline: 0 !important;
+}
+.cornerTag {
+  position: absolute !important;
+  z-index: 1;
+  top: 7px;
+  left: 7px;
+  height: 23px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #ffd23f;
+  color: #241500;
+  font: 700 13px/23px var(--f-body);
+  font-style: normal;
+}
+.cornerTag.cut {
+  background: #e5342f;
+  color: #fff;
+}
+.cornerTag.fin {
+  background: rgba(6, 9, 22, 0.72);
+  color: #dfe6fb;
+}
+#shop.v-store .shopFeature {
+  margin: 0;
+}
+#shop.v-store .shopFeature small {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 14px;
+}
+#shop.v-store .shopFeature .orgem svg {
+  width: 14px;
+  height: 14px;
+}
+#shop.v-store .watch-video {
+  margin: 0;
+}
+#shop.v-store .chest {
+  border-radius: 18px;
+}
+#shop.v-store .chest .cta {
+  min-height: 48px;
+  border-radius: 13px;
+  color: #241500;
+  background: linear-gradient(180deg, #ffe58f, #f2b93b);
+  box-shadow: 0 3px 0 #93600f;
+}
+#shop.v-store .storeOdds {
+  margin: 0;
+  order: 9;
+  font-size: 14.5px;
+}
+.setChips button {
+  position: relative;
+  flex: none;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cfd9f2;
+  font: 700 16px/1 var(--f-body);
+  cursor: pointer;
+}
+.setChips button[aria-pressed="true"] {
+  background: #fff;
+  border-color: #fff;
+  color: #10172e;
+}
+@media (min-width: 570px) {
+  #shop.v-store #items {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 350px) {
+  #shop.v-store #items .storeCard .priceButton {
+    font-size: 17px;
+  }
+  .priceButton .orgem {
+    font-size: 13px;
+    margin-left: 0;
+  }
+  #shop.v-store .shopnav button {
+    font-size: 14.5px !important;
+  }
+}
+/* palmarès */
+#shop.challengeList {
+  --ac: #f2c14e;
+}
+.trophy-tab {
+  margin-bottom: 2px;
+}
+.trophy-tab button {
+  font-size: 16px;
+  padding: 0 4px;
+}
+.trophy-tab button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffe58f, #f2b93b);
+  color: #241500;
+}
+.trophy-tab[hidden] {
+  display: none;
+}
+#trophies .count {
+  padding: 8px 12px;
+}
+#trophies #tList .trophyTabs button {
+  padding: 0 11px;
+  font-size: 15px;
+}
+/* onglets du bas : lisibles */
+.tabbar button {
+  color: #a7b4d2 !important;
+  font: 600 13.5px/1 var(--f-body) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  gap: 4px;
+}
+.tabbar button.mid {
+  font-weight: 700 !important;
+}
+.tabbar button svg {
+  width: 25px;
+  height: 25px;
+}

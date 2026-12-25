@@ -1,0 +1,88 @@
+# SWB · Stickman World Boxing
+
+Jeu de boxe au doigt, dans le navigateur, sans installation. Une seule page, aucun framework.
+
+## Lancer le jeu
+
+```
+npm install
+npm run construire     → fabrique site/ (le dossier à mettre en ligne)
+npm run servir         → http://localhost:8100
+```
+
+`site/` est complet : on dépose son contenu tel quel chez l'hébergeur (`_headers` contient les règles de sécurité, `sw.js` le mode hors ligne).
+
+## Où est quoi
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/jeu/` | le code du jeu, rangé par sujet (détail plus bas) |
+| `src/styles/` | l'apparence, un fichier par écran ; l'ordre des numéros compte |
+| `src/page/` | la page, le pont avec Supabase, la vidéo |
+| `public/` | sons, polices, icônes, page d'observation, mode hors ligne |
+| `docs/` | les fiches PDF : bots, tes stats, parade et esquives, arènes, économie |
+| `tests/` | les tests qui jouent vraiment au jeu |
+| `construire.mjs` | assemble le tout |
+
+### Dans `src/jeu/`
+
+| Dossier | Contenu |
+| --- | --- |
+| `socle/` | l'objet `SWB` où tout est rangé (`SWB.duel`, `SWB.combat`, `SWB.render`…) |
+| `donnees/` | **tous les réglages** : bots, dégâts, prix, coffres, pass, articles, emotes |
+| `moteur/` | boucle du jeu, écran, sauvegarde, sons, positions du corps |
+| `combat/` | commandes, garde, souffle, notes, adaptation des bots |
+| `duel/` | le duel 1 contre 1 : déroulement, bots, juges, écran de fin |
+| `modes/` | Académie, Carrière, Entraînement, Sangsue, Tutoriel, Urbain |
+| `rendu/` | dessin du boxeur, des tenues, des effets et des arènes |
+| `salles/` | les 9 salles classées, une par rang |
+| `emotes/` | lecture et effets des emotes |
+| `interface/` | accueil, navigation, palmarès, réglages, notifications |
+| `vestiaire/` `boutique/` `coffres/` | essayer, acheter, ouvrir |
+| `progression/` `statistiques/` | pass, fans, trophées, objectifs, chiffres |
+| `reseau/` `compte/` | jeu en ligne, classement, comptes, rivaux |
+| `langues/` | anglais, espagnol, portugais (le français est la langue d'origine) |
+| `outils/` | replays vidéo, modérateur, studio d'emotes |
+| `demarrage/` | branche les boutons et lance le jeu, dans l'ordre des numéros |
+
+Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donne l'ordre d'assemblage : un nouveau fichier doit y être ajouté.
+
+## Changer un réglage
+
+| Je veux changer… | Fichier |
+| --- | --- |
+| la force d'un bot, les dégâts, l'armement, le souffle, la parade | `donnees/bots-et-duel.js` |
+| les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
+| les rangs et leur Elo | `donnees/classement.js` |
+| les prix, les gains, les gemmes | `donnees/economie.js` |
+| les chances et la durée des coffres | `donnees/coffres.js` |
+| le mode Sangsue | `donnees/sangsue-et-elo.js` |
+| les boss de la semaine | `donnees/boss.js` |
+| un article du vestiaire | `donnees/articles/` |
+| le décor d'un rang | `salles/` |
+
+Après un changement : `npm run construire`, puis les tests.
+
+## Tests
+
+```
+npm run essai                              → fabrique essai/ (le jeu, ouvert aux tests)
+node outils/servir.mjs essai 8101 &
+node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
+node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
+```
+
+Ils ont besoin de [Playwright](https://playwright.dev) (`npm install --no-save playwright`).
+
+## À savoir
+
+- Les fichiers et les commentaires sont en français, les noms dans le code en anglais.
+- Certaines clés de la sauvegarde gardent un vieux nom (`skip50`, `rivals47`, `mind46`…). C'est voulu : les renommer effacerait la progression des joueurs.
+- La clé Supabase de `src/page/reseau.js` est la clé publique, faite pour être visible. La protection des données repose sur les règles de la base, côté serveur.
+- `stickman-esquive-site.zip` est une ancienne version du site, gardée telle quelle.
+
+## Composants d'autres auteurs
+
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) 5.1.3, licence MIT, © 2023 Vanilagy (`src/page/mp4-muxer.js`)
+- [supabase-js](https://github.com/supabase/supabase-js), licence MIT (`public/SUPABASE-LICENSE.txt`)
+- polices Anton et Barlow Condensed, licence SIL Open Font

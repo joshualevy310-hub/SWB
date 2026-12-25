@@ -1,0 +1,158 @@
+/* ÉQUILIBRAGE des coffres : durées, chances et contenu */
+
+const MYTHIC_ODDS = 0.002;
+
+const CHEST_TIER_ODDS = [
+  [1, 0.73],
+  [2, 0.225],
+  [3, 0.04],
+  [4, 0.005],
+];
+
+let tapTracker = null;
+byId("connectButton").onclick = () => byId("accBtn").click();
+
+const CHESTS = {
+  rang: ["rang", "Coffre de rang", 71.95, 60, "#7fb4ff"],
+  or: ["or", "Coffre d’or", 12, 30, "#ffd23f"],
+  perdu: ["perdu", "Coffret perdu", 6, 180, "#8fbf6a"],
+  gros: ["gros", "Gros coffre", 4, 240, "#ff9a4d"],
+  luxe: ["luxe", "Coffre de luxe", 2.5, 480, "#c06bff"],
+  intelligent: ["intelligent", "Coffre intelligent", 3, 240, "#3fe0c5"],
+  interdit: ["interdit", "Coffre interdit", 0.35, 720, "#9b5cff"],
+  legendaire: ["legendaire", "Coffre légendaire", 0.15, 720, "#ffb52e"],
+  obsidienne: ["obsidienne", "Coffre d’obsidienne", 0.05, 1440, "#5a1fd1"],
+  sang: ["sang", "Coffre de la Sangsue", 0, 30, "#e0303a"],
+  hemo: ["hemo", "Coffre hémorragique", 0, 480, "#c4001f"],
+};
+
+const CHEST_ORDER = ["obsidienne", "legendaire", "interdit", "intelligent", "luxe", "gros", "perdu", "or", "rang"];
+
+const RANK_CHEST_ODDS = [
+  [96, 4, 0, 0],
+  [94.5, 5, 0.5, 0],
+  [93, 6.2, 0.8, 0],
+  [91, 7.8, 1.2, 0],
+  [88, 10, 1.9, 0.1],
+  [84, 13, 2.7, 0.3],
+  [79, 16.5, 4, 0.5],
+  [73, 20.7, 5.5, 0.8],
+  [66, 25.4, 7.4, 1.2],
+];
+
+const CHEST_ODDS = {
+  perdu: [0, 95, 5, 0],
+  luxe: [0, 40, 57, 3],
+  interdit: [0, 0, 0, 100],
+  gros: [84, 14, 2, 0],
+  intelligent: [55, 36, 8, 1],
+  legendaire: [0, 0, 0, 100],
+  obsidienne: [0, 0, 0, 0],
+};
+
+const HEMO_ODDS = {
+  sang: MYTHIC_ODDS,
+  hemo: 0.01,
+  rang: MYTHIC_ODDS,
+  perdu: MYTHIC_ODDS,
+  luxe: MYTHIC_ODDS,
+  interdit: 0.01,
+  or: 0,
+  gros: MYTHIC_ODDS,
+  intelligent: MYTHIC_ODDS,
+  legendaire: 0.02,
+  obsidienne: 0,
+};
+
+const HEMO_ODDS_BASE = {
+  sang: 0.003,
+  hemo: 0.03,
+  rang: 0.0015,
+  perdu: 0.003,
+  gros: 0.004,
+  luxe: 0.006,
+  intelligent: 0.005,
+  interdit: 0.03,
+  legendaire: 0.04,
+  or: 0,
+  obsidienne: 0,
+};
+
+const CHEST_ITEM_COUNT = {
+  rang: [1, 1],
+  perdu: [1, 1],
+  gros: [3, 3],
+  luxe: [1, 1],
+  intelligent: [1, 1],
+  interdit: [1, 1],
+  legendaire: [1, 1],
+  obsidienne: [1, 1],
+};
+const SPECIAL_CHESTS = { intelligent: 1, interdit: 1, legendaire: 1, obsidienne: 1 };
+const SANGSUE_CHEST = { durMax: 480 };
+const HAMMER_SET_WEIGHT = 3;
+const HEMO_PITY = 8;
+
+const CHEST_ODDS_PLUS = {
+  perdu: [0, 97, 3, 0],
+  luxe: [0, 48, 50, 2],
+  interdit: [0, 0, 0, 100],
+  gros: [87, 12, 1, 0],
+  intelligent: [60, 33, 6.5, 0.5],
+  legendaire: [0, 0, 0, 100],
+  obsidienne: [0, 0, 0, 0],
+};
+
+const pendingChests = [];
+
+const RANK_CHEST_STYLES = {
+  Rookie: { body: ["#a87a4a", "#6e4a26"], band: "#c9a46a", acc: "rope" },
+  Bronze: { body: ["#6e3f1f", "#3e2010"], band: "#c8814a", acc: "rivets" },
+  Argent: { body: ["#8a96a8", "#4c5666"], band: "#e3e9f2", acc: "brushed", metal: true },
+  Or: { body: ["#2a2f52", "#151832"], band: "#f2c14e", acc: "shine", aura: "rgba(255,210,80," },
+  Platine: { body: ["#cfe9e6", "#7fa9a6"], band: "#5fd3c4", acc: "sheen", metal: true, aura: "rgba(95,211,196," },
+  Diamant: { body: ["#9fd0ff", "#3a6fc4"], band: "#e6f4ff", acc: "facets", aura: "rgba(127,180,255," },
+  Champion: { body: ["#c8322b", "#6e1410"], band: "#f2c14e", acc: "belt", aura: "rgba(255,106,95," },
+  Légendaire: { body: ["#4a1f7a", "#22093f"], band: "#f2c14e", acc: "stars", aura: "rgba(199,125,255," },
+  Royale: { body: ["#7a0f2a", "#3a0512"], band: "#ffd34d", acc: "crown", aura: "rgba(255,211,77," },
+};
+
+const CHEST_STYLES = {
+  or: ["#ffce48", "#9a370a", "#ffbd32", "#fff5a8", "#ff932f"],
+  luxe: ["#6d338b", "#220e48", "#edaf59", "#ffe1b3", "#fa68c1"],
+  perdu: ["#477064", "#11252b", "#ac7751", "#ffdc99", "#89ffb7"],
+  intelligent: ["#17576c", "#03132d", "#51b6ca", "#cbffff", "#36ffe5"],
+  interdit: ["#4b435e", "#100e22", "#878398", "#eeecff", "#ff592d"],
+  legendaire: ["#245596", "#0e193e", "#e8a237", "#fff6a2", "#43ceff"],
+  sang: ["#64223c", "#1c081e", "#af8d83", "#fff1d2", "#ff3553"],
+  hemo: ["#740d2b", "#180418", "#d93344", "#ffd49d", "#ff1e46"],
+  obsidienne: ["#43257e", "#0b0625", "#9260ed", "#f6dfff", "#bd6aff"],
+};
+
+const CHEST_LID_TIMES = {
+  rang: 750,
+  or: 800,
+  perdu: 900,
+  gros: 1000,
+  luxe: 950,
+  intelligent: 1150,
+  interdit: 1350,
+  legendaire: 1500,
+  obsidienne: 1550,
+  hemo: 1450,
+  sang: 1150,
+};
+
+const CHEST_TAGLINES = {
+  rang: "Coffre de rang",
+  or: "Une pluie d’or",
+  perdu: "Oublié depuis longtemps…",
+  gros: "3 cosmétiques",
+  luxe: "Rare, épique ou légendaire",
+  intelligent: "Analyse de ta collection…",
+  interdit: "Brise les chaînes",
+  legendaire: "Légendaire ou compensation",
+  obsidienne: "Le cœur du cristal",
+  hemo: "Pulsation écarlate",
+  sang: "Les ailes de la nuit",
+};

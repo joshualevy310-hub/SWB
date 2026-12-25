@@ -1,0 +1,237 @@
+/* Cartes de l’accueil, des défis et des modes */
+
+/* ================= refonte de l'accueil (même langage que la fiche coffre : nuit, verre, affiche de combat) ================= */
+#menu {
+  --rk: #c8814a;
+  background:
+    radial-gradient(70% 38% at 50% -6%, color-mix(in srgb, var(--rk) 30%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 100% 55%, rgba(122, 60, 255, 0.18), transparent 70%),
+    radial-gradient(60% 40% at 0% 85%, rgba(31, 200, 180, 0.12), transparent 70%),
+    linear-gradient(180deg, #0d1328 0%, #0a0f20 55%, #080c19 100%) !important;
+  animation: none !important;
+}
+#menu::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 22px);
+  z-index: 0;
+}
+#menu .card.home {
+  position: relative;
+  z-index: 1;
+  gap: 14px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* barre du haut */
+#menu .accbtn {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding: 10px 14px;
+}
+#menu .accbtn span {
+  font-size: 15px;
+  color: #fff;
+}
+#menu .accbtn small {
+  color: #7f8ca6;
+  font-size: 12px;
+}
+#menu .accbtn.on span {
+  color: #fff;
+}
+#menu .accbtn.on {
+  border-color: color-mix(in srgb, var(--rk) 55%, transparent) !important;
+}
+/* héros : l'affiche */
+#menu .hero {
+  height: clamp(330px, 50vh, 420px);
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--rk) 40%, rgba(255, 255, 255, 0.1));
+  background: radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--rk) 26%, #0b1124) 0%, #0c1222 65%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+#menu .hero canvas {
+  inset: 0 0 70px 0;
+  height: calc(100% - 70px);
+}
+#menu .hero h1.swb {
+  font-size: clamp(46px, 14vw, 64px);
+  text-shadow:
+    0 0 28px color-mix(in srgb, var(--rk) 60%, transparent),
+    0 4px 0 rgba(0, 0, 0, 0.4);
+}
+#menu .hero h1.swb em {
+  color: #f2c14e;
+}
+#menu .hero h1.swb small {
+  font: 700 10px var(--f-body);
+  letter-spacing: 0.42em;
+  color: color-mix(in srgb, var(--rk) 55%, #fff);
+}
+#menu .mode em {
+  white-space: nowrap;
+}
+/* sections */
+/* défis du jour */
+/* coffres */
+#menu .slotbox .sthd span {
+  font: 700 12px var(--f-body);
+  color: #ffe08a;
+}
+#menu .slot {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: radial-gradient(70% 30% at 50% 78%, rgba(255, 255, 255, 0.06), transparent 70%), rgba(6, 10, 22, 0.6);
+}
+#menu .slot.empty {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+#menu .slot.empty b {
+  font: 400 16px var(--f-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#menu .slot.empty small {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #56627c;
+}
+#menu .slot.full {
+  border-color: color-mix(in srgb, var(--cc) 65%, transparent);
+  background:
+    radial-gradient(60% 22% at 50% 76%, color-mix(in srgb, var(--cc) 45%, transparent), transparent 70%),
+    radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--cc) 20%, transparent), rgba(6, 10, 22, 0.75) 75%);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--cc) 18%, transparent);
+}
+#menu .slot.full b {
+  color: #fff;
+}
+#menu .slot.ready {
+  animation: slotGlow 1.4s ease-in-out infinite alternate;
+}
+@keyframes slotGlow {
+  to {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--cc) 70%, transparent),
+      0 10px 26px color-mix(in srgb, var(--cc) 40%, transparent);
+  }
+}
+/* modes : des affiches */
+#menu .modes {
+  gap: 10px;
+}
+#menu .mode {
+  --mc: #7fb4ff;
+  border-radius: 20px;
+  padding: 16px;
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--mc) 45%, rgba(255, 255, 255, 0.08));
+  background:
+    radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--mc) 34%, transparent), transparent 60%),
+    linear-gradient(165deg, #141b33, #0b1122) !important;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+#menu .mode:active {
+  transform: translateY(2px) scale(0.99);
+}
+#menu .mode .kick {
+  position: relative;
+  font: 700 10px var(--f-body);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--mc) 70%, #fff);
+  margin-bottom: 4px;
+}
+#menu .mode b {
+  color: #fff !important;
+  font-size: 30px;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--mc) 55%, transparent);
+}
+#menu .mode span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #b9c4d8;
+  opacity: 1;
+  line-height: 1.35;
+}
+#menu .mode em {
+  margin-top: 10px;
+  font: 700 11px var(--f-body);
+  letter-spacing: 0.12em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mc) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mc) 50%, transparent);
+  color: #fff;
+  opacity: 1;
+}
+#menu .mode .mico {
+  color: var(--mc);
+  opacity: 0.22;
+}
+#menu .mode.urb {
+  --mc: #1fc8b4;
+  padding: 22px 18px;
+  min-height: 150px;
+}
+#menu .mode.urb b {
+  font-size: 46px;
+}
+#menu .mode.urb .mico {
+  width: 150px;
+  height: 150px;
+  right: -8px;
+  bottom: -20px;
+  opacity: 0.2;
+}
+#menu .mode.urb::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #1fc8b4, transparent);
+}
+#menu .mode.rkm {
+  --mc: #7fb4ff;
+  padding-block: 14px;
+}
+#menu .mode.rkm b {
+  font-size: 26px;
+}
+#menu .mode.boss {
+  --mc: #f2c14e;
+}
+#menu .mode.ult {
+  --mc: #ff4d4d;
+}
+#menu .mode.car {
+  --mc: #f2c14e;
+}
+#menu .mode.vs {
+  --mc: #b46bff;
+}
+#menu .mode.rk {
+  --mc: #f2c14e;
+}
+#menu .mode.free {
+  --mc: #8e9ab2;
+  border-style: dashed;
+}
+.app.inmenu .tabbar {
+  background: rgba(8, 12, 25, 0.92);
+  border-top-color: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
