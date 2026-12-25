@@ -9,7 +9,7 @@ const values = await page.evaluate(() =>
     rangs: RANKS, salles: HALL_NAMES.map((h) => h[0]), couleurs: HALL_NAMES.map((h) => h.slice(1)),
     regles: [0,1,2,3,4,5,6,7,8].map((n) => SWB.duel.competitiveRules(n)),
     armement: TRAINING_STRIKES, frappe: BOT_STRIKE, degats: DUEL_DAMAGE, garde: GUARD, tenue: GUARD_HOLD, parade: PARRY,
-    essoufflement: WHIFF, avancee: QUEUE_DELAY, change: COUNTER_OF, fenetres: DUEL_WINDOWS, ouverture: BOT_OPENING_MS, piege: TRAP_STUN_MS,
+    essoufflement: WHIFF, avancee: QUEUE_DELAY, avanceeLimite: ADVANCED_FEINT_MS, change: COUNTER_OF, fenetres: DUEL_WINDOWS, ouverture: BOT_OPENING_MS, piege: TRAP_STUN_MS,
     expose: { esquive: [1,2,3].map((n) => SWB.duel.exposure(n, false)), parade: [1,2,3].map((n) => SWB.duel.exposure(n, true)) },
     gardePart: [1, 0.75, 0.5, 0.25, 0].map((n) => guardDamageShare(n)), gardeFenetre: [1, 0.75, 0.5, 0.25, 0].map((n) => guardRegenDelay ? guardRegenDelay(n) : 0),
     personnalites: STRATEGIES, bots: BOTS, eloBots: BOT_ELO, sangsue: Array.from({ length: 15 }, (e, i) => SWB.combat.sangsueDifficulty(i + 1)), sangsueNoms: SANGSUE_NAMES, sangsuePv: SANGSUE_HP, sangsueRegles: SANGSUE_RULES,

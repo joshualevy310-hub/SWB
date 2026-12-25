@@ -202,6 +202,12 @@ SWB.combat.fightTap = function (point) {
   return SWB.combat.queueAttack(atk, true);
 };
 
+/* dernier moment pour changer son coup en feinte avancée (ms après le premier appui).
+   0,35 s quel que soit le coup, mais toujours avant qu'il touche ; en ligne, l'adversaire doit encore voir l'armé */
+SWB.combat.advancedLimit = function (fight, attack) {
+  return fight.online ? attack.w : Math.max(attack.w, Math.min(ADVANCED_FEINT_MS, attack.w + BOT_STRIKE.strike - 30));
+};
+
 SWB.combat.queueAttack = function (atk, t) {
   if (!SWB.combat.canInputControl() || !ATTACKS[atk]) return;
   const fight = game.vs;
@@ -294,7 +300,7 @@ SWB.combat.queueAttack = function (atk, t) {
       fight.q.length === 1 &&
       fight.q[0] === atk &&
       now - (fight.qAt || 0) < CHAIN_WINDOW_MS &&
-      game.t - n.t0 < n.w
+      game.t - n.t0 < SWB.combat.advancedLimit(fight, n)
     ) {
       if (n.weak) {
         fight.q = [];
@@ -309,7 +315,9 @@ SWB.combat.queueAttack = function (atk, t) {
         SWB.ui.fx("FA → " + ATTACKS[f].name, viewW / 2, viewH * 0.58, COLORS.gold, 17, 770);
         return;
       }
-      if (!SWB.combat.hasStamina(fight, 1 + SWB.combat.cost(n.rhythm, atk))) {
+      /* même prix que pour un bot : le coup montré est remboursé, on paie 1 barre et le vrai coup */
+      const refund = fight.pAtk.free481 ? 0 : n.cost50;
+      if (!SWB.combat.hasStamina(fight, 1 + SWB.combat.cost(n.rhythm, atk) - refund)) {
         fight.q = [];
         SWB.combat.badgesControl(fight);
         return;
@@ -323,13 +331,21 @@ SWB.combat.queueAttack = function (atk, t) {
       }
       Object.assign(fight.pA, n.rhythm, { restSince: null });
       if (fight.tactics) {
-        fight.tactics.shots[n.type].attempts--;
+        const shot = fight.tactics.shots[n.type];
+        shot.attempts--;
+        shot.spent -= refund;
       }
       fight.ps.adv = (fight.ps.adv || 0) + 1;
+      SWB.combat.staminaGain(fight.pAtk, refund);
+      fight.ps.endSpent = Math.max(0, fight.ps.endSpent - refund);
       SWB.combat.staminaUse(fight.pAtk, 1);
+      /* le poing déjà parti glisse vers le nouveau coup au lieu de sauter */
+      const pose = SWB.render.transfer(false);
       fight.my = null;
       SWB.duel.fightAttack(atk);
       if (fight.my) {
+        fight.lastTransfer = pose;
+        fight.my.fromArm = n.arm;
         const u = fight.my.w;
         const p = Math.max(0, u - SWB.duel.strikeWind(fight, atk, false));
         fight.my.w = QUEUE_DELAY[atk] + p;

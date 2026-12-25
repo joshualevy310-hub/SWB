@@ -72,7 +72,7 @@ const ACADEMY_LESSONS = [
     t: "La feinte avancée",
     k: "Tromper",
     s: "Changer de coup au dernier moment",
-    x: "<p>Lance un coup puis <b>tape deux fois la zone associée</b> pendant l’armé.</p><ul><li>Crochet gauche ↔ direct</li><li>Crochet droit ↔ uppercut</li></ul><p>Le second coup remplace le premier et demande 240 ms de préparation en plus. Une seule substitution par attaque. La substitution coûte 1 barre en plus des deux départs de coup.</p>",
+    x: "<p>Lance un coup puis <b>tape deux fois la zone associée</b> pendant l’armé.</p><ul><li>Crochet gauche ↔ direct</li><li>Crochet droit ↔ uppercut</li></ul><p>Tu as 0,35 s pour les trois appuis. Le second coup remplace le premier et part environ 0,3 s après. Une seule substitution par attaque. Tu paies 1 barre et le second coup : le premier est remboursé.</p>",
     need: [["adv", 2, "Touche 2 fois en feinte avancée"]],
     bot: { type: "dodge", d: { react: 200, dodgeP: 0.75, biteP: 0.4 } },
   },

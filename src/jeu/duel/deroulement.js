@@ -143,7 +143,9 @@ SWB.duel.fightUpdate = function (e) {
     fight.botStanceUntil = game.t + 100;
   } else if (s && !s.resolved) {
     const n = game.t - s.t0;
-    if (!s.reacted && (game.t >= s.reactAt || (!fight.d.rank && s.feint && n >= s.w - 40))) {
+    /* un bot classé qui avait prévu d'attendre la fin de la feinte l'a bien lue : bouger sur la même image n'est pas mordre */
+    const outwaited = fight.d.rank && s.feint && s.reactAt >= s.t0 + s.w;
+    if (!s.reacted && !outwaited && (game.t >= s.reactAt || (!fight.d.rank && s.feint && n >= s.w - 40))) {
       s.reacted = true;
       SWB.duel.botReact(s);
     }

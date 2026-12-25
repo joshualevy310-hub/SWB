@@ -379,7 +379,7 @@ SWB.render.transfer = function (e) {
       if (n.feint) {
         u *= 1 - h((S / n.w - 0.75) * 4);
       }
-      c = n.linked ? 1 - u : 0;
+      c = n.linked || n.adv ? 1 - u : 0;
     } else if (!n.feint) {
       const P = (S - n.w) / BOT_STRIKE.strike;
       if (P < 1) {

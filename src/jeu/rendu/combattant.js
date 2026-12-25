@@ -3262,6 +3262,17 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       );
       ce = f * 0.34 * (1 - 0.82 * SWB.render.smoothPose((punchK - 0.14) / 0.11));
     }
+    if (rig === game.player && !Pe && !c && Y === punchSide && rig.hamA?.m) {
+      /* feinte avancée : le bras glisse de l'endroit où il était vers le nouveau geste */
+      const attack = rig.hamA.m;
+      const rest = attack.fromArm ? 1 - SWB.render.smoothPose((game.t - attack.t0) / 140) : 0;
+      if (rest > 0) {
+        point5 = SWB.render.mixPose(point5, attack.fromArm.glove, rest);
+        point4 = SWB.render.mixPose(point4, attack.fromArm.elbow, rest);
+        ce = lerp(ce, attack.fromArm.size, rest);
+      }
+      attack.arm = { glove: point5, elbow: point4, size: ce };
+    }
     let angle = Math.atan2(point5.y - point4.y, point5.x - point4.x);
     let ue = Pe && Pe.w ? Pe.w * Y : 0;
     let de = { x: point5.x - Math.cos(angle) * ce * 0.72, y: point5.y - Math.sin(angle) * ce * 0.72 };

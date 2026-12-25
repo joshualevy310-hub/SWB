@@ -1,14 +1,12 @@
 /* Entraîne un adversaire contre un bot classé.
    Usage : npm run essai, puis node outils/servir.mjs essai 8101,
-           puis node outils/failles/apprendre.mjs <sortie.json> <rang 0 à 8> <secondes> <humain> [départ.json] [actions interdites] [attend | entreprend] [corrige]
-   attend : il n'attaque qu'après une esquive, une parade ou une ouverture · entreprend : jamais juste après une esquive ou une parade, il doit créer ses ouvertures lui-même
-   corrige : la faille de la feinte du direct est bouchée dans la simulation, pas dans le jeu */
+           puis node outils/failles/apprendre.mjs <sortie.json> <rang 0 à 8> <secondes> <humain> [départ.json] [actions interdites] [attend | entreprend]
+   attend : il n'attaque qu'après une esquive, une parade ou une ouverture · entreprend : jamais juste après une esquive ou une parade, il doit créer ses ouvertures lui-même */
 import fs from "node:fs";
 import { openGame } from "../../tests/commun.mjs";
 import { HUMANS, LEARNER } from "./adversaire.mjs";
 
-const [out, rank = "8", seconds = "50", level = "tresfort", from = "", ban = "", style = "", fix = ""] =
-  process.argv.slice(2);
+const [out, rank = "8", seconds = "50", level = "tresfort", from = "", ban = "", style = ""] = process.argv.slice(2);
 const WORKERS = +(process.env.OUVRIERS || 3);
 const human = HUMANS[level];
 let state =
@@ -17,7 +15,6 @@ const games = await Promise.all(
   Array.from({ length: WORKERS }, async () => {
     const game = await openGame();
     await game.page.evaluate((code) => window.__T.ev(code), LEARNER);
-    await game.page.evaluate((fix) => (window.fixFeint = fix), !!fix);
     return game;
   }),
 );

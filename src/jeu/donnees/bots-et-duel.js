@@ -533,3 +533,4 @@ Marco pose la main sur ton épaule : « Fais-le pour tous ceux qui cognent un sa
 
 let styleWindowBonus = 0;
 let CHAIN_WINDOW_MS = 260;
+const ADVANCED_FEINT_MS = 350;

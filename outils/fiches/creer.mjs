@@ -581,7 +581,7 @@ const tesStats = [
           ["2 feintes de suite", "2"],
           ["Garde levée", "0,25 par seconde"],
           ["Coup reçu en garde", "0,3 à 0,5"],
-          ["Feinte avancée", "+1, et les deux coups"],
+          ["Feinte avancée", "1, et le vrai coup"],
         ],
       ) +
       table(
@@ -656,7 +656,7 @@ const tesStats = [
         "Il mord : il est paralysé <strong>650 ms</strong>. Il ne bouge pas : tu perds 0,5 souffle.",
         "3 feintes de suite : la troisième se voit, elle ne marche plus.",
       ]) +
-      "<h2>La feinte avancée</h2><p>Pendant l’armement, tape <strong>deux fois</strong> un autre coup : tu changes d’attaque au dernier moment.</p>" +
+      `<h2>La feinte avancée</h2><p>Pendant l’armement, tape <strong>deux fois</strong> un autre coup : tu changes d’attaque au dernier moment. Tu as <strong>${ms(C.avanceeLimite)}</strong> pour les trois appuis. Le premier coup est remboursé.</p>` +
       table(
         ["Coup de départ", "Devient", "Armement"],
         [

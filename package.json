@@ -1,6 +1,6 @@
 {
   "name": "swb",
-  "version": "6.4.0",
+  "version": "6.4.1",
   "private": true,
   "description": "SWB · Stickman World Boxing, jeu de boxe au doigt dans le navigateur",
   "type": "module",

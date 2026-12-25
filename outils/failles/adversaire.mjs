@@ -39,11 +39,6 @@ export const LEARNER = `(() => {
   const DEFENSE = ["rien", "esq10", "esq30", "esq50", "esq75", "esq105", "esq145", "par25", "par55", "par85", "garde"];
   const KINDS = ["attend", "garde", "simple", "feinte", "fa", "x2", "x3"];
 
-  /* correction essayée sans toucher au jeu : bouger à l'image où la feinte est déjà finie, ce n'est plus mordre */
-  const react0 = SWB.duel.botReact;
-  window.fixFeint = false;
-  SWB.duel.botReact = function (e) { if (window.fixFeint && e.feint && game.t - e.t0 >= e.w) return; return react0.apply(this, arguments); };
-
   /* notes : clé « état » → une note par action */
   let Q = {};
   window.setBook = (book) => { Q = book; };

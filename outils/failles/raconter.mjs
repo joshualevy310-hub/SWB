@@ -1,10 +1,10 @@
 /* L'adversaire entraîné raconte ce qu'il a trouvé : ses habitudes les plus fréquentes, et ce que chacune rapporte.
-   Usage : node outils/failles/raconter.mjs <adversaire.json> [combats] [corrige] */
+   Usage : node outils/failles/raconter.mjs <adversaire.json> [combats] */
 import fs from "node:fs";
 import { openGame } from "../../tests/commun.mjs";
 import { HUMANS, LEARNER } from "./adversaire.mjs";
 
-const [file, count = "250", fix = ""] = process.argv.slice(2);
+const [file, count = "250"] = process.argv.slice(2);
 const state = JSON.parse(fs.readFileSync(file));
 const COUPS = { jab: "direct", hookL: "crochet gauche", hookR: "crochet droit", upper: "uppercut" };
 const QUAND = {
@@ -30,8 +30,7 @@ const GESTES = {
 const { browser, page, errors } = await openGame();
 await page.evaluate((code) => window.__T.ev(code), LEARNER);
 const { list } = await page.evaluate(
-  ({ book, rank, human, ban, style, count, fix }) => {
-    window.fixFeint = fix;
+  ({ book, rank, human, ban, style, count }) => {
     window.setBook(book);
     return window.learnBatch(rank, { heat: 1.1, human, ban, style, frozen: true, trace: true }, count);
   },
@@ -42,7 +41,6 @@ const { list } = await page.evaluate(
     ban: state.ban,
     style: state.style,
     count: +count,
-    fix: !!fix,
   },
 );
 await browser.close();

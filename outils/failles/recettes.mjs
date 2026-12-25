@@ -1,11 +1,11 @@
 /* Une faille qu'un joueur ordinaire peut exploiter vaut plus qu'une faille de robot.
    On prend un joueur ordinaire, on lui donne une consigne simple, et on regarde combien de combats il gagne en plus.
-   Usage : node outils/failles/recettes.mjs <sortie.json> <rang> <combats> <humains> [corrige] */
+   Usage : node outils/failles/recettes.mjs <sortie.json> <rang> <combats> <humains> */
 import fs from "node:fs";
 import { openGame } from "../../tests/commun.mjs";
 import { HUMANS, LEARNER } from "./adversaire.mjs";
 
-const [out, rank = "8", count = "300", levels = "moyen,bon,tresfort", fix = ""] = process.argv.slice(2);
+const [out, rank = "8", count = "300", levels = "moyen,bon,tresfort"] = process.argv.slice(2);
 const RECIPES = {
   rien: [],
   patient: ["patient"],
@@ -25,14 +25,13 @@ const all = {};
 for (const level of levels.split(","))
   for (const name in RECIPES) {
     const list = await page.evaluate(
-      ({ rank, human, habits, count, fix }) => {
-        window.fixFeint = fix;
+      ({ rank, human, habits, count }) => {
         window.setBook({});
         return window
           .learnBatch(rank, { heat: 1, human, habits, frozen: true, trace: true }, count)
           .list.map((f) => [f.win, f.hp - f.foe, f.ps.feint, f.ps.bit, f.ps.parry, f.ms]);
       },
-      { rank: +rank, human: HUMANS[level], habits: RECIPES[name], count: +count, fix: !!fix },
+      { rank: +rank, human: HUMANS[level], habits: RECIPES[name], count: +count },
     );
     const mean = (i) => list.reduce((a, b) => a + b[i], 0) / list.length;
     all[level + "/" + name] = {

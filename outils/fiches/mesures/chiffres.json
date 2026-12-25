@@ -549,6 +549,7 @@
   "hookR": 320,
   "upper": 360
  },
+ "avanceeLimite": 350,
  "change": {
   "hookL": "jab",
   "jab": "hookL",
