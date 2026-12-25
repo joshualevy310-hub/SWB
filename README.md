@@ -95,6 +95,8 @@ node outils/fiches/coffres.mjs                                           → des
 node outils/fiches/creer.mjs                                             → fabrique les PDF dans docs/
 ```
 
+`resumer.mjs` repart de zéro : donne-lui toutes les mesures (9 rangs avec les quatre joueurs-tests, 4 difficultés et 15 tables avec les trois premiers). Les conseils et les commentaires des fiches sont écrits à la main dans `creer.mjs` : relis-les si les chiffres bougent beaucoup.
+
 ## Chercher les failles d'un bot
 
 Un adversaire apprend seul à battre un bot classé, avec des limites humaines (réaction, précision, erreurs), puis raconte ce qu'il exploite.
@@ -106,8 +108,6 @@ node outils/failles/apprendre.mjs royale.json 8 240 tresfort            → s'en
 node outils/failles/raconter.mjs royale.json                            → dit ce qu'il fait, et ce que ça rapporte en PV
 node outils/failles/recettes.mjs recettes.json 8 300 bon                → ce qu'un joueur ordinaire gagne avec une consigne simple
 ```
-
-`resumer.mjs` repart de zéro : donne-lui toutes les mesures (9 rangs avec les quatre joueurs-tests, 4 difficultés et 15 tables avec les trois premiers). Les conseils et les commentaires des fiches sont écrits à la main dans `creer.mjs` : relis-les si les chiffres bougent beaucoup.
 
 ## À savoir
 
