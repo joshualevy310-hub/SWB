@@ -136,6 +136,20 @@ SWB.ui.modeMedal = function (homeMode) {
 /* la plaque au pied du ring : où tu en es dans ce mode */
 SWB.ui.renderModePlate = function (homeMode) {
   if (homeMode === "ranked" || homeMode === "online") {
+    if (!(net.ready && net.profile?.games > 0) && SWB.network.scouting())
+      return {
+        key: "scout" + save.off.games,
+        art: scoutEmblem,
+        col: "#83b5bc",
+        t: "Reconnaissance",
+        v: save.off.games + "/" + SCOUT_MATCHES,
+        p: save.off.games / SCOUT_MATCHES,
+        s:
+          "Encore " +
+          (SCOUT_MATCHES - save.off.games) +
+          (save.off.games === SCOUT_MATCHES - 1 ? " combat" : " combats"),
+        go: () => SWB.network.openElo("off"),
+      };
     const displayElo2 = displayElo();
     const rankStep2 = rankStep(displayElo2);
     return {
@@ -428,7 +442,7 @@ const PUNCH_TIMES = { jab: 1370, cross: 1640, hook: 2570, upper: 2900 };
 SWB.ui.homeShowcase = function (pen, width, height, dt) {
   const ent = SWB.duel.myEntree()?.id;
   const victoryEmote2 = victoryEmote() || "e-poing";
-  const rankIndexOf2 = rankIndexOf(displayElo());
+  const rankIndexOf2 = SWB.network.shownRank();
   const mode = SWB.ui.homeMode();
   const key = [ent, victoryEmote2, rankIndexOf2, width, height, save.equip.gloves, mode].join(":");
   if (!filmCast || filmCast.key !== key) {

@@ -110,6 +110,7 @@
   "reseau/classement",
   "reseau/connexion",
   "reseau/fantomes",
+  "reseau/reconnaissance",
   "compte/compte",
   "compte/rivaux",
   "outils/enregistrement",

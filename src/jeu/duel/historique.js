@@ -44,7 +44,7 @@ SWB.duel.renderFights = function () {
       ? fights
           .map(
             (fight, index) =>
-              `<button type="button" class="frow ${fight.w === 1 ? "w" : fight.w === 0.5 ? "d" : "l"}" data-fi="${index}"><b class="res">${fight.w === 1 ? "V" : fight.w === 0.5 ? "N" : "D"}</b><span class="who"><b>${escapeHtml(fight.o.name)}</b><small>${escapeHtml(fight.m)} · ${fight.o.elo} Elo${fight.q ? " · abandon" : ""}</small></span><span class="sc"><b>${fight.hp[0]}–${fight.hp[1]}</b><small>${SWB.duel.timeAgo(fight.t)}</small></span></button>`,
+              `<button type="button" class="frow ${fight.w === 1 ? "w" : fight.w === 0.5 ? "d" : "l"}" data-fi="${index}"><b class="res">${fight.w === 1 ? "V" : fight.w === 0.5 ? "N" : "D"}</b><span class="who"><b>${escapeHtml(fight.o.name)}</b><small>${escapeHtml(fight.m)}${fight.o.elo ? " · " + fight.o.elo + " Elo" : ""}${fight.q ? " · abandon" : ""}</small></span><span class="sc"><b>${fight.hp[0]}–${fight.hp[1]}</b><small>${SWB.duel.timeAgo(fight.t)}</small></span></button>`,
           )
           .join("")
       : '<p class="small">Pas encore de combat 1v1. Lance un duel : tes 5 derniers combats apparaîtront ici.</p>');

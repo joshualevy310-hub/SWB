@@ -7,9 +7,9 @@ SWB.ui.circuitShowcase = function () {
     : game.game !== "vs" || !(fight?.ranked || (fight?.online && !fight.online.friendly))
       ? -1
       : (fight.hall484 ??
-        (fight.hall484 = rankIndexOf(
-          fight.online ? (net.profile?.elo ?? displayElo()) : SWB.network.offlineStats().elo,
-        )));
+        (fight.hall484 = fight.ranked?.scout
+          ? 0 /* reconnaissance : toujours la salle Rookie */
+          : rankIndexOf(fight.online ? (net.profile?.elo ?? displayElo()) : SWB.network.offlineStats().elo)));
 };
 
 /* salle figée (carte de boxeur, films) : les éléments vivants y sont posés */

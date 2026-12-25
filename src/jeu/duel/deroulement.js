@@ -589,9 +589,11 @@ SWB.duel.fightEnd = function (e) {
     if (fight.online || fight.ranked) {
       const eloRes = fight.eloRes;
       byId("l3").textContent = fight.ranked ? "Elo hors ligne" : "Elo";
-      byId("v3").textContent = eloRes
-        ? `${eloRes.after} (${eloRes.after - eloRes.before >= 0 ? "+" : ""}${eloRes.after - eloRes.before})`
-        : "—";
+      byId("v3").textContent = eloRes?.scout
+        ? "Reconnaissance " + eloRes.scout + "/" + SCOUT_MATCHES
+        : eloRes
+          ? `${eloRes.after} (${eloRes.after - eloRes.before >= 0 ? "+" : ""}${eloRes.after - eloRes.before})`
+          : "—";
       byId("l4").textContent = "Coups placés · encaissés";
       byId("v4").textContent = `${fight.hits} · ${fight.taken}`;
     }
@@ -638,13 +640,13 @@ SWB.duel.fightOpp = function (fight, t) {
   return {
     hand: fight.online ? fight.oppHand : fight.d.hand,
     name: name,
-    elo: elo,
+    elo: fight.ranked?.scout ? 0 : elo /* rival de reconnaissance : niveau caché */,
     peak: fight.online?.oppPeak,
     smurf: !!fight.ranked?.smurf,
     eq: { ...(fight.oppEq || {}) },
     visual: fight.look || null,
     st: fight.online && fight.online.oppStat ? fight.online.oppStat : null,
-    real: !!(fight.online || fight.ranked),
+    real: !!(fight.online || (fight.ranked && !fight.ranked.scout)),
   };
 };
 
@@ -848,7 +850,14 @@ SWB.duel.fightInit = function () {
   game.vs.career = !!parts;
   game.vs.ghost = parts || pvp || rankedOpponent || stiaOpponent ? null : game.vs.ghost;
   game.vs.stia = !!stiaOpponent;
-  game.vs.ranked = rankedOpponent ? { opp: rankedOpponent.elo, smurf: !!rankedOpponent.smurf } : null;
+  game.vs.ranked = rankedOpponent
+    ? {
+        opp: rankedOpponent.elo,
+        smurf: !!rankedOpponent.smurf,
+        level: rankedOpponent.level,
+        scout: SWB.network.scouting(),
+      }
+    : null;
   game.vs.online = pvp;
   game.vs.seq = 0;
   game.vs.hammer452 = !parts && save.equip.gloves === "g-hemo-sentence" && isOwned("g-hemo-sentence");

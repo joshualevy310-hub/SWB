@@ -147,7 +147,8 @@ SWB.ui.oppCardShow = function (fight) {
   const oppCardEl = byId("oppCard");
   if (!oppCardEl || !fight || !fight.card60) return;
   const translate = SWB.catalog.translate;
-  const elo2 = fight.ranked ? fight.ranked.opp : fight.online ? fight.online.oppElo : 0;
+  const scout = !!fight.ranked?.scout;
+  const elo2 = scout ? 0 : fight.ranked ? fight.ranked.opp : fight.online ? fight.online.oppElo : 0;
   const elo = fight.online ? net.profile?.elo || displayElo() : SWB.network.offlineStats().elo;
   const rankIndexOf2 = elo2 ? rankIndexOf(elo2) : null;
   const rankIndexOf3 = rankIndexOf(elo);
@@ -170,7 +171,9 @@ SWB.ui.oppCardShow = function (fight) {
       : fight.awaited
         ? "Combat attendu : " + (save.stk?.w || 0) + " victoires de suite contre " + fight.oppStk
         : fight.ranked
-          ? HALL_NAMES[rankIndexOf(SWB.network.offlineStats().elo)][0]
+          ? scout
+            ? "Reconnaissance " + (SWB.network.offlineStats().games + 1) + "/" + SCOUT_MATCHES
+            : HALL_NAMES[rankIndexOf(SWB.network.offlineStats().elo)][0]
           : "";
   oppCardEl.innerHTML =
     introSideHtml("them", {
@@ -186,10 +189,10 @@ SWB.ui.oppCardShow = function (fight) {
       id: fight.online ? "statueFoe" : "",
     }) +
     introSideHtml("me", {
-      color: RANKS[rankIndexOf3][2],
-      emblem: rankIndexOf3,
+      color: scout ? "#83b5bc" : RANKS[rankIndexOf3][2],
+      emblem: scout ? null : rankIndexOf3,
       name: account.pseudo || translate("Toi"),
-      rank: translate(RANKS[rankIndexOf3][1]) + " · " + elo + " Elo",
+      rank: scout ? translate("Elo à découvrir") : translate(RANKS[rankIndexOf3][1]) + " · " + elo + " Elo",
       note: fight.sg
         ? Math.round(game.hp) + " " + translate("PV")
         : r > 1

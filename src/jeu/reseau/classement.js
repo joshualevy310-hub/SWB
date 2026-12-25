@@ -1,14 +1,14 @@
 /* Elo, rangs et adversaire classé */
 
+const OFFLINE_START = { elo: 1000, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 };
+
 SWB.network.offlineStats = function () {
-  save.off = Object.assign({ elo: 1000, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000, hist: [] }, save.off || {});
-  const off = save.off;
+  /* toujours le même objet : une valeur changée ici est bien celle qui sera enregistrée */
+  const off = save.off || (save.off = {});
+  for (const key in OFFLINE_START) off[key] ??= OFFLINE_START[key];
+  off.hist ??= [];
   off.peak = Math.max(off.peak || 0, off.elo, ...off.hist.filter((t) => !t.provisional).map((t) => +t.e || 0));
   return off;
-};
-
-SWB.network.rankedDifficulty = function (elo) {
-  return SWB.duel.competitiveRules(rankIndexOf(elo));
 };
 
 SWB.network.fallbackDifficulty = function (elo) {
@@ -37,42 +37,49 @@ SWB.network.fallbackDifficulty = function (elo) {
   };
 };
 
+/* chance de tomber sur un smurf : toujours possible, plus forte quand les victoires s'enchaînent */
+const smurfChance = (run) => (run >= 5 ? 0.28 : run === 4 ? 0.2 : run === 3 ? 0.14 : run === 2 ? 0.08 : 0.03);
+
 SWB.network.rankedOpponent = function () {
+  const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+  if (SWB.network.scouting()) {
+    /* reconnaissance : le niveau du rival suit les combats déjà joués, et reste caché */
+    const level = SWB.network.scoutRival();
+    const opp = SCOUT_RIVAL_ELO[level];
+    return { elo: opp, level, name, equip: SWB.render.styleOutfit(opp), d: SWB.duel.competitiveRules(level) };
+  }
   const offlineStats = SWB.network.offlineStats();
   const elo = offlineStats.elo;
   const rankIndexOf2 = rankIndexOf(elo);
-  const n = offlineStats.run50 || 0;
-  const a = n >= 8 ? 0.25 : n >= 6 ? 0.2 : n >= 5 ? 0.15 : n >= 4 ? 0.1 : n >= 3 ? 0.05 : 0;
-  const smurf = rankIndexOf2 < 8 && !offlineStats.lastSmurf50 && Math.random() < a;
+  const smurf = !offlineStats.lastSmurf50 && Math.random() < smurfChance(offlineStats.run50 || 0);
   const elo2 = clamp(elo + Math.floor(Math.random() * 141) - 70, 100, 4000);
-  const elo3 = smurf ? RANKS[Math.min(8, rankIndexOf2 + 1 + +(Math.random() < 0.4))][0] : elo2;
+  /* un smurf vaut un ou deux rangs de plus ; en Royale, il existe un niveau au-dessus de tous */
+  const level = smurf
+    ? Math.min(rankIndexOf2 === 8 ? 9 : 8, rankIndexOf2 + 1 + +(Math.random() < 0.4))
+    : rankIndexOf(elo2);
   const styleOutfit = SWB.render.styleOutfit(elo2);
   return {
     elo: elo2,
     smurf: smurf,
-    name: `${BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)]} · ${elo2}`,
+    name: `${name} · ${elo2}`,
     equip: styleOutfit,
-    d: SWB.network.rankedDifficulty(elo3),
+    d: SWB.duel.competitiveRules(level),
   };
 };
 
-SWB.network.transferElo = function (elo, opp, s) {
+SWB.network.transferElo = function (elo, opp) {
   const n = clamp(opp - elo, -70, 70);
-  const a = s ? 60 : Math.round(30 + n / 7);
+  const a = Math.round(30 + n / 7);
   return Math.max(0, Math.min(a, opp - 100, 4000 - elo));
 };
 
 SWB.network.rankedSettle = function (fight, t) {
+  if (SWB.network.scouting()) return SWB.network.scoutSettle(fight, t);
   const offlineStats = SWB.network.offlineStats();
   const elo = offlineStats.elo;
   const opp = fight.ranked.opp;
   const smurf = !!fight.ranked.smurf;
-  const r =
-    t === 1
-      ? SWB.network.transferElo(elo, opp, offlineStats.games < 5)
-      : t === 0
-        ? -SWB.network.transferElo(opp, elo, offlineStats.games < 5)
-        : 0;
+  const r = t === 1 ? SWB.network.transferElo(elo, opp) : t === 0 ? -SWB.network.transferElo(opp, elo) : 0;
   const d = elo + r;
   offlineStats.lastSmurf50 = smurf;
   if (t === 1) {
@@ -92,12 +99,10 @@ SWB.network.rankedSettle = function (fight, t) {
     offlineStats.draws++;
   }
   offlineStats.peak = Math.max(offlineStats.peak, d);
-  if (offlineStats.games >= 5) {
-    offlineStats.ratedPeak = offlineStats.games === 5 ? d : Math.max(offlineStats.ratedPeak ?? offlineStats.peak, d);
-  }
+  offlineStats.ratedPeak = Math.max(offlineStats.ratedPeak ?? offlineStats.peak, d);
   setTimeout(SWB.network.rankRewards, 1200);
   offlineStats.hist.push({
-    provisional: offlineStats.games < 5,
+    provisional: false,
     peak: offlineStats.ratedPeak ?? offlineStats.peak,
     smurf: smurf,
     e: d,
@@ -114,19 +119,21 @@ SWB.network.rankedSettle = function (fight, t) {
 SWB.network.eloDetailHTML = function (e) {
   const t = e === "on";
   const s = t ? net.profile : { ...SWB.network.offlineStats(), peak: save.off.ratedPeak ?? save.off.peak };
-  const list = t ? save.onHist || [] : SWB.network.offlineStats().hist;
+  const list = (t ? save.onHist || [] : SWB.network.offlineStats().hist).filter((duel) => t || !duel.provisional);
+  const scouting = !t && SWB.network.scouting();
   const elo = s.elo;
   const rankOf = SWB.network.rankOf(elo);
   const index = RANKS.findIndex((rank) => rank[1] === rankOf.name);
   const rank = RANKS[index + 1];
   const text = RANKS.slice()
     .reverse()
-    .map(
-      ([F, V, U]) =>
-        `<li class="${V === rankOf.name ? "me" : elo >= F ? "past" : ""}" style="--rk:${U}"><b>${V}</b><span>${F ? F + " Elo" : "dès le départ"}</span>${V === rankOf.name ? "<em>toi</em>" : ""}</li>`,
-    )
+    .map(([F, V, U]) => {
+      const mine = V === rankOf.name && !scouting;
+      const bot = RANK_BOTS[RANKS.findIndex((rank) => rank[1] === V)];
+      return `<li class="${mine ? "me" : elo >= F && !scouting ? "past" : ""}" style="--rk:${U}"><b>${V}</b><span>${F ? F + " Elo" : "dès le départ"}</span>${mine ? "<em>toi</em>" : ""}<small>${bot.sign}</small></li>`;
+    })
     .join("");
-  const list2 = [1000].concat(list.map((F) => F.e));
+  const list2 = [list.length ? list[0].e - list[0].d : 1000].concat(list.map((F) => F.e));
   const count = list2.length;
   const c = 340;
   const h = 200;
@@ -180,11 +187,16 @@ SWB.network.eloDetailHTML = function (e) {
     .reverse()
     .map(
       (F) =>
-        `<li><span>${F.r === 1 ? "Victoire" : F.r === 0 ? "Défaite" : "Nul"} · adversaire ${F.o}</span><b class="${F.d >= 0 ? "up" : "dn"}">${F.d >= 0 ? "+" : ""}${F.d}</b><small>${F.e}</small></li>`,
+        `<li><span>${F.placed ? "Reconnaissance terminée" : (F.r === 1 ? "Victoire" : F.r === 0 ? "Défaite" : "Nul") + " · adversaire " + F.o}</span><b class="${F.d >= 0 ? "up" : "dn"}">${F.d >= 0 ? "+" : ""}${F.d}</b><small>${F.e}</small></li>`,
     )
     .join("");
+  if (scouting)
+    return `<div class="ehead"><div><span class="lbl">Elo hors ligne</span><b>?</b></div><span class="rank" style="--rk:#83b5bc">${scoutLine()}</span><button type="button" class="eclose" aria-label="Fermer">✕</button></div>
+    ${SWB.network.scoutPips()}<p class="small">Cinq combats dans la salle Rookie. Aucun point ne bouge avant la fin : ton Elo tombe d’un coup après le cinquième.</p>
+    <p class="small">Tout compte : tes victoires, ta vitesse, les coups que tu évites ou que tu prends, ta précision et le niveau de tes rivaux.</p>
+    <h3>Tous les rangs</h3><ul class="eladder">${text}</ul>`;
   return `<div class="ehead"><div><span class="lbl">${t ? "Elo en ligne" : "Elo hors ligne"}</span><b>${elo}</b></div><span class="rank" style="--rk:${rankOf.color}">${rankOf.name}</span><button type="button" class="eclose" aria-label="Fermer">✕</button></div>
-    <p class="small">${s.games < 5 ? "Reconnaissance · " + s.games + "/5 · départ à 1 000 Elo. Deux débutants jouent 60 points. Placement de 700 à 1 300." : "Classement établi."} Écart maximal de 70 Elo. Hors placement, 20 à 40 points selon le rival, 30 à égalité. Le perdant cède les points du vainqueur. Nul sans transfert.</p>
+    <p class="small">${t && s.games < 5 ? "Reconnaissance · " + s.games + "/5 · départ à 1 000 Elo. Deux débutants jouent 60 points. Placement de 700 à 1 300." : "Classement établi."} Écart maximal de 70 Elo. Hors placement, 20 à 40 points selon le rival, 30 à égalité. Le perdant cède les points du vainqueur. Nul sans transfert.</p>
     ${rank ? `<p class="small">Prochain rang : <b style="color:${rank[2]}">${rank[1]}</b> à ${rank[0]} Elo (encore ${rank[0] - elo}).</p><div class="enext"><i style="width:${Math.round(clamp((elo - RANKS[index][0]) / (rank[0] - RANKS[index][0]), 0, 1) * 100)}%"></i></div>` : '<p class="small">Rang maximum atteint.</p>'}
     <h3>Pic Elo · ${s.peak}</h3>
     ${list4.length ? '<p class="small">Sommets sur la courbe disponible</p><ul class="offlast">' + list4.map((F) => "<li><span>" + new Date(F.at).toLocaleDateString("fr-FR") + '</span><b class="up">' + Number(F.e) + "</b></li>").join("") + "</ul>" : ""}
@@ -309,8 +321,12 @@ const rankStep = function (elo) {
 /* page Duel : un choix clair, puis trois onglets */
 SWB.network.offlineHtml = function () {
   const offlineStats = SWB.network.offlineStats();
+  if (SWB.network.scouting())
+    return `<div class="offcard localBoard" style="--rk:#83b5bc"><i class="rankEmblem">${scoutEmblem()}</i><div class="offtop"><div><span class="lbl">Classé solo</span><b>${offlineStats.games}/${SCOUT_MATCHES}</b></div><span class="rank" style="--rk:#83b5bc">Reconnaissance</span></div>
+    ${SWB.network.scoutPips()}<span class="wl">Ton Elo tombe d’un coup après le cinquième combat.</span></div>`;
   const rankStep2 = rankStep(offlineStats.elo);
-  const list = [1000].concat(offlineStats.hist.map((d) => d.e)).slice(-30);
+  const duels = offlineStats.hist.filter((duel) => !duel.provisional);
+  const list = [duels.length ? duels[0].e - duels[0].d : 1000].concat(duels.map((d) => d.e)).slice(-30);
   const s = Math.min(...list) - 20;
   const n = Math.max(...list) + 20;
   const list2 = list.map((d, index) => [
@@ -318,8 +334,7 @@ SWB.network.offlineHtml = function () {
     (60 - ((d - s) / (n - s)) * 60).toFixed(1),
   ]);
   const text = list2.map((d, index) => (index ? "L" : "M") + d.join(",")).join(" ");
-  const r = offlineStats.games < 5;
-  return `<div class="offcard localBoard" style="--rk:${rankStep2.color}"><i class="rankEmblem">${SWB.ui.rankEmblem(rankStep2.k)}</i><div class="offtop"><div><span class="lbl">Classé solo</span><b>${offlineStats.elo}</b></div><span class="rank" style="--rk:${rankStep2.color}">${r ? "Reconnaissance " + offlineStats.games + "/5" : rankStep2.name}</span></div>
+  return `<div class="offcard localBoard" style="--rk:${rankStep2.color}"><i class="rankEmblem">${SWB.ui.rankEmblem(rankStep2.k)}</i><div class="offtop"><div><span class="lbl">Classé solo</span><b>${offlineStats.elo}</b></div><span class="rank" style="--rk:${rankStep2.color}">${rankStep2.name}</span></div>
     <div class="rankLadder big"><u><s style="width:${Math.round(100 * Math.max(0.04, rankStep2.pct))}%"></s></u><small>${SWB.ui.ladderLine(rankStep2)}</small></div>
     <span class="wl">${offlineStats.wins} V · ${offlineStats.losses} D${offlineStats.draws ? ` · ${offlineStats.draws} N` : ""} · pic Elo ${offlineStats.ratedPeak ?? offlineStats.peak}</span>
     ${list.length > 2 ? `<svg viewBox="0 0 300 62" preserveAspectRatio="none" class="offgraph" role="img" aria-label="Évolution de ton Elo"><path d="${text} L300,62 L0,62 Z" class="fill"/><path d="${text}" class="line" vector-effect="non-scaling-stroke"/></svg>` : ""}

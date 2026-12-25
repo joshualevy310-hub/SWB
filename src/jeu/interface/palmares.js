@@ -113,7 +113,7 @@ SWB.ui.drawBoxerCard = function (canvas) {
   }
   v(text, 262, 1098, displayFont(y), "#ffffff", "left", 760);
   v(
-    translate(l) + " · " + n.elo + " Elo",
+    n === offlineStats && SWB.network.scouting() ? translate("Reconnaissance") : translate(l) + " · " + n.elo + " Elo",
     264,
     1154,
     '700 46px "Barlow Condensed", sans-serif',

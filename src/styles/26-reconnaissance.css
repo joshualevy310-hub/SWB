@@ -1,0 +1,171 @@
+/* Reconnaissance : les cinq ronds et la révélation de l'Elo */
+
+.scoutPips {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.scoutPips i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1b2540;
+  box-shadow: inset 0 0 0 2px #3a4a72;
+}
+.scoutPips .won {
+  background: #3ecb74;
+  box-shadow: none;
+}
+.scoutPips .lost {
+  background: #ef4d4d;
+  box-shadow: none;
+}
+.scoutPips .even {
+  background: #c8d2e3;
+  box-shadow: none;
+}
+.scoutPips .next {
+  box-shadow: inset 0 0 0 3px #ffd461;
+}
+#online .localBoard :is(.scoutPips, .wl) {
+  grid-column: 1 / -1;
+}
+
+.scoutReveal {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow: auto;
+  background: radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rk) 34%, #0a0d18), #070910 72%);
+}
+.scoutReveal[hidden] {
+  display: none;
+}
+.scoutBox {
+  width: min(100%, 380px);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  color: #fff;
+}
+.scoutBox > small {
+  font: 700 21px/1.2 var(--f-body);
+  letter-spacing: 0.04em;
+  color: #dfe8f7;
+}
+.scoutBox ul {
+  list-style: none;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.scoutBox li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  text-align: left;
+  font: 600 18px/1.2 var(--f-body);
+  animation: scoutLine 0.35s both;
+  animation-delay: var(--d);
+}
+.scoutBox li b {
+  font-variant-numeric: tabular-nums;
+}
+.scoutBox li i {
+  grid-column: 1 / -1;
+  height: 9px;
+  border-radius: 9px;
+  background: #ffffff1f;
+  overflow: hidden;
+}
+.scoutBox li u {
+  display: block;
+  height: 100%;
+  width: var(--v);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4fb8ff, #ffd461);
+  transform-origin: 0 50%;
+  animation: scoutFill 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(var(--d) + 120ms);
+}
+.scoutCrest {
+  width: 118px;
+  height: 118px;
+  margin-top: 4px;
+  opacity: 0;
+}
+.scoutCrest :is(i, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scoutReveal strong {
+  font: 900 74px/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+}
+.scoutReveal em {
+  font: 700 21px/1.25 var(--f-body);
+  font-style: normal;
+  color: color-mix(in srgb, var(--rk) 62%, #fff);
+  opacity: 0;
+}
+.scoutReveal .cta {
+  width: 100%;
+  margin-top: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+.scoutReveal.counting strong {
+  opacity: 1;
+}
+.scoutReveal.landed strong {
+  animation: scoutPop 0.4s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.scoutReveal.landed .scoutCrest {
+  opacity: 1;
+  animation: scoutDrop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.scoutReveal.landed em {
+  opacity: 1;
+}
+.scoutReveal.landed .cta {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.3s 0.5s;
+}
+@keyframes scoutLine {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes scoutFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes scoutPop {
+  from {
+    transform: scale(1.35);
+  }
+}
+@keyframes scoutDrop {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-9deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scoutReveal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

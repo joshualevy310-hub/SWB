@@ -12,13 +12,13 @@ const HOME_MODES = {
     c: "#ff4350",
     rec: () => {
       const offlineStats = SWB.network.offlineStats();
-      return offlineStats.games < 5 ? "Reconnaissance " + offlineStats.games + "/5" : displayElo() + " Elo";
+      return offlineStats.games < SCOUT_MATCHES ? scoutLine() : displayElo() + " Elo";
     },
     sub: () => {
       const offlineStats = SWB.network.offlineStats();
       const e = winStreaks().w;
-      return offlineStats.games < 5
-        ? "Reconnaissance " + offlineStats.games + "/5"
+      return offlineStats.games < SCOUT_MATCHES
+        ? "Elo donné après 5 combats"
         : e >= 2
           ? e + " victoires de suite"
           : "Victoire : Elo et coffre";

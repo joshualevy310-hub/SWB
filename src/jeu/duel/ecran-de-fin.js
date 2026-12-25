@@ -96,7 +96,15 @@ SWB.duel.richResult = function (fight, judge, draw) {
       `<div class="f"><i class="e">\uE10E</i><b data-cnt="${game.runFans}" data-sign="1">0</b><small>fans</small></div>`,
     );
   }
-  if (eloRes) {
+  if (eloRes?.result) {
+    list.push(
+      `<div class="el"><i class="e">\uE101</i><b>${eloRes.after}</b><small>Elo · ${SWB.network.rankOf(eloRes.after).name}</small></div>`,
+    );
+  } else if (eloRes?.scout) {
+    list.push(
+      `<div class="el"><i class="e">\uE101</i><b>${eloRes.scout}/${SCOUT_MATCHES}</b><small>Reconnaissance</small></div>`,
+    );
+  } else if (eloRes) {
     list.push(
       `<div class="el ${eloRes.after < eloRes.before ? "m" : ""}"><i class="e">\uE101</i><b>${eloRes.after - eloRes.before >= 0 ? "+" : ""}${eloRes.after - eloRes.before}</b><small>Elo · ${eloRes.after}</small></div>`,
     );
@@ -153,9 +161,10 @@ SWB.duel.richResult = function (fight, judge, draw) {
     : `${botHp <= 0 || b <= 0 ? "K.O." : fight.judge ? "Juges" : "Temps"} · Round ${fight.round || 1} · ${Math.floor(L / 60)}:${String(L % 60).padStart(2, "0")}`;
   const I =
     eloRes &&
+    !eloRes.scout &&
     eloRes.after > eloRes.before &&
     SWB.network.rankOf(eloRes.after).name !== SWB.network.rankOf(eloRes.before).name;
-  ovRichEl.innerHTML = `<div class="ovchip" style="--cc:${judge ? "#ffd23f" : draw ? "#cfd8ea" : "#ff5f5f"}"><i></i>${k}${eloRes ? " · " + SWB.network.rankOf(eloRes.after).name : ""}</div><div class="ovsub">${S ? `${fight.quit ? "Abandon" : "Détrôné"} par ${escapeHtml(c)} à la table ${S.lostAt || S.n} · ${S.healed || 0} PV récupérés en chemin` : v}</div>
+  ovRichEl.innerHTML = `<div class="ovchip" style="--cc:${judge ? "#ffd23f" : draw ? "#cfd8ea" : "#ff5f5f"}"><i></i>${k}${eloRes && !eloRes.scout ? " · " + SWB.network.rankOf(eloRes.after).name : ""}</div><div class="ovsub">${S ? `${fight.quit ? "Abandon" : "Détrôné"} par ${escapeHtml(c)} à la table ${S.lostAt || S.n} · ${S.healed || 0} PV récupérés en chemin` : v}</div>
     ${I ? `<div class="rank39" style="--rank-tone:${SWB.network.rankOf(eloRes.after).color}">${SWB.catalog.translate("Nouveau rang")} · ${SWB.network.rankOf(eloRes.after).name}<br><small>${HALL_NAMES[rankIndexOf(eloRes.after)][0]}</small></div>` : ""}
     <div class="ovstage ${judge ? "" : "lose"}"><canvas id="ovCv"></canvas><span class="ovtag">${R}</span></div>
     <div class="ovhp"><div class="side"><b>${escapeHtml(displayName() || "Toi")}</b><div class="bar"><u style="background:linear-gradient(90deg,#3fa9ff,#7fd6ff)" data-w="${b}"></u></div><small>${b} PV</small></div><span class="vs">VS</span><div class="side r"><b>${escapeHtml(c)}</b><div class="bar"><u style="background:linear-gradient(90deg,#ff5f5f,#ff8a7a)" data-w="${botHp}"></u></div><small>${botHp} PV</small></div></div>
@@ -200,6 +209,9 @@ SWB.duel.richResult = function (fight, judge, draw) {
         ? { id: victoryEmote(), t0: game.vt, loop: true }
         : null,
   };
+  if (eloRes?.result) {
+    SWB.network.scoutReveal(eloRes.result);
+  }
   resultScreen.win = judge;
   resultScreen.draw = draw;
   resultScreen.t0 = performance.now();

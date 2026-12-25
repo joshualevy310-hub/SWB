@@ -1557,6 +1557,13 @@ html {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+.eladder small {
+  grid-column: 1 / -1;
+  margin-top: -6px;
+  color: #c9d4ee;
+  font-size: 15px;
+  line-height: 1.25;
+}
 .eladder li.me {
   background: color-mix(in srgb, var(--rk) 18%, #15203a);
   border-color: var(--rk);
