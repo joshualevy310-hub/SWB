@@ -22,7 +22,7 @@ npm run servir         → http://localhost:8100
 | `public/` | sons, polices, icônes, page d'observation, mode hors ligne |
 | `docs/` | les 7 fiches PDF (bots, tes stats, parade et esquives, arènes, autres modes, Elo et coffres) et leurs photos |
 | `tests/` | les tests qui jouent vraiment au jeu |
-| `outils/` | le petit serveur local, et `fiches/` qui mesure les combats et fabrique les PDF |
+| `outils/` | le petit serveur local, `fiches/` qui mesure les combats et fabrique les PDF, et `failles/` qui cherche comment battre un bot |
 | `construire.mjs` | assemble le tout |
 
 ### Dans `src/jeu/`
@@ -93,6 +93,18 @@ node outils/fiches/verifier.mjs outils/fiches/mesures/fenetres.json      → vé
 node outils/fiches/photos.mjs docs/photos rang-0,rang-1                  → photographie les salles
 node outils/fiches/coffres.mjs                                           → dessine les coffres
 node outils/fiches/creer.mjs                                             → fabrique les PDF dans docs/
+```
+
+## Chercher les failles d'un bot
+
+Un adversaire apprend seul à battre un bot classé, avec des limites humaines (réaction, précision, erreurs), puis raconte ce qu'il exploite.
+
+```
+npm run essai
+node outils/servir.mjs essai 8101 &
+node outils/failles/apprendre.mjs royale.json 8 240 tresfort            → s'entraîne 4 minutes contre Royale (rang 8)
+node outils/failles/raconter.mjs royale.json                            → dit ce qu'il fait, et ce que ça rapporte en PV
+node outils/failles/recettes.mjs recettes.json 8 300 bon                → ce qu'un joueur ordinaire gagne avec une consigne simple
 ```
 
 `resumer.mjs` repart de zéro : donne-lui toutes les mesures (9 rangs avec les quatre joueurs-tests, 4 difficultés et 15 tables avec les trois premiers). Les conseils et les commentaires des fiches sont écrits à la main dans `creer.mjs` : relis-les si les chiffres bougent beaucoup.
