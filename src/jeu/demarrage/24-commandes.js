@@ -17,6 +17,7 @@ dodgePad.addEventListener("pointerdown", (event) => {
     }
     if (heldPointer === null) {
       heldPointer = event.pointerId;
+      heldPointerAt = performance.now();
       try {
         dodgePad.setPointerCapture(event.pointerId);
       } catch (err) {
@@ -40,6 +41,7 @@ dodgePad.addEventListener("pointermove", (event) => {
 
 dodgePad.addEventListener("pointerup", releaseHeldButton);
 dodgePad.addEventListener("pointercancel", releaseHeldButton);
+dodgePad.addEventListener("lostpointercapture", releaseHeldButton);
 dodgePad.addEventListener("contextmenu", (event) => event.preventDefault());
 
 const KEY_DIRECTIONS = {
@@ -131,15 +133,32 @@ addEventListener("keydown", (event) => {
   }
 });
 
-addEventListener("blur", () => {
-  heldKeys.clear();
-  guardKeyHeld = false;
-  try {
-    game.player.held = false;
-  } catch (err) {
-    SWB.engine.reportIncident("074-entrees.2", err);
+addEventListener("blur", SWB.combat.forgetFingers);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    SWB.combat.forgetFingers();
   }
 });
+
+addEventListener("touchstart", SWB.combat.ghostFinger, { capture: true, passive: true });
+
+/* plus aucun doigt sur l'écran : plus rien n'est tenu, même si le « lever » n'est pas arrivé au bon endroit */
+for (const type of ["touchend", "touchcancel"])
+  addEventListener(
+    type,
+    (event) => {
+      if (event.touches.length || (joystick.id === null && heldPointer === null)) return;
+      const held = [joystick.id, heldPointer];
+      /* un instant de marge : le « lever » normal peut arriver juste après, et doit garder son coup */
+      setTimeout(() => {
+        if (joystick.id === held[0] && heldPointer === held[1]) {
+          SWB.combat.forgetFingers();
+        }
+      }, 80);
+    },
+    { capture: true, passive: true },
+  );
 
 const JOYSTICK_DEADZONE = 24;
 const joystick = { id: null, ax: 0, ay: 0, x: 0, y: 0, dir: null, consumed: false, t0: 0, moved: false };
@@ -202,6 +221,7 @@ ringCanvas.addEventListener("pointermove", (event) => {
 
 ringCanvas.addEventListener("pointerup", SWB.combat.joystickEnd);
 ringCanvas.addEventListener("pointercancel", SWB.combat.joystickEnd);
+ringCanvas.addEventListener("lostpointercapture", SWB.combat.joystickEnd);
 
 byId("again").addEventListener("click", () => {
   if (game.game === "vs" && game.vs && game.vs.sg) SWB.combat.sangsuePay(() => SWB.combat.start());

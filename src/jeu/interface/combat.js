@@ -206,9 +206,7 @@ SWB.ui.pauseSet = function (e) {
   game.paused = !!e;
   byId("pauseOv").hidden = !game.paused;
   if (e && game.paused) {
-    heldKeys.clear();
-    guardKeyHeld = false;
-    game.player.held = false;
+    SWB.combat.forgetFingers();
   }
   if (game.paused) {
     const t = { classic: "Classique", ultimate: "Ultime", urban: "Urbain", vs: "Box to box", boss: "Boss" };

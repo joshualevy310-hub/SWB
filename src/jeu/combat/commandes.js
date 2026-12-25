@@ -426,6 +426,36 @@ SWB.combat.keyPress = function (event) {
   return !(pressure > 0) || pressure === 0.5 || event.pointerType === "mouse" ? 0 : pressure;
 };
 
+/* oublie tous les doigts et toutes les touches : le téléphone ne prévient pas toujours quand un doigt se lève
+   (écran qui change, notification), et un doigt fantôme tiendrait la garde pour toujours */
+SWB.combat.forgetFingers = function () {
+  Object.assign(joystick, { id: null, dir: null, consumed: false, moved: false, gd: false, pr: 0 });
+  tapPointers.clear();
+  heldPointer = null;
+  heldDirection = null;
+  heldKeys.clear();
+  guardKeyHeld = false;
+  clearTimeout(doubleTapTimer);
+  doubleTapTimer = null;
+  if (game.player) {
+    game.player.held = false;
+  }
+};
+
+/* un doigt se pose et il est seul sur l'écran : celui que le jeu croyait encore tenir est un fantôme */
+SWB.combat.ghostFinger = function (event) {
+  const now = performance.now();
+  if (event.touches.length !== 1 || now - Math.max(joystick.id === null ? 0 : joystick.t0, heldPointerAt) < 60) return;
+  if (joystick.id === null && heldPointer === null) return;
+  const [real] = [...tapPointers].filter(([, tap]) => now - tap.t < 60);
+  SWB.combat.forgetFingers();
+  if (real) {
+    /* ce doigt avait été pris pour un deuxième doigt : il redevient le joystick */
+    const [id, tap] = real;
+    Object.assign(joystick, { id, ax: tap.x, ay: tap.y, x: tap.x, y: tap.y, t0: tap.t });
+  }
+};
+
 SWB.combat.joystickEnd = function (event) {
   if (event.pointerId === joystick.id) {
     const t = game.mode === "play" && game.game === "vs" ? GUARD_HOLD.hold : 260;
@@ -475,6 +505,7 @@ SWB.combat.releaseStance = function () {
 };
 
 let heldPointer = null;
+let heldPointerAt = 0;
 
 const releaseHeldButton = (event) => {
   if (event.pointerId === heldPointer) {

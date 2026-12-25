@@ -107,6 +107,7 @@ SWB.combat.start = function (e) {
     SWB.ui.holdNotification();
   }
   game.player.hamA = null;
+  SWB.combat.forgetFingers();
   SWB.engine.perfStartControl();
   strikeInk.length = 0;
   lastAttackAt = -1 / 0;

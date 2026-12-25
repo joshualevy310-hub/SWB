@@ -77,6 +77,7 @@ npm run essai                              → fabrique essai/ (le jeu, ouvert a
 node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
+node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 ```
 
 Ils ont besoin de [Playwright](https://playwright.dev) (`npm install --no-save playwright`).
