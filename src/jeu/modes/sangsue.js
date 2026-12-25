@@ -93,21 +93,17 @@ SWB.combat.sangsueWin = function (fight) {
     1200,
   );
   setTimeout(() => SWB.ui.fx("AU SUIVANT…", viewW / 2, viewH * 0.57, COLORS.text, 22, 1000), 1900);
-  clearTimeout(game.overT);
-  game.overFn = null;
   const overFn = () => {
-    game.overFn = null;
     if (!(!game.sg || game.sg !== t || game.game !== "vs" || game.mode === "menu" || !byId("menu").hidden)) {
       game.vsKey = "sangsue";
       SWB.combat.start.picked = true;
       SWB.combat.start("vs");
     }
   };
-  if (fight.film452) {
-    game.overAt = game.t;
-    game.overFn = overFn;
-  }
-  game.overT = setTimeout(overFn, fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : 2800);
+  /* la soirée s'enchaîne toute seule, avec le temps de faire son emote */
+  SWB.duel.endScene(overFn, {
+    auto: fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : END_SCENE.hint + 3000,
+  });
 };
 
 SWB.combat.sangsueReady = function () {

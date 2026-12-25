@@ -179,3 +179,47 @@
     animation: none !important;
   }
 }
+
+/* ===== 6.4 : après le K.O. ===== */
+.skiphint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 8;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: 99px;
+  background: rgba(8, 10, 20, 0.62);
+  color: #fff;
+  font: 600 16px/1.1 var(--f-body);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: skiphint 1.7s ease-in-out infinite;
+}
+.skiphint[hidden] {
+  display: none;
+}
+@keyframes skiphint {
+  50% {
+    opacity: 0.5;
+  }
+}
+/* le bouton d'emotes appelle le vainqueur */
+.emobtn.call {
+  animation: emocall 1.1s ease-in-out infinite;
+}
+@keyframes emocall {
+  30% {
+    transform: scale(1.16) rotate(-7deg);
+  }
+  60% {
+    transform: scale(1.04) rotate(5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skiphint,
+  .emobtn.call {
+    animation: none;
+  }
+}

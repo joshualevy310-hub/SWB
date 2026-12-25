@@ -155,8 +155,10 @@ SWB.emotes.pickEmote = function (item) {
 };
 
 SWB.emotes.updateEmoteButton = function () {
+  if (SWB.duel.endSceneEmote()) return;
   const fight = game.mode === "play" && game.game === "vs" && game.vs && !game.vs.over && !game.vs.career;
   byId("emoBtn").hidden = !fight;
+  byId("emoBtn").classList.remove("call");
   if (!fight) {
     byId("emoWheel").hidden = true;
   }
@@ -177,7 +179,11 @@ SWB.emotes.updateEmoteButton = function () {
 
 SWB.emotes.playEmote = function (emo) {
   if (!(!emo || !ITEM_BY_ID[emo] || !isOwned(emo) || (ITEM_BY_ID[emo].fin && game.mode === "play"))) {
-    game.player.emo = { id: emo, t0: game.vt };
+    if (SWB.duel.endSceneEmote()) {
+      playVictoryEmote(game.vs, null, emo);
+    } else {
+      game.player.emo = { id: emo, t0: game.vt };
+    }
     if (game.game === "vs" && game.vs && !game.vs.over && game.vs.started) {
       game.vs.emoN = (game.vs.emoN || 0) + 1;
     }
@@ -185,7 +191,7 @@ SWB.emotes.playEmote = function (emo) {
       game.runEmoFans = (game.runEmoFans || 0) + 1;
       SWB.progress.addFans(1, "emote");
     }
-    if (game.game === "vs" && game.vs && game.vs.online) {
+    if (game.game === "vs" && game.vs && game.vs.online && !game.vs.online.finished) {
       SWB.duel.netSendAttack("atk", { emo: emo });
     }
   }
@@ -230,7 +236,7 @@ const closeEmoteFan = function (now) {
 
 const openEmoteFan = function () {
   const emoWheelEl = byId("emoWheel");
-  const ids = SWB.emotes.favoriteEmotes();
+  const ids = SWB.duel.endSceneEmote() ? SWB.duel.endSceneEmotes() : SWB.emotes.favoriteEmotes();
   const count = ids.length;
   if (!count) return;
   /* rayon et angles : du haut vers la gauche du bouton, sans que les bulles se touchent */

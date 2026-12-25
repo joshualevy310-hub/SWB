@@ -38,6 +38,7 @@
   "duel/deroulement",
   "duel/ecran-de-fin",
   "duel/entree-en-scene",
+  "duel/fin-de-combat",
   "duel/historique",
   "duel/intelligence-bots",
   "duel/intelligence-stia",

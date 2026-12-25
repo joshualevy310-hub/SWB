@@ -110,6 +110,7 @@ SWB.engine.frame = function (e) {
       SWB.ui.pauseSet(false);
     }
   }
+  SWB.duel.endSceneTick();
   if (!(game.mode === "play" && game.paused)) {
     if (game.mode === "play") {
       SWB.stats.measureFrame(e);

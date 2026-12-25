@@ -2,13 +2,10 @@
 
 document.addEventListener(
   "pointerdown",
-  () => {
-    if (game.overFn && game.t - (game.overAt || 0) > 700) {
-      clearTimeout(game.overT);
-      const overFn = game.overFn;
-      game.overFn = null;
-      overFn();
-    }
+  (event) => {
+    /* le bouton d'emotes et son éventail restent utilisables ; le premier toucher ailleurs range l'éventail */
+    if (!SWB.duel.endSceneReady() || emoteFan || event.target.closest?.("#emoBtn,#emoWheel")) return;
+    SWB.duel.endSceneNext();
   },
   true,
 );

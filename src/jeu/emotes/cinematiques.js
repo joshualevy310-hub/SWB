@@ -371,9 +371,6 @@ SWB.emotes.rollCinematic = function (e) {
     try {
       ctx.globalAlpha = SWB.render.smoothPose((n - FILM_FADE_MS) / 180);
       SWB.emotes.sceneCinematic(ctx, sound, viewW, viewH, n);
-      if (n > 2000 && n < 3400) {
-        SWB.render.drawText("Touche pour passer", viewW / 2, viewH * 0.947, 14, "#fff");
-      }
     } finally {
       ctx.restore();
     }

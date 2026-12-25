@@ -233,9 +233,8 @@ SWB.duel.trainEnd = function (fight, judge, s) {
   if (!s) {
     SWB.ui.fx(judge ? "K.O. !" : "K.O.", viewW / 2, viewH * 0.35, judge ? COLORS.gold : COLORS.red, 60, 1400);
   }
-  game.overAt = game.t;
   game.coinDetail = "";
-  game.overFn = () => {
+  const overFn = () => {
     byId("koTitle").textContent = SWB.catalog.translate("Séance terminée");
     byId("koTitle").className = "draw";
     const myStats = fight.ps;
@@ -257,23 +256,16 @@ SWB.duel.trainEnd = function (fight, judge, s) {
     SWB.combat.paintPad();
     SWB.ui.show("over");
   };
-  clearTimeout(game.overT);
   if (s) {
-    const overFn = game.overFn;
+    clearTimeout(game.overT);
     game.overFn = null;
     overFn();
     return;
   }
-  game.overT = setTimeout(
-    () => {
-      if (game.overFn) {
-        const overFn = game.overFn;
-        game.overFn = null;
-        overFn();
-      }
-    },
-    fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : 1700,
-  );
+  SWB.duel.endScene(overFn, {
+    hint: judge ? END_SCENE.hint : END_SCENE.hintLost,
+    auto: fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : END_SCENE.auto,
+  });
 };
 
 SWB.duel.fightEnd = function (e) {
@@ -569,22 +561,7 @@ SWB.duel.fightEnd = function (e) {
     60,
     1400,
   );
-  const delay =
-    (e === "judges" ? 3800 : 0) +
-    (judge && game.player.emo
-      ? Math.min(13000, Math.max(1700, SWB.emotes.emoteLength(game.player.emo.id)))
-      : !judge && !judge2 && fight.foeEmo && game.pKoAt
-        ? Math.min(6000, 1800 + Math.max(3200, SWB.emotes.emoteLength(fight.foeEmo.id)))
-        : 1700);
-  if (delay > 1700) {
-    setTimeout(() => {
-      if (game.overFn) {
-        SWB.ui.fx("Touche l'écran pour passer", viewW / 2, viewH * 0.9, COLORS.muted, 16, delay - 1500);
-      }
-    }, 1500);
-  }
-  game.overAt = game.t;
-  game.overFn = () => {
+  const overFn = () => {
     byId("koTitle").textContent = fight.koTech ? "K.O. technique" : judge ? "Victoire" : judge2 ? "Égalité" : "Défaite";
     byId("koTitle").className = judge ? "win" : judge2 ? "draw" : "ko";
     [
@@ -635,14 +612,10 @@ SWB.duel.fightEnd = function (e) {
     SWB.combat.paintPad();
     SWB.ui.show("over");
   };
-  clearTimeout(game.overT);
-  game.overT = setTimeout(() => {
-    const overFn = game.overFn;
-    game.overFn = null;
-    if (overFn) {
-      overFn();
-    }
-  }, delay);
+  SWB.duel.endScene(overFn, {
+    hint: (e === "judges" ? END_SCENE.judges : 0) + (judge ? END_SCENE.hint : END_SCENE.hintLost),
+    auto: fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : END_SCENE.auto,
+  });
 };
 
 SWB.duel.fightOpp = function (fight, t) {
@@ -1777,8 +1750,8 @@ SWB.duel.fightResolve = function () {
   SWB.ui.hud();
 };
 
-const playVictoryEmote = (fight, e) => {
-  let victoryEmote2 = victoryEmote();
+const playVictoryEmote = (fight, e, chosen) => {
+  let victoryEmote2 = chosen || victoryEmote();
   if (SWB.emotes.isFilmCinematic(victoryEmote2)) {
     victoryEmote2 = SWB.emotes.beginCinematic(fight || game.vs, victoryEmote2);
   }
