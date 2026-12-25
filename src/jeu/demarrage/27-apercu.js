@@ -170,8 +170,20 @@ if (!labLocked && location.hash === "#solstice") {
       "Chaque combattant commence à 100 PV et 10 barres de souffle, même face à un smurf. Les sept profils partagent les mêmes gestes. Le rang joue sur leur timing, leur gestion de la garde et leur lecture de tes habitudes.",
     ],
     [
+      "Reconnaissance",
+      "Tes cinq premiers combats se jouent dans la salle Rookie. Aucun point ne bouge avant la fin. Ton Elo de départ dépend ensuite de tes victoires, de ta vitesse, des coups évités ou pris, de ta précision et du niveau de tes rivaux.",
+    ],
+    [
+      "Il lit ton jeu",
+      "Dès Diamant, tous les bots retiennent tes 25 derniers coups. Diamant pare et esquive ton coup préféré, Champion te coupe, Légendaire te ment, Royale répond à tout. Varie tes frappes, ton rythme et tes feintes.",
+    ],
+    [
+      "Fausse ouverture",
+      "S’il baisse les bras alors que sa jauge de souffle est pleine, c’est une fausse ouverture. S’il est vraiment vidé, sa jauge l’est aussi.",
+    ],
+    [
       "Smurf",
-      "Après 3, 4, 5, 6 ou 8 victoires de suite, la chance de rencontrer ce rival monte à 5, 10, 15, 20 puis 25 %. Un ou deux rangs au-dessus, jamais deux fois de suite. Même barème Elo, série protégée et meilleur de deux tirages de coffre.",
+      "Il peut arriver à tous les rangs, Royale compris. Chance de 3 % par duel, puis 8, 14, 20 et 28 % après 2, 3, 4 et 5 victoires de suite. Un ou deux rangs au-dessus, jamais deux fois de suite. Même barème Elo, série protégée et meilleur de deux tirages de coffre.",
     ],
     [
       "Trésorerie",

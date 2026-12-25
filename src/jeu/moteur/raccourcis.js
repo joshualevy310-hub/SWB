@@ -91,17 +91,19 @@ const rankIndexOf = (elo) => {
 const hasPassPlus = () => !!(save.pass && save.pass.plus);
 
 const chestName = (o) =>
-  o.shop44
-    ? "Coffre mystère"
-    : o.pass42
-      ? o.pass42 === "leg"
-        ? "Coffre légendaire du pass"
-        : "Coffre épique du pass"
-      : (o.t === "sang" || o.t === "hemo"
-          ? `${CHESTS[o.t][1]} · niv. ${o.lv || 1}`
-          : o.t === "rang"
-            ? `Coffre de rang ${RANKS[o.rk || 0][1]}`
-            : CHESTS[o.t][1]) + (o.off ? " · hors ligne" : "");
+  o.won
+    ? o.won /* récompenses de trophées ou de fans */
+    : o.shop44
+      ? "Coffre mystère"
+      : o.pass42
+        ? o.pass42 === "leg"
+          ? "Coffre légendaire du pass"
+          : "Coffre épique du pass"
+        : (o.t === "sang" || o.t === "hemo"
+            ? `${CHESTS[o.t][1]} · niv. ${o.lv || 1}`
+            : o.t === "rang"
+              ? `Coffre de rang ${RANKS[o.rk || 0][1]}`
+              : CHESTS[o.t][1]) + (o.off ? " · hors ligne" : "");
 
 const pose = (o, e) =>
   Object.assign(

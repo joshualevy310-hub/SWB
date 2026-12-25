@@ -280,6 +280,7 @@ SWB.duel.fightEnd = function (e) {
   fight.elapsed481 = fight.started || fight.startT0 ? SWB.training.activeFightTime(fight) : 0;
   fight.over = true;
   game.mode = "over";
+  fight.bGuard = null;
   {
     const bot = game.bot;
     if (bot && ["windup", "strike", "follow", "fstrike"].includes(bot.phase)) {

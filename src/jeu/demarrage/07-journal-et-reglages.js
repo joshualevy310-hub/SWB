@@ -58,12 +58,13 @@ byId("skipOffers").onchange = (event) => {
 };
 
 document.addEventListener("click", (event) => {
-  const dataset = event.target.closest("[data-export],[data-fan-reward]")?.dataset;
+  const target = event.target.closest("[data-export],[data-fan-reward]");
+  const dataset = target?.dataset;
   if (dataset?.export) {
     SWB.stats.downloadStatistics(dataset.export);
   }
   if (dataset?.fanReward) {
-    SWB.stats.claimFanReward(dataset.fanReward);
+    SWB.stats.claimFanReward(dataset.fanReward, target);
   }
 });
 

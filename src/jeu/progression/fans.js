@@ -28,7 +28,7 @@ SWB.progress.addFans = function (e, t) {
   const n = SWB.progress.fanLevel(save.fans).L;
   save.fansLvMax = Math.max(fansLvMax, n);
   if (n > fansLvMax) {
-    SWB.ui.toast("Niveau " + n, "Récompense disponible dans Fans", "Influence");
+    SWB.ui.toast("Niveau " + n, "Récompense à récupérer dans Fans", "Influence");
   }
   SWB.engine.persist();
   if (!byId("menu").hidden) {
@@ -593,10 +593,14 @@ SWB.stats.fanRewardLabel = function (e) {
   );
 };
 
-SWB.stats.claimFanReward = function (e) {
+SWB.stats.claimFanReward = function (e, source) {
   const fanStateProgress = SWB.stats.fanStateProgress();
   const fansLvMax = save.fansLvMax || 0;
-  const list = [];
+  const items = [];
+  let coins = 0;
+  let gems = 0;
+  let count = 0;
+  let best = "epic";
   for (
     let a = e === "all" ? fanStateProgress.base + 1 : Number(e);
     Number.isInteger(a) && a > fanStateProgress.base && a <= fansLvMax;
@@ -606,26 +610,31 @@ SWB.stats.claimFanReward = function (e) {
       const fanLevelReward2 = fanLevelReward(a);
       const passChest = fanLevelReward2.chest ? SWB.ui.passChest(fanLevelReward2.chest) : null;
       fanStateProgress.got[a] = 1;
+      count++;
       if (passChest) {
         save.owned[passChest.id] = true;
+        items.push(passChest);
         const chests = SWB.stats.statisticsBook().chests;
         chests.fans = (chests.fans || 0) + 1;
-      } else
+        if (fanLevelReward2.chest === "leg") {
+          best = "leg";
+        }
+      } else {
+        const amount =
+          fanLevelReward2.diamonds || fanLevelReward2.coins || SWB.eco.chestFallback(fanLevelReward2.chest);
         SWB.progress.recordTransaction(
-          fanLevelReward2.diamonds || fanLevelReward2.coins || SWB.eco.chestFallback(fanLevelReward2.chest),
+          amount,
           "Influence",
           fanLevelReward2.diamonds ? "diamonds" : "coins",
           "fans49/" + a,
         );
-      list.push(
-        passChest?.name ||
-          (fanLevelReward2.chest
-            ? SWB.eco.chestFallback(fanLevelReward2.chest) + " pièces"
-            : SWB.stats.fanRewardLabel(a)),
-      );
+        if (fanLevelReward2.diamonds) gems += amount;
+        else coins += amount;
+      }
       const d = { 25: "exo-hero", 35: "exo-hero2", 50: "exo-hero3" }[a];
       if (d) {
         SWB.ui.unlock(d);
+        items.push(...(SWB.progress.payTrophy(d)?.items || []));
       }
     }
     if (e !== "all") break;
@@ -633,16 +642,27 @@ SWB.stats.claimFanReward = function (e) {
   for (; fanStateProgress.got[fanStateProgress.base + 1];) {
     delete fanStateProgress.got[++fanStateProgress.base];
   }
-  if (list.length) {
-    SWB.engine.persist();
-    SWB.progress.fansRender();
-    SFX.trophy();
-    SWB.ui.toast(
-      list.length + " palier" + (list.length > 1 ? "s" : "") + " récupéré" + (list.length > 1 ? "s" : ""),
-      list.slice(0, 3).join(" · ") + (list.length > 3 ? "…" : ""),
-      "Fans",
-    );
-  }
+  if (!count) return;
+  SWB.engine.persist();
+  const parts = [];
+  if (coins) parts.push("+" + formatNumber(coins) + " " + SWB.catalog.translate("pièces"));
+  if (gems) parts.push("+" + formatNumber(gems) + " " + SWB.catalog.translate("gemmes"));
+  SWB.ui.rewardBurst(source, parts.join(" · ") || SWB.catalog.translate("Coffre"), gems && !coins ? "gem" : "coin");
+  setTimeout(
+    () => {
+      SWB.progress.fansRender();
+      SWB.ui.hud();
+      SWB.ui.trophyBadge();
+      /* un coffre de palier s'ouvre comme les autres coffres */
+      if (items.length) {
+        SWB.chests.showStart(
+          { t: best === "leg" ? "legendaire" : "luxe", won: "Coffre des fans" },
+          items.map((it) => ({ kind: "item", it, dup: false, back: 0 })),
+        );
+      }
+    },
+    reducedMotion ? 0 : 620,
+  );
 };
 
 SWB.stats.fanRoad = function () {

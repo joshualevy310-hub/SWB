@@ -22,19 +22,17 @@ SWB.ui.unlock = function (e) {
   )
     return;
   save.trophies[e] = Date.now();
-  SWB.progress.recordTransaction(trophy.r, "Palmarès · " + trophy.name, "coins", "tro/" + e);
-  const items = ITEMS.filter((item) => item.troph === e);
-  for (const item of items) save.owned[item.id] = true;
+  /* la récompense se prend dans le palmarès */
+  (save.trophyDue || (save.trophyDue = {}))[e] = 1;
   SWB.engine.persist();
-  SWB.ui.toast(trophy.name, `+${trophy.r} pièce${trophy.r > 1 ? "s" : ""}`);
+  SWB.ui.toast(
+    trophy.name,
+    SWB.progress.trophyItems(e).length
+      ? "Cosmétique exclusif à récupérer dans Palmarès"
+      : "Récompense à récupérer dans Palmarès",
+  );
   SWB.ui.hud();
-  SWB.progress.addFans(15, "trophy");
-  if (items.length) {
-    SWB.ui.toast(items.map((item) => item.name).join(" + "), "Cosmétique exclusif débloqué", "Palmarès");
-  }
-  if (save.total >= 500 && e !== "riche") {
-    SWB.ui.unlock("riche");
-  }
+  SWB.ui.trophyBadge();
 };
 
 SWB.ui.showScreen = function (e) {
@@ -524,6 +522,7 @@ SWB.ui.homeMenu = function () {
   byId("passSub").textContent = plus ? "Pass+" : "Pass";
   byId("goalsButton").hidden = !menuAccess.fans && !menuAccess.ranked;
   byId("dailyBtn").hidden = !menuAccess.fans;
+  SWB.ui.trophyBadge();
   byId("heroFans").classList.toggle("pendingReward", menuAccess.fans && SWB.stats.pendingFanRewards() > 0);
   byId("profileName").textContent =
     (playerFlag() ? playerFlag() + " " : "") + (account.pseudo || SWB.catalog.translate("Toi"));

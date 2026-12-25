@@ -26,17 +26,19 @@ SWB.chests.showStart = function (chestSlot, list) {
   };
   byId("chxName").parentElement.style.visibility = "";
   byId("chxName").textContent = chestName(chestSlot);
-  byId("chxFlav").textContent = chestSlot.shop44
-    ? "Sélection mystère"
-    : chestSlot.pass42
-      ? "Pass de saison"
-      : chestSlot.t === "rang"
-        ? SWB.chests.chestCount(chestSlot)[0] +
-          (SWB.chests.chestCount(chestSlot)[0] > 1 ? " objets" : " objet") +
-          (SWB.chests.minimumRarity(chestSlot)
-            ? " · " + ["", "", "Rare", "Épique", "Légendaire"][SWB.chests.minimumRarity(chestSlot)] + " minimum"
-            : "")
-        : CHEST_TAGLINES[chestSlot.t] || "";
+  byId("chxFlav").textContent = chestSlot.won
+    ? "Bien mérité"
+    : chestSlot.shop44
+      ? "Sélection mystère"
+      : chestSlot.pass42
+        ? "Pass de saison"
+        : chestSlot.t === "rang"
+          ? SWB.chests.chestCount(chestSlot)[0] +
+            (SWB.chests.chestCount(chestSlot)[0] > 1 ? " objets" : " objet") +
+            (SWB.chests.minimumRarity(chestSlot)
+              ? " · " + ["", "", "Rare", "Épique", "Légendaire"][SWB.chests.minimumRarity(chestSlot)] + " minimum"
+              : "")
+          : CHEST_TAGLINES[chestSlot.t] || "";
   byId("chxHint").textContent = "Touche pour ouvrir";
   byId("chxHint").hidden = false;
   byId("chxCard").hidden = true;

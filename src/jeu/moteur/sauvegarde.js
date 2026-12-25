@@ -123,7 +123,7 @@ SWB.engine.topList = function (e) {
 
 SWB.engine.trophyGifts = function () {
   for (const item of ITEMS) {
-    if (item.troph && save.trophies && save.trophies[item.troph]) {
+    if (item.troph && save.trophies && save.trophies[item.troph] && !save.trophyDue?.[item.troph]) {
       save.owned[item.id] = true;
     }
   }

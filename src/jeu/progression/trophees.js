@@ -103,7 +103,7 @@ SWB.progress.renderChallenges = function () {
         return `<button type="button" class="challengeCard" data-id="${item.id}" style="--challenge-tone:${b}">
    <span><small>${g} · ${categoryLabel(item.cat)}</small><b>${item.name}</b>
    <span>${f.desc}${SWB.stats.requiredMatches(f.id) > 1 ? " · " + SWB.stats.requiredMatches(f.id) + " parties distinctes" : ""}</span><progress max="${p}" value="${u}" aria-label="${f.name}"></progress>
-   <strong>${h ? "Obtenu" : p > 1 ? formatNumber(u) + " / " + formatNumber(p) : "À réaliser"}<em>${v}</em></strong></span></button>`;
+   <strong>${h ? (save.trophyDue?.[f.id] ? "À récupérer dans Trophées" : "Obtenu") : p > 1 ? formatNumber(u) + " / " + formatNumber(p) : "À réaliser"}<em>${v}</em></strong></span></button>`;
       })
       .join("");
   SWB.wardrobe.thumbsWardrobe();
@@ -233,16 +233,19 @@ SWB.progress.renderAchievements = function () {
     ["got", "Obtenus"],
     ...[1, 2, 3, 4, 5].map((d) => [d, o[d]]),
   ];
+  const due = save.trophyDue || {};
+  const waiting = list2.filter((d) => due[d.l.id]);
   const list4 =
     trophyTab === "near"
       ? [
+          ...waiting,
           ...list2.filter((d) => d.pin && !d.got),
           ...list2.filter((d) => !d.pin && !d.got).sort((d, f) => f.k - d.k || d.l.r - f.l.r),
-        ].slice(0, 10)
+        ].slice(0, 10 + waiting.length)
       : trophyTab === "pin"
         ? list2.filter((d) => d.pin)
         : trophyTab === "got"
-          ? list2.filter((d) => d.got)
+          ? [...waiting, ...list2.filter((d) => d.got && !due[d.l.id])]
           : list2.filter((d) => d.g === trophyTab).sort((d, f) => d.got - f.got || f.k - d.k);
   byId("tCount").textContent = count + "/" + list2.length;
   SWB.ui.renderTrophyTabs("troph");
@@ -254,22 +257,30 @@ SWB.progress.renderAchievements = function () {
       .map(([d, p]) => `<button type="button" data-tt="${d}" aria-pressed="${d === trophyTab}">${p}</button>`)
       .join("") +
     "</li>" +
+    (waiting.length > 1
+      ? `<li class="claimAll"><button type="button" data-claim-trophy="all">Tout récupérer · ${waiting.length}</button></li>`
+      : "") +
     (list4
       .map((d) => {
         const text = Object.values(ITEM_BY_ID)
           .filter((value) => value.troph === d.l.id && !value.retired)
           .map((value) => value.name)
           .join(" · ");
-        return `<li class="trophyRow ${d.got ? "got" : ""}" style="--tc:${e[d.g]}"><button type="button" class="pinButton" data-tp="${d.l.id}" aria-pressed="${d.pin}" aria-label="${d.pin ? "Retirer" : "Suivre"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>
+        return `<li class="trophyRow ${due[d.l.id] ? "due" : d.got ? "got" : ""}" style="--tc:${e[d.g]}"><button type="button" class="pinButton" data-tp="${d.l.id}" aria-pressed="${d.pin}" aria-label="${d.pin ? "Retirer" : "Suivre"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>
   <div><strong>${escapeHtml(d.l.name)}</strong><span>${escapeHtml(d.l.desc) + (SWB.stats.requiredMatches(d.l.id) > 1 ? " · " + SWB.stats.requiredMatches(d.l.id) + " parties distinctes" : "")}</span>
   ${d.got ? "" : `<u><s style="width:${Math.round(100 * d.k)}%"></s></u>`}${text ? `<small>${escapeHtml(text)}</small>` : ""}</div>
-  <em>${d.got ? "✓" : `<b>${COIN_ICON}${d.l.r}</b><i>${formatNumber(d.n)}/${formatNumber(d.max)}</i>`}</em></li>`;
+  <em>${due[d.l.id] ? `<button type="button" class="claimButton" data-claim-trophy="${d.l.id}"><b>${COIN_ICON}${d.l.r}</b>Récupérer</button>` : d.got ? "✓" : `<b>${COIN_ICON}${d.l.r}</b><i>${formatNumber(d.n)}/${formatNumber(d.max)}</i>`}</em></li>`;
       })
       .join("") || '<li class="trophyRow none">Touche une étoile pour suivre jusqu’à trois objectifs.</li>');
   tListEl.querySelector(".trophyTabs").scrollLeft = scrollLeft;
   tListEl.onclick = (event) => {
     const target = event.target.closest("button");
     if (!target) return;
+    const claim = target.dataset.claimTrophy;
+    if (claim) {
+      const ids = claim === "all" ? SWB.progress.dueTrophies().map((trophy) => trophy.id) : [claim];
+      return SWB.progress.claimTrophies(ids, target);
+    }
     if (target.dataset.tt) trophyTab = +target.dataset.tt || target.dataset.tt;
     else if (target.dataset.tp) {
       const c = target.dataset.tp;

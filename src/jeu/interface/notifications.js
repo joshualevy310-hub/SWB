@@ -76,7 +76,7 @@ SWB.ui.nextToast = function () {
       for (const l of noticeQueue2) noticeQueue.splice(noticeQueue.indexOf(l), 1);
       s.name = noticeQueue2.length + 1 + " trophées débloqués";
       s.label = "Palmarès";
-      s.sub = "Récompenses reçues · Voir le palmarès";
+      s.sub = "Récompenses à récupérer · Voir le palmarès";
       s.group48 = true;
     }
   }
