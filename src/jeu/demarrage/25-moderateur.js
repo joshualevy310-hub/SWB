@@ -107,9 +107,7 @@ byId("modEco").addEventListener("change", (event) => {
   } else if (target.dataset.mev === "obsCry") save.obsCry = clamp(Math.floor(+target.value || 0), 0, 3);
   else if (target.dataset.mev === "fans") save.fans = Math.max(0, Math.floor(+target.value || 0));
   else if (target.dataset.mev === "elo") {
-    const offlineStats = SWB.network.offlineStats();
-    offlineStats.elo = clamp(Math.round(+target.value || 1000), 0, 4000);
-    offlineStats.peak = Math.max(offlineStats.peak || 0, offlineStats.elo);
+    SWB.network.setOfflineElo(clamp(Math.round(+target.value || 1000), 0, 4000));
     try {
       SWB.network.rankRewards();
     } catch (err) {

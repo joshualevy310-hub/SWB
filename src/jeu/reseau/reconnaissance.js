@@ -96,6 +96,15 @@ SWB.network.scoutResult = function (book) {
   };
 };
 
+/* Elo choisi à la main (modérateur) : la reconnaissance n'a plus lieu d'être */
+SWB.network.setOfflineElo = function (elo) {
+  const off = SWB.network.offlineStats();
+  off.elo = elo;
+  off.peak = Math.max(off.peak || 0, elo);
+  off.games = Math.max(off.games, SCOUT_MATCHES);
+  delete off.scout;
+};
+
 /* fin d'un combat de reconnaissance : rien ne bouge avant le cinquième */
 SWB.network.scoutSettle = function (fight, r) {
   const off = SWB.network.offlineStats();
