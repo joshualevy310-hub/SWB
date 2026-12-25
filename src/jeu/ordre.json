@@ -42,6 +42,7 @@
   "duel/intelligence-bots",
   "duel/intelligence-stia",
   "duel/juges-et-bilan",
+  "duel/lecture-du-joueur",
   "duel/match-en-ligne",
   "modes/academie",
   "modes/carriere",

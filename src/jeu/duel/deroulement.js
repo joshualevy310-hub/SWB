@@ -843,6 +843,7 @@ SWB.duel.fightInit = function () {
   SWB.duel.setupCompetitor(game.vs);
   SWB.duel.assignPersonality(game.vs);
   game.vs.ai = SWB.duel.stiaCreate();
+  game.vs.reader = game.vs.d.reading ? SWB.duel.readerNew(game.vs.d) : null;
   if (!pvp && vsKey !== "train") {
     SWB.duel.stiaRecall(game.vs);
   }
@@ -1095,6 +1096,7 @@ SWB.duel.fightAttack = function (atk, t = false) {
     rhythm: rhythm,
     linked: chain > 1 ? fight.my.type : null,
   };
+  SWB.duel.readerStart(fight, fight.my);
   if (weak) {
     fight.pAtk.creditUntil = game.t + h + (feintArmed ? 0 : BOT_STRIKE.strike) + BOT_STRIKE.follow;
   }
@@ -1157,6 +1159,8 @@ SWB.duel.fightFeintEnd = function (e) {
   const foePosition = SWB.duel.foePosition();
   if (fight.d.rank) {
     SWB.duel.stiaSeeAttack(fight, e.type, true);
+    SWB.duel.readerSees(fight, e, true);
+    SWB.duel.readerMark(fight, "missed");
   }
   if (fight.d.rank && game.t < (fight.bParryUntil || 0)) {
     e.bit = true;
@@ -1205,6 +1209,10 @@ SWB.duel.fightFeintEnd = function (e) {
   } else {
     SWB.combat.staminaGain(fight.bDef);
     SWB.combat.staminaUse(fight.pAtk, 0.5);
+    /* feinte lue : elle répond avant qu'il puisse repartir */
+    if (Math.random() < 0.8 * SWB.duel.readerForce(fight, "lure") && game.bot.phase === "idle") {
+      fight.ctrAt = game.t + 40;
+    }
     SWB.ui.fx("FEINTE LUE · −0,5", foePosition.x, foePosition.y, COLORS.muted, 20);
   }
 };
@@ -1217,6 +1225,8 @@ SWB.duel.fightImpact = function (e) {
   if (fight.d.rank && !fight.online) {
     SWB.duel.stiaSeeAttack(fight, e.type, false);
     SWB.duel.observe(fight, e.type);
+    SWB.duel.readerSees(fight, e, !!e.adv);
+    SWB.duel.readerMark(fight, "missed");
     if (e.weak) {
       fight.observedFatigue = game.t + 950;
     }
@@ -1367,6 +1377,10 @@ SWB.duel.fightImpact = function (e) {
   }
   fight.bVuln = false;
   fight.bRun = 0;
+  if (fight.reader) {
+    fight.reader.landed.push(game.t);
+    SWB.duel.readerMark(fight, "landed");
+  }
   SWB.combat.staminaGain(fight.pAtk, e.chain >= 2 ? 0 : 0.5);
   clearWhiff(fight.pAtk);
   if (SWB.combat.adaptationDanceHit(fight.pA) > 1) {
@@ -1517,6 +1531,8 @@ SWB.duel.fightResolve = function () {
       fight.ai.dg[bot.att]++;
       fight.ai.botStreak = 0;
     }
+    SWB.duel.readerLearns(fight, false);
+    SWB.duel.readerMark(fight, "dodged");
     SWB.training.academyEvent("dodge", {
       gr: gradeFight,
       adv: !!bot.adv,
@@ -1673,6 +1689,8 @@ SWB.duel.fightResolve = function () {
       fight.ai.ht[bot.att]++;
       fight.ai.botStreak++;
     }
+    SWB.duel.readerLearns(fight, true);
+    SWB.duel.readerMark(fight, "hurt");
     if (cut) {
       SWB.ui.fx("INTERROMPU", phx, l - 34, COLORS.red, 22, 700);
       fight.cuts = (fight.cuts || 0) + 1;

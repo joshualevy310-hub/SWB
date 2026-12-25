@@ -339,9 +339,10 @@ SWB.render.transfer = function (e) {
   const bot = game.bot;
   const n = fight.my;
   const a = e ? fight.bAtk : fight.pAtk;
-  const l = a?.max < 99 ? clamp((1.5 - a.v) / 1.5, 0, 1) : 0;
+  const bluff = e ? SWB.duel.readerBluff(fight) : 0;
+  const l = a?.max < 99 ? Math.max(0.8 * bluff, clamp((1.5 - a.v) / 1.5, 0, 1)) : 0;
   const r = l * (0.095 + 0.044 * Math.sin(game.vt / 132));
-  const d = { x: 0, y: r, hip: 0, bend: r * 0.34, tilt: 0, width: 1, limp: l * 0.18 };
+  const d = { x: 0, y: r, hip: 0, bend: r * 0.34, tilt: 0, width: 1, limp: l * 0.18 + bluff * 0.95 };
   const f = e ? bot.att : n?.type;
   if (!f) return d;
   let u = 0;

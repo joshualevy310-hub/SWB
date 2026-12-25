@@ -36,34 +36,26 @@ SWB.duel.breakSeries = function (fight, t) {
   }
 };
 
+/* force d'un bot classé : la ligne du rang dans RANK_BOTS (donnees/bots-et-duel.js) */
 SWB.duel.competitiveRules = function (rank) {
-  const t = Math.max(1, Math.min(8, rank));
-  const s = (t - 1) / 7;
-  const n = [0, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1][t];
+  const level = Math.max(0, Math.min(8, rank));
+  const row = RANK_BOTS[level];
   return {
-    rank: t,
-    skill: s,
-    memory: [0, 2, 3, 5, 8, 12, 16, 20, 25][t],
+    ...row,
+    ...(rank > 8 ? TOP_SMURF : null),
+    level: level,
+    rank: Math.max(1, level),
     hp: 100,
     inf: false,
     dmg: 1,
     bRegen: STAMINA_REGEN_MS,
-    wind: 220 / n,
-    idle: [565 - 410 * s, 980 - 670 * s],
-    react: [0, 265, 248, 225, 209, 196, 185, 173, 165][t],
-    dodgeP: [0, 0.31, 0.38, 0.46, 0.53, 0.6, 0.66, 0.72, 0.77][t],
-    biteP: 0.74 - 0.51 * s,
-    feint: 0.05 + 0.19 * s,
-    combo: 0.14 + 0.33 * s,
-    intr: 0.045 + 0.4 * s,
-    ctr: 0.12 + 0.5 * s,
+    wind: 220 / row.speed,
+    biteP: 0.74 - 0.51 * row.skill,
     openK: 1,
     openDodge: 0,
-    guardP: 0.2 - 0.065 * s,
-    parry: 0.055 + 0.46 * s,
-    advP: 0.012 + 0.18 * s,
-    keepChain: t >= 4,
-    stia: 0.15 + 0.69 * s,
+    parry: 0.055 + 0.46 * row.skill,
+    keepChain: level >= 4,
+    stia: 0.15 + 0.69 * row.skill,
     reward: 0,
   };
 };
@@ -101,17 +93,20 @@ SWB.duel.underPressure = function (fight) {
 };
 
 SWB.duel.riposteChance = function (fight) {
-  return SWB.duel.underPressure(fight)
+  const chance = SWB.duel.underPressure(fight)
     ? 0.18 + 0.62 * fight.d.skill
     : SWB.duel.decisionWeight(fight, "counter", fight.d.ctr ?? 0.19);
+  return lerp(chance, 1, 0.35 * SWB.duel.readerForce(fight, "defend"));
 };
 
 SWB.duel.abandonWindup = function (fight, bot, s) {
   if (!fight.d.rank || bot.chainPos >= 2 || bot.phase !== "windup" || fight.bAtk.v < 1 || bot.feint) return;
   const n = bot.start + bot.dur - game.t;
   const a = s.t0 + SWB.duel.strikeWind(fight, s.type) + BOT_STRIKE.strike - game.t;
-  if (a < 40 || n < a) return;
-  const l = (SWB.duel.underPressure(fight) ? 0.14 : 0.04) + fight.d.skill * 0.36;
+  const force = SWB.duel.readerForce(fight, "defend");
+  /* avec la lecture, elle compte aussi le temps de sa frappe : inutile de partir si le joueur touche avant */
+  if (a < 40 || n + (force ? BOT_STRIKE.strike - 20 : 0) < a) return;
+  const l = (SWB.duel.underPressure(fight) ? 0.14 : 0.04) + fight.d.skill * 0.36 + force * 0.35;
   if (!(Math.random() >= l)) {
     bot.queue = [];
     bot.stepShot = null;
@@ -158,6 +153,9 @@ SWB.duel.readMotion = function (fight, bot, s) {
   const a = game.t - s.t0;
   const l = (s.adv ? QUEUE_DELAY[s.type] : SWB.duel.strikeWind(fight, s.type)) + BOT_STRIKE.strike;
   if (!s.plan) {
+    s.plan = SWB.duel.readerDefend(fight, s, l);
+  }
+  if (!s.plan) {
     const pattern = SWB.duel.readPattern(fight);
     const committed = pattern && pattern.p > 0.5 && Math.random() < skill * pattern.p * 0.64;
     const p = !committed && Math.random() < 0.08 + 0.68 * skill ? l - randomBetween(18, 175 - 88 * skill) : a;
@@ -183,13 +181,27 @@ SWB.duel.readMotion = function (fight, bot, s) {
     fight.botStance !== "center"
   )
     return;
-  if (bot.phase === "idle" && game.t >= (fight.bGuardCd || 0) && fight.bG > 0.2 && Math.random() < fight.d.guardP) {
+  if (s.plan.parry) {
+    if (bot.phase === "recover") {
+      SWB.combat.setPhase("idle", 420);
+    }
+    const release = s.t0 + l - randomBetween(22, 128 - 40 * skill);
+    fight.bGuard = { t0: game.t, until: release + 260, release: Math.max(game.t + PARRY.minHold, release) };
+    return;
+  }
+  if (
+    bot.phase === "idle" &&
+    !SWB.duel.readerBluff(fight) &&
+    game.t >= (fight.bGuardCd || 0) &&
+    fight.bG > 0.2 &&
+    Math.random() < fight.d.guardP
+  ) {
     fight.bGuard = { t0: game.t, until: game.t + SWB.duel.chooseGuardTime(fight) };
     return;
   }
   if (
     (fight.bAtk.v < 1 && Math.random() < 0.6 * skill) ||
-    (!s.plan.committed && Math.random() >= SWB.duel.dodgeChance(fight, s))
+    (!s.plan.committed && Math.random() >= SWB.duel.dodgeChance(fight, s) + SWB.duel.readerDodge(fight, s.plan))
   )
     return;
   const type = Math.random() < 0.16 * (1 - skill) ? ATTACK_TYPES[Math.floor(Math.random() * 4)] : s.plan.guess;
@@ -197,6 +209,9 @@ SWB.duel.readMotion = function (fight, bot, s) {
   SWB.combat.staminaUse(fight.bDef);
   SWB.duel.botMove(dodgeDirection(type));
   s.moved = true;
+  if (fight.reader) {
+    SWB.duel.readerTells(fight, s.plan.right);
+  }
   if (Math.random() < SWB.duel.riposteChance(fight)) {
     fight.ctrAt = s.t0 + l + randomBetween(45, 235 - 160 * skill);
   }
@@ -530,6 +545,7 @@ SWB.duel.botThink = function (e) {
       fight.bs.flinch = (fight.bs.flinch || 0) + 1;
     }
   }
+  SWB.duel.readerTick(fight, e);
   if (fight.ctrAt && a.rank && game.t > fight.ctrAt + 300) {
     fight.ctrAt = 0;
   }
@@ -560,16 +576,18 @@ SWB.duel.botThink = function (e) {
     fight.bAtk.v >= 2 &&
     ((bot.advChk = true),
     Math.random() <
-      SWB.duel.decisionWeight(
-        fight,
-        "switch",
-        fight.d.rank
-          ? fight.d.advP +
-              (totalAttacks(fight.ai.dg) >= 3 && totalAttacks(fight.ai.pf) / totalAttacks(fight.ai.dg) > 0.5
-                ? 0.34 * fight.d.skill
-                : 0)
-          : (fight.d.advP ?? SWB.duel.stiaLevel(fight) * 0.12),
-      ))
+      (bot.change != null
+        ? +bot.change
+        : SWB.duel.decisionWeight(
+            fight,
+            "switch",
+            fight.d.rank
+              ? fight.d.advP +
+                  (totalAttacks(fight.ai.dg) >= 3 && totalAttacks(fight.ai.pf) / totalAttacks(fight.ai.dg) > 0.5
+                    ? 0.34 * fight.d.skill
+                    : 0)
+              : (fight.d.advP ?? SWB.duel.stiaLevel(fight) * 0.12),
+          )))
   ) {
     const r = COUNTER_OF[bot.att];
     if (r && !bot.weak && fight.bAtk.v + (bot.paid || 0) >= 1 + SWB.combat.strikeCost(r)) {
@@ -582,7 +600,7 @@ SWB.duel.botThink = function (e) {
       bot.dur = n + QUEUE_DELAY[r];
       bot.wind = bot.dur;
       SWB.combat.staminaUse(fight.bAtk, 1 + SWB.combat.strikeCost(r) - (bot.paid || 0));
-      fight.bAdvNext = game.t + 4000;
+      fight.bAdvNext = game.t + (bot.change ? 1500 : 4000);
       bot.trapped = false;
       bot.dodged = false;
       fight.bs.adv = (fight.bs.adv || 0) + 1;
@@ -617,16 +635,20 @@ SWB.duel.botThink = function (e) {
     game.t >= fight.botOpen &&
     !(fight.my && !fight.my.resolved)
   ) {
-    const r = fight.lastPAtkT + fight.pGap;
+    const r = (SWB.duel.readerForce(fight, "time") && SWB.duel.readerNext(fight)) || fight.lastPAtkT + fight.pGap;
     const d = a.rank ? a.wind + BOT_STRIKE.strike : a.wind * l * BOT_WIND_SCALE + 170;
     if (game.t >= r + 90 - d) {
       fight.preTried = true;
       if (
         game.t <= r + 60 &&
-        Math.random() < SWB.duel.decisionWeight(fight, "interrupt", SWB.duel.stiaInterrupt(fight))
+        Math.random() <
+          SWB.duel.decisionWeight(fight, "interrupt", SWB.duel.stiaInterrupt(fight)) * SWB.duel.readerCut(fight)
       ) {
         bot.dur = n;
         fight.preshot = true;
+        if (fight.reader) {
+          fight.reader.tally.cut++;
+        }
       }
     }
   }
@@ -647,6 +669,16 @@ SWB.duel.botThink = function (e) {
     fight.bAtk.v < SWB.duel.restThreshold(fight)
   ) {
     bot.dur = n + 200;
+  }
+  if (
+    bot.phase === "idle" &&
+    n >= bot.dur &&
+    !bot.queue.length &&
+    !fight.counterHit &&
+    !fight.preshot &&
+    (SWB.duel.readerHolds(fight) || SWB.duel.readerYields(fight))
+  ) {
+    bot.dur = n + 60;
   }
   if (
     bot.phase === "idle" &&
@@ -691,9 +723,11 @@ SWB.duel.botThink = function (e) {
           fight.lesson485 = ((fight.lesson485 || 0) + 1) % g.length;
           fight.fake46 = false;
         } else if (fight.mind46) {
-          const planAttack = SWB.duel.planAttack(fight);
+          const reads = Math.random() < SWB.duel.readerForce(fight, "attack") * 1.1;
+          const planAttack = reads ? SWB.duel.readerAttack(fight) : SWB.duel.planAttack(fight);
           bot.queue.push(...planAttack.attacks);
           fight.fake46 = planAttack.feint;
+          fight.change = reads ? planAttack.change : null;
         } else if (isSmartBot(fight) && !fight.preshot && !fight.counterHit && a.burst && Math.random() < a.burst) {
           const g = 2 + (Math.random() < 0.55 ? 1 : 0) + (Math.random() < 0.25 ? 1 : 0);
           for (let i = 0; i < g; i++) bot.queue.push(SWB.duel.stiaPick(fight) + "*");
@@ -839,6 +873,7 @@ SWB.duel.botThink = function (e) {
       }
       bot.adv = false;
       bot.advChk = false;
+      bot.change = fight.change;
       bot.stiaCtr = !!(fight.counterHit && fight.stiaCtr);
       fight.stiaCtr = false;
       SWB.combat.setPhase("windup", Math.round(SWB.training.windupDuration(fight, h) * (bot.weak ? 1.6 : 1)));
@@ -854,6 +889,7 @@ SWB.duel.botThink = function (e) {
   else if (bot.phase === "windup" && n >= bot.dur) {
     if (bot.feint && a.rank) {
       SWB.duel.botFeint();
+      SWB.duel.readerLearns(fight, bot.trapped);
       if (a.rank && bot.trapped && fight.bAtk.v >= 1 && Math.random() < a.skill) {
         bot.queue = [];
         fight.ctrAt = game.t + 145;
@@ -894,7 +930,8 @@ SWB.duel.botThink = function (e) {
           : randomBetween(a.idle[0], a.idle[1]) *
               BOT_IDLE_SCALE *
               l *
-              SWB.duel.decisionWeight(fight, "rest", SWB.duel.stiaIdleFactor(fight)),
+              SWB.duel.decisionWeight(fight, "rest", SWB.duel.stiaIdleFactor(fight)) *
+              SWB.duel.readerPace(fight),
       );
     }
   } else {

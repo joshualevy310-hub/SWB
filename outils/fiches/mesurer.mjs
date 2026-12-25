@@ -1,5 +1,5 @@
 /* Mesure les bots dans de vrais combats joués en accéléré, avec les vraies règles du jeu.
-   En face, un joueur-test tenu par le script : le même pour tous les bots, à trois niveaux.
+   En face, un joueur-test tenu par le script : le même pour tous les bots, à huit niveaux (trois par défaut).
    Usage : npm run essai, puis node outils/servir.mjs essai 8101,
            puis node outils/fiches/mesurer.mjs <sortie.json> <liste> <combats>
    Liste : "rang:1,rang:2" ou "niveau:facile" ou "table:5" */
@@ -42,6 +42,75 @@ const PLAYERS = {
     feinte: 0.12,
     repos: [500, 1100],
   },
+  /* un très bon joueur humain : il punit les ouvertures, feinte, hésite quand l'adversaire feinte beaucoup */
+  expert: {
+    esquive: 0.94,
+    avance: [85, 32],
+    lecture: 0.55,
+    hesite: 0.55,
+    garde: 0.04,
+    contre: 0.9,
+    serie: 0.55,
+    feinte: 0.24,
+    punit: 0.85,
+    repos: [320, 760],
+  },
+  /* le même, mais toujours la même suite de coups au même rythme : l'IA doit le lire et le battre */
+  repetitif: {
+    esquive: 0.94,
+    avance: [85, 32],
+    lecture: 0.55,
+    hesite: 0.55,
+    garde: 0.04,
+    contre: 0.9,
+    serie: 0,
+    feinte: 0,
+    punit: 0.85,
+    suite: ["jab", "hookR"],
+    repos: [520, 580],
+  },
+  /* il fonce : il attaque même quand l'adversaire arme déjà son coup */
+  fonceur: {
+    esquive: 0.7,
+    avance: [105, 45],
+    lecture: 0.5,
+    hesite: 0.3,
+    garde: 0.03,
+    contre: 0.9,
+    serie: 0.6,
+    feinte: 0.1,
+    punit: 0.8,
+    fonce: 0.6,
+    repos: [200, 520],
+  },
+  /* le meilleur joueur-test : réflexes et lecture de très haut niveau */
+  champion: {
+    esquive: 0.97,
+    avance: [68, 22],
+    lecture: 0.8,
+    hesite: 0.65,
+    garde: 0.02,
+    contre: 0.95,
+    serie: 0.6,
+    feinte: 0.3,
+    punit: 0.95,
+    lit: 0.75,
+    repos: [260, 640],
+  },
+  /* comme l'expert, mais il lit l'IA : il change selon ce qui marche, attend quand elle tend un piège, presse quand elle se cache */
+  lecteur: {
+    esquive: 0.95,
+    avance: [80, 28],
+    lecture: 0.68,
+    hesite: 0.75,
+    garde: 0.05,
+    contre: 0.85,
+    serie: 0.5,
+    feinte: 0.3,
+    punit: 0.92,
+    lit: 0.7,
+    repos: [320, 900],
+  },
 };
 
 /* tourne dans la page, avec accès à tout l'intérieur du jeu */
@@ -80,8 +149,10 @@ const SIMULATOR = `(() => {
     SWB.combat.start("vs");
     const fight = game.vs, bot = game.bot, player = game.player, step = 1000 / 60;
     winds = []; waits = [];
+    let feintRate = 0.1, turn = 0, bites = 1, tried = 3, lastBites = 0;
     let plan = null, seen = 0, dodges = 0, next = 0, second = 0, guardMs = 0, busy = 0, fightMs = 0, advanced = new Set(), restAt = 0, foeGuards = 0, wasGuard = false;
-    const hpBot = fight.botHp, dodgeLeads = [];
+    const hpBot = fight.botHp, dodgeLeads = [], ps0 = fight.ps;
+    let thirdFor = 0, staggerSeen = 0, dared = false;
     const attackDone = () => !fight.my || game.t - fight.my.t0 > (fight.my.w || 220) + 150 + 160;
     guardKeyHeld = false;
     for (let i = 0; i < 15000 && !fight.over; i++) {
@@ -91,9 +162,13 @@ const SIMULATOR = `(() => {
         fightMs += step;
         if (bot.start !== seen && bot.phase === "windup") {
           seen = bot.start;
+          dared = false;
           const wait = (SWB.duel.strikeWind(fight, bot.att, false) * (fight.d.wind || 220)) / 220;
           const expected = fight.d.rank ? wait * (bot.chainPos === 1 ? 0.9 : 1) : bot.feint ? bot.dur : bot.dur;
-          const read = bot.feint && Math.random() < who.lecture;
+          const read = bot.feint
+            ? Math.random() < Math.max(who.lecture, (who.hesite || 0) * feintRate * 2)
+            : !!who.hesite && bot.chainPos === 0 && Math.random() < who.hesite * Math.max(0, feintRate - 0.12);
+          if (bot.chainPos === 0) feintRate = feintRate * 0.86 + (bot.feint ? 0.14 : 0);
           const roll = Math.random();
           plan = read ? null : roll < who.garde ? { guard: true, at: game.t + 110, out: bot.start + expected + 150 - normal(75, 45) }
             : roll < who.garde + who.esquive ? { at: Math.max(game.t + 90, bot.start + expected + 150 - normal(...who.avance)), dir: dodgeDirection(bot.att), type: bot.att } : null;
@@ -107,15 +182,26 @@ const SIMULATOR = `(() => {
           if (Math.random() < who.contre) next = game.t + 70 + Math.random() * 90; else next = Math.max(next, game.t + 300);
         }
         const calm = !guardKeyHeld && !plan && game.t >= player.stunUntil && attackDone();
-        const mayStart = bot.phase === "idle" || bot.phase === "recover" || bot.phase === "follow" || bot.phase === "stagger" || game.t < fight.botOpen;
+        const mayStart = (who.fonce && bot.phase === "windup" && !dared && (dared = true) && Math.random() < who.fonce) || bot.phase === "idle" || bot.phase === "recover" || bot.phase === "follow" || bot.phase === "stagger" || game.t < fight.botOpen;
         if (calm && game.t >= next && mayStart && fight.pAtk.v >= (restAt ? 4 : 2)) {
           restAt = 0;
-          const type = TYPES[Math.floor(Math.random() * 4)];
+          const trap = who.lit && fight.reader && fight.reader.plan === "bait" && game.t >= fight.botOpen;
+          if (trap && Math.random() < who.lit * 0.06) { next = game.t + 260; }
+          const type = who.suite ? who.suite[turn++ % who.suite.length] : TYPES[Math.floor(Math.random() * 4)];
           SWB.combat.queueAttack(type, true);
-          if (Math.random() < who.feinte) { clock += 90; SWB.combat.queueAttack(type, true); clock -= 90; }
-          else if (fight.pAtk.v >= 3 && Math.random() < who.serie) { SWB.combat.queueAttack(TYPES.filter((t) => t !== type)[Math.floor(Math.random() * 3)], true); }
+          const feintWish = who.lit ? Math.min(0.6, 0.08 + (0.7 * bites) / tried) * (trap ? 1.4 : 1) : who.feinte;
+          const open = game.t < fight.botOpen || bot.phase === "stagger";
+          if (ps0.feintBit > lastBites) { bites += ps0.feintBit - lastBites; lastBites = ps0.feintBit; }
+          if (!open && Math.random() < feintWish) { tried++; bites *= 0.97; tried *= 0.97; clock += 90; SWB.combat.queueAttack(type, true); clock -= 90; }
+          else if (fight.pAtk.v >= 3 && Math.random() < (open && who.punit ? who.punit : who.serie)) { SWB.combat.queueAttack(TYPES.filter((t) => t !== type)[Math.floor(Math.random() * 3)], true); }
           next = game.t + between(who.repos);
         } else if (calm && fight.pAtk.v < 2) restAt = 1;
+        /* il enchaîne le troisième coup quand le deuxième part */
+        if (who.punit && fight.my && fight.my.chain === 2 && !fight.my.denied && !(fight.q || []).length && fight.pAtk.v >= 2 && thirdFor !== fight.my.id && game.t - fight.my.t0 > 80) {
+          thirdFor = fight.my.id;
+          if (Math.random() < who.punit * 0.8) SWB.combat.queueAttack(TYPES.filter((t) => t !== fight.my.type)[Math.floor(Math.random() * 3)], true);
+        }
+        if (who.punit && bot.phase === "stagger" && staggerSeen !== bot.start) { staggerSeen = bot.start; if (Math.random() < who.punit) next = Math.min(next, game.t + 130 + Math.random() * 70); }
         if (fight.bGuard) { guardMs += step; if (!wasGuard) foeGuards++; }
         wasGuard = !!fight.bGuard;
         if (bot.phase !== "idle") busy += step;
@@ -130,6 +216,8 @@ const SIMULATOR = `(() => {
       ms: fightMs, hp: Math.max(0, game.hp), botHp: Math.max(0, fight.botHp), hpBot,
       winds: winds.map((w, i) => [w.t, w.type, w.w, +w.feint, w.pos, w.len, +w.weak, +advanced.has(i)]), waits,
       guardMs, foeGuards, busy, name: fight.d.name, mind: fight.mind46 && fight.mind46.id, rank: fight.d.rank,
+      reads: fight.reader ? { ...fight.reader.tally } : null, cuts: fight.cuts || 0,
+      dom: fight.lca ? [fight.lca.p.dom / fight.lca.t, fight.lca.b.dom / fight.lca.t] : [0, 0],
       ps: { land: ps.land, tries: ps.tries, dodged: ps.dodged, dodgeOK: ps.dodgeOK, dodgeTry: ps.dodgeTry, trapped: ps.trapped, taken: ps.taken, dmg: ps.dmg, dmgTaken: ps.dmgTaken, feint: ps.feint, feintBit: ps.feintBit, parry: ps.parry || 0, winded: ps.winded, guarded: ps.guarded || 0, attempts: ps.attempts || 0, breaks: ps.breaks || 0, interrupts: ps.interrupts, counters: ps.counters, comboFull: ps.comboFull, combo2: ps.combo2, combo3: ps.combo3 },
       bs: { ...bs },
     };
