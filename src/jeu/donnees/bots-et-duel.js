@@ -94,7 +94,7 @@ const RANK_BOTS = [
     combo: 0,
     ctr: 0.05,
     intr: 0,
-    reading: { defend: 0, lure: 0, time: 0, attack: 0, bait: 0, clock: 0, plan: 0 },
+    reading: { defend: 0, lure: 0, time: 0, attack: 0, bait: 0, clock: 0, plan: 0, alert: 0 },
   },
   {
     sign: "Il fonce : beaucoup de coups, peu de défense.",
@@ -111,7 +111,7 @@ const RANK_BOTS = [
     combo: 0.1,
     ctr: 0.1,
     intr: 0.04,
-    reading: { defend: 0, lure: 0, time: 0, attack: 0, bait: 0, clock: 0, plan: 0 },
+    reading: { defend: 0, lure: 0, time: 0, attack: 0, bait: 0, clock: 0, plan: 0, alert: 0 },
   },
   {
     sign: "Il se protège : sa garde est souvent levée.",
@@ -128,7 +128,7 @@ const RANK_BOTS = [
     combo: 0.16,
     ctr: 0.22,
     intr: 0.08,
-    reading: { defend: 0, lure: 0, time: 0, attack: 0, bait: 0, clock: 0, plan: 0.1 },
+    reading: { defend: 0, lure: 0, time: 0, attack: 0, bait: 0, clock: 0, plan: 0.1, alert: 0 },
   },
   {
     sign: "Il enchaîne : ses coups arrivent en série.",
@@ -145,7 +145,7 @@ const RANK_BOTS = [
     combo: 0.52,
     ctr: 0.36,
     intr: 0.14,
-    reading: { defend: 0.05, lure: 0.12, time: 0, attack: 0.05, bait: 0, clock: 0, plan: 0.2 },
+    reading: { defend: 0.05, lure: 0.12, time: 0, attack: 0.05, bait: 0, clock: 0, plan: 0.2, alert: 0 },
   },
   {
     sign: "Il contre : chaque coup raté se paie.",
@@ -162,7 +162,7 @@ const RANK_BOTS = [
     combo: 0.32,
     ctr: 0.72,
     intr: 0.2,
-    reading: { defend: 0.2, lure: 0.3, time: 0.05, attack: 0.25, bait: 0, clock: 0.2, plan: 0.35 },
+    reading: { defend: 0.2, lure: 0.3, time: 0.05, attack: 0.25, bait: 0, clock: 0.2, plan: 0.35, alert: 0.05 },
   },
   {
     sign: "Il retient tes habitudes : il pare et esquive ton coup préféré.",
@@ -179,7 +179,7 @@ const RANK_BOTS = [
     combo: 0.32,
     ctr: 0.72,
     intr: 0.24,
-    reading: { defend: 0.85, lure: 0.5, time: 0.15, attack: 0.35, bait: 0.05, clock: 0.4, plan: 0.55 },
+    reading: { defend: 0.85, lure: 0.5, time: 0.15, attack: 0.35, bait: 0.05, clock: 0.4, plan: 0.55, alert: 0.15 },
   },
   {
     sign: "Il connaît ton rythme : il te coupe avant ton coup.",
@@ -196,7 +196,7 @@ const RANK_BOTS = [
     combo: 0.36,
     ctr: 0.76,
     intr: 0.5,
-    reading: { defend: 0.9, lure: 0.7, time: 1, attack: 0.5, bait: 0.2, clock: 0.7, plan: 0.75 },
+    reading: { defend: 0.9, lure: 0.7, time: 1, attack: 0.5, bait: 0.2, clock: 0.7, plan: 0.75, alert: 0.3 },
   },
   {
     sign: "Il ment : feintes avancées vers ton point faible.",
@@ -213,7 +213,7 @@ const RANK_BOTS = [
     combo: 0.4,
     ctr: 0.8,
     intr: 0.5,
-    reading: { defend: 0.95, lure: 0.85, time: 1, attack: 1, bait: 0.4, clock: 0.9, plan: 0.9 },
+    reading: { defend: 0.95, lure: 0.85, time: 1, attack: 0.75, bait: 0.3, clock: 0.9, plan: 0.8, alert: 0.5 },
     arms: { feint: 0.12, change: 0.16 },
   },
   {
@@ -222,21 +222,21 @@ const RANK_BOTS = [
     memory: 9,
     speed: 1,
     idle: [155, 310],
-    react: 138,
-    dodgeP: 0.83,
+    react: 130,
+    dodgeP: 0.9,
     guardP: 0.04,
-    parryP: 0.62,
+    parryP: 0.66,
     feint: 0.24,
     advP: 0.19,
     combo: 0.47,
     ctr: 0.85,
     intr: 0.52,
-    reading: { defend: 1, lure: 1, time: 1, attack: 1, bait: 1, clock: 1, plan: 1 },
+    reading: { defend: 1, lure: 1, time: 1, attack: 1, bait: 1, clock: 1, plan: 1, alert: 1 },
   },
 ];
 
 /* adversaire surprise au rang Royale : le même, en plus vif (il n'y a pas de rang au-dessus) */
-const TOP_SMURF = { react: 130, dodgeP: 0.86, parryP: 0.75, idle: [130, 260] };
+const TOP_SMURF = { react: 124, dodgeP: 0.93, parryP: 0.78, idle: [130, 260] };
 
 const DUEL_DAMAGE = { jab: 5, hookL: 7, hookR: 7, upper: 9 };
 /* CE QUI REND LES BOTS HUMAINS : les mêmes réglages pour tous les bots (le code est dans duel/traits-humains.js).

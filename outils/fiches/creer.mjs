@@ -150,7 +150,8 @@ const bots = [
           ["Tu places plusieurs coups", "Il casse ton temps fort"],
           ["Tu restes en garde", "Il feinte pour user ta garde"],
           ["Tu n’as plus de souffle", "Il accélère"],
-          ["Tu attends pour contrer", "Il feinte"],
+          ["Tu ne fais qu’attendre", "Il feinte, ou attend plus longtemps que toi"],
+          ["Tu esquives toutes ses séries", "Il s’arrête après le premier coup"],
           ["Tu feintes beaucoup", "Il ne bouge plus trop tôt"],
           ["Tu es presque K.O.", "Il ouvre un faux passage"],
           ["Il est presque K.O.", "Il esquive et pare jusqu’à la cloche"],
@@ -279,11 +280,13 @@ const bots = [
           " s ne compte plus qu’à moitié.",
         "<strong>Il vise ton point faible.</strong> Il compte surtout ses derniers essais : corrige-toi, et il change de cible.",
         `<strong>Jamais deux fois le même temps.</strong> Voir : ${entre(C.mains.see)}. Appuyer : ${entre(C.mains.click)}. Le plus souvent au milieu.`,
+        "<strong>Il ne s’entête pas.</strong> Si ses séries le laissent figé devant toi, il arrête d’en faire. Un peu à partir de Platine, à fond à Royale.",
+        "<strong>Il reste attentif en frappant.</strong> Si ton coup part, il peut lâcher sa feinte ou son coup pour se défendre. Rare avant Champion, presque toujours à Royale.",
         "<strong>La double esquive.</strong> Piégé par ta feinte avancée, il peut se rattraper de l’autre côté. Ça lui coûte du souffle, et il ne peut plus contrer.",
       ]) +
       tip(
         "Quand il est presque K.O.",
-        "Mesuré, Royale à 8 PV au lieu de 100 : il esquive 54 % de tes coups (au lieu de 33 %), mais il mord à 30 % de tes feintes (au lieu de 10 %). Feinte, puis frappe. À Rookie et Bronze, presque rien ne change.",
+        "Mesuré, Royale à 8 PV au lieu de 100 : il esquive 54 % de tes coups (au lieu de 37 %), mais il mord à 32 % de tes feintes (au lieu de 13 %). Feinte, puis frappe. À Rookie et Bronze, presque rien ne change.",
       ),
   ),
   page(
@@ -307,7 +310,7 @@ const bots = [
         ]),
         { note: "300 combats par case. Durée : temps de combat réel, sans le décompte ni la pause." },
       ) +
-      "<p>Le débutant gagne un combat sur deux entre <strong>Argent et Or</strong>, le régulier entre <strong>Diamant et Champion</strong>. Royale prend un combat sur sept au fort. Le très fort ne perd pas : aucun humain ne reste aussi concentré.</p>",
+      "<p>Un combat sur deux gagné : entre <strong>Argent et Or</strong> pour le débutant, <strong>Diamant et Champion</strong> pour le régulier. Royale prend <strong>quatre combats sur dix au fort</strong>.</p>",
   ),
   ...RANGS.map(rangPage),
 ];

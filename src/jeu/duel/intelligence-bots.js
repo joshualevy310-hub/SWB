@@ -84,7 +84,7 @@ SWB.duel.dodgeChance = function (fight, attack) {
       (SWB.duel.underPressure(fight) ? 0.08 + 0.04 * skill : 0) -
       (attack.adv ? 0.23 - 0.05 * skill : 0),
     0.08,
-    0.88,
+    0.88 + 0.07 * SWB.duel.readerForce(fight, "alert"),
   );
 };
 
@@ -103,19 +103,24 @@ SWB.duel.riposteChance = function (fight) {
 };
 
 SWB.duel.abandonWindup = function (fight, bot, s) {
-  if (!fight.d.rank || bot.chainPos >= 2 || bot.phase !== "windup" || fight.bAtk.v < 1 || bot.feint) return;
+  if (!fight.d.rank || bot.chainPos >= 2 || bot.phase !== "windup" || fight.bAtk.v < 1) return;
+  const force = SWB.duel.readerForce(fight, "defend");
+  const alert = SWB.duel.readerForce(fight, "alert");
+  /* lâcher sa propre feinte pour se défendre : le joueur le peut aussi */
+  if (bot.feint && !(Math.random() < alert)) return;
   const n = bot.start + bot.dur - game.t;
   const a = s.t0 + SWB.duel.strikeWind(fight, s.type) + BOT_STRIKE.strike - game.t;
-  const force = SWB.duel.readerForce(fight, "defend");
   /* avec la lecture, elle compte aussi le temps de sa frappe : inutile de partir si le joueur touche avant */
-  if (a < 40 || n + (force ? BOT_STRIKE.strike - 20 : 0) < a) return;
+  if (a < 40 || (!bot.feint && n + (force ? BOT_STRIKE.strike - 20 : 0) < a)) return;
   const l =
     (SWB.duel.underPressure(fight) ? 0.14 : 0.04) +
     fight.d.skill * 0.36 +
     force * 0.35 +
+    0.2 * alert +
     0.25 * SWB.duel.botCareful(fight);
   if (!(Math.random() >= l)) {
     bot.queue = [];
+    bot.feint = false;
     bot.stepShot = null;
     bot.adv = false;
     SWB.combat.setPhase("recover", 160);
@@ -158,7 +163,10 @@ SWB.duel.pressureEstimate = function (fight) {
 SWB.duel.readMotion = function (fight, bot, s) {
   const skill = fight.d.skill;
   const a = game.t - s.t0;
-  const l = (s.adv ? QUEUE_DELAY[s.type] : SWB.duel.strikeWind(fight, s.type)) + BOT_STRIKE.strike;
+  /* un coup répété s'arme plus lentement, et ça se voit ; une feinte, elle, passe pour un vrai coup */
+  const alert = SWB.duel.readerForce(fight, "alert");
+  const usual = s.adv ? QUEUE_DELAY[s.type] : SWB.duel.strikeWind(fight, s.type);
+  const l = (s.feint ? usual : lerp(usual, s.w, alert)) + BOT_STRIKE.strike;
   if (s.adv && fight.botStance !== "center" && ["idle", "recover"].includes(bot.phase) && !fight.bGuard) {
     SWB.duel.botSecondDodge(fight, s);
     return;
@@ -186,6 +194,17 @@ SWB.duel.readMotion = function (fight, bot, s) {
     return;
   }
   SWB.duel.abandonWindup(fight, bot, s);
+  /* il a vu ton coup partir pendant qu'il frappait : dès que son bras a fini, il s'en occupe */
+  if (["windup", "strike"].includes(bot.phase) && !bot.feint && !s.again) {
+    const free = bot.start + bot.dur + (bot.phase === "windup" ? BOT_STRIKE.strike : 0) + 17;
+    if (free < s.t0 + l - 20 && Math.random() < alert) {
+      s.again = true;
+      s.reacted = false;
+      s.reactAt = Math.max(free, game.t + SWB.duel.botLag(true));
+      s.plan.at = Math.min(s.plan.at, s.reactAt);
+      return;
+    }
+  }
   if (
     ["windup", "strike"].includes(bot.phase) ||
     (bot.chainPos >= 2 && bot.phase === "follow") ||
@@ -196,7 +215,9 @@ SWB.duel.readMotion = function (fight, bot, s) {
     if (bot.phase === "recover") {
       SWB.combat.setPhase("idle", 420);
     }
-    const release = s.t0 + l - bellBetween(12, 138 - 40 * skill);
+    /* garde usée : la parade dure moins longtemps, il la lâche plus près du coup */
+    const early = Math.min(138 - 40 * skill, 0.75 * parryWindow(fight.bG) + 63 * (1 - skill));
+    const release = s.t0 + l - bellBetween(12, early);
     fight.bGuard = { t0: game.t, until: release + 260, release: Math.max(game.t + PARRY.minHold, release) };
     return;
   }
@@ -710,6 +731,10 @@ SWB.duel.botThink = function (e) {
   ) {
     bot.dur = n + 60;
   }
+  /* il vient de lâcher sa garde pour parer : il ne frappe pas avant d'avoir paré */
+  if (a.rank && bot.phase === "idle" && n >= bot.dur && game.t < (fight.bParryUntil || 0)) {
+    bot.dur = n + 20;
+  }
   if (
     bot.phase === "idle" &&
     n >= bot.dur &&
@@ -799,6 +824,12 @@ SWB.duel.botThink = function (e) {
         (fight.bAtk.v - SWB.combat.cost(fight.bA, bot.queue[0], 3) < 0 ||
           (fight.bAtk.v < 4 && fight.pG > 0.4 && game.hp > 9 && Math.random() < 0.25 + a.skill * 0.65))
       ) {
+        bot.queue = [];
+        SWB.combat.setPhase("recover", 120);
+        return;
+      }
+      /* il ne se jette pas dans la suite de sa série si, contre ce joueur, elle ne passe jamais */
+      if (a.rank && bot.chainPos >= 0 && Math.random() < SWB.duel.readerStops(fight)) {
         bot.queue = [];
         SWB.combat.setPhase("recover", 120);
         return;
@@ -1135,6 +1166,7 @@ SWB.duel.botFeint = function () {
         }
       }
     } else if (fight.d.rank) {
+      SWB.duel.readerMark(fight, "lured");
       SWB.duel.breakSeries(fight, true);
       SWB.combat.styleFeint(false);
       SWB.combat.staminaGain(fight.pDef);

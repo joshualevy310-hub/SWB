@@ -17,8 +17,8 @@ const READER_ANSWERS = {
   guard: { probe: 0.62, press: 0.38 },
   /* il n'a plus de souffle (sa jauge est affichée) */
   winded: { press: 0.8, probe: 0.2 },
-  /* il attend mon coup pour contrer */
-  counter: { probe: 0.44, bait: 0.24, press: 0.2, wait: 0.12 },
+  /* il ne fait qu'attendre mon coup pour contrer : je feinte, ou j'attends plus longtemps que lui */
+  counter: { probe: 0.58, wait: 0.32, bait: 0.1 },
   /* il feinte beaucoup : je ne bouge plus au premier geste */
   tricky: { cut: 0.4, press: 0.34, wait: 0.26 },
   /* il est presque KO et moi non : je fais croire à une ouverture */
@@ -68,9 +68,13 @@ SWB.duel.readerNew = function (rules) {
     lureOf: { jab: lure, hookL: lure, hookR: lure, upper: lure },
     /* réussite de chaque arme, à froid puis en contre */
     odds: {
-      cold: { direct: 0.32, feint: 0.42, change: 0.4, chain: 0.36 },
-      counter: { direct: 0.4, feint: 0.38, change: 0.36, chain: 0.4 },
+      cold: { direct: 0.32, feint: 0.42, change: 0.4 },
+      counter: { direct: 0.4, feint: 0.38, change: 0.36 },
     },
+    /* les suites de ses séries passent-elles ? (en dessous de 0 : elles le laissent figé) */
+    suite: 0.36,
+    /* quelle feinte le joueur gobe-t-il ? */
+    bites: { jab: 0.35, hookL: 0.35, hookR: 0.35, upper: 0.35 },
     last: "",
     run: 0,
     idle: { direct: 0, feint: 2, change: 1, chain: 0 },
@@ -81,6 +85,8 @@ SWB.duel.readerNew = function (rules) {
     worth: {},
     guardMs: 0,
     landed: [],
+    /* attend-il mes coups pour répondre ? (0 : il attaque de lui-même, 1 : il ne fait que répondre) */
+    patient: 0.25,
     tally: { sure: 0, right: 0, hold: 0, cut: 0, bait: 0, baitHit: 0, stall: 0, parry: 0, plans: 0 },
   };
 };
@@ -113,6 +119,10 @@ SWB.duel.readerStart = function (fight, attack) {
   attack.wait = attack.linked ? 0 : game.t - last.at;
   attack.keys = SWB.duel.readerKeys(fight, attack.from);
   attack.guess = SWB.duel.readerGuess(fight, attack.keys);
+  attack.reply = ["dodged", "lured"].includes(last.key) && attack.wait < 900;
+  if (!attack.linked && last.key !== "hurt") {
+    reader.patient = lerp(reader.patient, +attack.reply, 0.16);
+  }
   reader.strikes.push(game.t);
   if (reader.strikes.length > 14) {
     reader.strikes.shift();
@@ -197,16 +207,14 @@ SWB.duel.readerState = function (fight) {
   const recent = reader.strikes.filter((at) => game.t - at < 4000).length;
   const quiet = game.t - Math.max(reader.strikes.at(-1) || 0, fight.rStart || 0);
   const landed = reader.landed.filter((at) => game.t - at < 3200).length;
-  const dodged = reader.seen.dodged ? reader.seen.dodged.n : 0;
-  const total = totalAttacks(fight.ai.pa);
   if (game.hp <= 16 && fight.botHp > game.hp + 14) return "finish";
   if (SWB.duel.botCareful(fight) > 0.4) return "danger";
   if (fight.pAtk.v < 1.6 && fight.pAtk.max < 99) return "winded";
+  if (reader.patient > 0.6) return "counter";
   if (fight.guard || reader.guardMs > 900) return "guard";
   if (landed >= 2) return "hot";
   if (quiet > 2100) return "passive";
   if (reader.lure > 0.34) return "tricky";
-  if (total >= 5 && dodged / total > 0.5) return "counter";
   if (recent >= 4) return "active";
   return "open";
 };
@@ -282,6 +290,10 @@ SWB.duel.readerTick = function (fight, elapsed) {
   reader.guardMs = fight.guard
     ? Math.min(2400, reader.guardMs + elapsed)
     : Math.max(0, reader.guardMs - elapsed * 0.45);
+  /* il laisse passer le temps sans rien tenter */
+  if (game.t - Math.max(reader.strikes.at(-1) || 0, fight.rStart || 0) > 1600 && game.t >= game.player.stunUntil) {
+    reader.patient = Math.min(1, reader.patient + elapsed / 9000);
+  }
   const clock = game.t >= (reader.clockAt || 0) && ((reader.clockAt = game.t + 260), SWB.duel.readerClock(fight));
   if (
     game.t >= reader.until ||
@@ -302,8 +314,10 @@ SWB.duel.readerHolds = function (fight) {
   if (!force || !fight.started) return false;
   if (reader.plan === "stall") return true;
   if (!["wait", "bait"].includes(reader.plan) || game.t >= reader.until) return false;
-  /* rester immobile trop longtemps se verrait : au plus 2,2 s sans rien faire */
-  return game.t - (fight.bLastAct || 0) < 700 + 1500 * force;
+  /* rester immobile trop longtemps se verrait : au plus 2,2 s sans rien faire
+     (3,4 s s'il mène contre quelqu'un qui attend : c'est à l'autre de venir) */
+  const lead = fight.botHp > game.hp + 4 ? 1200 * reader.patient : 0;
+  return game.t - (fight.bLastAct || 0) < 700 + (1500 + lead) * force;
 };
 
 /* fausse ouverture : les poings tombent comme s'il était vidé, alors que sa jauge de souffle est pleine
@@ -331,6 +345,8 @@ SWB.duel.readerDefend = function (fight, attack, impact) {
     (READER_PARRY[reader.plan] || 1) *
     (1 - 0.35 * SWB.duel.botCareful(fight)) *
     (known ? 1 + 0.6 * force : 1) *
+    /* il répond toujours juste après son esquive : la parade est déjà prête */
+    (attack.reply ? 1 + 1.4 * reader.patient * SWB.duel.readerForce(fight, "plan") : 1) *
     clamp(1.25 - 1.7 * lure * SWB.duel.readerForce(fight, "lure"), 0.25, 1.1);
   const ready =
     ["idle", "recover"].includes(game.bot.phase) &&
@@ -383,13 +399,13 @@ SWB.duel.readerDodge = function (fight, plan) {
 /* --- attaque --------------------------------------------------------------- */
 
 /* coup que le joueur encaisse le plus : c'est celui qu'elle veut placer
-   (avec `feared`, l'inverse : le coup qu'il esquive toujours, donc le meilleur à feinter) */
+   (avec `feared`, le meilleur à feinter : celui qu'il esquive toujours, et surtout celui dont il a déjà gobé la feinte) */
 SWB.duel.readerTarget = function (fight, avoid, feared) {
   const touch = SWB.duel.botTouch(fight);
   const sharp = 2 + 4.5 * SWB.duel.readerForce(fight, "attack");
   let total = 0;
   const list = ATTACK_TYPES.map((attackType) => {
-    const weak = feared ? 1 - touch[attackType] : touch[attackType];
+    const weak = feared ? 0.4 * (1 - touch[attackType]) + fight.reader.bites[attackType] : touch[attackType];
     const weight =
       Math.exp(sharp * weak) *
       (attackType === avoid ? 0.45 : 1) *
@@ -418,18 +434,21 @@ SWB.duel.readerAttack = function (fight) {
   let target = SWB.duel.readerTarget(fight, fight.mind46.previous);
   let kind = "direct";
   if (stunned > 390) {
-    /* il ne peut plus bouger : le plus gros coup qui a le temps d'arriver, puis la suite */
-    kind = breath >= 3.5 ? "chain" : "direct";
+    /* il ne peut plus bouger : le plus gros coup qui a le temps d'arriver, puis la suite si elle passe d'habitude */
+    kind = breath >= 3.5 && Math.random() >= SWB.duel.readerStops(fight) ? "chain" : "direct";
     target = stunned > 520 && breath >= 4 ? "upper" : stunned > 450 ? (Math.random() < 0.5 ? "hookR" : "hookL") : "jab";
   } else if (fight.preshot) {
     /* couper son élan : le coup le plus rapide */
     target = Math.random() < 0.72 ? "jab" : target;
   } else {
+    /* juste après une esquive, c'est ce qui a déjà touché qui décide, plus que l'idée du moment :
+       un vrai contre passe souvent, une feinte seulement si ce joueur les gobe */
+    const lean = counter ? 0.4 : 1;
     const wish = {
-      direct: odds.direct + style.direct,
-      feint: breath >= 2.5 ? odds.feint * 1.25 + 0.07 + style.feint : -1,
+      direct: odds.direct + style.direct * lean,
+      feint: breath >= 2.5 ? odds.feint * 1.25 + 0.07 + style.feint * lean : -1,
       change: breath >= 3.5 && game.t >= (fight.bAdvNext || 0) ? odds.change * 1.12 + 0.05 + style.change : -1,
-      chain: breath >= 4 ? odds.chain * 1.1 - 0.02 + style.chain - 0.25 * SWB.duel.botCareful(fight) : -1,
+      chain: breath >= 4 ? reader.suite * 1.1 - 0.02 + style.chain - 0.25 * SWB.duel.botCareful(fight) : -1,
     };
     /* varier son jeu : une arme délaissée redevient tentante, une arme répétée lasse */
     for (const key in wish) wish[key] += 0.035 * Math.min(6, reader.idle[key]);
@@ -477,7 +496,9 @@ SWB.duel.readerAttack = function (fight) {
   const first = kind === "change" ? COUNTER_OF[target] : target;
   const list = [first];
   if (kind === "chain") {
-    const size = breath >= 6 && Math.random() < 0.3 + 0.35 * force ? 3 : 2;
+    /* le troisième coup, s'il est esquivé, le laisse figé à tous les coups : seulement si ses suites passent */
+    const trust = 1 - force * (1 - clamp(2.5 * reader.suite, 0, 1));
+    const size = breath >= 6 && Math.random() < (0.3 + 0.35 * force) * trust ? 3 : 2;
     for (let i = 1; i < size; i++) list.push(SWB.duel.readerTarget(fight, list[i - 1]));
     for (let i = 1; i < size; i++) {
       if (list[i] === list[i - 1]) {
@@ -498,15 +519,28 @@ SWB.duel.readerAttack = function (fight) {
   return { attacks: list, feint: kind === "feint", change: kind === "change" };
 };
 
-/* résultat d'une arme : l'IA retient ce qui passe */
-SWB.duel.readerLearns = function (fight, won) {
+/* envie d'arrêter une série là (0 à 1) : la suite de ses séries passe-t-elle, ou le laisse-t-elle figé ? */
+SWB.duel.readerStops = function (fight) {
+  const force = SWB.duel.readerForce(fight, "attack");
+  return force ? force * clamp(0.5 - 1.5 * fight.reader.suite, 0, 0.95) : 0;
+};
+
+/* résultat d'une arme : l'IA retient ce qui passe, et ce qui lui coûte cher (`frozen` : figé, il offre un coup gratuit) */
+SWB.duel.readerLearns = function (fight, won, frozen) {
   const reader = fight.reader;
   if (!reader || !reader.shot) return;
   const bot = game.bot;
-  const kind = bot.adv ? "change" : bot.feint ? "feint" : bot.chainPos > 0 ? "chain" : reader.shot;
+  /* le premier coup d'une série est un coup comme un autre : c'est la suite qui juge la série */
+  const kind = bot.adv ? "change" : bot.feint ? "feint" : bot.chainPos > 0 ? "chain" : "direct";
   const odds = reader.odds[reader.mode];
-  if (odds[kind] != null) {
-    odds[kind] = lerp(odds[kind], +won, 0.24);
+  const worth = won ? 1 : frozen ? -0.7 : 0;
+  if (kind === "chain") {
+    reader.suite = lerp(reader.suite, worth, BOT_HUMAN.learn);
+  } else {
+    odds[kind] = lerp(odds[kind], worth, 0.24);
+  }
+  if (kind === "feint") {
+    reader.bites[bot.att] = lerp(reader.bites[bot.att], +won, BOT_HUMAN.learn);
   }
 };
 

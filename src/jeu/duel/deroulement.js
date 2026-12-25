@@ -1529,11 +1529,11 @@ SWB.duel.fightResolve = function () {
       fight.botOpen = fight.botPara = game.t + SWB.duel.exposure(bot.chainPos + 1, false);
       fight.botOpenMul = 1;
     }
-    SWB.duel.botSawResult(fight, bot.att, false);
+    SWB.duel.botSawResult(fight, bot.att, false, game.t < fight.botOpen);
     if (fight.ai) {
       fight.ai.botStreak = 0;
     }
-    SWB.duel.readerLearns(fight, false);
+    SWB.duel.readerLearns(fight, false, game.t < fight.botOpen);
     SWB.duel.readerMark(fight, "dodged");
     SWB.training.academyEvent("dodge", {
       gr: gradeFight,
@@ -1613,6 +1613,8 @@ SWB.duel.fightResolve = function () {
     fight.botOpen = fight.parryEnd42 = fight.botPara = game.t + SWB.duel.exposure(bot.chainPos + 1, true);
     fight.botOpenMul = 1;
     bot.queue = [];
+    SWB.duel.readerLearns(fight, false, true);
+    SWB.duel.readerMark(fight, "dodged");
     SWB.combat.staminaWhiff(fight.bAtk);
     SWB.ui.fx("PARADE !", phx, l, "#7fd6ff", 30, 900);
     SWB.training.academyEvent("parry", { adv: !!bot.adv });

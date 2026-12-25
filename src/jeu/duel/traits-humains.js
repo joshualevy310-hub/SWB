@@ -111,11 +111,12 @@ SWB.duel.botTouch = function (fight) {
   ));
 };
 
-SWB.duel.botSawResult = function (fight, type, hit) {
+SWB.duel.botSawResult = function (fight, type, hit, frozen) {
   if (!fight.ai) return;
   const touch = SWB.duel.botTouch(fight);
   for (const other of ATTACK_TYPES) touch[other] = lerp(touch[other], 0.5, 0.03);
-  touch[type] = lerp(touch[type], +hit, BOT_HUMAN.learn);
+  /* un coup qui le laisse figé compte double : il offre un coup gratuit */
+  touch[type] = Math.max(0, lerp(touch[type], hit ? 1 : frozen ? -0.5 : 0, BOT_HUMAN.learn));
   fight.ai[hit ? "ht" : "dg"][type]++;
 };
 

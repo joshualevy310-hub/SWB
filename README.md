@@ -80,7 +80,7 @@ node tests/modes.mjs                       → joue tous les modes jusqu'à l'é
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)
-node tests/traits.mjs                      → les traits humains des bots : temps variés, barres, mémoire, coup faible, double esquive
+node tests/traits.mjs                      → les traits humains des bots : temps variés, barres, mémoire, coup faible, double esquive, attente reconnue, séries arrêtées, attention
 ```
 
 Ils ont besoin de [Playwright](https://playwright.dev) (`npm install --no-save playwright`).

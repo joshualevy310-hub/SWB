@@ -106,13 +106,67 @@ const TOOLS = `(() => {
         dit: "se rattrape (rang 1, 5, 9) : " + results.map((r) => Math.round(100 * r.done) + " %").join(", ") + " · souffle par rattrapage : " + results[2].cost.toFixed(1),
       };
     },
+    /* 6 · il reconnaît celui qui ne fait qu'attendre, et celui qui se remet à attaquer */
+    attente() {
+      const fight = duel(8), reader = fight.reader, start = reader.patient;
+      const strike = (reply) => {
+        SWB.duel.readerMark(fight, reply ? "dodged" : "missed");
+        game.t += reply ? 300 : 1200;
+        game.player.stunUntil = 0;
+        fight.my = null;
+        fight.pAtk.v = 9;
+        SWB.duel.fightAttack("jab");
+      };
+      for (let i = 0; i < 12; i++) strike(true);
+      const waits = reader.patient, state = SWB.duel.readerState(fight);
+      for (let i = 0; i < 12; i++) strike(false);
+      const comes = reader.patient;
+      reader.strikes.push(game.t);
+      for (let i = 0; i < 600; i++) { game.t += 1000 / 60; SWB.duel.readerTick(fight, 1000 / 60); }
+      const still = reader.patient;
+      return {
+        ok: start < 0.5 && waits > 0.6 && state === "counter" && comes < 0.3 && still > 0.6,
+        dit: "attente vue : " + [start, waits, comes, still].map((n) => Math.round(100 * n) + " %").join(" → ") + " (départ, ne fait que répondre, attaque, 10 s sans rien faire)",
+      };
+    },
+    /* 7 · il arrête les séries qui le laissent figé, et les reprend si elles passent */
+    series() {
+      const results = [];
+      for (const rank of [0, 4, 8]) {
+        const fight = duel(rank), learn = (won, frozen) => { for (let i = 0; i < 6; i++) { fight.reader.shot = "chain"; game.bot.chainPos = 1; game.bot.feint = game.bot.adv = false; SWB.duel.readerLearns(fight, won, frozen); } };
+        const stops = [SWB.duel.readerStops(fight)];
+        learn(false, true);
+        stops.push(SWB.duel.readerStops(fight));
+        learn(true, false);
+        stops.push(SWB.duel.readerStops(fight));
+        results.push(stops);
+      }
+      const [low, middle, top] = results;
+      return {
+        ok: low.every((n) => !n) && middle[1] > 0 && middle[1] < 0.5 && top[0] < 0.1 && top[1] > 0.8 && !top[2],
+        dit: "envie d'arrêter une série (rang 1, 5, 9) : " + results.map((list) => list.map((n) => Math.round(100 * n) + " %").join(" → ")).join(" · ") + " (départ, il est figé 6 fois, elles passent 6 fois)",
+      };
+    },
+    /* 8 · il reste attentif pendant qu'il frappe : il lâche sa feinte pour se défendre */
+    attentif() {
+      const drops = [0, 4, 8].map((rank) => {
+        const fight = duel(rank), bot = game.bot;
+        return share(600, () => {
+          Object.assign(bot, { phase: "windup", start: game.t - 60, dur: 360, att: "hookL", feint: true, chainPos: 0, queue: [] });
+          fight.bAtk.v = 9;
+          SWB.duel.abandonWindup(fight, bot, { type: "jab", t0: game.t - 40, w: 230 });
+          return bot.phase === "recover" && !bot.feint;
+        });
+      });
+      return { ok: !drops[0] && drops[1] < 0.15 && drops[2] > 0.7, dit: "lâche sa feinte quand ton coup part (rang 1, 5, 9) : " + drops.map((n) => Math.round(100 * n) + " %").join(", ") };
+    },
   };
 })()`;
 
 const { browser, page, errors } = await openGame();
 await page.evaluate((code) => window.__T.ev(code), TOOLS);
 let failures = 0;
-for (const name of ["temps", "barres", "memoire", "coup_faible", "double_esquive"]) {
+for (const name of ["temps", "barres", "memoire", "coup_faible", "double_esquive", "attente", "series", "attentif"]) {
   const { ok, dit } = await page.evaluate((name) => window.TRAITS[name](), name);
   failures += +!ok;
   console.log(`${ok ? "OK" : "KO"}  ${name.replace("_", " ")} : ${dit}`);

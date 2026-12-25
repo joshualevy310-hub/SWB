@@ -121,7 +121,8 @@
     "attack": 0,
     "bait": 0,
     "clock": 0,
-    "plan": 0
+    "plan": 0,
+    "alert": 0
    },
    "level": 0,
    "rank": 1,
@@ -163,7 +164,8 @@
     "attack": 0,
     "bait": 0,
     "clock": 0,
-    "plan": 0
+    "plan": 0,
+    "alert": 0
    },
    "level": 1,
    "rank": 1,
@@ -205,7 +207,8 @@
     "attack": 0,
     "bait": 0,
     "clock": 0,
-    "plan": 0.1
+    "plan": 0.1,
+    "alert": 0
    },
    "level": 2,
    "rank": 2,
@@ -247,7 +250,8 @@
     "attack": 0.05,
     "bait": 0,
     "clock": 0,
-    "plan": 0.2
+    "plan": 0.2,
+    "alert": 0
    },
    "level": 3,
    "rank": 3,
@@ -289,7 +293,8 @@
     "attack": 0.25,
     "bait": 0,
     "clock": 0.2,
-    "plan": 0.35
+    "plan": 0.35,
+    "alert": 0.05
    },
    "level": 4,
    "rank": 4,
@@ -331,7 +336,8 @@
     "attack": 0.35,
     "bait": 0.05,
     "clock": 0.4,
-    "plan": 0.55
+    "plan": 0.55,
+    "alert": 0.15
    },
    "level": 5,
    "rank": 5,
@@ -373,7 +379,8 @@
     "attack": 0.5,
     "bait": 0.2,
     "clock": 0.7,
-    "plan": 0.75
+    "plan": 0.75,
+    "alert": 0.3
    },
    "level": 6,
    "rank": 6,
@@ -412,10 +419,11 @@
     "defend": 0.95,
     "lure": 0.85,
     "time": 1,
-    "attack": 1,
-    "bait": 0.4,
+    "attack": 0.75,
+    "bait": 0.3,
     "clock": 0.9,
-    "plan": 0.9
+    "plan": 0.8,
+    "alert": 0.5
    },
    "arms": {
     "feint": 0.12,
@@ -445,10 +453,10 @@
     155,
     310
    ],
-   "react": 138,
-   "dodgeP": 0.83,
+   "react": 130,
+   "dodgeP": 0.9,
    "guardP": 0.04,
-   "parryP": 0.62,
+   "parryP": 0.66,
    "feint": 0.24,
    "advP": 0.19,
    "combo": 0.47,
@@ -461,7 +469,8 @@
     "attack": 1,
     "bait": 1,
     "clock": 1,
-    "plan": 1
+    "plan": 1,
+    "alert": 1
    },
    "level": 8,
    "rank": 8,
