@@ -35,6 +35,11 @@ const ECO = {
     interdit: [40, 60],
     legendaire: [40, 60],
     obsidienne: [80, 120],
+    mode: [
+      [6, 14],
+      [20, 34],
+      [36, 60],
+    ],
   },
   packs: [50, 100, 250, 500, 1000], // packs de gemmes, tous au même prix par gemme
 };

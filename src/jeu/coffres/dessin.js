@@ -123,7 +123,9 @@ SWB.chests.drawChestBody = function (pen, t, x2, y2, a, l = {}, r = 0) {
       }
       pen.restore();
     }
-    if (t === "gros") {
+    if (isModeChest({ t })) {
+      SWB.chests.drawModeChestBody(pen, t, { open: r, lift: ht, now: x, alive: P, pulse: L, charge: ratio });
+    } else if (t === "gros") {
       SWB.wardrobe.forgeCosmetic(pen, -103, -9, 206, 74, false, x);
       pen.save();
       pen.translate(0, -10 - ht);

@@ -20,7 +20,7 @@ const values = await page.evaluate(() =>
     ultime: [0,10,20,30,40,50,58].map((n) => { game.game = "ultimate"; game.streak = n; game.uBonus = 0; game.uAdv = null; game.uUI = 0; game.uResetAt = null; const r = SWB.combat.baseParams(); return [n, r]; }),
     classique: [1,2,3,4,5,6,7,8,9].map((n) => { game.game = "classic"; game.round = n; return [n, SWB.combat.baseParams()]; }),
     evenements: URBAN_EVENTS, bonus: URBAN_BOOSTS, boss: BOSSES, juges: JUDGES,
-    eco: ECO, coffres: CHESTS, coffresRang: RANK_CHEST_ODDS, coffresChances: CHEST_ODDS, coffresArticles: CHEST_ITEM_COUNT, hemo: HEMO_ODDS_BASE,
+    eco: ECO, coffres: CHESTS, coffresMode: { modes: MODE_CHESTS, chances: MODE_CHEST_ODDS, minutes: MODE_CHEST_MINUTES }, coffresRang: RANK_CHEST_ODDS, coffresChances: CHEST_ODDS, coffresArticles: CHEST_ITEM_COUNT, hemo: HEMO_ODDS_BASE,
     elo: [-70, -35, 0, 35, 70].map((n) => [n, SWB.network.transferElo(1500, 1500 + n, false), SWB.network.transferElo(1500 + n, 1500, false)]), reconnaissance: { combats: SCOUT_MATCHES, bas: SCOUT_FLOOR, haut: SCOUT_ROOF }, smurf: [0,2,3,4,5].map((n) => [n, smurfChance(n)]),
     passXp: PASS_XP_PER_HOUR, coffresHorsLigne: CHEST_ODDS_PLUS, coffreSang: [1, 5, 10, 15, 20].map((lv) => [lv, SWB.chests.chestOdds({ t: "sang", lv }), SWB.chests.chestCoinRange({ t: "sang", lv }), SWB.chests.chestOdds({ t: "hemo", lv }), SWB.chests.chestCoinRange({ t: "hemo", lv })]), prix: PRICE_RANGES,
   })`.replace("guardRegenDelay ? guardRegenDelay(n) : 0", "parryWindow(n)"),

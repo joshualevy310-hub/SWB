@@ -24,6 +24,30 @@ const CHESTS = {
   obsidienne: ["obsidienne", "Coffre d’obsidienne", 0.05, 1440, "#5a1fd1"],
   sang: ["sang", "Coffre de la Sangsue", 0, 30, "#e0303a"],
   hemo: ["hemo", "Coffre hémorragique", 0, 480, "#c4001f"],
+  classique: ["classique", "Coffre classique", 0, 60, "#5fa8ff"],
+  urbain: ["urbain", "Coffre urbain", 0, 60, "#17c9b2"],
+  ultime: ["ultime", "Coffre ultime", 0, 60, "#a35cff"],
+};
+
+/* Coffres de mode : un seul par partie, au meilleur palier atteint. `goals` : où commence chaque palier. */
+const MODE_CHESTS = {
+  classic: { t: "classique", goals: [5, 10, 15], reached: () => game.round || 0, goal: "Atteins le round " },
+  urban: { t: "urbain", goals: [5, 10, 15], reached: () => game.wave || 0, goal: "Atteins la vague " },
+  ultimate: { t: "ultime", goals: [25, 50, 75], reached: () => game.streak || 0, goal: "Atteins une série de " },
+};
+const MODE_CHEST_STEPS = ["I", "II", "III"];
+const MODE_CHEST_ODDS = [
+  [87, 12, 1, 0],
+  [38, 48, 13, 1],
+  [0, 62, 33, 5],
+];
+/* durée d'ouverture, comptée comme CHESTS : 60 = 30 min en jeu */
+const MODE_CHEST_MINUTES = [60, 150, 240];
+/* chaque coffre de mode a ses rayons : on sait ce qu'on vient chercher */
+const MODE_CHEST_THEMES = {
+  classique: ["gloves", "shorts"],
+  urbain: ["outfit", "hair", "head", "mask", "face", "extra"],
+  ultime: ["aura", "aemit", "emote", "entree", "hcolor"],
 };
 
 const CHEST_ORDER = ["obsidienne", "legendaire", "interdit", "intelligent", "luxe", "gros", "perdu", "or", "rang"];
@@ -53,6 +77,9 @@ const CHEST_ODDS = {
 const HEMO_ODDS = {
   sang: MYTHIC_ODDS,
   hemo: 0.01,
+  classique: MYTHIC_ODDS,
+  urbain: MYTHIC_ODDS,
+  ultime: MYTHIC_ODDS,
   rang: MYTHIC_ODDS,
   perdu: MYTHIC_ODDS,
   luxe: MYTHIC_ODDS,
@@ -67,6 +94,9 @@ const HEMO_ODDS = {
 const HEMO_ODDS_BASE = {
   sang: 0.003,
   hemo: 0.03,
+  classique: 0.003,
+  urbain: 0.003,
+  ultime: 0.003,
   rang: 0.0015,
   perdu: 0.003,
   gros: 0.004,
@@ -87,6 +117,9 @@ const CHEST_ITEM_COUNT = {
   interdit: [1, 1],
   legendaire: [1, 1],
   obsidienne: [1, 1],
+  classique: [1, 1],
+  urbain: [1, 1],
+  ultime: [1, 1],
 };
 const SPECIAL_CHESTS = { intelligent: 1, interdit: 1, legendaire: 1, obsidienne: 1 };
 const SANGSUE_CHEST = { durMax: 480 };
@@ -127,6 +160,9 @@ const CHEST_STYLES = {
   sang: ["#64223c", "#1c081e", "#af8d83", "#fff1d2", "#ff3553"],
   hemo: ["#740d2b", "#180418", "#d93344", "#ffd49d", "#ff1e46"],
   obsidienne: ["#43257e", "#0b0625", "#9260ed", "#f6dfff", "#bd6aff"],
+  classique: ["#e9eef6", "#9aa9c0", "#d7263d", "#ffffff", "#5fa8ff"],
+  urbain: ["#2f8f86", "#0f3a3a", "#f3b63f", "#e8fff9", "#17c9b2"],
+  ultime: ["#2a1748", "#0d0720", "#b98cff", "#fff6c9", "#a35cff"],
 };
 
 const CHEST_LID_TIMES = {
@@ -141,6 +177,9 @@ const CHEST_LID_TIMES = {
   obsidienne: 1550,
   hemo: 1450,
   sang: 1150,
+  classique: 950,
+  urbain: 1000,
+  ultime: 850,
 };
 
 const CHEST_TAGLINES = {
@@ -155,4 +194,7 @@ const CHEST_TAGLINES = {
   obsidienne: "Le cœur du cristal",
   hemo: "Pulsation écarlate",
   sang: "Les ailes de la nuit",
+  classique: "Gants ou short",
+  urbain: "Le style de la rue",
+  ultime: "À pleine vitesse",
 };

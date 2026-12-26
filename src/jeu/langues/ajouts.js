@@ -1056,10 +1056,10 @@ Ultime|Ultimate|Definitivo|Supremo
 Sangsue|Leech|Sanguijuela|Sanguessuga
 Un adversaire de ton niveau. Gagne : ton rang monte et tu reçois un coffre.|An opponent at your level. Win: your rank goes up and you get a chest.|Un rival de tu nivel. Gana: sube tu rango y recibes un cofre.|Um adversário do teu nível. Ganha: o teu rank sobe e recebes um baú.
 Les mêmes duels, contre de vrais joueurs.|The same duels, against real players.|Los mismos duelos, contra jugadores reales.|Os mesmos duelos, contra jogadores reais.
-Esquive le plus longtemps possible. Tu as 100 PV.|Dodge for as long as you can. You have 100 HP.|Esquiva todo el tiempo que puedas. Tienes 100 PV.|Esquiva-te o máximo de tempo possível. Tens 100 PV.
-Seul contre tous dans la rue, une vague après l’autre.|Alone against everyone in the street, wave after wave.|Solo contra todos en la calle, oleada tras oleada.|Sozinho contra todos na rua, vaga após vaga.
+Esquive le plus longtemps possible. Un coffre dès le round 5.|Dodge for as long as you can. A chest from round 5.|Esquiva todo el tiempo que puedas. Un cofre desde el asalto 5.|Esquiva-te o máximo de tempo possível. Um baú a partir do round 5.
+Seul contre tous dans la rue. Un coffre dès la vague 5.|Alone against everyone in the street. A chest from wave 5.|Solo contra todos en la calle. Un cofre desde la oleada 5.|Sozinho contra todos na rua. Um baú a partir da vaga 5.
 Un géant différent chaque semaine, avec sa récompense.|A different giant every week, with its own reward.|Un gigante distinto cada semana, con su recompensa.|Um gigante diferente todas as semanas, com a sua recompensa.
-De plus en plus vite. Un coup reçu et c’est fini.|Faster and faster. One hit taken and it’s over.|Cada vez más rápido. Un golpe recibido y se acabó.|Cada vez mais rápido. Um golpe sofrido e acabou.
+De plus en plus vite, un coup et c’est fini. Un coffre dès 25 esquives.|Faster and faster, one hit and it’s over. A chest from 25 dodges.|Cada vez más rápido, un golpe y se acabó. Un cofre desde 25 esquivas.|Cada vez mais rápido, um golpe e acabou. Um baú a partir de 25 esquivas.
 Enchaîne les adversaires avec les mêmes PV. Ton coffre grossit à chaque table.|Face opponent after opponent on the same HP. Your chest grows at every table.|Encadena rivales con los mismos PV. Tu cofre crece en cada mesa.|Enfrenta adversários seguidos com os mesmos PV. O teu baú cresce a cada mesa.
 Victoire : Elo et coffre|Win: Elo and chest|Victoria: Elo y cofre|Vitória: Elo e baú
 {n} victoires de suite|{n} wins in a row|{n} victorias seguidas|{n} vitórias seguidas
@@ -1268,7 +1268,46 @@ Panyta hémorragique|Hemorrhagic Panyta|Panyta hemorrágica|Panyta hemorrágica
 Jogging néon|Neon joggers|Pantalón neón|Calça neon
 Jogging SWB|SWB joggers|Pantalón SWB|Calça SWB
 Fourrure des abysses|Abyss fur|Piel del abismo|Pele do abismo
-Étape|Step|Paso|Passo`
+Étape|Step|Paso|Passo
+Tenue Légendaire|Legendary Kit|Equipación Legendaria|Equipamento Lendário
+Manteau Royal|Royal Robe|Manto Real|Manto Real
+Un ciel de nuit : ta constellation sur le torse, des ailes d’or aux épaules|A night sky: your constellation on the chest, golden wings on the shoulders|Un cielo nocturno: tu constelación en el pecho, alas de oro en los hombros|Um céu noturno: a tua constelação no peito, asas de ouro nos ombros
+Velours, hermine et chaîne d’or : la tenue du sacre, il n’y a rien au-dessus|Velvet, ermine and a gold chain: the coronation outfit, nothing stands above it|Terciopelo, armiño y cadena de oro: el traje de la coronación, no hay nada por encima|Veludo, arminho e corrente de ouro: o traje da coroação, não há nada acima
+Nouvelle tenue de rang, déjà dans ton vestiaire|New rank outfit, already in your locker room|Nueva equipación de rango, ya está en tu vestuario|Novo equipamento de rank, já está no teu balneário
+Coffre classique|Classic chest|Cofre clásico|Baú clássico
+Coffre urbain|Street chest|Cofre urbano|Baú urbano
+Coffre ultime|Ultimate chest|Cofre definitivo|Baú supremo
+coffre classique|classic chest|cofre clásico|baú clássico
+coffre urbain|street chest|cofre urbano|baú urbano
+coffre ultime|ultimate chest|cofre definitivo|baú supremo
+coffre plus gros|bigger chest|cofre más grande|baú maior
+Gants ou short|Gloves or shorts|Guantes o pantalón|Luvas ou calções
+Le style de la rue|Street style|El estilo de la calle|O estilo da rua
+À pleine vitesse|At full speed|A toda velocidad|A toda a velocidade
+Le coin du boxeur : une paire de gants ou un short.|The boxer’s corner: a pair of gloves or shorts.|El rincón del boxeador: unos guantes o un pantalón.|O canto do pugilista: um par de luvas ou uns calções.
+Le style de la rue : une tenue ou de quoi changer de tête.|Street style: an outfit or something to change your head.|El estilo de la calle: un traje o algo para cambiar de cabeza.|O estilo da rua: um traje ou algo para mudar de cabeça.
+De l’énergie pure : aura, traînée, emote, entrée ou couleur.|Pure energy: aura, trail, emote, entrance or colour.|Energía pura: aura, estela, emote, entrada o color.|Energia pura: aura, rasto, emote, entrada ou cor.
+Atteins le round|Reach round|Llega al asalto|Chega ao round
+Atteins la vague|Reach wave|Llega a la oleada|Chega à vaga
+Atteins une série de|Reach a streak of|Llega a una racha de|Chega a uma série de
+Atteins le round {n}|Reach round {n}|Llega al asalto {n}|Chega ao round {n}
+Atteins la vague {n}|Reach wave {n}|Llega a la oleada {n}|Chega à vaga {n}
+Atteins une série de {n}|Reach a streak of {n}|Llega a una racha de {n}|Chega a uma série de {n}
+Chances par tirage avant minimum garanti et bonus|Odds per draw, before guaranteed minimum and bonuses|Probabilidades por sorteo, antes del mínimo garantizado y los bonus|Hipóteses por sorteio, antes do mínimo garantido e dos bónus
+{n}–{n} pièces|{n}–{n} coins|{n}–{n} monedas|{n}–{n} moedas
++{n} XP de pass|+{n} pass XP|+{n} XP del pase|+{n} XP do passe
+Palier maximum|Highest tier|Nivel máximo|Nível máximo
+Libère une place avant ta prochaine partie|Free up a slot before your next game|Libera un espacio antes de tu próxima partida|Liberta um espaço antes da próxima partida
+Gagné|Won|Ganado|Ganho
+ouverture en|opens in|se abre en|abre em
+GAGNÉ !|WON!|¡GANADO!|GANHO!
+IL GROSSIT !|IT’S GROWING!|¡CRECE!|ESTÁ A CRESCER!
+Gardé en réserve|Kept in reserve|Guardado en reserva|Guardado na reserva
+Coffres de mode · un par partie, au meilleur palier atteint. Chances commun / rare / épique / légendaire.|Mode chests · one per game, at the best tier reached. Odds common / rare / epic / legendary.|Cofres de modo · uno por partida, al mejor nivel alcanzado. Probabilidades común / raro / épico / legendario.|Baús de modo · um por partida, ao melhor nível alcançado. Hipóteses comum / raro / épico / lendário.
+Atteins le round 5, 10 ou 15 : un coffre par partie, au meilleur palier. Dedans, toujours des gants ou un short.|Reach round 5, 10 or 15: one chest per game, at the best tier. Inside, always gloves or shorts.|Llega al asalto 5, 10 o 15: un cofre por partida, al mejor nivel. Dentro, siempre unos guantes o un pantalón.|Chega ao round 5, 10 ou 15: um baú por partida, ao melhor nível. Lá dentro, sempre luvas ou calções.
+Atteins la vague 5, 10 ou 15 : un coffre par partie, au meilleur palier. Dedans, une tenue ou de quoi changer de tête.|Reach wave 5, 10 or 15: one chest per game, at the best tier. Inside, an outfit or something to change your head.|Llega a la oleada 5, 10 o 15: un cofre por partida, al mejor nivel. Dentro, un traje o algo para cambiar de cabeza.|Chega à vaga 5, 10 ou 15: um baú por partida, ao melhor nível. Lá dentro, um traje ou algo para mudar de cabeça.
+Atteins 25, 50 ou 75 esquives : un coffre par partie, au meilleur palier. Dedans, une aura, une traînée, une emote, une entrée ou une couleur.|Reach 25, 50 or 75 dodges: one chest per game, at the best tier. Inside, an aura, a trail, an emote, an entrance or a colour.|Llega a 25, 50 o 75 esquivas: un cofre por partida, al mejor nivel. Dentro, un aura, una estela, un emote, una entrada o un color.|Chega a 25, 50 ou 75 esquivas: um baú por partida, ao melhor nível. Lá dentro, uma aura, um rasto, um emote, uma entrada ou uma cor.
+Palier|Tier|Nivel|Nível`
   .trim()
   .split("\n")) {
   const parts = (/\{n\}/.test(part) ? part.replace(/\d+(?:[.,]\d+)?/g, "{n}") : part).split("|");
@@ -1282,6 +1321,11 @@ Fourrure des abysses|Abyss fur|Piel del abismo|Pele do abismo
 }
 
 TRANSLATION_PATTERNS.unshift(
+  /* coffres de mode et leur palier : « Coffre urbain II », « Urbain II », « Palier II » */
+  [
+    /^(Coffre classique|Coffre urbain|Coffre ultime|Classique|Urbain|Ultime|Coffre|Palier) (I{1,3})$/,
+    { en: "$1 $2", es: "$1 $2", pt: "$1 $2" },
+  ],
   [/^Coffre de rang (.+)$/, { en: "$1 rank chest", es: "Cofre de rango $1", pt: "Baú de rank $1" }],
   [
     /^a repéré ton coup préféré : (.+)$/,

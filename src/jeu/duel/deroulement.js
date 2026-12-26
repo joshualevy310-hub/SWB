@@ -272,7 +272,6 @@ SWB.duel.trainEnd = function (fight, judge, s) {
     return;
   }
   SWB.duel.endScene(overFn, {
-    hint: judge ? END_SCENE.hint : END_SCENE.hintLost,
     auto: fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : END_SCENE.auto,
   });
 };
@@ -625,7 +624,7 @@ SWB.duel.fightEnd = function (e) {
     SWB.ui.show("over");
   };
   SWB.duel.endScene(overFn, {
-    hint: (e === "judges" ? END_SCENE.judges : 0) + (judge ? END_SCENE.hint : END_SCENE.hintLost),
+    judges: e === "judges",
     auto: fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : END_SCENE.auto,
   });
 };

@@ -51,7 +51,7 @@ SWB.ui.showScreen = function (e) {
   }
   if (e !== "over") {
     byId("over").classList.remove("resultScreen");
-    byId("endCanvas").hidden = byId("endTip").hidden = true;
+    byId("endCanvas").hidden = byId("endTip").hidden = byId("modeChest").hidden = true;
   }
   if (e !== "over") {
     byId("cornerAdvice").hidden = true;
@@ -105,6 +105,9 @@ SWB.ui.showScreen = function (e) {
     }
   if (e && SCREENS.includes(e) && !["over", "wait", "welcome", "rules"].includes(e)) {
     game.lastScr = e;
+  }
+  if (e === "over") {
+    game.overShownAt = performance.now();
   }
   if (e === "over")
     try {

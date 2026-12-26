@@ -575,3 +575,105 @@
   padding-top: 0.16em;
   margin-top: -0.1em;
 }
+
+/* le coffre du mode, sur l'écran de fin de Classique, Urbain et Ultime */
+.modeChest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 13px;
+  border: 1px solid #ffffff1c;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--cc) 13%, #141c2e), #141c2e 70%);
+}
+.modeChest[hidden] {
+  display: none;
+}
+.modeChest canvas {
+  flex: none;
+  width: 88px;
+  height: 66px;
+  opacity: 0.45;
+  filter: saturate(0.5);
+}
+.modeChest div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+.modeChest b {
+  font: 400 24px/1.05 var(--f-display);
+  color: #fff;
+}
+.modeChest small {
+  font: 700 14px/1.25 var(--f-body);
+  color: color-mix(in srgb, var(--cc) 60%, #fff);
+}
+.modeChest em {
+  font: 600 14px/1.25 var(--f-body);
+  font-style: normal;
+  color: #b9c6de;
+}
+.modeChest u {
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 9px;
+  background: #ffffff1a;
+  overflow: hidden;
+  text-decoration: none;
+}
+.modeChest u s {
+  display: block;
+  height: 100%;
+  width: var(--p);
+  border-radius: 9px;
+  background: var(--cc);
+}
+.modeChest.won {
+  border-color: color-mix(in srgb, var(--cc) 70%, transparent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--cc) 34%, #141c2e), #141c2e 80%);
+}
+.modeChest.won canvas {
+  opacity: 1;
+  filter: none;
+  animation: modeChestIn 0.6s 0.25s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.modeChest .vault {
+  flex: 1;
+  margin: 0;
+}
+@keyframes modeChestIn {
+  from {
+    transform: translateY(-26px) scale(0.6) rotate(-9deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modeChest.won canvas {
+    animation: none;
+  }
+}
+
+/* petit téléphone : les gains restent visibles au-dessus des boutons */
+@media (max-height: 700px) {
+  #over.resultScreen #modeChest:not([hidden]) {
+    padding: 5px 12px 5px 5px;
+  }
+  #over.resultScreen .card:has(#modeChest:not([hidden])) {
+    gap: 8px;
+  }
+  #over.resultScreen .card:has(#modeChest:not([hidden])) .bossPoster {
+    flex: 1 1 132px;
+    min-height: 132px;
+    padding: 14px;
+    gap: 6px;
+  }
+  #over.resultScreen .card:has(#modeChest:not([hidden])) #endTip {
+    display: none;
+  }
+  #over.resultScreen .card:has(#modeChest:not([hidden])) .stats > div {
+    padding: 7px 10px;
+  }
+}

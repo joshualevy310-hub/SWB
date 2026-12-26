@@ -116,6 +116,7 @@ SWB.combat.feintReveal = function () {
 
 SWB.combat.spawnWave = function (e) {
   game.wave = e;
+  SWB.chests.modeChestWatch();
   if (!game.free && !game.boss && !game.skipped42) {
     SWB.progress.addDaily("wave", e);
   }

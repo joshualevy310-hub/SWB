@@ -58,7 +58,9 @@ SWB.chests.chestOdds = function (e) {
     ? SWB.chests.sangsueChestOdds(e)
     : e.t === "rang"
       ? RANK_CHEST_ODDS[chestRankIndex(e)]
-      : (e.off ? CHEST_ODDS_PLUS : CHEST_ODDS)[e.t];
+      : isModeChest(e)
+        ? MODE_CHEST_ODDS[modeChestStep(e)]
+        : (e.off ? CHEST_ODDS_PLUS : CHEST_ODDS)[e.t];
 };
 
 SWB.chests.chestCoinRange = function (e) {
@@ -67,6 +69,7 @@ SWB.chests.chestCoinRange = function (e) {
     const s = e.t === "hemo" ? 25 : 8;
     return [s + t, s * 2 + 2 * t];
   }
+  if (isModeChest(e)) return ECO.chestCoins.mode[modeChestStep(e)];
   return e.t === "rang" ? ECO.chestCoins.rang[chestRankIndex(e)] : ECO.chestCoins[e.t] || [0, 0];
 };
 
@@ -139,8 +142,8 @@ SWB.chests.weightedPick = function (list) {
   return list[list.length - 1];
 };
 
-SWB.chests.pickItem = function (tier, t, known) {
-  const chestPool2 = chestPool().filter((d) => !known.has(d.id));
+SWB.chests.pickItem = function (tier, t, known, chestSlot) {
+  const chestPool2 = chestPool(chestSlot).filter((d) => !known.has(d.id));
   let list = chestPool2.filter((d) => rarityOf(d)[2] === tier);
   for (let i = 1; !list.length && i < 4; i++)
     list = chestPool2.filter((f) => rarityOf(f)[2] === tier - i || rarityOf(f)[2] === tier + i);
@@ -214,6 +217,7 @@ SWB.chests.rollChest = function (chestSlot) {
       Math.max(i === 0 ? SWB.chests.minimumRarity(chestSlot) : 0, SWB.chests.pickTier(chestOdds)),
       g,
       known,
+      chestSlot,
     );
     if (item) {
       list.push(item);

@@ -1016,8 +1016,10 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
         SWB.engine.line(pen, point.x, point.y, point2.x, point2.y);
       }
     }
+    if (tier === 7) SWB.render.legendNight(pen, A, f, u, v);
+    if (tier === 8) SWB.render.royalRobe(pen, A, f, u, v);
     pen.restore();
-    pen.strokeStyle = tier === 2 ? "#ffffff" : tier === 6 ? "#f2c14e" : rankColor;
+    pen.strokeStyle = tier === 2 ? "#ffffff" : tier >= 6 ? "#f2c14e" : rankColor;
     pen.lineWidth = f * 0.07;
     {
       const point2 = A(0.02, -0.75);
@@ -1027,14 +1029,18 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
       pen.quadraticCurveTo(point.x, point.y + f * 0.3, point3.x, point3.y);
       pen.stroke();
     }
-    if (p && !c) SWB.render.rankCrest(pen, A(0.3, 0.5).x, A(0.3, 0.5).y, f * 0.17 * (1 - 0.3 * h), tier, false);
-    else if (v) {
-      const point = A(0.42, 0);
-      SWB.render.rankCrest(pen, point.x, point.y, f * (tier === 6 ? 0.3 : 0.34), tier, true);
+    /* Royale : le col d'hermine prend le haut, le blason descend un peu */
+    const drop = tier === 8 ? 0.13 : 0;
+    if (p && !c) {
+      const point = A(0.3 + drop, 0.5);
+      SWB.render.rankCrest(pen, point.x, point.y, f * 0.17 * (1 - 0.3 * h), tier, false);
+    } else if (v) {
+      const point = A(0.42 + drop, 0);
+      SWB.render.rankCrest(pen, point.x, point.y, f * (tier >= 6 ? 0.3 : 0.34), tier, true);
       const text = SWB.catalog.translate(RANK_NAMES[tier]).toUpperCase();
-      const point2 = A(0.13, 0);
+      const point2 = A(tier === 8 ? 0.1 : 0.13, 0);
       pen.save();
-      let I = f * (tier === 6 ? 0.24 : 0.22);
+      let I = f * (tier === 6 || tier === 8 ? 0.24 : 0.22);
       pen.font = `700 ${Math.round(I)}px "Barlow Condensed", sans-serif`;
       {
         const width = pen.measureText(text).width;
@@ -1049,7 +1055,7 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
       pen.lineWidth = f * 0.06;
       pen.strokeStyle = COLORS.ink;
       pen.strokeText(text, point2.x, point2.y);
-      pen.fillStyle = tier === 6 ? "#f2c14e" : tier === 3 ? "#15171d" : "#ffffff";
+      pen.fillStyle = tier >= 6 ? "#ffd76a" : tier === 3 ? "#15171d" : "#ffffff";
       if (tier === 3) {
         pen.strokeStyle = "#fff3c4";
         pen.strokeText(text, point2.x, point2.y);
@@ -1061,6 +1067,192 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
       SWB.render.rankCrest(pen, point.x, point.y, f * 0.14, tier, false);
     }
   }
+};
+
+/* Légendaire : un ciel de nuit, sa constellation, et le col d'or de ceux qui sont entrés au Panthéon */
+const LEGEND_STARS = [
+  [0.2, -0.5],
+  [0.38, -0.12],
+  [0.52, -0.45],
+  [0.68, 0.02],
+  [0.58, 0.5],
+  [0.86, 0.32],
+];
+const LEGEND_LINKS = [
+  [0, 1],
+  [1, 2],
+  [1, 3],
+  [3, 4],
+  [3, 5],
+];
+
+SWB.render.legendNight = function (pen, at, unit, now, back) {
+  const top = at(0, 0);
+  const low = at(1, 0);
+  const night = pen.createLinearGradient(top.x, top.y, low.x, low.y);
+  night.addColorStop(0, "rgba(152,92,255,.5)");
+  night.addColorStop(0.55, "rgba(74,31,140,.12)");
+  night.addColorStop(1, "rgba(12,4,34,.7)");
+  pen.fillStyle = night;
+  pen.fillRect(top.x - unit * 3, top.y - unit, unit * 6, low.y - top.y + unit * 2);
+  const blink = (i) => (reducedMotion ? 0.8 : 0.55 + 0.45 * Math.sin(now / 430 + i * 1.9));
+  for (let i = 0; i < 16; i++) {
+    const star = at(0.08 + ((i * 0.377) % 0.9), -0.95 + ((i * 0.618) % 1.9));
+    pen.fillStyle = `rgba(233,214,255,${0.25 + 0.55 * blink(i)})`;
+    pen.beginPath();
+    pen.arc(star.x, star.y, unit * (i % 3 ? 0.012 : 0.02), 0, Math.PI * 2);
+    pen.fill();
+  }
+  /* dans le dos, le blason occupe le milieu : la constellation ne se voit que devant */
+  if (!back) {
+    const points = LEGEND_STARS.map(([k, x]) => at(k, x));
+    pen.strokeStyle = "rgba(255,226,150,.6)";
+    pen.lineWidth = Math.max(0.8, unit * 0.018);
+    for (const [a, b] of LEGEND_LINKS) SWB.engine.line(pen, points[a].x, points[a].y, points[b].x, points[b].y);
+    points.forEach((point, i) => SWB.render.star(pen, point.x, point.y, unit * (0.045 + 0.025 * blink(i)), "#ffe9a8"));
+  }
+  /* revers d'or */
+  for (const side of [-1, 1]) {
+    const lapel = [at(-0.02, side * 0.3), at(-0.02, side * 0.62), at(0.5, side * 1.02), at(1, side * 1.02)];
+    const inner = [at(1, side * 0.82), at(0.5, side * 0.8)];
+    const gold = pen.createLinearGradient(lapel[0].x, lapel[0].y, lapel[3].x, lapel[3].y);
+    gold.addColorStop(0, "#fff0b4");
+    gold.addColorStop(0.5, "#f2c14e");
+    gold.addColorStop(1, "#a8701c");
+    pen.fillStyle = gold;
+    pen.strokeStyle = COLORS.ink;
+    pen.lineWidth = Math.max(0.8, unit * 0.025);
+    pen.beginPath();
+    [...lapel, ...inner].forEach((point, i) => (i ? pen.lineTo(point.x, point.y) : pen.moveTo(point.x, point.y)));
+    pen.closePath();
+    pen.fill();
+    pen.stroke();
+  }
+  /* de temps en temps, une étoile filante */
+  const t = (now / 3600) % 1;
+  if (!reducedMotion && t > 0 && t < 0.22) {
+    const k = t / 0.22;
+    const head = at(0.1 + 0.75 * k, 0.75 - 1.5 * k);
+    const tail = at(0.1 + 0.75 * Math.max(0, k - 0.25), 0.75 - 1.5 * Math.max(0, k - 0.25));
+    const trail = pen.createLinearGradient(tail.x, tail.y, head.x, head.y);
+    trail.addColorStop(0, "rgba(255,255,255,0)");
+    trail.addColorStop(1, "#ffffff");
+    pen.strokeStyle = trail;
+    pen.lineWidth = Math.max(1, unit * 0.04);
+    SWB.engine.line(pen, tail.x, tail.y, head.x, head.y);
+  }
+};
+
+/* Royale : velours damassé, col et ourlet d'hermine, chaîne d'or du sacre */
+SWB.render.royalRobe = function (pen, at, unit, now, back) {
+  const top = at(0, 0);
+  const low = at(1, 0);
+  const velvet = pen.createRadialGradient(top.x, lerp(top.y, low.y, 0.45), 0, top.x, top.y, unit * 1.9);
+  velvet.addColorStop(0, "rgba(255,70,96,.34)");
+  velvet.addColorStop(1, "rgba(40,0,14,.55)");
+  pen.fillStyle = velvet;
+  pen.fillRect(top.x - unit * 3, top.y - unit, unit * 6, low.y - top.y + unit * 2);
+  /* le même damas que les murs de la salle du trône */
+  for (let row = 0; row < 5; row++)
+    for (let col = -2; col <= 2; col++) {
+      const point = at(0.3 + row * 0.15, col * 0.42 + (row % 2) * 0.21);
+      const size = unit * 0.07;
+      const shine = reducedMotion ? 0.42 : 0.36 + 0.24 * Math.sin(now / 700 - row * 0.9 + col * 0.5);
+      pen.fillStyle = `rgba(255,207,106,${shine})`;
+      pen.beginPath();
+      pen.moveTo(point.x, point.y - size);
+      pen.quadraticCurveTo(point.x + size * 0.15, point.y - size * 0.15, point.x + size * 0.7, point.y);
+      pen.quadraticCurveTo(point.x + size * 0.15, point.y + size * 0.15, point.x, point.y + size);
+      pen.quadraticCurveTo(point.x - size * 0.15, point.y + size * 0.15, point.x - size * 0.7, point.y);
+      pen.quadraticCurveTo(point.x - size * 0.15, point.y - size * 0.15, point.x, point.y - size);
+      pen.fill();
+    }
+  /* hermine : une bande de fourrure blanche mouchetée, bordée d'or */
+  const fur = (edge, spots) => {
+    const up = edge.map(([k0, , x]) => at(k0, x));
+    const down = edge.map(([, k1, x]) => at(k1, x)).reverse();
+    pen.fillStyle = "#fbf7ef";
+    pen.strokeStyle = COLORS.ink;
+    pen.lineWidth = Math.max(0.8, unit * 0.03);
+    pen.beginPath();
+    [...up, ...down].forEach((point, i) => (i ? pen.lineTo(point.x, point.y) : pen.moveTo(point.x, point.y)));
+    pen.closePath();
+    pen.fill();
+    pen.stroke();
+    pen.strokeStyle = "#f2c14e";
+    pen.lineWidth = Math.max(0.8, unit * 0.028);
+    pen.beginPath();
+    down.forEach((point, i) => (i ? pen.lineTo(point.x, point.y) : pen.moveTo(point.x, point.y)));
+    pen.stroke();
+    pen.fillStyle = "#1c1418";
+    for (const [k, x] of spots) {
+      const spot = at(k, x);
+      pen.beginPath();
+      pen.ellipse(spot.x, spot.y, unit * 0.014, unit * 0.036, 0, 0, Math.PI * 2);
+      pen.fill();
+    }
+  };
+  const collar = back
+    ? [-1.3, -0.6, 0, 0.6, 1.3].map((x) => [-0.1, 0.24 - 0.05 * Math.abs(x), x])
+    : [
+        [-0.1, 0.16, -1.3],
+        [-0.1, 0.26, -0.7],
+        [-0.02, 0.36, -0.16],
+        [0.1, 0.3, 0],
+        [-0.02, 0.36, 0.16],
+        [-0.1, 0.26, 0.7],
+        [-0.1, 0.16, 1.3],
+      ];
+  fur(
+    collar,
+    back
+      ? [
+          [0.17, -0.85],
+          [0.2, -0.5],
+          [0.21, 0],
+          [0.2, 0.5],
+          [0.17, 0.85],
+        ]
+      : [
+          [0.1, -0.85],
+          [0.15, -0.5],
+          [0.22, -0.2],
+          [0.22, 0.2],
+          [0.15, 0.5],
+          [0.1, 0.85],
+        ],
+  );
+  fur(
+    [-1.4, 0, 1.4].map((x) => [0.9, 1.1, x]),
+    [-0.75, -0.38, 0, 0.38, 0.75].map((x) => [0.96, x]),
+  );
+  if (back) return;
+  /* chaîne et médaillon */
+  pen.fillStyle = "#ffd76a";
+  pen.strokeStyle = COLORS.ink;
+  pen.lineWidth = Math.max(0.6, unit * 0.014);
+  for (let i = -4; i <= 4; i++) {
+    const link = at(0.52 - 0.013 * i * i, i * 0.17);
+    pen.beginPath();
+    pen.arc(link.x, link.y, unit * 0.032, 0, Math.PI * 2);
+    pen.fill();
+    pen.stroke();
+  }
+  const medal = at(0.61, 0);
+  pen.beginPath();
+  pen.arc(medal.x, medal.y, unit * 0.1, 0, Math.PI * 2);
+  pen.fill();
+  pen.lineWidth = Math.max(0.8, unit * 0.024);
+  pen.stroke();
+  pen.fillStyle = "#e3173f";
+  pen.beginPath();
+  pen.arc(medal.x, medal.y, unit * 0.055, 0, Math.PI * 2);
+  pen.fill();
+  pen.stroke();
+  pen.fillStyle = "rgba(255,255,255,.8)";
+  pen.beginPath();
+  pen.arc(medal.x - unit * 0.018, medal.y - unit * 0.02, unit * 0.014, 0, Math.PI * 2);
+  pen.fill();
 };
 
 SWB.render.reflexTrack = function (pen, rig, body, look, a, l) {
@@ -3061,6 +3253,8 @@ const RANK_ARMOR_COLORS = [
   ["#f6fffd", "#45b3a3"],
   ["#e4f3ff", "#3f82ea"],
   ["#ffe48c", "#b01a20"],
+  ["#ffe9a8", "#7a35d0"],
+  ["#fff0b8", "#c98a1e"],
 ];
 
 SWB.render.shoulderLuxe = function (pen, e, point, point2, point3, a, scaleX, r) {
@@ -3149,7 +3343,7 @@ SWB.render.shoulderLuxe = function (pen, e, point, point2, point3, a, scaleX, r)
     pen.stroke();
   }
   if (tier >= 3) {
-    pen.fillStyle = tier === 5 ? "#bfe6ff" : tier === 4 ? "#0f6e63" : "#fff7d8";
+    pen.fillStyle = { 4: "#0f6e63", 5: "#bfe6ff", 7: "#c77dff", 8: "#e3173f" }[tier] || "#fff7d8";
     pen.beginPath();
     pen.arc(0.02 * d, -0.13 * d, 0.055 * d, 0, Math.PI * 2);
     pen.fill();
@@ -3168,6 +3362,48 @@ SWB.render.shoulderLuxe = function (pen, e, point, point2, point3, a, scaleX, r)
       pen.fill();
       pen.stroke();
     }
+  if (tier === 7)
+    /* une aile d'or se relève sur l'épaule */
+    for (let i = 0; i < 3; i++) {
+      pen.fillStyle = i % 2 ? "#f2c14e" : "#ffe9a8";
+      pen.beginPath();
+      pen.moveTo((0.02 + i * 0.09) * d, -0.2 * d);
+      pen.quadraticCurveTo((0.12 + i * 0.12) * d, (-0.5 + i * 0.07) * d, (0.36 + i * 0.12) * d, (-0.62 + i * 0.13) * d);
+      pen.quadraticCurveTo((0.34 + i * 0.1) * d, (-0.34 + i * 0.08) * d, (0.16 + i * 0.08) * d, -0.12 * d);
+      pen.closePath();
+      pen.fill();
+      pen.stroke();
+    }
+  if (tier === 8) {
+    /* l'hermine déborde de l'épaulière, une pointe de couronne au-dessus */
+    pen.fillStyle = "#fbf7ef";
+    pen.beginPath();
+    pen.moveTo(-0.34 * d, 0.14 * d);
+    pen.quadraticCurveTo(0, 0.04 * d, 0.4 * d, 0.2 * d);
+    pen.lineTo(0.38 * d, 0.36 * d);
+    pen.quadraticCurveTo(0, 0.2 * d, -0.34 * d, 0.29 * d);
+    pen.closePath();
+    pen.fill();
+    pen.stroke();
+    pen.fillStyle = "#1c1418";
+    for (const x of [-0.22, -0.02, 0.18]) {
+      pen.beginPath();
+      pen.ellipse(x * d, (0.19 + 0.04 * Math.abs(x)) * d, 0.018 * d, 0.045 * d, 0, 0, Math.PI * 2);
+      pen.fill();
+    }
+    pen.fillStyle = "#ffd76a";
+    pen.beginPath();
+    pen.moveTo(-0.13 * d, -0.22 * d);
+    pen.lineTo(-0.16 * d, -0.42 * d);
+    pen.lineTo(-0.04 * d, -0.32 * d);
+    pen.lineTo(0.04 * d, -0.5 * d);
+    pen.lineTo(0.12 * d, -0.32 * d);
+    pen.lineTo(0.24 * d, -0.4 * d);
+    pen.lineTo(0.2 * d, -0.19 * d);
+    pen.closePath();
+    pen.fill();
+    pen.stroke();
+  }
   if (tier === 6) {
     pen.strokeStyle = "#ffd76a";
     pen.lineCap = "round";

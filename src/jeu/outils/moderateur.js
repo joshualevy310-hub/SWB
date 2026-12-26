@@ -52,15 +52,23 @@ SWB.tools.modExit = function () {
   SWB.ui.toast("Mode modérateur quitté", "Ta vraie sauvegarde est revenue", "Compte");
 };
 
+/* tous les coffres du jeu ; ceux des modes, une fois par palier : [clé, palier, nom] */
+SWB.tools.modChestList = () =>
+  Object.keys(CHESTS).flatMap((key) =>
+    isModeChest({ t: key })
+      ? MODE_CHEST_STEPS.map((step, index) => [key, index + 1, `${CHESTS[key][1]} ${step}`])
+      : [[key, 0, CHESTS[key][1]]],
+  );
+
 SWB.tools.modChestPick = function (e) {
-  const keys = Object.keys(CHESTS);
+  const keys = SWB.tools.modChestList();
   byId("chPopCard").className = "elocard";
   byId("chPopCard").innerHTML =
     `<div class="headrow"><h2>\uE114 Emplacement ${e + 1}</h2></div><p class="small">Choisis le coffre : il sera prêt tout de suite.</p>
     <label class="mrow"><span>Rang (coffre de rang)</span><select id="mcRk">${RANKS.map((rank, index) => `<option value="${index}" ${index === 3 ? "selected" : ""}>${rank[1]}</option>`).join("")}</select></label>
     <label class="mrow"><span>Version hors ligne<small>récompenses plus faibles</small></span><input type="checkbox" id="mcOff"></label>
     <label class="mrow"><span>Niveau (Sangsue et Hémorragique)<small>1 à 100</small></span><input type="number" id="mcLv" inputmode="numeric" min="1" max="100" value="${clamp(+save.mcLv60 || 23, 1, 100)}"></label><div class="levelPicks">${[10, 23, 50, 75, 100].map((s) => `<button type="button" class="ghost" data-mclv="${s}">${s}</button>`).join("")}</div>
-    <div class="mcgrid">${keys.map((key) => `<button type="button" class="ghost" data-mct="${e}:${key}" style="border-color:${CHESTS[key][4]};color:${CHESTS[key][4]}">${CHESTS[key][1]}</button>`).join("")}</div><div class="btnrow"><button class="ghost" type="button" data-chx="1">Fermer</button></div>`;
+    <div class="mcgrid">${keys.map(([key, lv, name]) => `<button type="button" class="ghost" data-mct="${e}:${key}:${lv || ""}" style="border-color:${CHESTS[key][4]};color:${CHESTS[key][4]}">${name}</button>`).join("")}</div><div class="btnrow"><button class="ghost" type="button" data-chx="1">Fermer</button></div>`;
   byId("chPop").hidden = false;
 };
 
@@ -69,11 +77,17 @@ SWB.tools.modSimulate = function (value, t, off) {
   const obsCry = save.obsCry;
   save.owned = Object.assign({}, owned);
   save.obsCry = 0;
+  const [kind, lv] = String(value).split(":");
   const l = { n: t, coins: 0, items: 0, dup: 0, cry: 0, obs: 0, obsCry: 0, rar: {}, firstObs: null };
   let r = 0;
   try {
     for (let i = 0; i < t; i++) {
-      const rollChest = SWB.chests.rollChest({ t: value, rk: +(byId("meRk") ? byId("meRk").value : 3), off: off });
+      const rollChest = SWB.chests.rollChest({
+        t: kind,
+        lv: +lv || undefined,
+        rk: +(byId("meRk") ? byId("meRk").value : 3),
+        off: off,
+      });
       l.coins += rollChest.coins || 0;
       r += rollChest.cry || 0;
       l.cry += rollChest.cry || 0;
@@ -110,7 +124,7 @@ SWB.tools.modSimulate = function (value, t, off) {
 SWB.tools.renderModEco = function () {
   const modEconomy2 = modEconomy();
   const offlineStats = SWB.network.offlineStats();
-  const keys = Object.keys(CHESTS);
+  const keys = SWB.tools.modChestList();
   byId("modEcoCard").innerHTML =
     `<div class="headrow"><h2>\uE114 Modérateur</h2></div><p class="small">Compte local de test : rien n’est envoyé en ligne. Ta vraie sauvegarde revient quand tu quittes.</p>
     <h3>Pièces</h3><div class="mcrow"><input type="number" id="meCoins" value="${Math.floor(save.coins)}" min="0" step="1"><button class="cta" type="button" data-me="coins">Appliquer</button></div>
@@ -124,7 +138,7 @@ SWB.tools.renderModEco = function () {
     <label class="mrow"><span>Elo classé hors ligne</span><input type="number" data-mev="elo" value="${offlineStats.elo}" min="0" max="4000" step="10"></label>
     <button class="cta" type="button" data-me="all" style="width:100%;margin:8px 0">\uE104 Avoir TOUS les cosmétiques</button><div class="mcgrid"><button class="ghost" type="button" data-me="xp">+1 000 XP de pass</button><button class="ghost" type="button" data-me="none">Repartir de zéro</button><button class="ghost" type="button" data-me="fill">4 coffres prêts</button></div>
     <h3>Simulateur de coffres</h3><p class="small">Ouvre des coffres pour de faux et donne les vraies stats (ta collection évolue pendant la simulation, comme en vrai).</p>
-    <div class="mcrow"><select id="meT">${keys.map((key) => `<option value="${key}" ${key === (modEconomy2._t || "interdit") ? "selected" : ""}>${CHESTS[key][1]}</option>`).join("")}</select><select id="meRk">${RANKS.map((rank, index) => `<option value="${index}" ${index === 3 ? "selected" : ""}>${rank[1]}</option>`).join("")}</select><select id="meN"><option>100</option><option selected>1000</option><option>10000</option></select><button class="cta" type="button" data-me="sim">Simuler</button></div>
+    <div class="mcrow"><select id="meT">${keys.map(([key, lv, name]) => `<option value="${key}:${lv || ""}" ${`${key}:${lv || ""}` === (modEconomy2._t || "interdit:") ? "selected" : ""}>${name}</option>`).join("")}</select><select id="meRk">${RANKS.map((rank, index) => `<option value="${index}" ${index === 3 ? "selected" : ""}>${rank[1]}</option>`).join("")}</select><select id="meN"><option>100</option><option selected>1000</option><option>10000</option></select><button class="cta" type="button" data-me="sim">Simuler</button></div>
     <div id="meOut"></div>
     <h3>Jeu</h3><div class="mcgrid"><button class="ghost" type="button" data-me="modo">Réglages de jeu (invincible, vitesse, bots…)</button></div>
     <div class="btnrow"><button class="ghost" type="button" data-me="exit" style="color:#ff7a5f">Quitter le compte modérateur</button><button class="ghost" type="button" data-me="close">Fermer</button></div>`;

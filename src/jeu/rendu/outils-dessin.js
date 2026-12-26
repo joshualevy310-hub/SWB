@@ -24,7 +24,29 @@ SWB.render.rankCrest = function (pen, x, s, n, tier, l) {
   const rankColor = RANK_COLORS[tier] || "#ccc";
   pen.save();
   pen.lineJoin = "round";
-  if (tier === 6 && l) {
+  if (tier === 7 && l) {
+    /* le blason a des ailes */
+    pen.strokeStyle = COLORS.ink;
+    pen.lineWidth = n * 0.07;
+    for (const side of [-1, 1])
+      for (let i = 2; i >= 0; i--) {
+        const tip = [x + side * n * (2.05 - i * 0.28), s - n * (0.95 - i * 0.55)];
+        pen.fillStyle = i % 2 ? "#f2c14e" : "#ffe9a8";
+        pen.beginPath();
+        pen.moveTo(x + side * n * 0.8, s - n * (0.55 - i * 0.3));
+        pen.quadraticCurveTo(x + side * n * 1.5, s - n * (0.95 - i * 0.45), tip[0], tip[1]);
+        pen.quadraticCurveTo(
+          x + side * n * 1.7,
+          s + n * (0.05 + i * 0.3),
+          x + side * n * 0.8,
+          s + n * (0.15 + i * 0.28),
+        );
+        pen.closePath();
+        pen.fill();
+        pen.stroke();
+      }
+  }
+  if ((tier === 6 || tier === 8) && l) {
     pen.strokeStyle = "#f2c14e";
     pen.fillStyle = "#f2c14e";
     pen.lineWidth = n * 0.08;
@@ -74,6 +96,9 @@ SWB.render.rankCrest = function (pen, x, s, n, tier, l) {
   else {
     if (tier === 4) {
       SWB.render.star(pen, x, s + n * 0.05, n * 0.55, "#ffffff", 0);
+    } else if (tier === 7) {
+      SWB.render.star(pen, x, s + n * 0.06, n * 0.72, COLORS.ink, 0);
+      SWB.render.star(pen, x, s + n * 0.06, n * 0.56, "#ffe9a8", 0);
     } else if (tier === 5) {
       pen.fillStyle = "#e8f6ff";
       pen.lineWidth = n * 0.06;
@@ -105,6 +130,17 @@ SWB.render.rankCrest = function (pen, x, s, n, tier, l) {
       pen.closePath();
       pen.fill();
       pen.stroke();
+      if (tier === 8)
+        for (const [color, dx, dy] of [
+          ["#e3173f", 0, 0.16],
+          ["#ffffff", -0.32, 0.18],
+          ["#ffffff", 0.32, 0.18],
+        ]) {
+          pen.fillStyle = color;
+          pen.beginPath();
+          pen.arc(x + dx * n, s + dy * n, n * 0.11, 0, Math.PI * 2);
+          pen.fill();
+        }
     }
   }
   pen.restore();

@@ -262,6 +262,7 @@ SWB.combat.renderResult = function (e = false, t = false) {
           : "Après une esquive, contre dès que le cercle doré apparaît."
         : "Observe le départ du gant avant de bouger.";
   SWB.combat.drawPoster(byId("endPicture"), rival);
+  SWB.chests.renderModeChest();
 };
 
 SWB.combat.drawAthlete = function (pen, point, point2, n, a, l, color) {

@@ -2031,6 +2031,20 @@
    "obsidienne": [
     80,
     120
+   ],
+   "mode": [
+    [
+     6,
+     14
+    ],
+    [
+     20,
+     34
+    ],
+    [
+     36,
+     60
+    ]
    ]
   },
   "packs": [
@@ -2118,6 +2132,83 @@
    0,
    480,
    "#c4001f"
+  ],
+  "classique": [
+   "classique",
+   "Coffre classique",
+   0,
+   60,
+   "#5fa8ff"
+  ],
+  "urbain": [
+   "urbain",
+   "Coffre urbain",
+   0,
+   60,
+   "#17c9b2"
+  ],
+  "ultime": [
+   "ultime",
+   "Coffre ultime",
+   0,
+   60,
+   "#a35cff"
+  ]
+ },
+ "coffresMode": {
+  "modes": {
+   "classic": {
+    "t": "classique",
+    "goals": [
+     5,
+     10,
+     15
+    ],
+    "goal": "Atteins le round "
+   },
+   "urban": {
+    "t": "urbain",
+    "goals": [
+     5,
+     10,
+     15
+    ],
+    "goal": "Atteins la vague "
+   },
+   "ultimate": {
+    "t": "ultime",
+    "goals": [
+     25,
+     50,
+     75
+    ],
+    "goal": "Atteins une série de "
+   }
+  },
+  "chances": [
+   [
+    87,
+    12,
+    1,
+    0
+   ],
+   [
+    38,
+    48,
+    13,
+    1
+   ],
+   [
+    0,
+    62,
+    33,
+    5
+   ]
+  ],
+  "minutes": [
+   60,
+   150,
+   240
   ]
  },
  "coffresRang": [
@@ -2252,11 +2343,26 @@
   "obsidienne": [
    1,
    1
+  ],
+  "classique": [
+   1,
+   1
+  ],
+  "urbain": [
+   1,
+   1
+  ],
+  "ultime": [
+   1,
+   1
   ]
  },
  "hemo": {
   "sang": 0.003,
   "hemo": 0.03,
+  "classique": 0.003,
+  "urbain": 0.003,
+  "ultime": 0.003,
   "rang": 0.0015,
   "perdu": 0.003,
   "gros": 0.004,

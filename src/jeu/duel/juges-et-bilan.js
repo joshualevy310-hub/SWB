@@ -506,7 +506,7 @@ SWB.duel.drawJudges = function () {
   const r = Math.min(viewW * 0.29, 150);
   const d = (viewW - r * 3) / 4;
   judge.cards.forEach((card, index) => {
-    if (!(n > 0.5 + index * 0.7)) return;
+    if (!(n > 0.3 + index * 0.5)) return;
     const c = d + index * (r + d);
     const h = viewH * 0.27;
     const g = viewH * 0.27;
@@ -536,7 +536,7 @@ SWB.duel.drawJudges = function () {
     pen.fillStyle = card.w === 1 ? "#7fd6ff" : card.w === 0 ? "#ff8a7a" : "#cfd6e2";
     pen.fillText(card.w === 1 ? "POUR TOI" : card.w === 0 ? "POUR LUI" : "ÉGALITÉ", c + r / 2, h + g * 0.86);
   });
-  if (n > 2.7) {
+  if (n > 1.75) {
     SWB.render.drawText(
       t
         ? (judge.res === 1 ? "ROUND 1 POUR TOI · " : judge.res === 0 ? "ROUND 1 POUR LUI · " : "ROUND 1 NUL · ") +

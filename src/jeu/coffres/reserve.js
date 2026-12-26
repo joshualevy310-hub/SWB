@@ -48,8 +48,8 @@ SWB.combat.fillChestSlots = function (list, t = Date.now()) {
 
 SWB.combat.reserveOfferMarkup = function (fight) {
   return fight.offer50
-    ? `<section class="vault" id="vaultOffer"><strong>Trésorerie · coffre mystère</strong>
- <small>Places pleines · type révélé après achat · ${4 - (save.reserve50 || []).length} places de réserve</small>
+    ? `<section class="vault" id="vaultOffer"><strong>Trésorerie · ${isModeChest(fight.offer50) ? chestName(fight.offer50) : "coffre mystère"}</strong>
+ <small>Places pleines${isModeChest(fight.offer50) ? "" : " · type révélé après achat"} · ${4 - (save.reserve50 || []).length} places de réserve</small>
  <button data-vault="yes" ${SWB.eco.canPay(SWB.eco.reservePrice(fight.offer50)) ? "" : "disabled"}>Garder ${SWB.eco.tag(SWB.eco.reservePrice(fight.offer50))}</button> <button data-vault="no">Refuser</button></section>`
     : "";
 };
@@ -97,15 +97,17 @@ SWB.combat.renderReserve = function (chestSlots) {
 const chestShortName = (chestSlot) =>
   chestSlot.t === "rang"
     ? `Rang ${RANKS[chestSlot.rk || 0][1]}`
-    : {
-        or: "Coffre d’or",
-        perdu: "Perdu",
-        luxe: "Luxe",
-        interdit: "Interdit",
-        gros: "Gros",
-        intelligent: "Intelligent",
-        legendaire: "Légendaire",
-        obsidienne: "Obsidienne",
-        sang: `Sangsue ${chestSlot.lv || 1}`,
-        hemo: `Hémo ${chestSlot.lv || 1}`,
-      }[chestSlot.t];
+    : isModeChest(chestSlot)
+      ? `${CHESTS[chestSlot.t][1].replace("Coffre ", "").replace(/^./, (letter) => letter.toUpperCase())} ${MODE_CHEST_STEPS[modeChestStep(chestSlot)]}`
+      : {
+          or: "Coffre d’or",
+          perdu: "Perdu",
+          luxe: "Luxe",
+          interdit: "Interdit",
+          gros: "Gros",
+          intelligent: "Intelligent",
+          legendaire: "Légendaire",
+          obsidienne: "Obsidienne",
+          sang: `Sangsue ${chestSlot.lv || 1}`,
+          hemo: `Hémo ${chestSlot.lv || 1}`,
+        }[chestSlot.t];

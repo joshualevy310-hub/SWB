@@ -2,7 +2,7 @@
 
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-vault]");
-  const fight = game.vs;
+  const fight = game.game === "vs" ? game.vs : game; /* coffre de duel, ou coffre de mode */
   const offerEl = byId("vaultOffer");
   if (!target || !offerEl || !offerEl.contains(target) || !fight?.offer50 || game.mode !== "over") return;
   const n = fight.offer50;
@@ -20,7 +20,12 @@ document.addEventListener("click", (event) => {
   }
   SWB.eco.pay(
     SWB.eco.reservePrice(n),
-    { kind: "Trésorerie", title: "Coffre mystère", note: "Type révélé après achat", label: "Trésorerie" },
+    {
+      kind: "Trésorerie",
+      title: isModeChest(n) ? chestName(n) : "Coffre mystère",
+      note: isModeChest(n) ? "Gardé en réserve" : "Type révélé après achat",
+      label: "Trésorerie",
+    },
     () => {
       if (fight.offer50 !== n) return;
       delete fight.offer50;
@@ -82,6 +87,17 @@ byId("settingsOdds").parentElement.addEventListener("toggle", () => {
     RANKS.map(
       ([o, e], index) =>
         `<div class="statLine">${e}<b>${SWB.chests.chestCoinRange({ t: "rang", rk: index }).join(" – ")}</b></div>`,
+    ).join("") +
+    "<p>Coffres de mode · un par partie, au meilleur palier atteint. Chances commun / rare / épique / légendaire.</p>" +
+    Object.values(MODE_CHESTS)
+      .map(
+        (mode) =>
+          `<div class="statLine">${CHESTS[mode.t][1]}<b>${SWB.catalog.translate(mode.goal)}${mode.goals.join(" / ")}</b></div>`,
+      )
+      .join("") +
+    MODE_CHEST_STEPS.map(
+      (step, index) =>
+        `<div class="statLine"><span>Palier ${step}<br><small>${formatDuration(chestDurationMs({ t: "classique", lv: index + 1 }))}</small></span><b>${MODE_CHEST_ODDS[index].join(" / ")} %</b></div>`,
     ).join("") +
     "<p>Sangsue · conversion en coffre hémorragique puis chance d’objet hémorragique par coffre converti, hors garantie.</p>" +
     [3, 10, 18, 23, 50]

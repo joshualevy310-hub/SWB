@@ -284,6 +284,87 @@ SWB.chests.showBurst = function () {
       r: d(0, 6),
     }));
   }
+  if (t === "classique") {
+    /* confettis aux couleurs des cordes, comme à la fin d'un grand combat */
+    SWB.chests.showParticle(60, () => ({
+      x: a,
+      y: l - r * 0.12,
+      vx: d(-8, 8),
+      vy: d(-17, -6),
+      l: 1900,
+      k: "conf",
+      c: ["#e02a44", "#ffffff", "#2a6fe0", "#f2c14e"][Math.floor(d(0, 4))],
+      s: d(4, 9),
+      r: d(0, 6),
+    }));
+    SWB.chests.showParticle(2, (f) => ({
+      x: a,
+      y: l,
+      vx: 0,
+      vy: 0,
+      l: 760,
+      k: "ring",
+      c: "rgba(255,255,255,",
+      d: f * 150,
+    }));
+  }
+  if (t === "urbain") {
+    /* trois nuages de bombe de peinture, et des éclats de tôle */
+    SWB.chests.showParticle(21, (f) => ({
+      x: a + d(-r * 0.35, r * 0.35),
+      y: l - d(0, r * 0.25),
+      vx: d(-3.5, 3.5),
+      vy: d(-6, -1.5),
+      l: 1700,
+      k: "puff",
+      c: ["rgba(255,79,154,", "rgba(23,201,178,", "rgba(255,201,60,"][f % 3],
+      s: d(r * 0.1, r * 0.2),
+    }));
+    SWB.chests.showParticle(24, (f) => ({
+      x: a,
+      y: l - r * 0.1,
+      vx: d(-9, 9),
+      vy: d(-15, -5),
+      l: 1300,
+      k: "rect",
+      c: ["#ffc93c", "#1a1712", "#3fb3a6"][f % 3],
+      s: d(4, 9),
+      r: d(0, 6),
+    }));
+  }
+  if (t === "ultime") {
+    /* décharge : éclairs, ondes et étincelles rapides */
+    SWB.chests.showParticle(5, (f) => ({
+      x: a,
+      y: l - r * 0.05,
+      vx: 0,
+      vy: 0,
+      l: 320,
+      d: f * 90,
+      k: "bolt",
+      a: (f * Math.PI * 2) / 5 + d(-0.3, 0.3),
+    }));
+    SWB.chests.showParticle(3, (f) => ({
+      x: a,
+      y: l,
+      vx: 0,
+      vy: 0,
+      l: 620,
+      k: "ring",
+      c: f % 2 ? "rgba(255,230,107," : "rgba(185,140,255,",
+      d: f * 110,
+    }));
+    SWB.chests.showParticle(44, (f) => ({
+      x: a,
+      y: l - r * 0.08,
+      vx: d(4, 15) * (f % 2 ? 1 : -1),
+      vy: d(-12, -1),
+      l: 900,
+      k: "spark",
+      c: f % 3 ? "#ffe66b" : "#c79bff",
+      s: d(2, 5),
+    }));
+  }
   if (t === "obsidienne") {
     SWB.chests.showParticle(26, () => ({
       x: a + d(-r * 0.4, r * 0.4),

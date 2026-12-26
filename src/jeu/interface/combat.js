@@ -8,6 +8,7 @@ SWB.ui.resultLine = function (row, label, value) {
 };
 
 SWB.ui.checkRun = function () {
+  SWB.chests.modeChestWatch();
   const streak = game.streak;
   if (!game.free && !game.tuto && !game.modRun && !game.coachRun) {
     const t = save.best43 || (save.best43 = {});
@@ -228,6 +229,7 @@ SWB.ui.quitGame = function () {
   }
   game.overFn = null;
   clearTimeout(game.overT);
+  SWB.chests.dropModeChest(true);
   if (game.game === "vs" && game.vs && game.vs.aca) {
     game.aca = null;
     game.vs.over = true;

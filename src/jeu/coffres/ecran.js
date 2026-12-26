@@ -36,6 +36,20 @@ SWB.chests.chestDetail = function (e) {
       (carmoBeaten2 ? "garanti" : (sangsueHemoOdds(t.lv) * 100).toFixed(2).replace(".", ",") + " %") +
       ".";
   }
+  if (isModeChest(t)) {
+    const mode = Object.values(MODE_CHESTS).find((entry) => entry.t === t.t);
+    u =
+      SWB.catalog.translate(
+        {
+          classique: "Le coin du boxeur : une paire de gants ou un short.",
+          urbain: "Le style de la rue : une tenue ou de quoi changer de tête.",
+          ultime: "De l’énergie pure : aura, traînée, emote, entrée ou couleur.",
+        }[t.t],
+      ) +
+      (t.lv < mode.goals.length
+        ? ` ${SWB.catalog.translate(mode.goal)}${mode.goals[t.lv]} : ${SWB.catalog.translate("coffre plus gros")}.`
+        : "");
+  }
   if (t.t === "sang") {
     u = "Table " + t.lv + " · La qualité progresse à chaque table.";
   }
@@ -99,9 +113,9 @@ SWB.chests.chestDetail = function (e) {
   chPopCardEl.style.setProperty("--cc", chestColor2);
   chPopCardEl.innerHTML = `<button class="chfx" type="button" data-chx="1" aria-label="Fermer">✕</button><canvas class="chestPreview" id="chPv"></canvas>
     <div class="chhd"><small>${t.t === "rang" ? "Coffre de rang" : CHEST_TAGLINES[t.t] || "Coffre"}</small><h2>${t.t === "rang" ? rank[1] : CHESTS[t.t][1]}</h2>
-      <div class="chips"><span class="chip k"><i></i>${t.t === "rang" ? "Rang " + rank[1] : chestShortName(t)}</span><span class="chip">${t.off ? "Hors ligne" : t.lv ? (t.gift ? "Carmoniaque" : "Sangsue") : "Standard"}</span>${isChestReady2 ? '<span class="chip k">Prêt !</span>' : ""}</div></div>
+      <div class="chips"><span class="chip k"><i></i>${t.t === "rang" ? "Rang " + rank[1] : chestShortName(t)}</span><span class="chip">${t.off ? "Hors ligne" : isModeChest(t) ? "Palier " + MODE_CHEST_STEPS[modeChestStep(t)] : t.lv ? (t.gift ? "Carmoniaque" : "Sangsue") : "Standard"}</span>${isChestReady2 ? '<span class="chip k">Prêt !</span>' : ""}</div></div>
     <div class="chbody"><p class="chdesc">${u}</p>
-      <div class="tape"><div>${html}</div><div><b>${t.lv ? t.lv : CHESTS[t.t][2] + "%"}</b><span>${t.lv ? "niveau" : "par victoire"}</span></div><div><b>${formatDuration(chestDurationMs2)}</b><span>ouverture</span></div></div>
+      <div class="tape"><div>${html}</div><div><b>${isModeChest(t) ? MODE_CHEST_STEPS[modeChestStep(t)] : t.lv ? t.lv : CHESTS[t.t][2] + "%"}</b><span>${isModeChest(t) ? "palier" : t.lv ? "niveau" : "par victoire"}</span></div><div><b>${formatDuration(chestDurationMs2)}</b><span>ouverture</span></div></div>
       ${x}<small>${chestOdds ? "Chances par tirage avant minimum garanti et bonus" : ""}</small><div class="odds">${text}</div>${A}
       ${t.off ? '<p class="note">Hors ligne · bonus de cristaux et d’obsidienne réduits.</p>' : ""}
       <p class="chval"><span>Valeur moyenne</span>${SWB.eco.tag(SWB.eco.round(SWB.eco.chestValue(t)))}</p>

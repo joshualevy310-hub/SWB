@@ -1057,7 +1057,7 @@ const autres = [
       table(
         ["Tables gagnées", "Attente", "Pièces dedans"],
         C.coffreSang.slice(0, 4).map(([n, , p]) => {
-          const d = C.sangsueCoffre.find((c) => c[0] === n)[1];
+          const d = Math.round(C.sangsueCoffre.find((c) => c[0] === n)[1] / 2); /* le jeu compte double */
           return [
             nb(n),
             d < 60 ? d + " min" : Math.floor(d / 60) + " h " + String(d % 60).padStart(2, "0"),
@@ -1175,7 +1175,8 @@ const autres = [
 
 /* ---------- 7. Elo, coffres et pièces ---------- */
 const COFFRES = ["rang", "or", "perdu", "gros", "luxe", "intelligent", "interdit", "legendaire", "obsidienne"];
-const duree = (m) => (m < 60 ? m + " min" : m / 60 + " h");
+/* les réglages des coffres comptent double : 60 = 30 min dans le jeu */
+const dureeCoffre = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) : ""));
 const eco = C.eco;
 const argent = [
   cover(
@@ -1248,7 +1249,7 @@ const argent = [
                 .replace(/^./, (x) => x.toUpperCase()),
             ),
             nb(c[2], c[2] % 1 ? 2 : 0) + " %",
-            duree(c[3]),
+            dureeCoffre(c[3] / 2),
             `${p[0]} à ${p[1]}`,
           ];
         }),
@@ -1293,6 +1294,38 @@ const argent = [
           .filter(([n]) => [1, 5, 10, 20].includes(n))
           .map(([n, odds]) => [avecCoffre("sang", n), ...odds.map((v) => nb(v, v < 10 ? 1 : 0) + " %")]),
       ),
+  ),
+  page(
+    "Classique, Urbain, Ultime",
+    "<p>Chacun de ces modes a son coffre. Tu en gagnes un par partie, au meilleur palier atteint, même si tu quittes avant la fin.</p>" +
+      table(
+        ["Coffre", "Palier I", "Palier II", "Palier III"],
+        [
+          ["classic", "Classique", "Round "],
+          ["urban", "Urbain", "Vague "],
+          ["ultimate", "Ultime", "Série de "],
+        ].map(([k, nom, mot]) => {
+          const mode = C.coffresMode.modes[k];
+          return [avecCoffre(mode.t, nom), ...mode.goals.map((n) => mot + n)];
+        }),
+      ) +
+      table(
+        ["Palier", "Attente", "Pièces", "Com.", "Rare", "Épique", "Lég."],
+        ["I", "II", "III"].map((palier, i) => [
+          palier,
+          dureeCoffre(C.coffresMode.minutes[i] / 2),
+          eco.chestCoins.mode[i].join(" à "),
+          ...C.coffresMode.chances[i].map((v) => v + " %"),
+        ]),
+        { note: "Un article par coffre." },
+      ) +
+      "<h2>Ce qu’il y a dedans</h2>" +
+      points([
+        "<strong>Classique</strong> : des gants ou un short.",
+        "<strong>Urbain</strong> : une tenue, ou de quoi changer de tête (coiffure, chapeau, masque, visage, dos).",
+        "<strong>Ultime</strong> : une aura, une traînée, une emote, une entrée ou une couleur.",
+        "Toutes tes places sont prises ? Tu peux garder le coffre en réserve contre des pièces, comme en duel.",
+      ]),
   ),
   page(
     "Pièces et gemmes",

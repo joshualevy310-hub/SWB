@@ -57,13 +57,14 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | ce que l'IA fait de ce qu'elle lit chez le joueur | `duel/lecture-du-joueur.js`, tableaux `READER_…` |
 | la reconnaissance (5 premiers combats classés) | `reseau/reconnaissance.js` |
 | la chance de tomber sur un smurf | `reseau/classement.js`, fonction `smurfChance` |
-| le temps après un K.O. | `duel/fin-de-combat.js`, `END_SCENE` |
+| le temps après un K.O. (avec ou sans emote de fin) | `duel/fin-de-combat.js`, `END_SCENE` |
 | les dégâts, le souffle, la garde, la parade | `donnees/bots-et-duel.js` |
 | la vitesse des coups | `duel/intelligence-bots.js`, `TRAINING_STRIKES` et `strikeWind` |
 | les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
 | les rangs et leur Elo | `donnees/classement.js` |
 | les prix, les gains, les gemmes | `donnees/economie.js` |
 | les chances et la durée des coffres | `donnees/coffres.js` |
+| les coffres Classique, Urbain et Ultime : paliers, chances, contenu | `donnees/coffres.js`, `MODE_CHESTS` et la suite (code : `coffres/modes.js`) |
 | le mode Sangsue | `donnees/sangsue-et-elo.js` |
 | les boss de la semaine | `donnees/boss.js` |
 | un article du vestiaire | `donnees/articles/` |
@@ -78,6 +79,8 @@ npm run essai                              → fabrique essai/ (le jeu, ouvert a
 node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
+node tests/coffres.mjs                     → les coffres de mode : gagnés au bon palier, une fois par partie, avec le bon contenu
+node tests/fin.mjs                         → la fin d'un duel ne lance jamais le suivant toute seule
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)
 node tests/traits.mjs                      → les traits humains des bots : temps variés, barres, mémoire, coup faible, double esquive, attente reconnue, séries arrêtées, attention

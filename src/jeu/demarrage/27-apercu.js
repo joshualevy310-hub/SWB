@@ -198,12 +198,20 @@ if (!labLocked && location.hash === "#solstice") {
     l,
     r,
     ["Timing", "Attends le départ du gant. Une esquive tardive rapporte plus de points."],
+    [
+      "Coffre classique",
+      "Atteins le round 5, 10 ou 15 : un coffre par partie, au meilleur palier. Dedans, toujours des gants ou un short.",
+    ],
   ]);
   a("Ultime", "Chaque esquive accélère ton adversaire.", [
     l,
     [
       "Bouclier",
       "Le premier coup reçu termine la partie, sauf si un bouclier te protège. Tu en gagnes un toutes les 25 esquives.",
+    ],
+    [
+      "Coffre ultime",
+      "Atteins 25, 50 ou 75 esquives : un coffre par partie, au meilleur palier. Dedans, une aura, une traînée, une emote, une entrée ou une couleur.",
     ],
   ]);
   const d = [
@@ -220,6 +228,10 @@ if (!labLocked && location.hash === "#solstice") {
     l,
     d,
     ["Contre manuel", "En Urbain, le contre manuel double les dégâts. Le bonus ne s’applique pas au Boss."],
+    [
+      "Coffre urbain",
+      "Atteins la vague 5, 10 ou 15 : un coffre par partie, au meilleur palier. Dedans, une tenue ou de quoi changer de tête.",
+    ],
     ...Object.entries(ENEMY_TYPES).map(([u, p]) => [p.name + " · " + p.hp + " PV", f[u], u]),
   ]);
   a("Boss", "Bats le boss de la semaine et relève ses défis.", [

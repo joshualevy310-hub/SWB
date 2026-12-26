@@ -70,7 +70,14 @@ const sangsueHemoOdds = (o) => sangsueCurve(o) + (carmoBeaten() && o >= 18 ? 0.0
 
 const isHammerPiece = (entry) => HAMMER_SET.includes(entry.id);
 
-const chestDurationMs = (chestSlot) => (chestSlot.dur || CHESTS[chestSlot.t][3]) * 30000 * (hasPassPlus() ? 0.8 : 1);
+const chestDurationMs = (chestSlot) =>
+  (chestSlot.dur || (isModeChest(chestSlot) ? MODE_CHEST_MINUTES[modeChestStep(chestSlot)] : CHESTS[chestSlot.t][3])) *
+  30000 *
+  (hasPassPlus() ? 0.8 : 1);
+
+/* coffre gagné en Classique, Urbain ou Ultime, et son palier (0, 1 ou 2) */
+const isModeChest = (chestSlot) => !!MODE_CHEST_THEMES[chestSlot?.t];
+const modeChestStep = (chestSlot) => clamp(Math.trunc(chestSlot.lv || 1), 1, MODE_CHEST_STEPS.length) - 1;
 
 const displayElo = () => {
   try {
@@ -103,9 +110,11 @@ const chestName = (o) =>
           : "Coffre épique du pass"
         : (o.t === "sang" || o.t === "hemo"
             ? `${CHESTS[o.t][1]} · niv. ${o.lv || 1}`
-            : o.t === "rang"
-              ? `Coffre de rang ${RANKS[o.rk || 0][1]}`
-              : CHESTS[o.t][1]) + (o.off ? " · hors ligne" : "");
+            : isModeChest(o)
+              ? `${CHESTS[o.t][1]} ${MODE_CHEST_STEPS[modeChestStep(o)]}`
+              : o.t === "rang"
+                ? `Coffre de rang ${RANKS[o.rk || 0][1]}`
+                : CHESTS[o.t][1]) + (o.off ? " · hors ligne" : "");
 
 const pose = (o, e) =>
   Object.assign(

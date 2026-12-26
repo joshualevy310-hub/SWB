@@ -1,16 +1,21 @@
 /* Prix et paiement (pièces, gemmes) */
 
-const chestPool = () =>
+/* `chestSlot` : un coffre de mode ne pioche que dans ses rayons */
+const chestPool = (chestSlot) =>
   ITEMS.filter(
     (item) =>
-      (item.src === "day" || item.src === "week" || item.src === "chest") && !item.ghost && !item.obs && !item.retired,
+      (item.src === "day" || item.src === "week" || item.src === "chest") &&
+      !item.ghost &&
+      !item.obs &&
+      !item.retired &&
+      (!isModeChest(chestSlot) || MODE_CHEST_THEMES[chestSlot.t].includes(item.cat)),
   );
 
 const gemsFor = (coins) => Math.ceil(coins / ECO.gem);
 
 /* prix moyen d'un cosmétique tiré à ce palier, avec la collection actuelle du joueur */
-SWB.eco.tierValue = function (o, e) {
-  const chestPool2 = chestPool().filter((l) => rarityOf(l)[2] === o);
+SWB.eco.tierValue = function (o, e, chestSlot) {
+  const chestPool2 = chestPool(chestSlot).filter((l) => rarityOf(l)[2] === o);
   let s = 0;
   let n = 0;
   let a = 0;
@@ -39,13 +44,13 @@ SWB.eco.missing = function (chestSlot) {
   const minimumRarity = Math.max(1, SWB.chests.minimumRarity(chestSlot));
   let s = 0;
   for (let i = 1; i <= 4; i++) {
-    s += (chestOdds[i - 1] / 100) * SWB.eco.tierMean(Math.max(i, minimumRarity));
+    s += (chestOdds[i - 1] / 100) * SWB.eco.tierMean(Math.max(i, minimumRarity), chestSlot);
   }
   return Math.max(10, Math.round((s * ECO.dup) / 10) * 10);
 };
 
-SWB.eco.tierMean = function (o) {
-  const chestPool2 = chestPool().filter((s) => rarityOf(s)[2] === o);
+SWB.eco.tierMean = function (o, chestSlot) {
+  const chestPool2 = chestPool(chestSlot).filter((s) => rarityOf(s)[2] === o);
   let t = 0;
   for (const s of chestPool2) {
     t += 1 / Math.max(20, s.price || 20);
@@ -116,7 +121,7 @@ SWB.eco.chestValue = function (chestSlot) {
   const chestOdds = SWB.chests.chestOdds(chestSlot);
   const minimumRarity = SWB.chests.minimumRarity(chestSlot);
   const f = SPECIAL_CHESTS[chestSlot.t] ? 1 : 0;
-  const u = [1, 2, 3, 4].map((c) => SWB.eco.tierValue(c, f));
+  const u = [1, 2, 3, 4].map((c) => SWB.eco.tierValue(c, f, chestSlot));
   const p = (c) => chestOdds.reduce((total, g, b) => total + (g / 100) * u[Math.max(b + 1, c) - 1], 0);
   return n + p(minimumRarity) + (l - 1) * p(0);
 };
@@ -133,7 +138,8 @@ SWB.eco.mysteryValue = function (o, off) {
 
 SWB.eco.round = (o) => Math.max(ECO.gem, Math.round(o / ECO.gem) * ECO.gem);
 
-SWB.eco.reservePrice = (o) => SWB.eco.round(SWB.eco.mysteryValue(o?.rk, o?.off));
+SWB.eco.reservePrice = (o) =>
+  SWB.eco.round(isModeChest(o) ? SWB.eco.chestValue(o) : SWB.eco.mysteryValue(o?.rk, o?.off));
 
 SWB.eco.free = () => !!(net.dev || modFreeShop());
 

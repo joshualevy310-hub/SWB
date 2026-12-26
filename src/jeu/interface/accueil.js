@@ -246,6 +246,18 @@ SWB.ui.renderHomeGoals = function (homeMode2) {
       }
     }
   }
+  const modeChest = MODE_CHESTS[homeMode2];
+  if (modeChest) {
+    /* le prochain palier de coffre jamais atteint, puis toujours le meilleur */
+    const step = Math.min((save.modeChests || {})[modeChest.t] || 0, modeChest.goals.length - 1);
+    list.push({
+      t: SWB.catalog.translate(modeChest.goal) + modeChest.goals[step],
+      n: 0,
+      max: 1,
+      k: 1.2,
+      x: "Coffre " + MODE_CHEST_STEPS[step],
+    });
+  }
   if (homeMode2 === "sangsue") {
     const bestSg = save.bestSg || 0;
     const nextStep2 = nextStep(bestSg, HOME_MODES.sangsue.caps);

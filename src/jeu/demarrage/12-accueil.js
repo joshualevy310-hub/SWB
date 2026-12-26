@@ -36,7 +36,7 @@ const HOME_MODES = {
   },
   classic: {
     n: "Classique",
-    d: "Esquive le plus longtemps possible. Tu as 100 PV.",
+    d: "Esquive le plus longtemps possible. Un coffre dès le round 5.",
     c: "#5fa8ff",
     rec: () => (save.bestC ? "Record " + save.bestC : "Survie"),
     val: () => save.bestC || 0,
@@ -46,7 +46,7 @@ const HOME_MODES = {
   },
   urban: {
     n: "Urbain",
-    d: "Seul contre tous dans la rue, une vague après l’autre.",
+    d: "Seul contre tous dans la rue. Un coffre dès la vague 5.",
     c: "#17c9b2",
     dark: 1,
     rec: () => (bestWave() ? "Record vague " + bestWave() : save.bestR ? "Record " + save.bestR : "Seul contre tous"),
@@ -67,7 +67,7 @@ const HOME_MODES = {
   },
   ultimate: {
     n: "Ultime",
-    d: "De plus en plus vite. Un coup reçu et c’est fini.",
+    d: "De plus en plus vite, un coup et c’est fini. Un coffre dès 25 esquives.",
     c: "#a35cff",
     rec: () => (save.bestU ? "Record " + save.bestU : "Mort subite"),
     val: () => save.bestU || 0,

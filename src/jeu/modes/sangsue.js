@@ -102,7 +102,7 @@ SWB.combat.sangsueWin = function (fight) {
   };
   /* la soirée s'enchaîne toute seule, avec le temps de faire son emote */
   SWB.duel.endScene(overFn, {
-    auto: fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : END_SCENE.hint + 3000,
+    auto: fight.film452 ? SWB.emotes.emoteLength(fight.film452.id) : END_SCENE.chain,
   });
 };
 

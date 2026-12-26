@@ -309,6 +309,8 @@ SWB.combat.start = function (e) {
   game.foeEq = null;
   game.uShield = 0;
   game.uBreath = 0;
+  game.chestStep = 0;
+  game.chestWon = game.offer50 = null;
   setTimeout(SWB.tools.recordStart, 0);
   byId("atkbar").hidden = true;
   if (!game.tuto) {
@@ -711,6 +713,7 @@ SWB.combat.gameOver = function () {
     a = d.findIndex((u) => u.at === now) + 1;
   }
   SWB.engine.persist();
+  SWB.chests.dropModeChest();
   if (a) {
     setTimeout(
       () =>

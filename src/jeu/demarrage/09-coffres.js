@@ -64,11 +64,14 @@ byId("chPop").addEventListener("click", (event) => {
       SWB.engine.audio();
       if (target.dataset.chm) SWB.tools.modChestPick(+target.dataset.chm);
       else {
-        const [s, n] = target.dataset.mct.split(":");
+        const [s, n, step] = target.dataset.mct.split(":");
         const chestSlots = SWB.chests.chestSlots();
         const l = +(byId("mcRk") ? byId("mcRk").value : 3);
         const off = byId("mcOff") ? byId("mcOff").checked : false;
         chestSlots[+s] = { t: n, rk: l, off: off, st: "ready", at: Date.now() };
+        if (step) {
+          Object.assign(chestSlots[+s], SWB.chests.modeChest(n, +step), { st: "ready" });
+        }
         if (n === "sang" || n === "hemo") {
           const d = clamp(Math.round(+byId("mcLv")?.value) || 1, 1, 100);
           save.mcLv60 = d;
