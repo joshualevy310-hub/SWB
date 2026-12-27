@@ -1347,7 +1347,7 @@ const argent = [
         `Le coffre mystère de la boutique coûte ${eco.chest} pièces.`,
         `Le pass avance de ${C.passXp} XP par heure de combat.`,
       ]) +
-      "<h2>Prix d’un article</h2>" +
+      "<h2>Prix d’un article en boutique</h2>" +
       table(
         ["Rareté", "Pièces", "Temps de combat<br>(une victoire sur deux)"],
         [
@@ -1355,16 +1355,15 @@ const argent = [
           ["Rare", 2],
           ["Épique", 3],
           ["Légendaire", 4],
-          ["Obsidienne", 6],
         ].map(([nom, k]) => {
-          const heures = C.prix[k].map((v) => Math.max(1, Math.round(v / (eco.combat.base + eco.combat.win / 2))));
-          return [
-            nom,
-            `${nb(C.prix[k][0])} à ${nb(C.prix[k][1])}`,
-            heures[1] === 1 ? "moins d’une heure" : `${heures[0]} à ${heures[1]} h`,
-          ];
+          const temps = C.prix[k].map((v) =>
+            dureeCoffre(Math.round(((v / (eco.combat.base + eco.combat.win / 2)) * 60) / 5) * 5),
+          );
+          return [nom, `${nb(C.prix[k][0])} à ${nb(C.prix[k][1])}`, `${temps[0]} à ${temps[1]}`];
         }),
-        { note: "Sans compter les pièces des coffres, du pass et des objectifs." },
+        {
+          note: `Boutique du jour et de la semaine, sans compter les pièces des coffres, du pass et des objectifs. L’obsidienne ne s’achète pas : elle sort des coffres. Elle vaut ${nb(C.prix[6][0])} à ${nb(C.prix[6][1])} pièces.`,
+        },
       ),
     { cls: "dense" },
   ),
