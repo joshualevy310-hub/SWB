@@ -22,8 +22,10 @@ const values = await page.evaluate(() =>
     evenements: URBAN_EVENTS, bonus: URBAN_BOOSTS, boss: BOSSES, juges: JUDGES,
     eco: ECO, coffres: CHESTS, coffresMode: { modes: MODE_CHESTS, chances: MODE_CHEST_ODDS, minutes: MODE_CHEST_MINUTES }, coffresRang: RANK_CHEST_ODDS, coffresChances: CHEST_ODDS, coffresArticles: CHEST_ITEM_COUNT, hemo: HEMO_ODDS_BASE,
     elo: [-70, -35, 0, 35, 70].map((n) => [n, SWB.network.transferElo(1500, 1500 + n, false), SWB.network.transferElo(1500 + n, 1500, false)]), reconnaissance: { combats: SCOUT_MATCHES, bas: SCOUT_FLOOR, haut: SCOUT_ROOF }, smurf: [0,2,3,4,5].map((n) => [n, smurfChance(n)]),
+    boutique: { articles: ITEMS.filter(isShopItem).length, coffres: ITEMS.filter(isChestItem).length, ensembles: storeSets().length },
+    pass: PASSES.map((pass) => { activePass = pass; return { nom: pass.name, paliers: pass.tiers.length, libre: SWB.progress.passContent("f"), plus: SWB.progress.passContent("p") }; }),
     passXp: PASS_XP_PER_HOUR, coffresHorsLigne: CHEST_ODDS_PLUS, coffreSang: [1, 5, 10, 15, 20].map((lv) => [lv, SWB.chests.chestOdds({ t: "sang", lv }), SWB.chests.chestCoinRange({ t: "sang", lv }), SWB.chests.chestOdds({ t: "hemo", lv }), SWB.chests.chestCoinRange({ t: "hemo", lv })]), prix: Object.fromEntries([1, 2, 3, 4, 6].map((tier) => { /* les vrais prix, lus sur les articles : PRICE_RANGES n'est qu'une étape du calcul */
-      const prices = ITEMS.filter((item) => !item.retired && !item.ghost && rarityOf(item)[2] === tier && (tier === 6 ? item.obs : item.src === "day" || item.src === "week")).map((item) => item.price);
+      const prices = ITEMS.filter((item) => !item.retired && !item.ghost && rarityOf(item)[2] === tier && (tier === 6 ? item.obs : isShopItem(item))).map((item) => item.price);
       return [tier, [Math.min(...prices), Math.max(...prices)]]; })),
   })`.replace("guardRegenDelay ? guardRegenDelay(n) : 0", "parryWindow(n)"),
   ),

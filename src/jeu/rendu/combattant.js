@@ -1175,16 +1175,24 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.stroke();
       pen.restore();
     }
-    pen.fillStyle = "#111833";
-    pen.fillRect(0.402, 0.018, 0.196, 0.134);
-    pen.fillStyle = "#ffe9b1";
-    pen.fillRect(0.439, 0.055, 0.12, 0.038);
+    if (l || c) {
+      pen.fillStyle = "#111833";
+      pen.fillRect(0.402, 0.018, 0.196, 0.134);
+      pen.fillStyle = "#ffe9b1";
+      pen.fillRect(0.439, 0.055, 0.12, 0.038);
+    }
     pen.restore();
   }
   if (J?.sol && !skirt) {
     SWB.render.solarCosmetic(look.solar39).shorts37(pen, pen2, it, pt, Mt, At);
   }
+  if (!c && !rig.rival && !li && Se?.pants && (!J?.fx || J.fx === "rank") && !(J && (J.dress || J.skirt || J.box))) {
+    if (l ? !J : !J?.belt) {
+      SWB.render.trouserSide(pen, pen2, point2, f, l);
+    }
+  }
   if (!rig.rival && !li && J?.fx !== "verre" && !(J && (J.dress || J.skirt))) {
+    pen.strokeStyle = COLORS.ink;
     pen.lineWidth = f * 0.05;
     pen.stroke(pen2);
     pen.strokeStyle = "rgba(0,0,0,0.25)";
@@ -1481,6 +1489,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         f * 0.38,
         f * 0.13,
         (se, le, ue) => SWB.render.flower(pen, se, le, f * 0.15, W[ue % 3]),
+        true,
+        pen3,
       );
     }
     if (J.sequins) {
@@ -1507,6 +1517,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
             SWB.render.star(pen, x, y, f * 0.06, "#ffffff", O / 400);
           }
         },
+        true,
+        pen3,
       );
       pen.globalAlpha = 1;
     }
@@ -1947,6 +1959,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
             pen.fill();
           }
         },
+        true,
+        pen3,
       );
       if (l && !c) {
         pen.strokeStyle = SWB.engine.shade(top, 0.7);
@@ -1981,7 +1995,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.lineWidth = f * 0.05;
       SWB.engine.line(pen, Fe - _ * 0.95, ne - 0.06 * f, Fe + _ * 0.95, ne - 0.06 * f);
     }
-    if (J.num) {
+    if (J.num && c) {
       const lerp2 = lerp(point.x, point2.x, 0.45);
       const lerp3 = lerp(point.y, point2.y, 0.45);
       pen.font = `700 ${Math.round(f * 0.5)}px "Barlow Condensed", sans-serif`;
@@ -2021,7 +2035,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         pen.stroke();
       }
     }
-    if (J.bones) {
+    if (J.bones && (l || c)) {
       pen.strokeStyle = J.bones;
       pen.lineWidth = f * 0.07;
       SWB.engine.line(pen, point.x, point.y + 0.1 * f, point2.x, point2.y - 0.1 * f);
@@ -2067,7 +2081,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
           SWB.engine.line(pen, lerp2 + side * _ * 1, lerp3, lerp2 + side * _ * 0.6, lerp3 + 0.06 * f);
       }
     }
-    if (J.circuit) {
+    if (J.circuit && (l || c)) {
       pen.save();
       pen.strokeStyle = J.circuit;
       pen.shadowColor = J.circuit;
@@ -2135,17 +2149,32 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       }
       pen.strokeStyle = "rgba(245,232,185,0.9)";
       pen.lineWidth = f * 0.16;
-      SWB.engine.line(pen, ue, y, de, y2);
-      const x = lerp(ue, de, 0.55) + W * 0.45;
-      const lerp2 = lerp(y, y2, 0.55);
-      pen.fillStyle = "#2f8f3a";
-      pen.font = `700 ${Math.round(f * 0.34)}px sans-serif`;
-      pen.textAlign = "center";
-      pen.textBaseline = "middle";
-      pen.fillText("\uE121", x, lerp2);
-      pen.fillStyle = "rgba(60,40,20,0.55)";
-      pen.font = `700 ${Math.round(f * 0.13)}px "Barlow Condensed", sans-serif`;
-      pen.fillText("FRAGILE", lerp(ue, de, 0.3) - W * 0.3, lerp(y, y2, 0.3));
+      if (!l && !c) {
+        /* dos du carton : ruban en travers, code-barres, « haut » */
+        SWB.engine.line(pen, ue - W * 0.97, lerp(y, y2, 0.5), ue + W * 0.97, lerp(y, y2, 0.5));
+        pen.fillStyle = "#2a1d0f";
+        for (let i = 0; i < 9; i++)
+          pen.fillRect(ue - W * 0.7 + i * f * 0.055, lerp(y, y2, 0.66), f * (i % 3 ? 0.022 : 0.038), f * 0.3);
+        pen.beginPath();
+        pen.moveTo(ue + W * 0.4, lerp(y, y2, 0.1));
+        pen.lineTo(ue + W * 0.68, lerp(y, y2, 0.24));
+        pen.lineTo(ue + W * 0.12, lerp(y, y2, 0.24));
+        pen.closePath();
+        pen.fill();
+        pen.fillRect(ue + W * 0.32, lerp(y, y2, 0.23), W * 0.16, f * 0.22);
+      } else {
+        SWB.engine.line(pen, ue, y, de, y2);
+        const x = lerp(ue, de, 0.55) + W * 0.45;
+        const lerp2 = lerp(y, y2, 0.55);
+        pen.fillStyle = "#2f8f3a";
+        pen.font = `700 ${Math.round(f * 0.34)}px sans-serif`;
+        pen.textAlign = "center";
+        pen.textBaseline = "middle";
+        pen.fillText("\uE121", x, lerp2);
+        pen.fillStyle = "rgba(60,40,20,0.55)";
+        pen.font = `700 ${Math.round(f * 0.13)}px "Barlow Condensed", sans-serif`;
+        pen.fillText("FRAGILE", lerp(ue, de, 0.3) - W * 0.3, lerp(y, y2, 0.3));
+      }
       pen.strokeStyle = COLORS.ink;
     }
     if (J.tank) {
@@ -2178,7 +2207,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.ellipse(point.x, point.y + 0.02 * f, 0.55 * f, 0.22 * f, 0, 0, Math.PI * 2);
       pen.fill();
     }
-    if (J.bib) {
+    if (J.bib && (l || c)) {
       pen.fillStyle = J.bib;
       pen.strokeStyle = COLORS.ink;
       pen.lineWidth = f * 0.05;
@@ -2196,7 +2225,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     if (J.belt) {
       pen.fillStyle = J.belt;
       pen.fillRect(point2.x - _ * 1.02, point2.y - 0.16 * f, _ * 2.04, 0.14 * f);
-      for (const side of [-1, 1]) {
+      /* le nœud est devant : de dos, la ceinture est lisse */
+      for (const side of l || c ? [-1, 1] : []) {
         pen.strokeStyle = J.belt;
         pen.lineWidth = f * 0.09;
         SWB.engine.line(
@@ -2245,6 +2275,18 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         pen.lineWidth = lineWidth;
         SWB.engine.line(pen, de, point.y + 0.02 * f, De, se);
       }
+    }
+    if (!c) {
+      SWB.render.outfitSide(pen, pen3, J, {
+        id: look.outfit,
+        neck: point,
+        hip: point2,
+        hw: _,
+        u: f,
+        front: l,
+        skin: look.bodyCol || look.skinHead || DEFAULT_SKIN,
+        now: O,
+      });
     }
     if (J.collar) {
       if (l) {
@@ -2329,9 +2371,21 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     pen.lineWidth = f * 0.05;
     pen.fillRect(point2.x - 0.5 * f, point2.y - 0.2 * f, f, 0.22 * f);
     pen.strokeRect(point2.x - 0.5 * f, point2.y - 0.2 * f, f, 0.22 * f);
-    pen.fillStyle = "#f7dc85";
-    pen.fillRect(point2.x - 0.2 * f, point2.y - 0.26 * f, 0.4 * f, 0.34 * f);
-    pen.strokeRect(point2.x - 0.2 * f, point2.y - 0.26 * f, 0.4 * f, 0.34 * f);
+    if (l || c) {
+      pen.fillStyle = "#f7dc85";
+      pen.fillRect(point2.x - 0.2 * f, point2.y - 0.26 * f, 0.4 * f, 0.34 * f);
+      pen.strokeRect(point2.x - 0.2 * f, point2.y - 0.26 * f, 0.4 * f, 0.34 * f);
+    } else {
+      /* de dos : la sangle de cuir et ses pressions */
+      pen.fillStyle = "#5a3416";
+      pen.fillRect(point2.x - 0.24 * f, point2.y - 0.18 * f, 0.48 * f, 0.18 * f);
+      pen.strokeRect(point2.x - 0.24 * f, point2.y - 0.18 * f, 0.48 * f, 0.18 * f);
+      pen.fillStyle = "#f7dc85";
+      for (const x of [-0.14, 0, 0.14]) {
+        SWB.engine.circle(pen, point2.x + x * f, point2.y - 0.09 * f, 0.035 * f);
+        pen.fill();
+      }
+    }
   }
   if (look.extra === "cape-abysses" && !c && l && look.abHood)
     try {
@@ -2457,7 +2511,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     pen.strokeStyle = "#d6322a";
     pen.lineWidth = x * 0.24;
     SWB.engine.line(pen, S - x * 0.98, Y, S + x * 0.98, Y);
-    for (const side of [-1, 1]) {
+    for (const side of l && !c ? [] : [-1, 1]) {
       const point = {
         x: S + side * x * 0.35 + D * 1 + Math.sin(O / 300 + side) * 0.05 * f,
         y: Y + x * 1.5 + phys.oy * f * 0.4,
@@ -2477,9 +2531,11 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     pen.fillStyle = "#d6322a";
     pen.strokeStyle = COLORS.ink;
     pen.lineWidth = x * 0.06;
-    SWB.engine.circle(pen, S, Y, x * 0.16);
-    pen.fill();
-    pen.stroke();
+    if (!l || c) {
+      SWB.engine.circle(pen, S, Y, x * 0.16);
+      pen.fill();
+      pen.stroke();
+    }
   }
   if (J && J.hood && !(look.mask && /^m-(dino|ninja)/.test(look.mask))) {
     pen.fillStyle = J.top;
@@ -2855,7 +2911,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     look.head !== "t-aucun" &&
     !(J && (J.mask || J.hood || J.xhat || J.hhat))
   ) {
-    SWB.render.drawHeadItem(pen, look.head, S, P, x, O, D, color);
+    SWB.render.drawHeadItem(pen, look.head, S, P, x, O, D, color, l && !c);
   }
   if (X0 > 0) {
     pen.restore();

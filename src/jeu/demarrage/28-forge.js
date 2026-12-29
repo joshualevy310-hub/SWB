@@ -114,9 +114,6 @@ byId("items").addEventListener(
 byId("items").addEventListener("click", (event) => {
   const fit = event.target.closest("[data-fit]")?.dataset.fit;
   if (!fit) return;
-  if (shopTab === "day") {
-    shopTab = "sets";
-  }
   const itemSet = ITEM_SETS.find((itemSet) => itemSet.id === fit);
   tryOn = { __n: itemSet.name, ...Object.fromEntries(itemSet.items.map((item) => [ITEM_BY_ID[item].cat, item])) };
   mirrorLocked = false;

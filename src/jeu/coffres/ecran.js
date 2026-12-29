@@ -263,7 +263,7 @@ SWB.chests.dodgeRow = function () {
 
 SWB.chests.setPrice = function (itemSet) {
   const t = itemSet.items.filter((item) => !isOwned(item)).reduce((total, n) => total + ITEM_BY_ID[n].price, 0);
-  return Math.round((t * 0.8) / 10) * 10;
+  return SWB.eco.round(t * (1 - ECO.promo.set));
 };
 
 SWB.chests.setThumb = function (itemSet) {

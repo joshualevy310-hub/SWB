@@ -765,14 +765,6 @@ body:has(#chPop:not([hidden]), #chx:not([hidden])) #tabbar {
   display: block;
   margin: 10px auto;
 }
-.pr button.seeItem {
-  font-size: 12px;
-  padding: 3px 7px;
-  margin: 3px;
-  background: #1d2944;
-  color: #fff;
-}
-
 .betaPanel,
 .boardScope {
   padding: 14px;

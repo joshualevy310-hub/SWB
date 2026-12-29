@@ -148,7 +148,7 @@ SWB.wardrobe.toggleWardrobe = function () {
 SWB.wardrobe.thumbsWardrobe = function () {
   thumbObserver?.disconnect();
   const e = (element) => {
-    if (!["day", "vest", "defi", "week", "sets"].includes(shopTab)) return;
+    if (!["store", "vest", "defi", "pass"].includes(shopTab)) return;
     element.width = 180;
     element.height = 160;
     const item = ITEM_BY_ID[element.dataset.thumb];
@@ -218,6 +218,8 @@ SWB.wardrobe.thumbsWardrobe = function () {
     canvas.dataset.thumb = element.dataset.id;
     canvas.setAttribute("aria-hidden", "true");
     element.prepend(canvas);
+  }
+  for (const canvas of byId("items").querySelectorAll("canvas[data-thumb]")) {
     if (thumbObserver) {
       thumbObserver.observe(canvas);
     } else {
@@ -276,9 +278,9 @@ const SOURCE_NAMES = {
   obs: "Coffre",
   demon: "Coffre hémo",
   day: "Boutique",
-  week: "Semaine",
-  exo: "Semaine",
-  set: "Ensemble",
+  week: "Boutique",
+  exo: "Boutique",
+  set: "Boutique",
   pass: "Pass",
   defi: "Défi",
   aca: "Examen",
@@ -392,15 +394,18 @@ SWB.wardrobe.renderTryOn = function () {
     "<b>" +
     e.name +
     "</b><span>" +
-    (rarityOf2[2] ? rarityOf2[0] : "Commun") +
-    " · " +
-    (shopTab !== "vest"
-      ? SWB.wardrobe.noteWardrobe(e)
-      : isHammerPiece(e)
-        ? SWB.ui.pathMenu(e)
-        : e.excl && !e.prem
-          ? SWB.ui.challengeText(e)
-          : sourceName(e)) +
+    [
+      rarityOf2[2] ? rarityOf2[0] : "Commun",
+      shopTab !== "vest"
+        ? SWB.wardrobe.noteWardrobe(e)
+        : isHammerPiece(e)
+          ? SWB.ui.pathMenu(e)
+          : e.excl && !e.prem
+            ? SWB.ui.challengeText(e)
+            : sourceName(e),
+    ]
+      .filter(Boolean)
+      .join(" · ") +
     "</span>";
 };
 

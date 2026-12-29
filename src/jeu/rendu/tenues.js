@@ -1,11 +1,11 @@
 /* Tenues, capes et épaulières */
 
-SWB.render.patternIn = function (pen, x, s, n, a, l, r, d, f, u, p = true) {
+SWB.render.patternIn = function (pen, x, s, n, a, l, r, d, f, u, p = true, path = null) {
   const c = pen.getTransform();
   const list = [];
   const g = (y, v) => {
     const point = c.transformPoint(new DOMPoint(y, v));
-    return pen.isPointInPath(point.x, point.y);
+    return path ? pen.isPointInPath(path, point.x, point.y) : pen.isPointInPath(point.x, point.y);
   };
   let b = 0;
   for (let y = s + f; y <= l - f * 0.5; y += d, b++) {
@@ -29,7 +29,8 @@ SWB.render.patternIn = function (pen, x, s, n, a, l, r, d, f, u, p = true) {
     }
   }
   pen.save();
-  pen.clip();
+  if (path) pen.clip(path);
+  else pen.clip();
   list.forEach(([y, v], index) => u(y, v, index));
   pen.restore();
 };
@@ -2220,8 +2221,15 @@ SWB.render.makeSolarCosmetic = function (e) {
     pen.restore();
     r(pen, "M-.46 .77L0 .837L.46 .77V1.1H-.46Z", t("#780c22", "#2c095e", "#540719"), L, 0.023);
     r(pen, "M-.46 .85L0 .92L.46 .85V1.05H-.46Z", s, L, 0.021);
-    r(pen, "M-.11 .889L0 .827L.11 .889V.978L0 1.029L-.11 .978Z", L, s, 0.018);
-    r(pen, "M-.055 .919L0 .862L.055 .919L0 .975Z", t("#00898a", "#60edff", "#ff223b"), a, 0.013);
+    if (x) {
+      r(pen, "M-.11 .889L0 .827L.11 .889V.978L0 1.029L-.11 .978Z", L, s, 0.018);
+      r(pen, "M-.055 .919L0 .862L.055 .919L0 .975Z", t("#00898a", "#60edff", "#ff223b"), a, 0.013);
+    } else {
+      /* de dos : la colonne dorée descend du soleil, la ceinture n'a pas de boucle */
+      r(pen, "M-.045 .02L.045 .02L.03 .3L-.03 .3Z", L, s, 0.014);
+      for (let i = 0; i < 3; i++)
+        r(pen, `M0 ${0.77 + i * 0.05}L.05 ${0.795 + i * 0.05}L0 ${0.82 + i * 0.05}L-.05 ${0.795 + i * 0.05}Z`, L);
+    }
     pen.restore();
   }
   function u(pen, v, x, y, scaleX, scaleY) {

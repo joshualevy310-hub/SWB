@@ -12,8 +12,10 @@ SWB.progress.renderShop = function () {
     previewSet = null;
   }
   byId("shop").classList.toggle("challengeList", shopTab === "defi");
-  document.getElementById("shop").classList.toggle("forgeSets", shopTab === "sets");
-  document.getElementById("forgeMirror").hidden = shopTab !== "sets";
+  const store = shopTab === "store";
+  const setsAisle = store && storeAisle?.id === "sets";
+  byId("shop").classList.toggle("forgeSets", setsAisle);
+  byId("forgeMirror").hidden = !setsAisle;
   requestAnimationFrame(SWB.wardrobe.sizePreview);
   SWB.ui.expireLoan();
   if (shopTab === "vest" && wardrobeSection !== "presets") {
@@ -21,7 +23,6 @@ SWB.progress.renderShop = function () {
   }
   SWB.ui.panelLoan();
   delete byId("pvRot").dataset.trying;
-  byId("shop").classList.toggle("dailyTab", shopTab === "day" || shopTab === "week");
   byId("fittingOpen").hidden = labLocked || shopTab !== "vest";
   byId("shopCoins").innerHTML =
     (net.dev ? "∞" : formatNumber(save.coins)) +
@@ -31,7 +32,6 @@ SWB.progress.renderShop = function () {
     "</span>";
   document.querySelectorAll("#shopNav [data-view]").forEach((element) => {
     element.setAttribute("aria-pressed", element.dataset.view === shopTab);
-    element.hidden = ["vest", "pass", "arena", "defi"].includes(element.dataset.view);
   });
   byId("shopNav").hidden = shopTab === "vest" || shopTab === "pass" || shopTab === "defi";
   SWB.ui.renderTrophyTabs(shopTab === "defi" ? "defi" : "troph");
@@ -41,14 +41,14 @@ SWB.progress.renderShop = function () {
     requestAnimationFrame(SWB.wardrobe.sizePreview);
   }
   byId("shop").classList.toggle("stickyPreview", PREVIEW_TABS.includes(shopTab));
-  byId("preview").hidden = shopTab === "arena" || shopTab === "gems" || shopTab === "pass";
+  byId("preview").hidden = ["arena", "gems", "coins", "pass"].includes(shopTab);
   byId("pvRot").hidden = byId("preview").hidden || shopTab !== "vest";
   SWB.ui.syncTabs("shop");
   {
     const shopEl = byId("shop");
     shopEl.classList.toggle("v-vest", shopTab === "vest");
     shopEl.classList.toggle("v-pass", shopTab === "pass");
-    shopEl.classList.toggle("v-sets", shopTab === "sets");
+    shopEl.classList.toggle("storeFront", store && !storeAisle);
     shopEl.classList.toggle("th-h1", shopTab === "pass" && activePass.theme === "h1");
     shopEl.classList.toggle("th-s2", shopTab === "pass" && activePass.theme === "s2");
     shopEl.classList.toggle("th-s3", shopTab === "pass" && activePass.theme === "s3");
@@ -57,22 +57,18 @@ SWB.progress.renderShop = function () {
   }
   byId("shopTitle").textContent = {
     vest: "Vestiaire",
-    day: "Boutique",
-    week: "Boutique",
-    sets: "Boutique",
+    store: "Boutique",
     defi: "Palmarès",
     arena: "Boutique",
     gems: "Boutique",
+    coins: "Boutique",
     pass: "Pass",
   }[shopTab];
-  byId("chestWrap").hidden = shopTab !== "week";
+  byId("chestWrap").hidden = !store || !!storeAisle;
   byId("tabs").hidden = shopTab !== "vest";
   byId("resetLook").hidden = shopTab !== "vest" || wardrobeSection !== "presets";
-  const items = ITEMS.filter(
-    (item) => item.src === "day" || item.src === "week" || item.src === "chest" || (item.obs && save.owned[item.id]),
-  );
-  const count = items.filter((item) => !save.owned[item.id]).length;
-  const count2 = items.length;
+  const chestItems = ITEMS.filter((item) => isChestItem(item) || (item.obs && save.owned[item.id]));
+  const got = chestItems.filter((item) => save.owned[item.id]).length;
   byId("chestBtn").disabled = !save.probaAcc && !SWB.eco.canPay(CHEST_KEY_PRICE);
   byId("chestBtn").innerHTML = save.probaAcc ? "Gratuit" : SWB.eco.tag(CHEST_KEY_PRICE);
   try {
@@ -81,10 +77,11 @@ SWB.progress.renderShop = function () {
     SWB.engine.reportIncident("progress.renderShop.1", err);
   }
   byId("chestInfo").textContent = save.probaAcc
-    ? `Compte probabilité : coffres gratuits et illimités. Doublon : la moitié de son prix. ${count2 - count}/${count2}`
-    : `Un article au hasard des boutiques. Doublon : la moitié de son prix. ${count2 - count}/${count2}`;
+    ? `Compte probabilité : coffres gratuits et illimités. Doublon : la moitié de son prix. ${got}/${chestItems.length}`
+    : `Un objet qu’on ne trouve que dans les coffres. ${got}/${chestItems.length} à toi`;
   if (shopTab === "pass") {
     byId("items").innerHTML = SWB.progress.passHtml();
+    SWB.wardrobe.thumbsWardrobe();
     requestAnimationFrame(() => {
       const element = document.querySelector(".prow.cur");
       if (element && SWB.progress.passLevel() > 2 && !SWB.progress.renderShop.passScrolled) {
@@ -96,23 +93,23 @@ SWB.progress.renderShop = function () {
   }
   let list = [];
   let text = "";
-  let r = null;
-  if (shopTab === "gems") {
-    byId("items").innerHTML = SWB.eco.gemsHTML();
+  if (shopTab === "gems" || shopTab === "coins") {
+    byId("items").innerHTML = shopTab === "gems" ? SWB.eco.gemsHTML() : SWB.eco.coinsHTML();
+    SWB.wardrobe.renderTryOn();
     return;
   }
-  if (shopTab === "sets") {
-    byId("items").innerHTML = SWB.progress.renderSetsShop(
-      ITEM_SETS.map((itemSet) => {
-        const items = itemSet.items.filter((item) => !isOwned(item));
-        const u = itemSet.items.reduce((total, b) => total + ITEM_BY_ID[b].price, 0);
-        const setPrice = SWB.chests.setPrice(itemSet);
-        const c = armedPurchase === "set:" + itemSet.id;
-        const h = itemSet.items.every((item) => save.equip[ITEM_BY_ID[item].cat] === item);
-        return SWB.wardrobe.cardHammer(itemSet, items, setPrice, h, c);
-      }).join(""),
-    );
+  if (store) {
+    if (!storeAisle && !tryOn && !previewEmote) {
+      /* la vitrine : le mannequin porte la vedette */
+      const star = ITEM_BY_ID[SWB.ui.dailyShop().star];
+      if (!isOwned(star.id)) {
+        SWB.ui.tryOn(star);
+      }
+    }
+    byId("items").innerHTML = storeAisle ? SWB.progress.renderAisle(storeAisle) : SWB.progress.storeFront();
     SWB.wardrobe.thumbsWardrobe();
+    SWB.progress.paintAisles();
+    SWB.wardrobe.renderTryOn();
     return;
   }
   if (shopTab === "vest" && wardrobeSection === "presets") {
@@ -195,62 +192,14 @@ SWB.progress.renderShop = function () {
     SWB.wardrobe.renderList(list, text);
     SWB.wardrobe.renderTryOn();
     return;
-  } else if (shopTab === "day") {
-    r = SWB.ui.dailyShop();
-    list = r.ids
-      .map((d) => ITEM_BY_ID[d])
-      .filter(Boolean)
-      .sort((d, f) => +(f.id === r.star) - +(d.id === r.star));
-    {
-      const d = save.shopRR && save.shopRR.d === dayKey() ? save.shopRR.n : 0;
-      text = `<p class="todayhd"><b>La sélection du jour</b> · ${SWB.ui.untilMidnight()} ${d < 1 ? '<button type="button" class="devall" data-shoprr="1">↻ Changer · gratuit</button>' : ""}</p>`;
-    }
-    if (save.daily46 !== SWB.progress.featureStrategy.written) {
-      SWB.engine.writeSave(save);
-      SWB.progress.featureStrategy.written = save.daily46;
-    }
-    text += SWB.progress.featureStrategy(r) + SWB.progress.videoButtonReward("coins", "+" + ECO.video + " pièces");
-  } else if (shopTab === "week") {
-    list = ITEMS.filter((item) => item.src === "exo" && !isOwned(item.id))
-      .concat(
-        SWB.emotes.weeklyShop().ids.map((f) => ITEM_BY_ID[f]),
-        ITEMS.filter((item) => item.prem && !isOwned(item.id)),
-      )
-      .filter((item) => item && !item.retired);
-    text =
-      SWB.progress.oddsStrategy() +
-      `<p class="todayhd"><b>La sélection de la semaine</b> · ${SWB.emotes.untilMonday()}</p>`;
-    const items = ITEMS.filter((item) => item.src === "soon");
-    byId("items").innerHTML =
-      text +
-      list.map((f) => SWB.progress.itemCard(f, r)).join("") +
-      (items.length
-        ? `<p class="todayhd soonhd">Bientôt · ${items.length} cosmétiques arrivent</p>` +
-          items
-            .map(
-              (item) =>
-                `<div class="item soon r${rarityOf(item)[2]}"><span class="sw" style="--sw:${item.color || "#33456b"}"></span><span class="nm">${item.name}<span class="nt"><b style="color:${rarityOf(item)[1]}">${rarityOf(item)[0]}</b> · ${CATEGORIES.find((category) => category.id === item.cat).name}</span></span><span class="st">Arrive bientôt</span></div>`,
-            )
-            .join("")
-        : "");
-    SWB.wardrobe.thumbsWardrobe();
-    SWB.wardrobe.renderTryOn();
-    return;
   } else if (shopTab === "defi") {
     SWB.progress.renderChallenges();
     return;
   }
-  byId("items").innerHTML = text + list.map((d) => SWB.progress.itemCard(d, r)).join("");
-  if (shopTab === "day") {
-    SWB.wardrobe.thumbsWardrobe();
-  }
-  SWB.wardrobe.renderTryOn();
 };
 
 SWB.progress.chestRoll = function () {
-  const items = ITEMS.filter(
-    (item) => (item.src === "day" || item.src === "week" || item.src === "chest") && !item.ghost && !item.retired,
-  );
+  const items = ITEMS.filter(isChestItem);
   if (!items.length) return null;
   const chestTier = SWB.ui.chestTier();
   const list = items.filter((item) => rarityOf(item)[2] === chestTier);
@@ -359,68 +308,13 @@ SWB.progress.oddsOpen = function (e) {
 
 SWB.progress.oddsRender = function () {
   const probaBarEl = byId("probaBar");
-  if (!probaBarEl || ((probaBarEl.hidden = !(save.probaAcc && shopTab === "week")), probaBarEl.hidden)) return;
+  if (!probaBarEl || ((probaBarEl.hidden = !(save.probaAcc && shopTab === "store" && !storeAisle)), probaBarEl.hidden))
+    return;
   const oddsState = SWB.progress.oddsState();
   const hits = oddsState.hits;
   const n = hits.length ? Math.round(hits.reduce((total, l) => total + l, 0) / hits.length) : 0;
   byId("probaTxt").innerHTML =
     `<b>${oddsState.since}</b> coffre${oddsState.since > 1 ? "s" : ""} depuis la dernière obsidienne · <b>${oddsState.n}</b> au total<br>Obsidiennes : <b>${hits.length}</b>${hits.length ? ` (au coffre ${hits.join(", ")} · moyenne ${n})` : ""} · théorie : 1 sur ${Math.round(1 / MYTHIC_ODDS)}`;
-};
-
-SWB.progress.rotationStrategy = function (date, roll, random) {
-  const n = save.daily46;
-  if (
-    n?.date === date &&
-    n.roll === roll &&
-    n.ids?.length === 6 &&
-    n.ids.every((c) => ITEM_BY_ID[c] && !ITEM_BY_ID[c].retired)
-  )
-    return n;
-  const known = new Set(n?.ids || []);
-  const known2 = new Set(SWB.emotes.weeklyShop().ids);
-  const items = ITEMS.filter(
-    (item) => ["day", "week"].includes(item.src) && !known2.has(item.id) && !item.retired && !item.ghost,
-  );
-  const known3 = new Set();
-  const known4 = new Set();
-  const list = [];
-  for (; items.length && list.length < 6;) {
-    let c = 0;
-    let h = -1 / 0;
-    items.forEach((item, index) => {
-      const v = rarityOf(item)[2];
-      const A =
-        random() * 2 +
-        (isOwned(item.id) ? 0 : 12) +
-        (known.has(item.id) ? 0 : 5) +
-        (known3.has(item.cat) ? 0 : 3) +
-        (known4.has(v) ? 0 : 2) +
-        (!list.length && v >= 3 ? 7 : 0);
-      if (A > h) {
-        h = A;
-        c = index;
-      }
-    });
-    const item = items.splice(c, 1)[0];
-    list.push(item.id);
-    known4.add(rarityOf(item)[2]);
-    known3.add(item.cat);
-  }
-  const list2 = list.slice(1).filter((c) => !isOwned(c));
-  return (save.daily46 = {
-    date: date,
-    roll: roll,
-    ids: list,
-    star: list[0],
-    promo: list2.length ? list2[Math.floor(random() * list2.length)] : list[1],
-  });
-};
-
-SWB.progress.featureStrategy = function (e) {
-  if (!ITEM_SETS.length) return "";
-  const itemSet = ITEM_SETS[Math.floor(Date.parse(e.date + "T00:00:00Z") / 864e5) % ITEM_SETS.length] || ITEM_SETS[0];
-  const count = itemSet.items.filter((item) => !isOwned(item)).length;
-  return `<button type="button" class="shopFeature" data-fit="${itemSet.id}"><img src="${SWB.chests.setThumb(itemSet)}" alt=""><span><small>ENSEMBLE DU JOUR</small><strong>${itemSet.name.replace("Ensemble ", "")}</strong><em>${count ? (itemSet.exo ? "Collection exotique" : SWB.eco.tag(SWB.chests.setPrice(itemSet)) + " · " + count + " à réunir") : "Collection complète"}</em><b>Essayer au miroir →</b></span></button>`;
 };
 
 SWB.progress.oddsStrategy = function () {
@@ -435,95 +329,3 @@ SWB.progress.oddsStrategy = function () {
 };
 
 const duplicateRefund = (item) => Math.max(5, Math.round(((item.price || 0) * ECO.dup) / 5) * 5);
-
-/* ===== BOUTIQUE ET PALMARÈS 6.1 ===== */
-let shopSetsTab = "sets";
-
-/* carte d'article : grande vignette, nom, puis un vrai bouton de prix */
-SWB.progress.itemCard = function (item, e) {
-  const rarityOf2 = rarityOf(item);
-  const priceOf = SWB.ui.priceOf(item);
-  const isOwned2 = isOwned(item.id);
-  const a = itemState(item).eq;
-  const l = armedPurchase === item.id;
-  const r = !isOwned2 && !SWB.eco.canPay(priceOf);
-  const d = tryOn && Object.values(tryOn)[0] === item.id;
-  const f = e && item.id === e.star;
-  const u = e && item.id === e.promo;
-  const p = item.excl && !item.prem ? "Défi" : item.src === "pass" ? "Pass" : "";
-  const html = isOwned2
-    ? '<span class="priceButton own">' + (a ? "Porté ✓" : item.cat === "emote" ? "Ajouter" : "Porter") + "</span>"
-    : p
-      ? '<span class="priceButton own">' + p + "</span>"
-      : '<span class="priceButton">' +
-        (l ? "<b>Acheter</b>" : u ? "<s>" + formatNumber(item.price) + "</s>" : "") +
-        SWB.eco.tag(priceOf) +
-        "</span>";
-  return (
-    '<button type="button" class="item storeCard r' +
-    rarityOf2[2] +
-    (a ? " eq" : "") +
-    (l ? " pend" : "") +
-    (d ? " try" : "") +
-    (r && !p ? " poor" : "") +
-    '" data-id="' +
-    item.id +
-    '" style="--rc:' +
-    (rarityOf2[2] ? rarityOf2[1] : "#8fa0c4") +
-    '">' +
-    (f
-      ? '<i class="cornerTag">Vedette</i>'
-      : u
-        ? '<i class="cornerTag cut">−20 %</i>'
-        : item.cat === "emote" && item.fin
-          ? '<i class="cornerTag fin">Fin de combat</i>'
-          : "") +
-    '<span class="nm">' +
-    item.name +
-    '</span><span class="rr">' +
-    (rarityOf2[2] ? rarityOf2[0] : "Commun") +
-    " · " +
-    CATEGORY_SINGULAR[wardrobeCategory(item)] +
-    "</span>" +
-    html +
-    "</button>"
-  );
-};
-
-/* Ensembles, gardes et danses : une liste à la fois */
-SWB.progress.renderSetsShop = function (text) {
-  const list = [
-    ["sets", "Ensembles"],
-    ["guard", "Gardes"],
-    ["emote", "Danses"],
-  ];
-  const html =
-    '<div class="chipRow setChips">' +
-    list
-      .map(
-        (n) =>
-          '<button type="button" data-store-set="' +
-          n[0] +
-          '" aria-pressed="' +
-          (shopSetsTab === n[0]) +
-          '">' +
-          n[1] +
-          "</button>",
-      )
-      .join("") +
-    "</div>";
-  const s =
-    shopSetsTab === "sets"
-      ? '<p class="todayhd">−20 % sur les pièces qui te manquent.</p>' + text
-      : ITEMS.filter(
-          (item) =>
-            (shopSetsTab === "guard"
-              ? item.cat === "guard" && item.price
-              : item.cat === "emote" && item.price && !item.pass && !item.excl && !item.prem && !item.obs) &&
-            !item.retired,
-        )
-          .sort((n, a) => (a.src === "set") - (n.src === "set") || n.price - a.price)
-          .map((item) => SWB.progress.itemCard(item, null))
-          .join("");
-  return html + s;
-};

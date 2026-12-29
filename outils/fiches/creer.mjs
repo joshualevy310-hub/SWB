@@ -1253,7 +1253,9 @@ const argent = [
             `${p[0]} à ${p[1]}`,
           ];
         }),
-        { note: "Coffre de rang : 5 à 10 pièces à Rookie, 32 à 50 à Royale. Celui du dessin est au rang Diamant." },
+        {
+          note: `Coffre de rang : ${eco.chestCoins.rang[0].join(" à ")} pièces à Rookie, ${eco.chestCoins.rang[8].join(" à ")} à Royale. Celui du dessin est au rang Diamant.`,
+        },
       ),
   ),
   page(
@@ -1328,28 +1330,41 @@ const argent = [
       ]),
   ),
   page(
-    "Pièces et gemmes",
+    "Gagner pièces et gemmes",
     table(
-      ["Tu gagnes", ""],
+      ["Pièces", ""],
       [
-        ["Combat", `${eco.combat.base} pièces par heure de combat`],
+        ["Combat", `${eco.combat.base} par heure de combat`],
         ["Si tu gagnes", `+${eco.combat.win} par heure`],
+        ["Un doublon dans un coffre", `${eco.dup * 100} % de son prix`],
         ["Connexion du jour", nb(eco.login)],
         ["7 jours d’affilée", `une tenue, ou ${eco.login7} si tu les as toutes`],
-        ["Leçon d’Académie", nb(eco.lesson)],
-        ["Tutoriel", nb(eco.tutorial)],
+        ["Tutoriel, puis chaque leçon", `${nb(eco.tutorial)}, puis ${nb(eco.lesson)}`],
         ["Vidéo", nb(eco.video)],
       ],
     ) +
-      points([
-        `<strong>1 gemme = ${eco.gem} pièces</strong>, partout dans le jeu.`,
-        `Le Pass+ coûte ${nb(eco.passCoins)} pièces, ou ${nb(eco.passCoins / eco.gem)} gemmes.`,
-        `Le coffre mystère de la boutique coûte ${eco.chest} pièces.`,
-        `Le pass avance de ${C.passXp} XP par heure de combat.`,
-      ]) +
-      "<h2>Prix d’un article en boutique</h2>" +
       table(
-        ["Rareté", "Pièces", "Temps de combat<br>(une victoire sur deux)"],
+        ["Gemmes", ""],
+        [
+          ["Pass gratuit", `${nb(C.pass[1].libre.gems)} par saison`],
+          ["Fidélité", `${eco.loyalty.gems} toutes les ${nb(eco.loyalty.coins)} pièces dépensées en boutique`],
+          ["Fans", "10 tous les 25 niveaux"],
+          ["Pass+", "1 par palier, 5 tous les 5 paliers"],
+        ],
+      ) +
+      "<h2>Changer des gemmes en pièces</h2>" +
+      table(
+        ["Gemmes", "Pièces"],
+        eco.exchange.map(([gems, coins]) => [nb(gems), nb(coins)]),
+        { note: "L’échange ne marche que dans ce sens : on ne change pas des pièces en gemmes." },
+      ),
+    { cls: "dense" },
+  ),
+  page(
+    "Boutique ou coffres",
+    `<p>Un article n’a qu’un seul endroit. En boutique, tu choisis : <strong>${C.boutique.articles} articles</strong>, toujours en vente. Dans les coffres, tu tires au sort : <strong>${C.boutique.coffres} autres articles</strong> qu’on ne peut pas acheter.</p>` +
+      table(
+        ["En boutique", "Pièces", "Temps de combat<br>(une victoire sur deux)"],
         [
           ["Commun", 1],
           ["Rare", 2],
@@ -1362,9 +1377,45 @@ const argent = [
           return [nom, `${nb(C.prix[k][0])} à ${nb(C.prix[k][1])}`, `${temps[0]} à ${temps[1]}`];
         }),
         {
-          note: `Boutique du jour et de la semaine, sans compter les pièces des coffres, du pass et des objectifs. L’obsidienne ne s’achète pas : elle sort des coffres. Elle vaut ${nb(C.prix[6][0])} à ${nb(C.prix[6][1])} pièces.`,
+          note: `Sans compter les pièces des coffres, du pass et des objectifs. Tu peux aussi payer en gemmes : 1 gemme = ${eco.gem} pièces.`,
         },
-      ),
+      ) +
+      "<h2>Payer moins cher</h2>" +
+      table(
+        ["", "Réduction"],
+        [
+          ["Vedette du jour", `−${eco.promo.star * 100} %`],
+          ["Quatre promos du jour", `−${eco.promo.day * 100} %`],
+          [`${C.boutique.ensembles} ensembles`, `−${eco.promo.set * 100} % sur ce qui te manque`],
+          ["Bon épique", "un article rare ou épique offert"],
+          ["Bon légendaire", "n’importe quel article offert"],
+        ],
+      ) +
+      points([
+        "Les bons se gagnent dans le pass.",
+        `Le coffre mystère coûte ${eco.chest} pièces.`,
+        `L’obsidienne ne s’achète pas : elle sort des coffres. Elle vaut ${nb(C.prix[6][0])} à ${nb(C.prix[6][1])} pièces.`,
+      ]),
+    { cls: "dense" },
+  ),
+  page(
+    "Pass gratuit et Pass+",
+    `<p>Le Pass+ coûte <strong>${nb(eco.passGems)} gemmes</strong>. Il n’a plus de prix en pièces. Le pass avance de ${C.passXp} XP par heure de combat, et un palier demande 100 XP.</p>` +
+      table(
+        ["Saison", "Cosm.", "Bons", "Coffres", "Gemmes", "Clés", "Pièces"],
+        C.pass.flatMap((pass, i) =>
+          [
+            [`${i + 1} · gratuit`, pass.libre],
+            [`${i + 1} · Pass+`, pass.plus],
+          ].map(([nom, k]) => [nom, k.items, k.bons, k.boxes, k.gems, k.keys, nb(k.coins)]),
+        ),
+        { note: `Paliers : ${C.pass.map((pass) => pass.paliers).join(", ")}.` },
+      ) +
+      points([
+        "Le Pass+ garde aussi tout le pass gratuit.",
+        "Avec le Pass+ : un 5e emplacement de coffre, 2 coffres en ouverture, et des coffres 20 % plus rapides.",
+        "Si tu l’achètes en cours de saison, tu récupères aussitôt tout ce que tu as déjà atteint.",
+      ]),
     { cls: "dense" },
   ),
 ];

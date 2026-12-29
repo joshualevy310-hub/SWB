@@ -1,27 +1,9 @@
-/* Sélection du jour et de la semaine */
+/* Vedette et promos du jour */
 
 SWB.emotes.weekKey = function () {
   const date = new Date();
   date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
   return dayKey(date);
-};
-
-SWB.emotes.weeklyShop = function () {
-  const weekKey = SWB.emotes.weekKey();
-  const random = SWB.combat.mulberry32(+weekKey.replace(/-/g, "") * 13 + 7);
-  const items = ITEMS.filter((item) => (item.src === "week" || item.src === "day") && !item.retired);
-  const list = [];
-  for (; list.length < 8 && items.length;) list.push(items.splice(Math.floor(random() * items.length), 1)[0]);
-  return { key: weekKey, ids: list.map((a) => a.id) };
-};
-
-SWB.emotes.untilMonday = function () {
-  const date = new Date();
-  const date2 = new Date(date);
-  date2.setHours(24, 0, 0, 0);
-  date2.setDate(date2.getDate() + ((7 - ((date2.getDay() + 6) % 7)) % 7));
-  const s = Math.ceil((date2 - date) / 3600000);
-  return s >= 24 ? `${Math.floor(s / 24)} j ${s % 24} h` : `${s} h`;
 };
 
 SWB.ui.checkShop = function () {
@@ -75,13 +57,7 @@ SWB.ui.passChest = function (chest) {
     const obsidianRoll = SWB.ui.obsidianRoll();
     if (obsidianRoll) return obsidianRoll;
   }
-  const items = ITEMS.filter(
-    (item) =>
-      (item.src === "day" || item.src === "week" || item.src === "chest") &&
-      !item.ghost &&
-      !save.owned[item.id] &&
-      rarityOf(item)[2] >= 3,
-  );
+  const items = ITEMS.filter((item) => isChestItem(item) && !save.owned[item.id] && rarityOf(item)[2] >= 3);
   if (!items.length) return null;
   const list = items.filter((item) => rarityOf(item)[2] === 4);
   const list2 = items.filter((item) => rarityOf(item)[2] === 3);
@@ -104,13 +80,49 @@ SWB.ui.pathMenu = function (item) {
         " ou plus.";
 };
 
+/* une vedette épique ou légendaire et quatre promos, tirées de la date : les mêmes toute la journée */
 SWB.ui.dailyShop = function () {
-  const dayKey2 = dayKey();
-  const roll = save.shopRR && save.shopRR.d === dayKey2 ? save.shopRR.n : 0;
-  const random = SWB.combat.mulberry32(+dayKey2.replace(/-/g, "") * 7 + 3 + roll * 7919);
-  return SWB.progress.rotationStrategy(dayKey2, roll, random);
+  const date = dayKey();
+  const roll = save.shopRR && save.shopRR.d === date ? save.shopRR.n : 0;
+  const deal = save.deal66;
+  if (
+    deal?.date === date &&
+    deal.roll === roll &&
+    deal.promos?.length === 4 &&
+    [deal.star, ...deal.promos].every((id) => isShopItem(ITEM_BY_ID[id]))
+  )
+    return deal;
+  const random = SWB.combat.mulberry32(+date.replace(/-/g, "") * 7 + 3 + roll * 7919);
+  const seen = new Set(deal ? [deal.star, ...(deal.promos || [])] : []);
+  const items = ITEMS.filter(isShopItem);
+  const cats = new Set();
+  /* d'abord ce qui manque au joueur, puis du neuf, puis un autre rayon */
+  const pick = (match) => {
+    let best = null;
+    let bestScore = -1;
+    for (const item of items) {
+      if (!match(item) || item === best) continue;
+      const score =
+        random() * 2 + (isOwned(item.id) ? 0 : 12) + (seen.has(item.id) ? 0 : 5) + (cats.has(item.cat) ? 0 : 3);
+      if (score > bestScore) {
+        bestScore = score;
+        best = item;
+      }
+    }
+    items.splice(items.indexOf(best), 1);
+    cats.add(best.cat);
+    return best.id;
+  };
+  const visible = ["outfit", "gloves", "aura", "extra", "mask", "head"];
+  const star = pick((item) => rarityOf(item)[2] >= 3 && visible.includes(item.cat));
+  const promos = [2, 3, 1, 2].map((tier) => pick((item) => rarityOf(item)[2] === tier));
+  save.deal66 = { date: date, roll: roll, star: star, promos: promos };
+  SWB.engine.writeSave(save);
+  return save.deal66;
 };
 
 SWB.ui.priceOf = function (item) {
-  return SWB.ui.dailyShop().promo === item.id ? Math.round((item.price * 0.8) / 10) * 10 : item.price;
+  const deal = SWB.ui.dailyShop();
+  const cut = deal.star === item.id ? ECO.promo.star : deal.promos.includes(item.id) ? ECO.promo.day : 0;
+  return cut ? SWB.eco.round(item.price * (1 - cut)) : item.price;
 };

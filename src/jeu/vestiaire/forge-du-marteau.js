@@ -393,8 +393,20 @@ SWB.wardrobe.openHammer = function () {
   }
 };
 
+/* porter un ensemble : les danses vont dans la barre d'emotes, le reste sur le boxeur */
+SWB.wardrobe.wearSet = function (itemSet) {
+  for (const id of itemSet.items) {
+    const item = ITEM_BY_ID[id];
+    if (item.cat !== "emote") save.equip[item.cat] = id;
+    else if (!(save.emoFav || []).includes(id)) SWB.emotes.pickEmote(item);
+  }
+};
+
+SWB.wardrobe.setWorn = (itemSet) =>
+  itemSet.items.every((id) => ITEM_BY_ID[id].cat === "emote" || save.equip[ITEM_BY_ID[id].cat] === id);
+
 SWB.wardrobe.cardHammer = function (itemSet, list, price, n, a) {
-  const l = { cyber: 3, instinct: 4, nuit: 3, legende: 5, reflexe: 5 }[itemSet.id];
+  const l = itemSet.exo ? 5 : Math.max(...itemSet.items.map((item) => rarityOf(ITEM_BY_ID[item])[2]));
   const [r, d] = BASE_RARITIES[l] || ["Exotique", "#52ebcf"];
   const f = list.reduce((total, c) => total + ITEM_BY_ID[c].price, 0);
   const u = list.length

@@ -316,7 +316,7 @@ SWB.chests.openChestNow = function (chestSlot) {
 
 SWB.chests.instantPrice = function (chestSlot) {
   const t = chestSlot.start50 != null ? chestSlot.end - chestSlot.start50 : chestDurationMs(chestSlot);
-  const s = SWB.eco.chestValue(chestSlot) * clamp(chestTimeLeft(chestSlot) / Math.max(1, t), 0, 1);
+  const s = SWB.eco.chestValue(chestSlot) * ECO.rush * clamp(chestTimeLeft(chestSlot) / Math.max(1, t), 0, 1);
   return s > 0 ? SWB.eco.round(s) : 0;
 };
 

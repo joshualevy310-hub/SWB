@@ -125,14 +125,13 @@ SWB.progress.passHtml = function () {
     `<div class="passhd ${activePass.theme || ""}">${activePass.theme === "s2" ? '<i class="p2snow" aria-hidden="true"></i>' : activePass.theme === "h1" ? '<i class="p1bats" aria-hidden="true"></i>' : ""}<b>${activePass.name}</b><span>${start ? (activePass.theme === "s4" ? "Aperçu · commence le 5 avril · 50 paliers, une récompense à chaque palier" : activePass.theme === "s3" ? "Aperçu · commence le 7 janvier · 23 cosmétiques et 38 clés à gagner" : "Aperçu · commence le 6 décembre · 29 cosmétiques à gagner") : `Fin dans ${a} jours`} · palier ${passLevel}/${s}</span>
     <div class="passbar"><i style="width:${Math.round((l / activePass.step) * 100)}%"></i></div>
     <small>${passLevel >= s ? "Pass terminé, bravo !" : `${l}/${activePass.step} XP vers le palier ${passLevel + 1} · 100 XP = 1 niveau`} · l'onglet Objectifs te dit comment en gagner</small>
-    ${plus ? '<em class="passplus on">Pass+ actif · ligne dorée débloquée</em>' : `<div class="passOffer"><button type="button" class="passbuy" data-passbuy="1">Pass+ ${SWB.eco.tag(activePass.price)}</button></div>`}
-    ${SWB.progress.videoButtonReward("level", "Passer un palier")}${SWB.progress.videoButtonReward("coins", "+" + ECO.video + " pièces")}
-    <small>Les récompenses déjà atteintes sont récupérables.</small></div>`;
+    ${SWB.progress.videoButtonReward("level", "Passer un palier")}
+    </div>`;
   if (p) {
     text = text.replace('<div class="passhd', h + '<div class="passhd');
   }
   let b = false;
-  text += `<div class="pperk"><b>Pass+</b> : 1 000 pièces en plus des 500 gratuites · une clé tous les 5 paliers + 4 clés en finale · un <b>5e emplacement de coffre</b>, <b>2 coffres en ouverture</b> en même temps, des coffres <b>20 % plus rapides</b> et des <b>gemmes</b> à chaque palier premium (1 ou 5 tous les 5 paliers) · Solde ${GEM_ICON} <b>${save.diamonds}</b></div>`;
+  text += SWB.progress.passOffer(plus, passLevel);
   text += '<div class="pcols"><span></span><b>Gratuit</b><b class="g">Pass+</b></div>';
   activePass.tiers.forEach((tier, index) => {
     if (tier.secret && passLevel < (activePass.main || 30)) {
@@ -143,15 +142,77 @@ SWB.progress.passHtml = function () {
       return;
     }
     const A = passLevel >= index + 1;
-    const S = (x, k, L) => {
-      const R = passState.got[k];
-      const I = A && !R && !L;
-      return `<div class="pr ${k.endsWith("p") ? "gold" : ""} ${R ? "got" : ""} ${x.item && ITEM_BY_ID[x.item] && ITEM_BY_ID[x.item].exo ? "exo" : ""}"><span>${passRewardLabel(x)}${k.endsWith("p") && !((index + 1) % 5) ? (index + 1 === activePass.tiers.length ? " · 5 clés" : " · 1 clé") : ""}${x.item && ITEM_BY_ID[x.item] && !["emote", "entree"].includes(ITEM_BY_ID[x.item].cat) ? `<button type="button" class="seeItem" data-see-item="${x.item}">Voir</button>` : ""}${k.endsWith("p") ? " · +" + passStepWeight(index + 1) + " " + GEM_ICON : ""}</span>${R ? "<b>Récupéré</b>" : I ? `<button type="button" data-claim="${k}">Récupérer</button>` : `<b>${L && A ? "Pass+" : "Palier " + (index + 1)}</b>`}</div>`;
+    const S = (reward, k, locked) => {
+      const got = passState.got[k];
+      const gold = k.endsWith("p");
+      const item = reward.item && ITEM_BY_ID[reward.item];
+      const milestone = gold && (index + 1) % 5 === 0;
+      const extra = gold
+        ? "+" +
+          passStepWeight(index + 1) +
+          " " +
+          GEM_ICON +
+          (milestone ? " · " + (index + 1 === activePass.tiers.length ? "5 clés" : "1 clé") : "")
+        : "";
+      const action = got
+        ? "<b>Récupéré</b>"
+        : A && !locked
+          ? `<button type="button" data-claim="${k}">Récupérer</button>`
+          : `<b>${locked && A ? "Pass+" : "Palier " + (index + 1)}</b>`;
+      return `<div class="pr ${gold ? "gold" : ""} ${got ? "got" : ""} ${item && item.exo ? "exo" : ""}" style="--rc:${item && rarityOf(item)[2] ? rarityOf(item)[1] : "#8fa0c4"}">${passRewardIcon(reward)}<span>${passRewardLabel(reward)}${extra ? `<small>${extra}</small>` : ""}</span>${action}</div>`;
     };
     const P = (index + 1) * activePass.step - passState.xp;
     text += `<div class="prow ${A ? "ok" : ""} ${index === passLevel ? "cur" : ""} ${(index + 1) % 5 === 0 ? "mile" : ""}"><span class="pn">${index + 1}</span>${S(tier.f, index + "f", false)}${S(tier.p, index + "p", !plus)}${A ? "" : `<em class="pneed">${index === passLevel ? "▶ " : ""}Manque <b>${P.toLocaleString("fr-FR")} XP</b>${index > passLevel ? ` · ${index + 1 - passLevel} niveaux` : ""}</em>`}</div>`;
   });
   return text;
+};
+
+/* ce que contient une ligne du pass, compté */
+SWB.progress.passContent = function (line) {
+  const total = { items: 0, bons: 0, gems: 0, keys: 0, coins: 0, boxes: 0 };
+  activePass.tiers.forEach((tier, index) => {
+    const reward = tier[line];
+    if (reward.item) total.items++;
+    if (reward.bon) total.bons++;
+    if (reward.box) total.boxes++;
+    total.gems += reward.gems || 0;
+    total.keys += reward.keys || 0;
+    total.coins += reward.coins || 0;
+    if (line === "p") {
+      total.gems += passStepWeight(index + 1);
+      if ((index + 1) % 5 === 0) total.keys += index + 1 === activePass.tiers.length ? 5 : 1;
+    }
+  });
+  return total;
+};
+
+/* les deux lignes côte à côte : ce qu'on a déjà, ce que le Pass+ ajoute */
+SWB.progress.passOffer = function (plus, passLevel) {
+  const passState = SWB.progress.passState();
+  const list = (line) => {
+    const total = SWB.progress.passContent(line);
+    return [
+      [total.items, "cosmétiques"],
+      [total.bons, "bons à dépenser en boutique"],
+      [total.boxes, "coffres ouverts tout de suite"],
+      [total.gems, "gemmes"],
+      [total.keys, "clés de coffre"],
+      [formatNumber(total.coins), "pièces"],
+    ]
+      .filter((entry) => entry[0] && entry[0] !== "0")
+      .map(([count, text]) => "<li><b>" + count + "</b> " + text + "</li>")
+      .join("");
+  };
+  const waiting = activePass.tiers.filter((_, index) => index < passLevel && !passState.got[index + "p"]).length;
+  const best = activePass.tiers
+    .map((tier) => tier.p.item && ITEM_BY_ID[tier.p.item])
+    .filter((item) => item && !["emote", "entree"].includes(item.cat))
+    .sort((e, t) => rarityOf(t)[2] - rarityOf(e)[2] || (t.price || 0) - (e.price || 0))
+    .slice(0, 4);
+  return `<div class="passDuo"><section class="passFree"><h4>Gratuit</h4><ul>${list("f")}</ul></section><section class="passGold"><h4>Pass+</h4><ul>${list("p")}</ul></section></div>
+    <section class="passOffer ${plus ? "owned" : ""}"><div class="passShow">${best.map((item) => `<figure style="--rc:${rarityOf(item)[1]}"><canvas data-thumb="${item.id}" width="9" height="8" aria-hidden="true"></canvas><figcaption>${item.name}</figcaption></figure>`).join("")}</div>
+    <p class="passPerks"><span>5e emplacement de coffre</span><span>2 coffres en ouverture</span><span>Coffres 20 % plus rapides</span></p>
+    ${plus ? '<em class="passplus on">Pass+ actif · ligne dorée débloquée</em>' : `${waiting ? `<p class="passWaiting"><b>${waiting}</b> ${waiting > 1 ? "récompenses dorées déjà gagnées t’attendent" : "récompense dorée déjà gagnée t’attend"}</p>` : ""}<button type="button" class="passbuy" data-passbuy="1">Pass+ ${GEM_ICON}${ECO.passGems}</button><small>Tout ce qui est déjà atteint se récupère aussitôt.</small>`}</section>`;
 };
 
 SWB.progress.emoSlotsHtml = function () {
@@ -198,14 +259,43 @@ const passRewardLabel = (reward) =>
       ? `${reward.cry} cristal${reward.cry > 1 ? "aux" : ""} d’obsidienne`
       : reward.keys
         ? `${reward.keys} clé${reward.keys > 1 ? "s" : ""} de coffre`
-        : reward.coins
-          ? `${reward.coins} pièces`
+        : reward.gems
+          ? `${reward.gems} gemmes`
+          : reward.bon
+            ? BON_NAMES[reward.bon]
+            : reward.coins
+              ? `${reward.coins} pièces`
+              : reward.xp
+                ? `Boost XP · +${reward.xp} niveau${reward.xp > 1 ? "x" : ""}`
+                : `${ITEM_BY_ID[reward.item].name} · ${CATEGORIES.find((category) => category.id === ITEM_BY_ID[reward.item].cat).name}`;
+
+const KEY_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd76a" d="M8 3a6 6 0 1 0 4.6 9.8l1.9-1.9H17v-2.6h2.6V6h2.6V3h-4l-6.4 4A6 6 0 0 0 8 3Zm-1.6 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>';
+
+/* vignette d'une récompense : l'article dessiné, ou un symbole */
+const passRewardIcon = (reward) => {
+  const item = reward.item && ITEM_BY_ID[reward.item];
+  if (item) {
+    const canvas = `<canvas data-thumb="${item.id}" width="9" height="8" aria-hidden="true"></canvas>`;
+    /* toucher la vignette montre l'article en grand */
+    return ["emote", "entree"].includes(item.cat)
+      ? `<i class="prIcon">${canvas}</i>`
+      : `<button type="button" class="prIcon" data-see-item="${item.id}" aria-label="Voir ${item.name}">${canvas}</button>`;
+  }
+  const symbol = reward.gems
+    ? GEM_ICON
+    : reward.coins
+      ? COIN_ICON
+      : reward.keys
+        ? KEY_ICON
+        : reward.bon
+          ? `<em class="bonMark b${reward.bon}">Bon</em>`
           : reward.xp
-            ? `Boost XP · +${reward.xp} niveau${reward.xp > 1 ? "x" : ""}`
-            : reward.chest
-              ? reward.chest === "leg"
-                ? "Coffre légendaire"
-                : "Coffre épique+"
-              : `${ITEM_BY_ID[reward.item].name} · ${CATEGORIES.find((category) => category.id === ITEM_BY_ID[reward.item].cat).name}`;
+            ? "<em>XP</em>"
+            : reward.cry
+              ? "<em>◆</em>"
+              : "<em>▣</em>";
+  return `<i class="prIcon">${symbol}</i>`;
+};
 
 const passStepWeight = (o) => (o % 5 === 0 ? 5 : 1);

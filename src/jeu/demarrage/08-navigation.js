@@ -292,7 +292,8 @@ byId("tabbar").addEventListener("click", (event) => {
   if (tab === "play") {
     SWB.ui.show("menu");
   } else if (tab === "shop") {
-    shopTab = shopTab === "week" ? shopTab : "day";
+    shopTab = "store";
+    storeAisle = null;
     SWB.ui.show("shop");
   } else if (tab === "vest") {
     shopTab = "vest";

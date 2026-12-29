@@ -167,7 +167,7 @@
   opacity: 1;
 }
 .priceButton .orgem::before {
-  content: "ou";
+  content: "/";
   margin-right: 2px;
   font-weight: 600;
 }

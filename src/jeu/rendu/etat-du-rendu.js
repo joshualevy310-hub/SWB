@@ -1,6 +1,6 @@
 /* Variables partagées pendant le dessin */
 
-const PREVIEW_TABS = ["vest", "day", "week"];
+const PREVIEW_TABS = ["vest", "store"];
 let mirrorPass = 0;
 let hairRage = 0.5;
 let hemoGlovePass = false;

@@ -192,16 +192,7 @@ SWB.duel.fightCard = function (e) {
       element.setAttribute("aria-pressed", "true");
       const isOwned2 = isOwned(x);
       const rarityOf2 = rarityOf(item);
-      const O = SWB.ui.dailyShop().ids.includes(x);
-      const prem = item.src === "exo" || item.prem || SWB.emotes.weeklyShop().ids.includes(x);
-      const G =
-        item.retired || item.src === "soon" || item.excl || item.hemo || item.obs
-          ? null
-          : O
-            ? "day"
-            : prem
-              ? "week"
-              : null;
+      const onSale = isShopItem(item);
       const F = isHammerPiece(item)
         ? SWB.ui.pathMenu(item)
         : item.excl ||
@@ -223,10 +214,10 @@ SWB.duel.fightCard = function (e) {
         "</small><p>" +
         escapeHtml(String(F)) +
         "</p><small>" +
-        (G ? (O ? "Sélection du jour" : "Sélection hebdomadaire") : "Hors sélection actuelle") +
+        (onSale ? "En boutique" : isChestItem(item) ? "Seulement dans les coffres" : "Hors boutique") +
         "</small>" +
         (K ? '<button class="detailTry">Essayer sur moi</button>' : "") +
-        (G && !isOwned2 ? '<button class="detailBuy">Voir en boutique</button>' : "") +
+        (onSale && !isOwned2 ? '<button class="detailBuy">Voir en boutique</button>' : "") +
         (isOwned2 && K && !U ? '<button class="detailWear">Équiper</button>' : "");
       const element5 = element4.querySelector(".detailTry");
       if (element5) {
@@ -241,14 +232,7 @@ SWB.duel.fightCard = function (e) {
       if (H) {
         H.onclick = () => {
           fCardEl.hidden = true;
-          armedPurchase = tryOn = null;
-          shopTab = G;
-          SWB.ui.show("shop");
-          requestAnimationFrame(() =>
-            [...byId("items").querySelectorAll("[data-id]")]
-              .find((element) => element.dataset.id === x)
-              ?.scrollIntoView({ block: "center" }),
-          );
+          SWB.progress.showInStore(x);
         };
       }
       const ae = element4.querySelector(".detailWear");

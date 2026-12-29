@@ -154,8 +154,7 @@ let activePass = (() => {
     name: "Saison 1 · Halloween",
     end: "2026-12-05",
     step: 100,
-    price: ECO.passCoins,
-    diamonds: 500,
+    gems: ECO.passGems,
     tiers: list,
     xpK: 0.2,
     theme: "h1",
@@ -268,8 +267,7 @@ const PASS_SEASON2 = (() => {
     start: "2026-12-06",
     end: "2027-01-06",
     step: 100,
-    price: ECO.passCoins,
-    diamonds: 500,
+    gems: ECO.passGems,
     tiers: list,
     xpK: 0.6 / 4.5,
     theme: "s2",
@@ -405,8 +403,7 @@ const PASS_SEASON3 = (() => {
     start: "2027-01-07",
     end: "2027-04-04",
     step: 100,
-    price: ECO.passCoins,
-    diamonds: 500,
+    gems: ECO.passGems,
     tiers: list,
     xpK: 0.6 / 4.5,
     theme: "s3",
@@ -587,8 +584,7 @@ const PASS_SEASON4 = (() => {
     start: "2027-04-05",
     end: "2027-07-04",
     step: 100,
-    price: ECO.passCoins,
-    diamonds: 500,
+    gems: ECO.passGems,
     tiers: list,
     xpK: 0.6 / 4.5,
     theme: "s4",
@@ -630,15 +626,60 @@ for (const pass of PASSES) {
         tier[t] = { keys: 1 };
       }
     }
-  for (const [e, t] of [
-    ["f", 500],
-    ["p", 1000],
-  ]) {
-    const list = pass.tiers.map((tier) => tier[e]).filter((n) => n.coins);
-    list.forEach(
-      (n, index) => (n.coins = Math.floor((t * (index + 1)) / list.length) - Math.floor((t * index) / list.length)),
-    );
+  passLots(pass);
+}
+
+/* Les paliers qui ne donnaient que des miettes deviennent de vrais lots.
+   Gratuit : 100 gemmes par saison, des clés, et des pièces en gros lots. Pass+ : 1 000 pièces en gros lots, le reste en clés.
+   Les anciens « coffres épiques » du pass deviennent des bons : le joueur choisit son article en boutique.
+   Deux bons en gratuit (dont un légendaire au bout), au moins quatre en Pass+. */
+function passLots(pass) {
+  for (const tier of pass.tiers) {
+    for (const line of ["f", "p"]) {
+      if (tier[line].chest) {
+        tier[line] = { bon: tier[line].chest === "leg" ? 4 : 3 };
+      }
+    }
   }
+  const freeBons = pass.tiers.filter((tier) => tier.f.bon);
+  freeBons.slice(1, -1).forEach((tier) => (tier.f = { keys: 2 }));
+  const small = (line) => pass.tiers.filter((tier) => tier[line].coins);
+  const share = (tiers, line, total) => {
+    const lot = Math.round(total / tiers.length / 25) * 25;
+    for (const tier of tiers) tier[line] = { coins: lot };
+  };
+  const free = small("f");
+  const gemTiers = free.filter(
+    (_, index) => Math.floor(((index + 1) * 5) / free.length) > Math.floor((index * 5) / free.length),
+  );
+  gemTiers.forEach((tier) => (tier.f = { gems: 20 }));
+  const rest = free.filter((tier) => !gemTiers.includes(tier));
+  const keyTiers = rest.filter((_, index) => index % 3 === 1);
+  keyTiers.forEach((tier) => (tier.f = { keys: 1 }));
+  share(
+    rest.filter((tier) => !keyTiers.includes(tier)),
+    "f",
+    pass.tiers.length > 40 ? 1200 : 800,
+  );
+  const plus = small("p");
+  const plusKeys = plus.filter((_, index) => index % 2 === 1);
+  plusKeys.forEach((tier) => (tier.p = { keys: 2 }));
+  share(
+    plus.filter((tier) => !plusKeys.includes(tier)),
+    "p",
+    1000,
+  );
+  /* des clés en trop deviennent des bons, bien répartis sur la saison */
+  const fill = (line, wanted) => {
+    const missing = wanted - pass.tiers.filter((tier) => tier[line].bon).length;
+    const keys = pass.tiers.filter((tier) => tier[line].keys);
+    for (let index = 0; index < missing; index++) {
+      const last = index === missing - 1 && !pass.tiers.some((tier) => tier[line].bon === 4);
+      keys[Math.floor(((index + 1) * keys.length) / missing) - 1][line] = { bon: last ? 4 : 3 };
+    }
+  };
+  fill("f", 2);
+  fill("p", 4);
 }
 
 activePass = SWB.progress.passActive();

@@ -675,7 +675,7 @@ SWB.stats.fanRoad = function () {
     const d = l <= fansLvMax && !r;
     return `<button type="button" class="routeStep ${d ? "lit" : ""} ${l % 5 ? "" : "major"}" data-fan-reward="${l}" ${d ? "" : "disabled"}><b>${l}</b><span>${SWB.stats.fanRewardLabel(l)}<small>${{ 2: "Boutique", 3: "Pass", 5: "Sangsue" }[l] || (l % 5 ? "Influence" : "Palier majeur")}</small></span><i>${r ? "Reçu" : d ? "Récupérer" : formatFans(SWB.progress.thresholdEconomy(l)) + " fans"}</i></button>`;
   };
-  return `<div class="fanRoute"><div class="statLine"><strong>ROUTE DES FANS</strong>${pendingFanRewards ? `<button data-fan-reward="all">Tout récupérer · ${pendingFanRewards}</button>` : "<small>Niv. " + fansLvMax + "</small>"}</div>${Array.from({ length: Math.min(14, fansLvMax - n + 9) }, (l, r) => a(n + r)).join("")}<small>Collection complète · 10 pièces si le tirage est épuisé.</small></div>`;
+  return `<div class="fanRoute"><div class="statLine"><strong>ROUTE DES FANS</strong>${pendingFanRewards ? `<button data-fan-reward="all">Tout récupérer · ${pendingFanRewards}</button>` : "<small>Niv. " + fansLvMax + "</small>"}</div>${Array.from({ length: Math.min(14, fansLvMax - n + 9) }, (l, r) => a(n + r)).join("")}<small>Objet déjà à toi ? Tu reçois des pièces à la place.</small></div>`;
 };
 
 const displayName = () => {

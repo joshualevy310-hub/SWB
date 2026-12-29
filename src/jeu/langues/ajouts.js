@@ -24,6 +24,84 @@ Elo solo|Solo Elo|Elo individual|Elo solo
 {n} D|{n} L|{n} D|{n} D
 pic Elo {n}|peak Elo {n}|máximo Elo {n}|pico de Elo {n}
 Combats|Fights|Combates|Lutas
+Un objet qu’on ne trouve que dans les coffres|An item only found in chests|Un objeto que solo sale en cofres|Um item que só vem em baús
+Un objet qu’on ne trouve que dans les coffres. {n}/{n} à toi|An item only found in chests. {n}/{n} yours|Un objeto que solo sale en cofres. {n}/{n} tuyos|Um item que só vem em baús. {n}/{n} seus
+Bon|Voucher|Vale|Vale
+Bon épique|Epic voucher|Vale épico|Vale épico
+Bon légendaire|Legendary voucher|Vale legendario|Vale lendário
+Utiliser mon bon|Use my voucher|Usar mi vale|Usar meu vale
+Choisis n’importe quel article de la boutique.|Pick any item in the shop.|Elige cualquier artículo de la tienda.|Escolha qualquer item da loja.
+Choisis un article rare ou épique.|Pick a rare or epic item.|Elige un artículo raro o épico.|Escolha um item raro ou épico.
+Choisis ton article en boutique|Pick your item in the shop|Elige tu artículo en la tienda|Escolha seu item na loja
+Fidélité|Loyalty|Fidelidad|Fidelidade
+Carte de fidélité remplie|Loyalty card filled|Tarjeta de fidelidad completa|Cartão fidelidade completo
+{n} / {n} pièces dépensées|{n} / {n} coins spent|{n} / {n} monedas gastadas|{n} / {n} moedas gastas
+Promos du jour|Today’s deals|Ofertas del día|Ofertas do dia
+Tous les rayons|All sections|Todas las secciones|Todas as seções
+{n} ensembles|{n} sets|{n} conjuntos|{n} conjuntos
+{n} ensemble|{n} set|{n} conjunto|{n} conjunto
+{n} articles|{n} items|{n} artículos|{n} itens
+{n} article|{n} item|{n} artículo|{n} item
+Complet ✓|Complete ✓|Completo ✓|Completo ✓
+Tenues|Outfits|Atuendos|Trajes
+Gants et shorts|Gloves and shorts|Guantes y pantalones|Luvas e shorts
+Tête et corps|Head and body|Cabeza y cuerpo|Cabeça e corpo
+Auras et capes|Auras and capes|Auras y capas|Auras e capas
+Danses et gardes|Dances and guards|Bailes y guardias|Danças e guardas
+À ma portée|I can afford|A mi alcance|Ao meu alcance
+Rien à ta portée ici pour l’instant. Encore quelques combats !|Nothing you can afford here yet. A few more fights!|Nada a tu alcance aquí por ahora. ¡Unos combates más!|Nada ao seu alcance aqui por enquanto. Mais algumas lutas!
+Ici tu choisis : un article de la boutique ne tombe jamais d’un coffre.|Here you choose: a shop item never drops from a chest.|Aquí eliges tú: un artículo de la tienda nunca sale de un cofre.|Aqui você escolhe: um item da loja nunca sai de um baú.
+−{n} % sur ce qui te manque|−{n}% on what you’re missing|−{n} % en lo que te falta|−{n}% no que falta
+Carton|Cardboard|Cartón|Papelão
+Dino|Dino|Dino|Dino
+Pirate|Pirate|Pirata|Pirata
+Dojo|Dojo|Dojo|Dojo
+Quartier|Street|Barrio|Quebrada
+Gala|Gala|Gala|Gala
+Vacances|Holidays|Vacaciones|Férias
+Cimetière|Graveyard|Cementerio|Cemitério
+Mariage|Wedding|Boda|Casamento
+Tribune|Stands|Grada|Arquibancada
+Musculation|Weight room|Musculación|Musculação
+Royaume|Kingdom|Reino|Reino
+Tonnerre|Thunder|Trueno|Trovão
+Espace|Space|Espacio|Espaço
+Jogging rouge|Red joggers|Jogging rojo|Moletom vermelho
+Jogging noir|Black joggers|Jogging negro|Moletom preto
+Sortie du trône|Throne exit|Salida del trono|Saída do trono
+Paradis|Heaven|Paraíso|Paraíso
+Enfer|Hell|Infierno|Inferno
+Avec les gemmes : le Pass+, des pièces, ou n’importe quel article.|With gems: the Pass+, coins, or any item.|Con gemas: el Pase+, monedas o cualquier artículo.|Com gemas: o Passe+, moedas ou qualquer item.
+Pass gratuit, sur toute la saison|Free pass, over the whole season|Pase gratis, en toda la temporada|Passe grátis, na temporada toda
+Fidélité, toutes les {n} pièces dépensées|Loyalty, every {n} coins spent|Fidelidad, cada {n} monedas gastadas|Fidelidade, a cada {n} moedas gastas
+Change tes gemmes en pièces. Plus tu en changes, plus tu en reçois.|Turn your gems into coins. The more you swap, the more you get.|Cambia tus gemas por monedas. Cuantas más cambies, más recibes.|Troque suas gemas por moedas. Quanto mais trocar, mais recebe.
+Une heure de combat|One hour of fights|Una hora de combate|Uma hora de luta
+Un doublon|A duplicate|Un repetido|Um repetido
+Échange|Swap|Cambio|Troca
+Échange de gemmes|Gem swap|Cambio de gemas|Troca de gemas
+L’échange est définitif.|The swap is final.|El cambio es definitivo.|A troca é definitiva.
+Il te manque {n} gemmes.|You need {n} more gems.|Te faltan {n} gemas.|Faltam {n} gemas.
+Comment avoir des gemmes|How to get gems|Cómo conseguir gemas|Como conseguir gemas
+Pour le Pass+, des pièces ou un article|For the Pass+, coins or an item|Para el Pase+, monedas o un artículo|Para o Passe+, moedas ou um item
+Pass gratuit|Free pass|Pase gratis|Passe grátis
+cosmétiques|cosmetics|cosméticos|cosméticos
+bons à dépenser en boutique|vouchers to spend in the shop|vales para gastar en la tienda|vales para gastar na loja
+coffres ouverts tout de suite|chests opened right away|cofres abiertos al instante|baús abertos na hora
+clés de coffre|chest keys|llaves de cofre|chaves de baú
+Coffres {n} % plus rapides|Chests {n}% faster|Cofres {n} % más rápidos|Baús {n}% mais rápidos
+récompenses dorées déjà gagnées t’attendent|golden rewards you already earned are waiting|recompensas doradas ya ganadas te esperan|recompensas douradas já ganhas esperam por você
+récompense dorée déjà gagnée t’attend|golden reward you already earned is waiting|recompensa dorada ya ganada te espera|recompensa dourada já ganha espera por você
+Tout ce qui est déjà atteint se récupère aussitôt.|Everything already reached is yours at once.|Todo lo ya alcanzado se recoge al instante.|Tudo o que já foi alcançado é seu na hora.
+Pass+ actif · ligne dorée débloquée|Pass+ active · golden line unlocked|Pase+ activo · línea dorada desbloqueada|Passe+ ativo · linha dourada liberada
+{n} gemmes|{n} gems|{n} gemas|{n} gemas
+· {n} clé|· {n} key|· {n} llave|· {n} chave
+· {n} clés|· {n} keys|· {n} llaves|· {n} chaves
+En boutique|In the shop|En la tienda|Na loja
+Hors boutique|Not in the shop|Fuera de la tienda|Fora da loja
+Seulement dans les coffres|Only in chests|Solo en cofres|Só em baús
+Objet déjà à toi ? Tu reçois des pièces à la place.|Already own it? You get coins instead.|¿Ya lo tienes? Recibes monedas a cambio.|Já é seu? Você recebe moedas no lugar.
+Retour à la boutique|Back to the shop|Volver a la tienda|Voltar à loja
+Noël sur le ring|Christmas in the ring|Navidad en el ring|Natal no ringue
 ‹ Retour au ring|‹ Back to the ring|‹ Volver al ring|‹ Voltar ao ringue
 ROUTE DES FANS|FAN ROAD|RUTA DE FANS|ROTA DOS FÃS
 Palier majeur|Major tier|Nivel importante|Nível importante

@@ -1960,90 +1960,100 @@
   "tutorial": 100,
   "video": 25,
   "chest": 150,
-  "passCoins": 5000,
+  "passGems": 500,
+  "rush": 1.25,
+  "promo": {
+   "star": 0.35,
+   "day": 0.2,
+   "set": 0.25
+  },
+  "loyalty": {
+   "coins": 1000,
+   "gems": 5
+  },
   "chestCoins": {
    "rang": [
     [
-     5,
-     10
+     12,
+     25
     ],
     [
-     6,
-     12
-    ],
-    [
-     8,
-     14
-    ],
-    [
-     10,
-     18
-    ],
-    [
-     13,
-     22
-    ],
-    [
-     17,
-     27
-    ],
-    [
-     21,
-     33
-    ],
-    [
-     26,
-     40
-    ],
-    [
-     32,
-     50
-    ]
-   ],
-   "or": [
-    40,
-    80
-   ],
-   "gros": [
-    20,
-    35
-   ],
-   "perdu": [
-    10,
-    20
-   ],
-   "luxe": [
-    25,
-    40
-   ],
-   "intelligent": [
-    15,
-    30
-   ],
-   "interdit": [
-    40,
-    60
-   ],
-   "legendaire": [
-    40,
-    60
-   ],
-   "obsidienne": [
-    80,
-    120
-   ],
-   "mode": [
-    [
-     6,
-     14
+     15,
+     30
     ],
     [
      20,
-     34
+     35
     ],
     [
-     36,
-     60
+     25,
+     45
+    ],
+    [
+     32,
+     55
+    ],
+    [
+     42,
+     68
+    ],
+    [
+     52,
+     82
+    ],
+    [
+     65,
+     100
+    ],
+    [
+     80,
+     125
+    ]
+   ],
+   "or": [
+    100,
+    200
+   ],
+   "gros": [
+    50,
+    90
+   ],
+   "perdu": [
+    25,
+    50
+   ],
+   "luxe": [
+    60,
+    100
+   ],
+   "intelligent": [
+    40,
+    75
+   ],
+   "interdit": [
+    100,
+    150
+   ],
+   "legendaire": [
+    100,
+    150
+   ],
+   "obsidienne": [
+    200,
+    300
+   ],
+   "mode": [
+    [
+     15,
+     35
+    ],
+    [
+     50,
+     85
+    ],
+    [
+     90,
+     150
     ]
    ]
   },
@@ -2053,6 +2063,28 @@
    250,
    500,
    1000
+  ],
+  "exchange": [
+   [
+    25,
+    250
+   ],
+   [
+    50,
+    520
+   ],
+   [
+    100,
+    1100
+   ],
+   [
+    250,
+    2900
+   ],
+   [
+    500,
+    6000
+   ]
   ]
  },
  "coffres": {
@@ -2427,6 +2459,93 @@
    0.28
   ]
  ],
+ "boutique": {
+  "articles": 195,
+  "coffres": 107,
+  "ensembles": 22
+ },
+ "pass": [
+  {
+   "nom": "Saison 1 · Halloween",
+   "paliers": 35,
+   "libre": {
+    "items": 18,
+    "bons": 2,
+    "gems": 100,
+    "keys": 8,
+    "coins": 825,
+    "boxes": 1
+   },
+   "plus": {
+    "items": 15,
+    "bons": 5,
+    "gems": 63,
+    "keys": 24,
+    "coins": 1050,
+    "boxes": 0
+   }
+  },
+  {
+   "nom": "Saison 2 · Noël sur le ring",
+   "paliers": 30,
+   "libre": {
+    "items": 10,
+    "bons": 2,
+    "gems": 100,
+    "keys": 6,
+    "coins": 875,
+    "boxes": 0
+   },
+   "plus": {
+    "items": 14,
+    "bons": 4,
+    "gems": 54,
+    "keys": 19,
+    "coins": 1050,
+    "boxes": 0
+   }
+  },
+  {
+   "nom": "Saison 3 · Nouvel An & Pâques",
+   "paliers": 30,
+   "libre": {
+    "items": 11,
+    "bons": 2,
+    "gems": 100,
+    "keys": 17,
+    "coins": 800,
+    "boxes": 0
+   },
+   "plus": {
+    "items": 10,
+    "bons": 5,
+    "gems": 54,
+    "keys": 43,
+    "coins": 975,
+    "boxes": 0
+   }
+  },
+  {
+   "nom": "Saison 4 · L’histoire des stickmans",
+   "paliers": 50,
+   "libre": {
+    "items": 17,
+    "bons": 2,
+    "gems": 100,
+    "keys": 14,
+    "coins": 1200,
+    "boxes": 8
+   },
+   "plus": {
+    "items": 9,
+    "bons": 4,
+    "gems": 90,
+    "keys": 63,
+    "coins": 1000,
+    "boxes": 10
+   }
+  }
+ ],
  "passXp": 150,
  "coffresHorsLigne": {
   "perdu": [
@@ -2603,7 +2722,7 @@
    800
   ],
   "4": [
-   1330,
+   1150,
    1600
   ],
   "6": [

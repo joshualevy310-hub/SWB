@@ -864,7 +864,7 @@ SWB.render.drawHair = function (pen, hair, color, n, a, l, phys, d, f) {
   }
 };
 
-SWB.render.drawHeadItem = function (pen, head, s, n, a, l, r, color) {
+SWB.render.drawHeadItem = function (pen, head, s, n, a, l, r, color, front = true) {
   pen.save();
   pen.strokeStyle = COLORS.ink;
   pen.lineWidth = Math.max(1.5, a * 0.1);
@@ -1112,11 +1112,26 @@ SWB.render.drawHeadItem = function (pen, head, s, n, a, l, r, color) {
     pen.closePath();
     pen.fill();
     pen.stroke();
-    pen.fillStyle = "#a5221c";
-    pen.beginPath();
-    pen.ellipse(s + r * 0.05, n - a * 0.12, a * 0.72, a * 0.2, 0, 0, Math.PI * 2);
-    pen.fill();
-    pen.stroke();
+    if (front) {
+      /* portée à l'envers : devant, on voit l'ouverture et sa languette */
+      pen.fillStyle = "#e9ddca";
+      pen.beginPath();
+      pen.arc(s, n - a * 0.34, a * 0.36, Math.PI, Math.PI * 2);
+      pen.closePath();
+      pen.fill();
+      pen.stroke();
+      pen.strokeStyle = "#a5221c";
+      pen.lineWidth = a * 0.13;
+      SWB.engine.line(pen, s - a * 0.38, n - a * 0.34, s + a * 0.38, n - a * 0.34);
+      pen.strokeStyle = COLORS.ink;
+      pen.lineWidth = Math.max(1.5, a * 0.1);
+    } else {
+      pen.fillStyle = "#a5221c";
+      pen.beginPath();
+      pen.ellipse(s + r * 0.05, n - a * 0.12, a * 0.72, a * 0.2, 0, 0, Math.PI * 2);
+      pen.fill();
+      pen.stroke();
+    }
     pen.fillStyle = "#ffffff";
     pen.beginPath();
     pen.arc(s, n - a * 1.02, a * 0.12, 0, Math.PI * 2);
@@ -1142,6 +1157,27 @@ SWB.render.drawHeadItem = function (pen, head, s, n, a, l, r, color) {
     pen.beginPath();
     pen.ellipse(s + a * 0.3, n - a * 1.32, a * 0.24, a * 0.1, -0.5, 0, Math.PI * 2);
     pen.fill();
+    if (front) {
+      /* le visage creusé */
+      pen.fillStyle = "#2a1206";
+      pen.beginPath();
+      for (const side of [-1, 1]) {
+        pen.moveTo(s + side * a * 0.16, n - a * 0.08);
+        pen.lineTo(s + side * a * 0.6, n - a * 0.42);
+        pen.lineTo(s + side * a * 0.62, n - a * 0.02);
+        pen.closePath();
+      }
+      pen.moveTo(s - a * 0.62, n + a * 0.3);
+      pen.lineTo(s - a * 0.3, n + a * 0.42);
+      pen.lineTo(s - a * 0.2, n + a * 0.3);
+      pen.lineTo(s, n + a * 0.44);
+      pen.lineTo(s + a * 0.2, n + a * 0.3);
+      pen.lineTo(s + a * 0.3, n + a * 0.42);
+      pen.lineTo(s + a * 0.62, n + a * 0.3);
+      pen.quadraticCurveTo(s, n + a * 1.05, s - a * 0.62, n + a * 0.3);
+      pen.closePath();
+      pen.fill();
+    }
   } else if (head === "diademe") {
     pen.strokeStyle = "#d9e2ec";
     pen.lineWidth = a * 0.12;

@@ -62,7 +62,11 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | la vitesse des coups | `duel/intelligence-bots.js`, `TRAINING_STRIKES` et `strikeWind` |
 | les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
 | les rangs et leur Elo | `donnees/classement.js` |
-| les prix, les gains, les gemmes | `donnees/economie.js` |
+| les prix, les gains, les gemmes, l'échange gemmes → pièces, les promos | `donnees/economie.js` |
+| ce qui se vend en boutique et ce qui sort des coffres (un article = un seul endroit), les rayons | `donnees/articles-de-coffre.js` |
+| les ensembles de la boutique | `donnees/ensembles.js` |
+| les récompenses du pass gratuit et du Pass+ | `donnees/pass.js`, fonction `passLots` |
+| ce qu'on voit sur le dos des tenues | `rendu/face-et-dos.js` |
 | les chances et la durée des coffres | `donnees/coffres.js` |
 | les coffres Classique, Urbain et Ultime : paliers, chances, contenu | `donnees/coffres.js`, `MODE_CHESTS` et la suite (code : `coffres/modes.js`) |
 | le mode Sangsue | `donnees/sangsue-et-elo.js` |
@@ -80,6 +84,7 @@ node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/coffres.mjs                     → les coffres de mode : gagnés au bon palier, une fois par partie, avec le bon contenu
+node tests/boutique.mjs                    → achats, promos, bons, fidélité, échange de gemmes, Pass+ et récompenses du pass
 node tests/fin.mjs                         → la fin d'un duel ne lance jamais le suivant toute seule
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)

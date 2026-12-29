@@ -245,7 +245,7 @@ SWB.render.drawChristmasOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "snow") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     {
       const point2 = n(0.35, -0.4);
       const gradient = pen.createRadialGradient(point2.x, point2.y, h * 0.1, point2.x, point2.y, p * 2.2);
@@ -343,7 +343,7 @@ SWB.render.drawChristmasOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "nut") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     {
       const gradient = pen.createLinearGradient(point.x - p, 0, point.x + p * 1.2, 0);
       gradient.addColorStop(0, SWB.engine.shade(t.top, 1.25));
@@ -404,7 +404,7 @@ SWB.render.drawChristmasOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "ugly") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     const x = point.x - h * 3;
     const width = h * 6;
     pen.fillStyle = t.top;
@@ -540,7 +540,7 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
       pen.restore();
     }
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     P("#2a2d36", "#111216", "#050507");
     if (S) {
       const point = n(0.06, -0.38);
@@ -613,7 +613,7 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "scare") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     P("#c9a46a", "#a8834a", "#7d5f31");
     pen.strokeStyle = "rgba(80,55,20,0.35)";
     pen.lineWidth = Math.max(1, h * 0.02);
@@ -622,11 +622,13 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
       SWB.engine.line(pen, point.x - h * 2, point.y + L * h * 0.14 + h, point.x + h * 2, point.y + L * h * 0.14 + h);
     }
     if (!y)
-      for (const [L, R, color, E] of [
-        [0.3, -0.45, "#6f8f3a", 0.3],
-        [0.62, 0.4, "#b5452f", 0.26],
-        [0.82, -0.2, "#4f6fa0", 0.24],
-      ]) {
+      for (const [L, R, color, E] of S
+        ? [
+            [0.3, -0.45, "#6f8f3a", 0.3],
+            [0.62, 0.4, "#b5452f", 0.26],
+            [0.82, -0.2, "#4f6fa0", 0.24],
+          ]
+        : [[0.46, 0.1, "#b5452f", 0.62]]) {
         const point = n(L, R);
         pen.fillStyle = color;
         pen.fillRect(point.x - (E * h) / 2, point.y - (E * h) / 2, E * h, E * h * 0.9);
@@ -699,7 +701,7 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "ghost") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     const gradient = pen.createLinearGradient(0, point.y, 0, u);
     gradient.addColorStop(0, "rgba(235,245,255,0.85)");
     gradient.addColorStop(0.7, "rgba(200,225,255,0.55)");
@@ -749,7 +751,7 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "mummy") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     P("#efe6c8", "#d9cfb0", "#a89d7c");
     pen.strokeStyle = "rgba(110,95,60,0.55)";
     pen.lineWidth = Math.max(1, h * 0.03);
@@ -799,7 +801,7 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "witch") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     P("#4a2a72", "#2e1650", "#160a28");
     pen.fillStyle = "rgba(255,230,140,0.85)";
     for (let i = 0; i < 7; i++) {
@@ -827,7 +829,7 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "joker") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     const k = point.x - h * 2;
     const L = point.y - h * 0.2;
     const R = h * 0.36;
@@ -975,7 +977,7 @@ SWB.render.drawHalloweenOutfit = function (pen, t, s, n, a, l) {
   }
   if (A === "reaper") {
     pen.save();
-    pen.clip();
+    clipTorso(pen);
     P("#24262e", "#0e0f13", "#030304");
     pen.strokeStyle = "rgba(255,255,255,0.06)";
     pen.lineWidth = h * 0.06;

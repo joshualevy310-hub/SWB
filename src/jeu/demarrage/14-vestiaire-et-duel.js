@@ -47,16 +47,6 @@ byId("duelTabs").onclick = (event) => {
   }
 };
 
-byId("items").addEventListener("click", (event) => {
-  const target = event.target.closest("[data-store-set]");
-  if (target) {
-    SWB.engine.audio();
-    shopSetsTab = target.dataset.storeSet;
-    previewEmote = tryOn = armedPurchase = null;
-    SWB.progress.renderShop();
-  }
-});
-
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-trophy-tab]");
   if (!target || target.getAttribute("aria-pressed") === "true") return;

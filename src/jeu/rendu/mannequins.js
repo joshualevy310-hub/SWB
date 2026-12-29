@@ -686,7 +686,7 @@ SWB.render.drawPreviewScene = function (e) {
   if (shopTab === "vest" && SWB.emotes.isFilmCinematic(previewEmote))
     return SWB.emotes.previewFilmCinematic(previewEmote);
   filmPreview = null;
-  if (shopTab === "sets") return SWB.wardrobe.mirrorDrawHammer(e);
+  if (shopTab === "store" && storeAisle?.id === "sets") return SWB.wardrobe.mirrorDrawHammer(e);
   if (game.vt > previewRig.next) {
     previewRig.seq = (previewRig.seq + 1) % PREVIEW_MOVES.length;
     previewRig.next = game.vt + (PREVIEW_MOVES[previewRig.seq] === "center" ? 380 : 620);
@@ -697,7 +697,7 @@ SWB.render.drawPreviewScene = function (e) {
   SWB.render.stepStance(
     previewRig,
     reducedMotion ||
-      shopTab === "day" ||
+      shopTab === "store" ||
       (shopTab === "vest" && wardrobeFilter.pair) ||
       n ||
       (previewRotation && !byId("pvRot").hidden)
@@ -733,7 +733,8 @@ SWB.render.drawPreviewScene = function (e) {
   }
   previewRig.__souls =
     (tryOn ? tryOn.aura : save.equip.aura) === "a-h-fauchement" ? Math.min(1, (game.vt % 10000) / 8000) : 0;
-  if (shopTab === "vest" && wardrobeFilter.pair)
+  /* en boutique : de face et de dos, comme on le verra en combat */
+  if ((shopTab === "vest" && wardrobeFilter.pair) || (shopTab === "store" && !n))
     SWB.wardrobe.pairWardrobe(
       previewCtx,
       e,

@@ -14,32 +14,43 @@ const ECO = {
   tutorial: 100,
   video: 25,
   chest: 150, // coffre mystère de la boutique
-  passCoins: 5000, // Pass+ (500 gemmes)
+  passGems: 500, // Pass+ : en gemmes seulement
+  rush: 1.25, // ouvrir un coffre tout de suite coûte un peu plus que ce qu'il contient en moyenne
+  promo: { star: 0.35, day: 0.2, set: 0.25 }, // remises de la boutique
+  loyalty: { coins: 1000, gems: 5 }, // fidélité : gemmes offertes toutes les 1 000 pièces dépensées en cosmétiques
   chestCoins: {
     rang: [
-      [5, 10],
-      [6, 12],
-      [8, 14],
-      [10, 18],
-      [13, 22],
-      [17, 27],
-      [21, 33],
-      [26, 40],
-      [32, 50],
+      [12, 25],
+      [15, 30],
+      [20, 35],
+      [25, 45],
+      [32, 55],
+      [42, 68],
+      [52, 82],
+      [65, 100],
+      [80, 125],
     ],
-    or: [40, 80],
-    gros: [20, 35],
-    perdu: [10, 20],
-    luxe: [25, 40],
-    intelligent: [15, 30],
-    interdit: [40, 60],
-    legendaire: [40, 60],
-    obsidienne: [80, 120],
+    or: [100, 200],
+    gros: [50, 90],
+    perdu: [25, 50],
+    luxe: [60, 100],
+    intelligent: [40, 75],
+    interdit: [100, 150],
+    legendaire: [100, 150],
+    obsidienne: [200, 300],
     mode: [
-      [6, 14],
-      [20, 34],
-      [36, 60],
+      [15, 35],
+      [50, 85],
+      [90, 150],
     ],
   },
   packs: [50, 100, 250, 500, 1000], // packs de gemmes, tous au même prix par gemme
+  /* échange gemmes → pièces, à sens unique : l'inverse rendrait le Pass+ achetable en pièces */
+  exchange: [
+    [25, 250],
+    [50, 520],
+    [100, 1100],
+    [250, 2900],
+    [500, 6000],
+  ],
 };

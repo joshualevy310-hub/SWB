@@ -3,12 +3,7 @@
 /* `chestSlot` : un coffre de mode ne pioche que dans ses rayons */
 const chestPool = (chestSlot) =>
   ITEMS.filter(
-    (item) =>
-      (item.src === "day" || item.src === "week" || item.src === "chest") &&
-      !item.ghost &&
-      !item.obs &&
-      !item.retired &&
-      (!isModeChest(chestSlot) || MODE_CHEST_THEMES[chestSlot.t].includes(item.cat)),
+    (item) => isChestItem(item) && (!isModeChest(chestSlot) || MODE_CHEST_THEMES[chestSlot.t].includes(item.cat)),
   );
 
 const gemsFor = (coins) => Math.ceil(coins / ECO.gem);
@@ -68,6 +63,12 @@ SWB.eco.meanPrice = function (o) {
     : 0;
 };
 
+/* prix moyen d'un article de boutique de cette rareté : la valeur d'un bon */
+SWB.eco.shopMean = function (tier) {
+  const items = ITEMS.filter((item) => isShopItem(item) && rarityOf(item)[2] === tier);
+  return items.length ? items.reduce((total, item) => total + item.price, 0) / items.length : 0;
+};
+
 /* un palier de pass : tout acheter (Pass+ et paliers) coûte la valeur exacte de tout le contenu */
 SWB.eco.passValue = function (passSeason1) {
   const e = (s) =>
@@ -79,13 +80,15 @@ SWB.eco.passValue = function (passSeason1) {
             ? s.keys * 120
             : s.cry
               ? s.cry * 950
-              : s.chest
-                ? SWB.eco.tierMean(s.chest === "leg" ? 4 : 3)
-                : s.box
-                  ? 550
-                  : s.arena
-                    ? 600
-                    : 0)
+              : s.bon
+                ? SWB.eco.shopMean(s.bon)
+                : s.gems
+                  ? s.gems * ECO.gem
+                  : s.box
+                    ? 550
+                    : s.arena
+                      ? 600
+                      : 0)
       : 0;
   const count = passSeason1.tiers.length;
   return passSeason1.tiers.reduce(
@@ -98,7 +101,7 @@ SWB.eco.passValue = function (passSeason1) {
 SWB.eco.tierPrice = (passSeason1) =>
   (passSeason1.tierPrice ??= Math.max(
     300,
-    Math.round((SWB.eco.passValue(passSeason1) - passSeason1.price) / passSeason1.tiers.length / 50) * 50,
+    Math.round((SWB.eco.passValue(passSeason1) - passSeason1.gems * ECO.gem) / passSeason1.tiers.length / 50) * 50,
   ));
 
 /* valeur moyenne d'un coffre en pièces : pièces + cosmétiques au prix de la boutique */
@@ -145,12 +148,39 @@ SWB.eco.free = () => !!(net.dev || modFreeShop());
 
 SWB.eco.canPay = (o) => SWB.eco.free() || (save.coins || 0) + (save.diamonds || 0) * ECO.gem >= o;
 
-/* les moyens de payer un prix : pièces, gemmes, ou les deux */
-SWB.eco.ways = function (coins, claim) {
+/* ----- bons et fidélité ----- */
+const BON_NAMES = { 3: "Bon épique", 4: "Bon légendaire" };
+const bonCount = (tier) => Math.max(0, Math.trunc(+save.bons?.[tier]) || 0);
+
+SWB.eco.giveBon = function (tier) {
+  save.bons = { ...save.bons, [tier]: bonCount(tier) + 1 };
+};
+
+/* le plus petit bon qui paie cet article (un bon ne se gâche pas sur un article commun) */
+SWB.eco.bonFor = (item) => [3, 4].find((tier) => rarityOf(item)[2] >= 2 && rarityOf(item)[2] <= tier && bonCount(tier));
+
+/* fidélité : seules les pièces dépensées en cosmétiques comptent */
+SWB.eco.loyalty = function (coins) {
+  const total = Math.max(0, +save.fid || 0) + coins;
+  const steps = Math.floor(total / ECO.loyalty.coins);
+  save.fid = total - steps * ECO.loyalty.coins;
+  if (steps) {
+    SWB.progress.recordTransaction(steps * ECO.loyalty.gems, "Fidélité", "diamonds");
+    setTimeout(
+      () => SWB.ui.toast("+" + steps * ECO.loyalty.gems + " gemmes", "Carte de fidélité remplie", "Fidélité"),
+      700,
+    );
+  }
+};
+
+/* les moyens de payer un prix : bon, pièces, gemmes, ou pièces et gemmes */
+SWB.eco.ways = function (coins, { claim, gemsOnly, bon } = {}) {
   const coins2 = Math.max(0, save.coins || 0);
   const diamonds = Math.max(0, save.diamonds || 0);
+  if (gemsOnly) return [{ k: "gems", coins: 0, gems: gemsOnly, ok: diamonds >= gemsOnly }];
   const gemsFor2 = gemsFor(coins);
-  const list = [{ k: "coins", coins: coins, gems: 0, ok: coins2 >= coins }];
+  const list = bon ? [{ k: "bon", coins: 0, gems: 0, bon: bon, ok: bonCount(bon) > 0 }] : [];
+  list.push({ k: "coins", coins: coins, gems: 0, ok: coins2 >= coins });
   const gemsFor3 = gemsFor(coins - coins2);
   const coins3 = coins - gemsFor3 * ECO.gem;
   if (!claim && coins2 < coins && coins3 > 0 && coins2 > 0 && diamonds > 0) {
@@ -162,20 +192,26 @@ SWB.eco.ways = function (coins, claim) {
 
 const COIN_ICON = '<i class="coin" aria-hidden="true"></i>';
 
-/* feuille d'achat unique : le même geste pour tout ce qui se paie */
+/* feuille d'achat unique : le même geste pour tout ce qui se paie.
+   `gemsOnly` : prix en gemmes seulement · `bon` : bon utilisable · `loyal` : compte pour la fidélité */
 SWB.eco.pay = function (coins, e, t) {
-  if (SWB.eco.free() || coins <= 0) {
+  if (SWB.eco.free() || (coins <= 0 && !e.gemsOnly)) {
     t({ k: "free", coins: 0, gems: 0 });
     return;
   }
   byId("paySheet")?.remove();
   const element = document.createElement("dialog");
-  const ways = SWB.eco.ways(coins, e.claim);
-  const a = ways.some((way) => way.ok);
-  const l = (r) =>
-    (r.coins ? COIN_ICON + "<b>" + formatNumber(r.coins) + "</b>" : "") +
-    (r.coins && r.gems ? "<u>+</u>" : "") +
-    (r.gems ? GEM_ICON + "<b>" + formatNumber(r.gems) + "</b>" : "");
+  const ways = SWB.eco.ways(coins, e);
+  const payable = ways.some((way) => way.ok);
+  const price = (way) =>
+    way.bon
+      ? "<b>" + SWB.catalog.translate(BON_NAMES[way.bon]) + "</b>"
+      : (way.coins ? COIN_ICON + "<b>" + formatNumber(way.coins) + "</b>" : "") +
+        (way.coins && way.gems ? "<u>+</u>" : "") +
+        (way.gems ? GEM_ICON + "<b>" + formatNumber(way.gems) + "</b>" : "");
+  const missing = e.gemsOnly
+    ? '<p class="paylow">Il te manque ' + formatNumber(Math.max(0, e.gemsOnly - (save.diamonds || 0))) + " gemmes.</p>"
+    : '<p class="paylow">Gagne des combats, ouvre tes coffres et finis tes défis du jour pour compléter.</p>';
   element.id = "paySheet";
   element.setAttribute("aria-label", SWB.catalog.translate("Payer"));
   if (e.color) {
@@ -199,10 +235,15 @@ SWB.eco.pay = function (coins, e, t) {
           '" ' +
           (way.ok ? "" : "disabled") +
           "><span>" +
-          l(way) +
+          price(way) +
           "</span><small>" +
           (way.ok
-            ? { coins: "Payer en pièces", gems: "Payer en gemmes", mix: "Compléter en gemmes" }[way.k]
+            ? {
+                bon: "Utiliser mon bon",
+                coins: "Payer en pièces",
+                gems: "Payer en gemmes",
+                mix: "Compléter en gemmes",
+              }[way.k]
             : "Solde insuffisant") +
           "</small></button>",
       )
@@ -216,15 +257,29 @@ SWB.eco.pay = function (coins, e, t) {
     "<b>" +
     formatNumber(save.diamonds || 0) +
     "</b></p>" +
-    (a ? "" : '<p class="paylow">Gagne des combats, ouvre tes coffres et finis tes défis du jour pour compléter.</p>') +
+    (payable ? "" : missing) +
+    (e.gemsOnly && !payable
+      ? '<button type="button" class="payb gems" data-go-gems><span>' +
+        GEM_ICON +
+        "</span><small>Comment avoir des gemmes</small></button>"
+      : "") +
     '<button class="ghost" value="x">Annuler</button></form>';
   element.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-way]");
     if (event.target === element) return element.close();
+    if (event.target.closest("[data-go-gems]")) {
+      element.close();
+      openGems();
+      return;
+    }
+    const target = event.target.closest("[data-way]");
     if (!target || target.disabled || element.dataset.done) return;
     const way = ways.find((way) => way.k === target.dataset.way);
-    if (!way || (save.coins || 0) < way.coins || (save.diamonds || 0) < way.gems) return element.close();
+    if (!way || (save.coins || 0) < way.coins || (save.diamonds || 0) < way.gems || (way.bon && !bonCount(way.bon)))
+      return element.close();
     element.dataset.done = "1";
+    if (way.bon) {
+      save.bons = { ...save.bons, [way.bon]: bonCount(way.bon) - 1 };
+    }
     if (way.coins) {
       SWB.progress.recordTransaction(-way.coins, e.label, "coins", e.claim || null);
     }
@@ -233,8 +288,14 @@ SWB.eco.pay = function (coins, e, t) {
     }
     element.close();
     t(way);
+    if (e.loyal && way.coins) {
+      SWB.eco.loyalty(way.coins);
+    }
     SWB.engine.persist();
     SWB.ui.hud();
+    if (e.loyal && !byId("shop").hidden) {
+      SWB.progress.renderShop();
+    }
   });
   element.addEventListener("close", () => {
     element.remove();
@@ -255,17 +316,24 @@ const openGems = () => {
   SWB.ui.show("shop");
 };
 
-/* onglet Gemmes de la boutique */
+/* onglet Gemmes : les packs, puis comment en gagner */
 SWB.eco.gemsHTML = function () {
-  const o = (e) => "<li>" + e + "</li>";
+  const row = (text, gems) => "<li><span>" + text + "</span><b>" + GEM_ICON + gems + "</b></li>";
+  const free = activePass.tiers.reduce((total, tier) => total + (tier.f.gems || 0), 0);
   return (
     '<div class="gemhd">' +
     GEM_ICON +
     "<b>" +
     formatNumber(save.diamonds || 0) +
-    "</b><span>gemmes</span><p>1 gemme = " +
-    ECO.gem +
-    ' pièces, partout dans le jeu.</p></div><p class="todayhd">Packs de gemmes</p><div class="packs">' +
+    "</b><span>gemmes</span><p>Avec les gemmes : le Pass+, des pièces, ou n’importe quel article.</p></div>" +
+    '<button type="button" class="passTeaser" data-open-pass><i>' +
+    GEM_ICON.repeat(3) +
+    "</i><span><b>Pass+</b><small>" +
+    escapeHtml(activePass.name) +
+    "</small></span><em>" +
+    GEM_ICON +
+    ECO.passGems +
+    '</em></button><p class="todayhd"><b>Packs de gemmes</b></p><div class="packs">' +
     ECO.packs
       .map(
         (pack, index) =>
@@ -275,20 +343,88 @@ SWB.eco.gemsHTML = function () {
           GEM_ICON.repeat(Math.min(5, index + 1)) +
           "</i><b>" +
           formatNumber(pack) +
-          "</b><small>= " +
-          formatNumber(pack * ECO.gem) +
-          " pièces</small><em>Bientôt</em></button>",
+          "</b><em>Bientôt</em></button>",
       )
       .join("") +
-    '</div><p class="todayhd">En gagner en jouant</p><ul class="gemli">' +
-    o("<span>Paliers du Pass+</span><b>" + GEM_ICON + "1</b>") +
-    o("<span>Tous les 5 paliers du Pass+</span><b>" + GEM_ICON + "5</b>") +
-    o("<span>Tous les 25 niveaux de fans</span><b>" + GEM_ICON + "10</b>") +
-    '</ul><p class="todayhd">À quoi elles servent</p><div class="gemuse">' +
-    ["Boutique", "Ensembles", "Coffre mystère", "Ouvrir un coffre", "Palier de pass", "Pass+", "Sangsue", "Trésorerie"]
-      .map((e) => "<span>" + e + "</span>")
+    '</div><p class="todayhd"><b>En gagner en jouant</b></p><ul class="gemli">' +
+    row("Pass gratuit, sur toute la saison", free) +
+    row("Fidélité, toutes les 1 000 pièces dépensées", ECO.loyalty.gems) +
+    row("Tous les 25 niveaux de fans", 10) +
+    row("Paliers du Pass+", 1) +
+    row("Tous les 5 paliers du Pass+", 5) +
+    "</ul>"
+  );
+};
+
+/* onglet Pièces : on change des gemmes en pièces, jamais l'inverse */
+SWB.eco.coinsHTML = function () {
+  const row = (text, value) => "<li><span>" + text + "</span><b>" + value + "</b></li>";
+  const base = ECO.exchange[0][1] / ECO.exchange[0][0];
+  return (
+    '<div class="gemhd coinhd">' +
+    COIN_ICON +
+    "<b>" +
+    formatNumber(save.coins || 0) +
+    "</b><span>pièces</span><p>Change tes gemmes en pièces. Plus tu en changes, plus tu en reçois.</p></div>" +
+    '<div class="packs coinPacks">' +
+    ECO.exchange
+      .map(([gems, coins], index) => {
+        const bonus = Math.round((coins / gems / base - 1) * 100);
+        return (
+          '<button type="button" class="pack coinPack p' +
+          index +
+          '" data-exchange="' +
+          index +
+          '">' +
+          (bonus > 0 ? '<u class="packBonus">+' + bonus + " %</u>" : "") +
+          "<i>" +
+          COIN_ICON.repeat(Math.min(5, index + 1)) +
+          "</i><b>" +
+          formatNumber(coins) +
+          "</b><small>pièces</small><em>" +
+          GEM_ICON +
+          gems +
+          "</em></button>"
+        );
+      })
       .join("") +
-    "</div>"
+    '</div><p class="todayhd"><b>En gagner en jouant</b></p>' +
+    SWB.progress.videoButtonReward("coins", "+" + ECO.video + " pièces") +
+    '<ul class="gemli coinli">' +
+    row("Une heure de combat", ECO.combat.base + " à " + (ECO.combat.base + ECO.combat.win)) +
+    row("Coffre d’or", ECO.chestCoins.or.join(" à ")) +
+    row("Un doublon", "50 %") +
+    row(
+      "Pass gratuit, sur toute la saison",
+      activePass.tiers.reduce((total, tier) => total + (tier.f.coins || 0), 0),
+    ) +
+    "</ul>"
+  );
+};
+
+SWB.eco.exchange = function (index) {
+  const pack = ECO.exchange[index];
+  if (!pack) return;
+  const [gems, coins] = pack;
+  SWB.eco.pay(
+    0,
+    {
+      kind: "Échange",
+      title: formatNumber(coins) + " " + SWB.catalog.translate("pièces"),
+      note: "L’échange est définitif.",
+      label: "Échange de gemmes",
+      color: "#f2c14e",
+      gemsOnly: gems,
+    },
+    (way) => {
+      if (way.k === "free") return;
+      SWB.progress.recordTransaction(coins, "Échange de gemmes");
+      SWB.engine.persist();
+      SFX.buy();
+      SWB.ui.toast("+" + formatNumber(coins) + " pièces", "Échange réussi", "Boutique");
+      SWB.ui.hud();
+      SWB.progress.renderShop();
+    },
   );
 };
 

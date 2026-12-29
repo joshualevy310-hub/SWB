@@ -30,16 +30,14 @@ byId("chestBtn").addEventListener("click", () => {
     SWB.progress.oddsOpen(1);
     return;
   }
-  const items = ITEMS.filter(
-    (item) => (item.src === "day" || item.src === "week" || item.src === "chest") && !item.ghost && !item.retired,
-  );
+  const items = ITEMS.filter(isChestItem);
   if (!items.length) return;
   SWB.eco.pay(
     CHEST_KEY_PRICE,
     {
       kind: "Boutique",
       title: "Coffre mystère",
-      note: "Un article au hasard des boutiques",
+      note: "Un objet qu’on ne trouve que dans les coffres",
       label: "Coffre",
       color: "#c06bff",
     },
@@ -81,6 +79,7 @@ byId("shopNav").addEventListener("click", (event) => {
   const target = event.target.closest("[data-view]");
   if (target) {
     shopTab = target.dataset.view;
+    storeAisle = null;
     previewSet = armedPurchase = null;
     previewEmote = null;
     tryOn = null;
@@ -189,11 +188,35 @@ byId("items").addEventListener("click", (event) => {
     SWB.ui.openStudio(previewEmote || save.equip.emote);
     return;
   }
+  {
+    const target = event.target.closest("[data-aisle],[data-store-cat],[data-reach],[data-exchange],[data-open-pass]");
+    if (target) {
+      SWB.engine.audio();
+      const { aisle, storeCat, exchange } = target.dataset;
+      if (exchange !== undefined) {
+        SWB.eco.exchange(+exchange);
+        return;
+      }
+      if (aisle !== undefined) {
+        SWB.progress.openAisle(aisle);
+        byId("shop").scrollTop = 0;
+      } else if (storeCat !== undefined) storeCategory = storeCat || null;
+      else if ("reach" in target.dataset) storeReach = !storeReach;
+      else {
+        shopTab = "pass";
+        SWB.progress.renderShop.passScrolled = true;
+        byId("shop").scrollTop = 0;
+      }
+      SWB.progress.renderShop();
+      return;
+    }
+  }
   if (event.target.closest("[data-shoprr]")) {
     const dayKey2 = dayKey();
     const f = save.shopRR && save.shopRR.d === dayKey2 ? save.shopRR : (save.shopRR = { d: dayKey2, n: 0 });
     if (f.n) return;
     f.n++;
+    tryOn = armedPurchase = null;
     SWB.engine.persist();
     SWB.progress.renderShop();
     return;
@@ -232,7 +255,7 @@ byId("items").addEventListener("click", (event) => {
     const itemSet = ITEM_SETS.find((itemSet) => itemSet.id === target2.dataset.set);
     const setPrice = SWB.chests.setPrice(itemSet);
     const items = itemSet.items.filter((item) => !isOwned(item));
-    const p = () => itemSet.items.forEach((item) => (save.equip[ITEM_BY_ID[item].cat] = item));
+    const p = () => SWB.wardrobe.wearSet(itemSet);
     if (items.length && armedPurchase !== "set:" + itemSet.id && tryOn?.__n !== itemSet.name) {
       tryOn = Object.assign(
         { __n: itemSet.name },
@@ -285,7 +308,13 @@ byId("items").addEventListener("click", (event) => {
     }
     SWB.eco.pay(
       setPrice,
-      { kind: "Ensemble", title: itemSet.name, note: items.length + " à réunir · −20 %", label: "Ensemble" },
+      {
+        kind: "Ensemble",
+        title: itemSet.name,
+        note: items.length + " à réunir · " + percent(ECO.promo.set),
+        label: "Ensemble",
+        loyal: true,
+      },
       () => {
         SWB.progress.addFans(40, "set");
         items.forEach((item) => (save.owned[item] = true));
@@ -466,22 +495,17 @@ byId("items").addEventListener("click", (event) => {
           return;
         }
       }
-    } else if (reward.chest) {
-      const passChest = SWB.ui.passChest(reward.chest);
-      if (passChest) {
-        save.owned[passChest.id] = true;
-      } else {
-        SWB.progress.recordTransaction(SWB.eco.chestFallback(reward.chest), "Collection complète");
-      }
-      SWB.engine.persist();
-      SWB.ui.hud();
-      SWB.progress.renderShop();
-      SWB.chests.showStart({ t: reward.chest === "leg" ? "legendaire" : "luxe", pass42: reward.chest }, [
-        passChest
-          ? { kind: "item", it: passChest, dup: false, back: 0 }
-          : { kind: "coins", n: SWB.eco.chestFallback(reward.chest) },
-      ]);
-      return;
+    } else if (reward.gems) {
+      SWB.progress.recordTransaction(
+        reward.gems,
+        claim.endsWith("p") ? "Pass+" : "Pass gratuit",
+        "diamonds",
+        passState.id + "/" + claim,
+      );
+      sub = "Pour le Pass+, des pièces ou un article";
+    } else if (reward.bon) {
+      SWB.eco.giveBon(reward.bon);
+      sub = "Choisis ton article en boutique";
     } else save.owned[reward.item] = true;
     SWB.engine.persist();
     SFX.trophy();
@@ -499,8 +523,9 @@ byId("items").addEventListener("click", (event) => {
     const u = activePass;
     if (passState.plus) return;
     SWB.eco.pay(
-      activePass.price,
+      0,
       {
+        gemsOnly: activePass.gems,
         kind: activePass.name,
         title: "Pass+",
         note: "Les récompenses déjà atteintes sont récupérables.",
@@ -592,10 +617,14 @@ byId("items").addEventListener("click", (event) => {
       armedPurchase = null;
       SWB.engine.persist();
       SWB.ui.checkShop();
-    } else if (armedPurchase === item.id) {
+    } else if (armedPurchase === item.id || (shopTab === "store" && event.target.closest(".priceButton, .starCard"))) {
+      /* en boutique, le bouton de prix achète tout de suite ; le reste de la carte fait essayer */
+      armedPurchase = item.id;
       SWB.eco.pay(
         SWB.ui.priceOf(item),
         {
+          loyal: true,
+          bon: SWB.eco.bonFor(item),
           kind: item.prem ? "Premium" : rarityOf(item)[0] + " · " + categoryLabel(item.cat),
           title: item.name,
           note: SWB.wardrobe.noteWardrobe(item),
