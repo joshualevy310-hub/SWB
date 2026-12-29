@@ -948,7 +948,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.engine.reportIncident("render.drawFighterRaw.3", err);
     }
   if (skirt && Se && Se.pants) {
-    if (J?.fx !== "verre") {
+    if (!["verre", "eclipse"].includes(J?.fx)) {
       pen.fillStyle = Se.pants;
       pen.fill(pen2);
     }
@@ -1191,7 +1191,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.render.trouserSide(pen, pen2, point2, f, l);
     }
   }
-  if (!rig.rival && !li && J?.fx !== "verre" && !(J && (J.dress || J.skirt))) {
+  if (!rig.rival && !li && !["verre", "eclipse"].includes(J?.fx) && !(J && (J.dress || J.skirt))) {
     pen.strokeStyle = COLORS.ink;
     pen.lineWidth = f * 0.05;
     pen.stroke(pen2);
@@ -2412,6 +2412,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   SWB.render.headLightFace(pen, S, P, x);
   if (look.face === "f-obs-verre") {
     SWB.render.glassSkull(pen, S, P, x, O);
+  } else if (look.face === "f-ecl") {
+    SWB.render.eclSkull(pen, S, P, x);
   }
   if (l) {
     const expressionMood = SWB.render.expressionMood(rig, look, r, d);

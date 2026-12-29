@@ -157,7 +157,7 @@ SWB.chests.pickItem = function (tier, t, known, chestSlot) {
     return null;
   }
   let weightedPick = list.length ? SWB.chests.weightedPick(list) : null;
-  if (weightedPick && save.owned[weightedPick.id] && list2.length && Math.random() < 0.6) {
+  if (weightedPick && save.owned[weightedPick.id] && list2.length && Math.random() < 0.3) {
     weightedPick = SWB.chests.weightedPick(list2);
   }
   return weightedPick || null;
@@ -241,19 +241,46 @@ SWB.chests.rollChest = function (chestSlot) {
   return { coins: coins2, items: list, cry: Math.min(1, cry), comp: comp };
 };
 
-SWB.chests.openChest = function (e, t) {
+SWB.chests.openChest = function (e) {
   const chestSlots = SWB.chests.chestSlots();
   const chestSlot = chestSlots[e];
-  if (chestSlot) {
-    if (!((!isChestReady(chestSlot) && !t) || (t && !hasFreeKeys() && !(save.keys > 0)))) {
-      if (t && !hasFreeKeys()) {
-        save.keys--;
-      }
-      chestSlots[e] = null;
-      SWB.chests.chestSlots();
-      SWB.chests.openChestNow(chestSlot);
-    }
+  if (!chestSlot || !isChestReady(chestSlot)) return;
+  chestSlots[e] = null;
+  SWB.chests.chestSlots();
+  SWB.chests.openChestNow(chestSlot);
+};
+
+const KEY_MS = ECO.key.minutes * 60000;
+
+/* temps qu'il reste à attendre, que l'ouverture soit lancée ou non */
+const chestWaitMs = (chestSlot) =>
+  isChestReady(chestSlot) ? 0 : chestSlot.st === "open" ? chestTimeLeft(chestSlot) : chestDurationMs(chestSlot);
+
+/* clés qu'il faut pour ouvrir ce coffre tout de suite */
+SWB.chests.keysNeeded = (chestSlot) => Math.ceil(chestWaitMs(chestSlot) / KEY_MS);
+
+/* une clé avance un coffre en cours d'ouverture ; assez de clés l'ouvrent */
+SWB.chests.spendKeys = function (e, count) {
+  const chestSlot = SWB.chests.chestSlots()[e];
+  if (!chestSlot || isChestReady(chestSlot)) return;
+  const needed = SWB.chests.keysNeeded(chestSlot);
+  const spent = Math.min(count, needed);
+  if (spent < needed && chestSlot.st !== "open") return;
+  if (!hasFreeKeys()) {
+    if ((save.keys || 0) < spent) return;
+    save.keys -= spent;
   }
+  chestSlot.keys = (chestSlot.keys || 0) + spent;
+  if (spent === needed) {
+    Object.assign(chestSlot, { st: "ready", end: Date.now() });
+    SWB.chests.openChest(e);
+    return;
+  }
+  chestSlot.end -= spent * KEY_MS;
+  SWB.engine.persist();
+  SFX.ui("tab");
+  SWB.chests.chestDetail(e);
+  SWB.chests.renderChests();
 };
 
 SWB.chests.openChestNow = function (chestSlot) {
@@ -266,7 +293,7 @@ SWB.chests.openChestNow = function (chestSlot) {
     type: chestSlot.t,
     rank: chestSlot.rk,
     table: chestSlot.lv,
-    acceleration: chestSlot.acceleration || 0,
+    keys: chestSlot.keys || 0,
     coins: rollChest.coins,
     duplicates: 0,
     items: rollChest.items.map((item) => item.id),
@@ -312,12 +339,6 @@ SWB.chests.openChestNow = function (chestSlot) {
   }
   SWB.chests.renderChests();
   SWB.chests.showStart(chestSlot, list);
-};
-
-SWB.chests.instantPrice = function (chestSlot) {
-  const t = chestSlot.start50 != null ? chestSlot.end - chestSlot.start50 : chestDurationMs(chestSlot);
-  const s = SWB.eco.chestValue(chestSlot) * ECO.rush * clamp(chestTimeLeft(chestSlot) / Math.max(1, t), 0, 1);
-  return s > 0 ? SWB.eco.round(s) : 0;
 };
 
 SWB.chests.startChest = function (e) {

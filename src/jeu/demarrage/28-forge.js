@@ -110,34 +110,3 @@ byId("items").addEventListener(
   },
   true,
 );
-
-byId("items").addEventListener("click", (event) => {
-  const fit = event.target.closest("[data-fit]")?.dataset.fit;
-  if (!fit) return;
-  const itemSet = ITEM_SETS.find((itemSet) => itemSet.id === fit);
-  tryOn = { __n: itemSet.name, ...Object.fromEntries(itemSet.items.map((item) => [ITEM_BY_ID[item].cat, item])) };
-  mirrorLocked = false;
-  armedPurchase = null;
-  previewEmote = null;
-  SWB.progress.renderShop();
-  previewCanvas.scrollIntoView({ block: "nearest" });
-});
-
-byId("forgeMirror").onclick = (event) => {
-  const e = event.target.id;
-  if (e === "forgeRotate") {
-    mirrorMode = (mirrorMode + 1) % 5;
-    mirrorLocked = false;
-  }
-  if (e === "forgeCompare") {
-    mirrorLocked = !mirrorLocked;
-  }
-  if (e === "forgeAction") {
-    mirrorMode = 5;
-    mirrorLocked = false;
-  }
-  if (e === "forgeDance") {
-    mirrorMode = 6;
-    mirrorLocked = false;
-  }
-};

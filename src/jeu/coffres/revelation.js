@@ -31,7 +31,7 @@ SWB.chests.showStart = function (chestSlot, list) {
     : chestSlot.shop44
       ? "Sélection mystère"
       : chestSlot.pass42
-        ? "Pass de saison"
+        ? "Pass bêta"
         : chestSlot.t === "rang"
           ? SWB.chests.chestCount(chestSlot)[0] +
             (SWB.chests.chestCount(chestSlot)[0] > 1 ? " objets" : " objet") +
@@ -854,7 +854,7 @@ SWB.chests.showNext = function () {
   chestShow.r = null;
   byId("chxHint").hidden = true;
   byId("chxCnt").textContent = chestShow.rw.length > 1 ? chestShow.i + 1 + " / " + chestShow.rw.length : "";
-  if (o.kind === "item" && (o.it.obs || o.it.hemo) && typeof SWB.render.obsidianRevealStart == "function") {
+  if (o.kind === "item" && (o.it.obs || o.it.hemo || o.it.ecl) && typeof SWB.render.obsidianRevealStart == "function") {
     try {
       SWB.render.obsidianRevealStart(
         o.it,

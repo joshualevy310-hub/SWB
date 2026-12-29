@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SWB · Stickman World Boxing</title>
-<meta name="description" content="Jeu de boxe stickman gratuit : esquive au bon moment, contre-attaque, survis aux vagues de la rue. Cosmétiques, boss, pass de saison.">
+<meta name="description" content="Jeu de boxe stickman gratuit : esquive au bon moment, contre-attaque, survis aux vagues de la rue. Cosmétiques, boss, pass bêta.">
 <meta name="theme-color" content="#190d09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@
         <header class="homeTop">
           <button type="button" class="fansButton" id="heroFans" data-go="fans" aria-label="Ton niveau de fans"><i id="fansRing"><b id="mFansLv">0</b></i><span><b id="profileName"></b><small><b id="mFans">0</b> fans</small></span></button>
           <button type="button" class="wallet" id="wallet" aria-label="Boutique"><span><i class="coin"></i><b id="mCoins">0</b></span><span id="gemCount"></span></button>
-          <button type="button" class="passButton" id="passW" aria-label="Pass de saison"><svg viewBox="0 0 28 24" aria-hidden="true"><path fill="currentColor" d="M3 3h22a2 2 0 0 1 2 2v4a3 3 0 0 0 0 6v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4a3 3 0 0 0 0-6V5a2 2 0 0 1 2-2z"/><path class="st" d="m14 6.4 1.7 3.5 3.9.6-2.8 2.7.7 3.8-3.5-1.8-3.5 1.8.7-3.8-2.8-2.7 3.9-.6z"/></svg><span><small id="passSub">Pass</small><b id="passLv">0</b></span><u><s id="passBar"></s></u><i id="passBadge" hidden>0</i></button>
+          <button type="button" class="passButton" id="passW" aria-label="Pass bêta"><svg viewBox="0 0 28 24" aria-hidden="true"><path fill="currentColor" d="M3 3h22a2 2 0 0 1 2 2v4a3 3 0 0 0 0 6v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4a3 3 0 0 0 0-6V5a2 2 0 0 1 2-2z"/><path class="st" d="m14 6.4 1.7 3.5 3.9.6-2.8 2.7.7 3.8-3.5-1.8-3.5 1.8.7-3.8-2.8-2.7 3.9-.6z"/></svg><span><small id="passSub">Pass</small><b id="passLv">0</b></span><u><s id="passBar"></s></u><i id="passBadge" hidden>0</i></button>
         </header>
         <div class="heroStage" id="hero">
           <canvas id="heroPv" aria-label="Ton stickman"></canvas>
@@ -481,7 +481,6 @@
         <div class="shopnav" id="shopNav"><button type="button" data-view="store">Cosmétiques</button><button type="button" data-view="gems">Gemmes</button><button type="button" data-view="coins">Pièces</button></div>
         <div class="previewScene" id="previewScene"><canvas class="preview" id="preview" aria-label="Aperçu de ton stickman"></canvas>
         <div class="pvrot" id="pvRot"><div class="previewLeft"><button type="button" id="openBody"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 2zM5 9.6h14v2.6h-4V22h-2.3v-5.3h-1.4V22H9v-9.8H5z"/></svg>Mon corps</button></div><div class="previewRight"><button type="button" id="previewPair" aria-label="Face et dos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="6" r="2.8"/><path d="M8 9v7M4.5 20L8 16l3.5 4M4.5 12h7"/><circle cx="17.5" cy="7" r="2.2" opacity=".6"/><path d="M17.5 9.5V16M15 19.5l2.5-3.5 2.5 3.5" opacity=".6"/></svg></button><button type="button" data-rot="1" aria-label="Tourner"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg></button><button type="button" id="previewZoom" aria-label="Mannequin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><span id="pvLbl">Face</span></div><p id="tryOnNote" hidden></p></div>
-<div id="forgeMirror" hidden><button id="forgeRotate">Tourner</button><button id="forgeCompare">Comparer</button><button id="forgeAction">Coups</button><button id="forgeDance">Danse</button></div>
 <dialog id="forge" aria-label="Techniques du marteau">
 <header><strong>La Sentence</strong><small id="skillCount"></small><button id="forgeClose">Fermer</button></header>
 <canvas id="forgeStage" width="560" height="500"></canvas><b id="forgeTitle"></b>
@@ -490,7 +489,7 @@
 <nav><button data-all="1">Tout activer</button><button data-all="0">Tout désactiver</button></nav>
 <div id="skillGrid"></div></section></dialog>
         <div class="chest" id="chestWrap">
-          <div><b>Coffre mystère</b><span id="chestInfo">Un objet au hasard</span></div>
+          <div><b>Coffre mystère</b><span id="chestInfo">Un cosmétique au hasard</span></div>
           <button class="cta" id="chestBtn" type="button"></button>
         </div>
         <div class="probab" id="probaBar" hidden><p id="probaTxt"></p><div><button class="ghost" type="button" data-pn="10">Ouvrir ×10</button><button class="ghost" type="button" data-pn="100">Ouvrir ×100</button><button class="ghost" type="button" data-pn="0">Remettre à zéro</button></div></div>

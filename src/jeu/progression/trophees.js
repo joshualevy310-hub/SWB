@@ -55,7 +55,7 @@ SWB.progress.videoAvailable = function (e) {
   return (n.total || 0) >= 8
     ? false
     : e === "level"
-      ? isPassAvailable(activePass) &&
+      ? !activePass.soon &&
         SWB.progress.passLevel() < activePass.tiers.length &&
         (s.week !== SWB.emotes.weekKey() || (s.level || 0) < 2)
       : (n[e] || 0) < ({ coins: 3, chest: 3, continue: 8, wave: 8 }[e] || 0);

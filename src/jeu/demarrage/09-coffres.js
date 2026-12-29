@@ -94,26 +94,33 @@ byId("chPop").addEventListener("click", (event) => {
   }
   SWB.engine.audio();
   if (target2.dataset.chh) {
-    const t = +target2.dataset.chh;
-    const s = SWB.chests.chestSlots()[t];
-    if (!s || s !== byId("chPopCard").currentChest || s.st !== "open") return;
-    const instantPrice = SWB.chests.instantPrice(s);
+    SWB.chests.spendKeys(+target2.dataset.chh, 1);
+    return;
+  }
+  if (target2.dataset.chk) {
+    const index = +target2.dataset.chk;
+    const chestSlot = SWB.chests.chestSlots()[index];
+    if (!chestSlot || chestSlot !== byId("chPopCard").currentChest) return;
+    const needed = SWB.chests.keysNeeded(chestSlot);
+    const missing = hasFreeKeys() ? 0 : needed - (save.keys || 0);
+    if (missing <= 0) {
+      SWB.chests.spendKeys(index, needed);
+      return;
+    }
+    /* il en manque : on achète juste celles-là, puis le coffre s'ouvre */
     SWB.eco.pay(
-      instantPrice,
+      SWB.eco.keysPrice(missing),
       {
         kind: "Coffres",
-        title: "Ouvrir maintenant",
+        title: missing + (missing > 1 ? " clés de coffre" : " clé de coffre"),
         note: "Gratuit si tu attends la fin du délai.",
-        label: "Accélération",
-        color: chestColor(s),
+        label: "Clés",
+        color: chestColor(chestSlot),
       },
-      (a) => {
-        if (SWB.chests.chestSlots()[t] !== s) return;
-        if (a.k !== "free") {
-          s.acceleration = instantPrice;
-        }
-        s.end = Date.now();
-        SWB.chests.openChest(t);
+      () => {
+        save.keys = (save.keys || 0) + missing;
+        SWB.engine.persist();
+        SWB.chests.spendKeys(index, needed);
       },
     );
     return;
@@ -122,59 +129,12 @@ byId("chPop").addEventListener("click", (event) => {
     SWB.chests.openChest(+target2.dataset.cho);
   } else if (target2.dataset.chs) {
     SWB.chests.startChest(+target2.dataset.chs);
-  } else if (target2.dataset.chk) {
-    SWB.chests.openChest(+target2.dataset.chk, true);
   } else {
     byId("chPop").hidden = true;
   }
 });
 
 let pendingSlotTap = null;
-
-{
-  let o = 0;
-  let e = 0;
-  let t = false;
-  const shopEl = byId("shop");
-  shopEl.addEventListener(
-    "touchstart",
-    (event) => {
-      if (!(shopTab !== "pass" || !event.touches[0])) {
-        t = true;
-        o = event.touches[0].clientX;
-        e = event.touches[0].clientY;
-      }
-    },
-    { passive: true },
-  );
-  shopEl.addEventListener(
-    "touchend",
-    (event) => {
-      if (!t || shopTab !== "pass") return;
-      t = false;
-      const changedTouch = event.changedTouches[0];
-      if (!changedTouch) return;
-      const l = changedTouch.clientX - o;
-      const r = changedTouch.clientY - e;
-      if (Math.abs(l) < 70 || Math.abs(l) < Math.abs(r) * 1.6) return;
-      const passes = PASSES.filter(isPassAvailable);
-      const index = passes.indexOf(activePass);
-      const u = clamp(index + (l < 0 ? 1 : -1), 0, passes.length - 1);
-      if (!(u === index || index < 0)) {
-        activePass = passes[u];
-        SWB.progress.passState();
-        SWB.progress.renderShop.passScrolled = false;
-        SWB.progress.renderShop();
-        try {
-          SFX.ui("tab");
-        } catch (err) {
-          SWB.engine.reportIncident("025-ouverture-un-seul-ecran-une-an.2", err);
-        }
-      }
-    },
-    { passive: true },
-  );
-}
 
 byId("chSlots").addEventListener("click", (event) => {
   const target = event.target.closest("[data-slot]");
@@ -193,8 +153,6 @@ byId("chSlots").addEventListener("click", (event) => {
     pendingSlotTap = null;
     if (isChestReady(chestSlot)) {
       SWB.chests.openChest(t);
-    } else if (hasFreeKeys() || save.keys > 0) {
-      SWB.chests.openChest(t, true);
     } else {
       SWB.chests.chestDetail(t);
     }
@@ -215,20 +173,15 @@ byId("chSlots").addEventListener("click", (event) => {
 setInterval(() => {
   try {
     if (!byId("chPop").hidden) {
-      const element = byId("chPopCard").querySelector("[data-chh]");
-      if (element) {
-        const e = +element.dataset.chh;
-        const chestSlot = SWB.chests.chestSlots()[e];
-        if (!chestSlot || chestSlot !== byId("chPopCard").currentChest) {
-          byId("chPop").hidden = true;
-        } else if (isChestReady(chestSlot)) {
-          SWB.chests.chestDetail(e);
-        } else {
-          if (element.dataset.px !== String(SWB.chests.instantPrice(chestSlot))) {
-            element.dataset.px = SWB.chests.instantPrice(chestSlot);
-            element.innerHTML = "Ouvrir maintenant " + SWB.eco.tag(SWB.chests.instantPrice(chestSlot));
-          }
-        }
+      /* la fiche suit le temps qui passe : moins d'attente, moins de clés */
+      const index = SWB.chests.chestSlots().indexOf(byId("chPopCard").currentChest);
+      if (index < 0) {
+        byId("chPop").hidden = true;
+      } else if (
+        SWB.chests.chestSlots()[index].st === "open" &&
+        byId("chPopCard").dataset.keys !== String(SWB.chests.keysNeeded(SWB.chests.chestSlots()[index]))
+      ) {
+        SWB.chests.chestDetail(index);
       }
     }
     if (!byId("menu").hidden) {

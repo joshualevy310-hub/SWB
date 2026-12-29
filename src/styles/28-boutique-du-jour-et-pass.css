@@ -1,4 +1,4 @@
-/* Vitrine et rayons de la boutique, échange de pièces, offre du pass */
+/* La boutique du jour, l'échange de pièces et le pass */
 
 /* ===== vitrine ===== */
 #shop.v-store .shopnav {
@@ -171,144 +171,277 @@
   font: 600 15px/1.25 var(--f-body);
   color: #e6dcf7;
 }
-.aisles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+
+/* ===== rangées du jour ===== */
+.starText > span {
+  font: 500 14.5px/1.25 var(--f-body);
+  color: #c9d4ec;
 }
-#shop.v-store #items .aisle {
-  --ai: #6c7dff;
+#shop.v-store #items .shelfName {
+  display: block;
+  margin: 10px 0 -2px !important;
+  font: 400 21px/1.1 var(--f-display) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  text-align: left;
+  color: #fff !important;
+}
+#shop.v-store #items .shelfName::after,
+#shop.v-store #items .shelfName::before {
+  display: none;
+}
+.shopClock {
+  margin-left: auto;
+  color: #b9c6e0;
+  font-variant-numeric: tabular-nums;
+}
+.shelf {
+  display: grid;
+  gap: 8px;
+}
+.shelf.n3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shelf.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#shop.v-store #items .shelf .storeCard {
+  min-height: 188px;
+}
+#shop.v-store #items .shelf .rr {
+  color: color-mix(in srgb, var(--rc) 70%, #fff);
+}
+#shop.v-store #items .shelf.outfit .kind,
+#shop.v-store #items .shelf.gloves .kind,
+#shop.v-store #items .shelf.emote .kind {
+  display: none;
+}
+#shop.v-store #items .shelf.n3 .storeCard {
+  padding: 0 6px 8px !important;
+}
+#shop.v-store #items .shelf.n3 .nm {
+  font-size: 16px !important;
+}
+#shop.v-store #items .shelf.n3 .priceButton {
+  font-size: 18px;
+}
+#shop.v-store #items .shelf.n3 .priceButton.own {
+  font-size: 15px;
+}
+#shop.v-store #items .shelf.n3 .orgem {
+  display: none;
+}
+.cornerTag.mine {
+  background: rgba(55, 194, 111, 0.94);
+  color: #04200f;
+}
+
+/* ===== ensemble du jour ===== */
+#shop.v-store #items .setCard {
+  --rc: #f2c14e;
   position: relative;
   display: grid;
-  align-content: end;
-  gap: 2px;
-  min-height: 124px;
-  padding: 10px 12px 11px;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px 12px 4px;
+  box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ai) 50%, #1b2444);
-  border-radius: 18px;
-  background: linear-gradient(200deg, color-mix(in srgb, var(--ai) 60%, #141d3b), #10172e 82%);
+  border: 1px solid color-mix(in srgb, var(--rc) 55%, #1b2444);
+  border-radius: 20px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--rc) 40%, #141d3b), #10172e 72%);
   color: #fff;
   text-align: left;
   cursor: pointer;
   transition: transform 0.08s;
 }
-#shop.v-store #items .aisle:active {
-  transform: scale(0.975);
+#shop.v-store #items .setCard:active {
+  transform: scale(0.985);
 }
-.aisle canvas {
-  position: absolute;
-  z-index: 0;
-  top: -4px;
-  right: -34px;
-  width: 154px;
-  height: 105px;
-  pointer-events: none;
+#shop.v-store #items .setCard.try {
+  border-color: #fff;
 }
-.aisle b,
-.aisle small {
-  position: relative;
-  z-index: 1;
-  text-shadow: 0 1px 6px #0a0f22;
+.setCard img {
+  display: block;
+  width: 100%;
+  height: 176px;
+  object-fit: contain;
 }
-.aisle b {
-  font: 400 21px/1.05 var(--f-display);
+.setText {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
 }
-.aisle small {
-  font: 600 15px/1.1 var(--f-body);
-  color: #d5def4;
+.setText strong {
+  margin-bottom: 2px;
+  font: 400 24px/1.02 var(--f-display);
 }
-#shop.v-store #items .a-sets {
-  --ai: #f2b93b;
+.setText > span:not(.priceButton) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 15px/1.15 var(--f-body);
+  color: #dfe6fb;
 }
-#shop.v-store #items .a-outfit {
-  --ai: #e5463f;
+.setText > span:not(.priceButton) i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--pc);
 }
-#shop.v-store #items .a-gloves {
-  --ai: #ff8b3d;
+.setText > .got {
+  opacity: 0.55;
+  text-decoration: line-through;
 }
-#shop.v-store #items .a-head {
-  --ai: #3fb6e0;
+.setText .priceButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-top: 5px;
+  border-radius: 14px;
+  white-space: nowrap;
+  font: 400 20px/1 var(--f-display);
+  color: #241500;
+  background: linear-gradient(180deg, #ffe58f, #f2b93b);
+  box-shadow: 0 4px 0 #93600f;
 }
-#shop.v-store #items .a-fx {
-  --ai: #9a5cff;
+.setText .priceButton.own {
+  color: #dfe6fb;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  font: 700 17px/1 var(--f-body);
 }
-#shop.v-store #items .a-anim {
-  --ai: #2fbf8a;
-}
-.storeNote {
-  margin: 2px 0;
-  font: 600 15px/1.35 var(--f-body);
-  color: #b9c6e0;
-  text-align: center;
+.setText .orgem {
+  display: none;
 }
 
-/* ===== rayon ===== */
-.aisleHead {
+/* ===== clés ===== */
+.keyShelf {
+  display: grid;
+  gap: 11px;
+  margin-top: 10px;
+  padding: 13px 12px 14px;
+  border: 1px solid rgba(255, 215, 106, 0.35);
+  border-radius: 20px;
+  background: linear-gradient(120deg, rgba(255, 178, 26, 0.2), #10172e 70%);
+}
+.keyShelf header {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
 }
-.aisleHead > b {
+.keyShelf header > i {
+  flex: none;
+  color: #ffd76a;
+}
+.keyShelf header svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.keyShelf header span {
   flex: 1;
   min-width: 0;
-  font: 400 23px/1.05 var(--f-display);
+}
+.keyShelf header b {
+  display: block;
+  font: 400 20px/1.1 var(--f-display);
   color: #fff;
 }
-.aisleHead > small {
-  font: 600 14.5px/1.15 var(--f-body);
-  color: #b9c6e0;
-  text-align: right;
+.keyShelf header small {
+  font: 600 14.5px/1.2 var(--f-body);
+  color: #cdd8ef;
 }
-#shop.v-store .aisleBack {
-  flex: none;
-  width: 46px;
-  height: 46px;
-  padding: 0 0 4px;
-  border: 0;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font: 400 30px/1 var(--f-body);
-  cursor: pointer;
+.keyShelf header em {
+  font: 700 15px/1 var(--f-body);
+  font-style: normal;
+  color: #ffd76a;
+  white-space: nowrap;
 }
-#shop.v-store .reach {
-  flex: none;
-  min-height: 42px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #dfe6fb;
-  font: 700 16px/1 var(--f-body);
-  cursor: pointer;
-}
-#shop.v-store .reach[aria-pressed="true"] {
-  background: #37c26f;
-  border-color: #37c26f;
-  color: #04200f;
-}
-#shop.v-store .setChips {
-  display: flex;
+.keyShelf > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 0 -2px;
-  padding: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-#shop.v-store .setChips::-webkit-scrollbar {
+#shop.v-store .keyShelf button {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 12px 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  cursor: pointer;
+}
+#shop.v-store .keyShelf button:active {
+  transform: scale(0.97);
+}
+.keyShelf button b {
+  font: 700 18px/1 var(--f-body);
+}
+.keyShelf .priceButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  border-radius: 12px;
+  color: #241500;
+  background: linear-gradient(180deg, #ffe58f, #f2b93b);
+  box-shadow: 0 3px 0 #93600f;
+  font: 400 18px/1 var(--f-display);
+}
+.keyShelf .orgem {
   display: none;
 }
-#shop.v-store.forgeSets #preview {
-  height: 100% !important;
-  margin: 0;
+.keyShelf .packBonus {
+  position: absolute;
+  top: -8px;
+  right: -3px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: #e5342f;
+  color: #fff;
+  font: 700 13px/1 var(--f-body);
+  text-decoration: none;
 }
-#shop.v-store.forgeSets #forgeMirror {
-  margin-top: 10px;
-}
-#shop.v-store.forgeSets #items > .aisleHead {
+
+/* ===== pass bêta, tant qu'il n'est pas ouvert ===== */
+.passSoon {
   grid-column: 1/-1;
+  display: grid;
+  gap: 12px;
+  padding: 16px 14px;
+  border: 1px solid rgba(127, 180, 255, 0.35);
+  border-radius: 20px;
+  background: linear-gradient(140deg, rgba(47, 98, 220, 0.32), #10172e 75%);
+}
+.passSoon b {
+  font: 400 23px/1.1 var(--f-display);
+  color: #fff;
+}
+.passSoon p,
+.passSoon li {
+  margin: 0;
+  font: 500 16px/1.4 var(--f-body);
+  color: #d5def4;
+}
+.passSoon ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.passSoon li::before {
+  content: "✓ ";
+  color: #ffd76a;
+  font-weight: 700;
 }
 
 /* ===== gemmes et pièces ===== */

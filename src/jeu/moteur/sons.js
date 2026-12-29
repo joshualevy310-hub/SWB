@@ -676,7 +676,7 @@ SWB.engine.gloveSound = function () {
         ? { r: 1.05, g: 0.7 }
         : t.gtype === "stone"
           ? { r: 0.82, g: 1.05 }
-          : t.obs || t.hemo || t.r === 6 || t.r === 7
+          : t.obs || t.hemo || t.ecl || t.r >= 6
             ? { r: 0.9, g: 1.05 }
             : { r: 1, g: 1 };
 };

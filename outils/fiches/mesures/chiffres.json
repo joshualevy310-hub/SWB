@@ -1088,43 +1088,43 @@
  "sangsueCoffre": [
   [
    1,
-   55,
-   160
-  ],
-  [
-   2,
-   90,
+   70,
    200
   ],
   [
+   2,
+   110,
+   250
+  ],
+  [
    3,
-   125,
-   240
+   160,
+   300
   ],
   [
    5,
-   195,
-   320
+   250,
+   400
   ],
   [
    8,
-   300,
-   440
+   380,
+   550
   ],
   [
    10,
-   370,
-   480
+   470,
+   600
   ],
   [
    13,
-   475,
-   480
+   600,
+   600
   ],
   [
    15,
-   480,
-   480
+   600,
+   600
   ]
  ],
  "entrainement": {
@@ -1961,11 +1961,35 @@
   "video": 25,
   "chest": 150,
   "passGems": 500,
-  "rush": 1.25,
-  "promo": {
-   "star": 0.35,
-   "day": 0.2,
-   "set": 0.25
+  "key": {
+   "minutes": 45,
+   "price": 150,
+   "packs": [
+    [
+     1,
+     150
+    ],
+    [
+     5,
+     700
+    ],
+    [
+     10,
+     1300
+    ]
+   ]
+  },
+  "shop": {
+   "odds": {
+    "ecl": 0.1,
+    "obs": 0.05,
+    "hemo": 0.03
+   },
+   "cutChance": 0.5,
+   "cut": 0.3,
+   "set": 0.25,
+   "owned": 6,
+   "rest": 7
   },
   "loyalty": {
    "coins": 1000,
@@ -2092,98 +2116,98 @@
    "rang",
    "Coffre de rang",
    71.95,
-   60,
+   80,
    "#7fb4ff"
   ],
   "or": [
    "or",
    "Coffre d’or",
    12,
-   30,
+   40,
    "#ffd23f"
   ],
   "perdu": [
    "perdu",
    "Coffret perdu",
    6,
-   180,
+   230,
    "#8fbf6a"
   ],
   "gros": [
    "gros",
    "Gros coffre",
    4,
-   240,
+   300,
    "#ff9a4d"
   ],
   "luxe": [
    "luxe",
    "Coffre de luxe",
    2.5,
-   480,
+   600,
    "#c06bff"
   ],
   "intelligent": [
    "intelligent",
    "Coffre intelligent",
    3,
-   240,
+   300,
    "#3fe0c5"
   ],
   "interdit": [
    "interdit",
    "Coffre interdit",
    0.35,
-   720,
+   900,
    "#9b5cff"
   ],
   "legendaire": [
    "legendaire",
    "Coffre légendaire",
    0.15,
-   720,
+   900,
    "#ffb52e"
   ],
   "obsidienne": [
    "obsidienne",
    "Coffre d’obsidienne",
    0.05,
-   1440,
+   1800,
    "#5a1fd1"
   ],
   "sang": [
    "sang",
    "Coffre de la Sangsue",
    0,
-   30,
+   40,
    "#e0303a"
   ],
   "hemo": [
    "hemo",
    "Coffre hémorragique",
    0,
-   480,
+   600,
    "#c4001f"
   ],
   "classique": [
    "classique",
    "Coffre classique",
    0,
-   60,
+   80,
    "#5fa8ff"
   ],
   "urbain": [
    "urbain",
    "Coffre urbain",
    0,
-   60,
+   80,
    "#17c9b2"
   ],
   "ultime": [
    "ultime",
    "Coffre ultime",
    0,
-   60,
+   80,
    "#a35cff"
   ]
  },
@@ -2219,98 +2243,98 @@
   },
   "chances": [
    [
-    87,
-    12,
-    1,
+    92,
+    7.5,
+    0.5,
     0
    ],
    [
-    38,
-    48,
-    13,
-    1
+    72,
+    23,
+    4.5,
+    0.5
    ],
    [
-    0,
-    62,
-    33,
-    5
+    45,
+    40,
+    13,
+    2
    ]
   ],
   "minutes": [
-   60,
-   150,
-   240
+   80,
+   180,
+   300
   ]
  },
  "coffresRang": [
   [
-   96,
-   4,
+   98,
+   2,
    0,
    0
   ],
   [
-   94.5,
-   5,
-   0.5,
+   97,
+   2.8,
+   0.2,
+   0
+  ],
+  [
+   96,
+   3.6,
+   0.4,
+   0
+  ],
+  [
+   95,
+   4.4,
+   0.6,
    0
   ],
   [
    93,
-   6.2,
-   0.8,
-   0
+   6,
+   0.9,
+   0.1
   ],
   [
    91,
-   7.8,
+   7.6,
    1.2,
-   0
+   0.2
   ],
   [
    88,
    10,
-   1.9,
-   0.1
-  ],
-  [
-   84,
-   13,
-   2.7,
+   1.7,
    0.3
   ],
   [
-   79,
-   16.5,
-   4,
-   0.5
+   85,
+   12.2,
+   2.4,
+   0.4
   ],
   [
-   73,
-   20.7,
-   5.5,
-   0.8
-  ],
-  [
-   66,
-   25.4,
-   7.4,
-   1.2
+   81,
+   15.2,
+   3.2,
+   0.6
   ]
  ],
  "coffresChances": {
   "perdu": [
-   0,
-   95,
-   5,
+   55,
+   42,
+   3,
    0
   ],
   "luxe": [
    0,
-   40,
-   57,
-   3
+   74,
+   24,
+   2
   ],
   "interdit": [
    0,
@@ -2319,15 +2343,15 @@
    100
   ],
   "gros": [
-   84,
-   14,
-   2,
+   88,
+   11,
+   1,
    0
   ],
   "intelligent": [
-   55,
-   36,
-   8,
+   58,
+   34,
+   7,
    1
   ],
   "legendaire": [
@@ -2460,105 +2484,52 @@
   ]
  ],
  "boutique": {
-  "articles": 195,
-  "coffres": 107,
-  "ensembles": 22
+  "articles": 261,
+  "coffres": 203,
+  "ensembles": 20,
+  "communs": 133,
+  "speciaux": [
+   6,
+   20,
+   6
+  ],
+  "rangees": [
+   [
+    "Tenues",
+    3
+   ],
+   [
+    "Gants",
+    3
+   ],
+   [
+    "Emotes",
+    2
+   ],
+   [
+    "Les surprises",
+    2
+   ]
+  ]
  },
- "pass": [
-  {
-   "nom": "Saison 1 · Halloween",
-   "paliers": 35,
-   "libre": {
-    "items": 18,
-    "bons": 2,
-    "gems": 100,
-    "keys": 8,
-    "coins": 825,
-    "boxes": 1
-   },
-   "plus": {
-    "items": 15,
-    "bons": 5,
-    "gems": 63,
-    "keys": 24,
-    "coins": 1050,
-    "boxes": 0
-   }
-  },
-  {
-   "nom": "Saison 2 · Noël sur le ring",
-   "paliers": 30,
-   "libre": {
-    "items": 10,
-    "bons": 2,
-    "gems": 100,
-    "keys": 6,
-    "coins": 875,
-    "boxes": 0
-   },
-   "plus": {
-    "items": 14,
-    "bons": 4,
-    "gems": 54,
-    "keys": 19,
-    "coins": 1050,
-    "boxes": 0
-   }
-  },
-  {
-   "nom": "Saison 3 · Nouvel An & Pâques",
-   "paliers": 30,
-   "libre": {
-    "items": 11,
-    "bons": 2,
-    "gems": 100,
-    "keys": 17,
-    "coins": 800,
-    "boxes": 0
-   },
-   "plus": {
-    "items": 10,
-    "bons": 5,
-    "gems": 54,
-    "keys": 43,
-    "coins": 975,
-    "boxes": 0
-   }
-  },
-  {
-   "nom": "Saison 4 · L’histoire des stickmans",
-   "paliers": 50,
-   "libre": {
-    "items": 17,
-    "bons": 2,
-    "gems": 100,
-    "keys": 14,
-    "coins": 1200,
-    "boxes": 8
-   },
-   "plus": {
-    "items": 9,
-    "bons": 4,
-    "gems": 90,
-    "keys": 63,
-    "coins": 1000,
-    "boxes": 10
-   }
-  }
- ],
+ "pass": {
+  "nom": "Pass bêta",
+  "bientot": true,
+  "palierXp": 100
+ },
  "passXp": 150,
  "coffresHorsLigne": {
   "perdu": [
-   0,
-   97,
-   3,
+   60,
+   38,
+   2,
    0
   ],
   "luxe": [
    0,
-   48,
-   50,
-   2
+   80,
+   19,
+   1
   ],
   "interdit": [
    0,
@@ -2567,15 +2538,15 @@
    100
   ],
   "gros": [
-   87,
-   12,
-   1,
+   90,
+   9.5,
+   0.5,
    0
   ],
   "intelligent": [
-   60,
-   33,
-   6.5,
+   62,
+   31.5,
+   6,
    0.5
   ],
   "legendaire": [
@@ -2722,12 +2693,20 @@
    800
   ],
   "4": [
-   1150,
+   980,
    1600
   ],
   "6": [
    3500,
    4000
+  ],
+  "7": [
+   5630,
+   6000
+  ],
+  "8": [
+   8000,
+   8000
   ]
  }
 }

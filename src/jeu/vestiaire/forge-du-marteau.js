@@ -405,70 +405,6 @@ SWB.wardrobe.wearSet = function (itemSet) {
 SWB.wardrobe.setWorn = (itemSet) =>
   itemSet.items.every((id) => ITEM_BY_ID[id].cat === "emote" || save.equip[ITEM_BY_ID[id].cat] === id);
 
-SWB.wardrobe.cardHammer = function (itemSet, list, price, n, a) {
-  const l = itemSet.exo ? 5 : Math.max(...itemSet.items.map((item) => rarityOf(ITEM_BY_ID[item])[2]));
-  const [r, d] = BASE_RARITIES[l] || ["Exotique", "#52ebcf"];
-  const f = list.reduce((total, c) => total + ITEM_BY_ID[c].price, 0);
-  const u = list.length
-    ? itemSet.exo
-      ? "Voir les conditions"
-      : (a ? "Acheter " : "") + SWB.eco.tag(price)
-    : n
-      ? "Porté"
-      : "Équiper";
-  return `<article class="skillCard" style="--tier:${d}"><button data-fit="${itemSet.id}" aria-label="Essayer ${itemSet.name}"><img src="${SWB.chests.setThumb(itemSet)}" alt="">Essayer</button><div><small>${r} · ${itemSet.items.length - list.length}/${itemSet.items.length} acquis</small><b>${itemSet.name.replace("Ensemble ", "")}</b><details><summary>Détail de l’ensemble</summary>${itemSet.items.map((item) => "<div>" + ITEM_BY_ID[item].name + " · " + rarityOf(ITEM_BY_ID[item])[0] + "</div>").join("")}</details><button data-set="${itemSet.id}">${list.length && !itemSet.exo && !a ? "<s>" + f + "</s> " : ""}${u}</button></div></article>`;
-};
-
-SWB.wardrobe.mirrorDrawHammer = function (e) {
-  const look = { ...save.equip, ...tryOn };
-  const lookFrom = SWB.engine.lookFrom(look);
-  const pen = previewCtx;
-  if (!mirrorMode && !mirrorLocked) {
-    previewRig.emo = null;
-    previewRig.ox = previewRig.oy = previewRig.sq = 0;
-    previewRig.sc = 1;
-    SWB.wardrobe.pairWardrobe(pen, e, lookFrom);
-    return;
-  }
-  const gradient = pen.createLinearGradient(0, 0, 0, previewH);
-  gradient.addColorStop(0, "#42283b");
-  gradient.addColorStop(1, "#19151c");
-  pen.fillStyle = gradient;
-  pen.fillRect(0, 0, previewW, previewH);
-  if (mirrorMode === 5 && !mirrorLocked) {
-    SWB.wardrobe.paintHammer(previewCanvas, Math.floor(game.vt / 1240) % 4, game.vt, false, look);
-    return;
-  }
-  for (const l of mirrorLocked ? [-1, 1] : [0]) {
-    const lookFrom2 = l === -1 ? SWB.engine.look() : lookFrom;
-    const x = previewW * (0.5 + 0.24 * l);
-    const f = Math.min(previewH * 0.162, previewW * (l ? 0.085 : 0.16));
-    const rig = l === -1 ? comparisonRig : previewRig;
-    SWB.wardrobe.poseCosmetic(rig, mirrorMode === 6 && !l ? look.emote : "stance", game.vt, lookFrom2, x, f, true);
-    mirrorPass = l ? 0 : mirrorMode === 2 ? 1 : mirrorMode === 4 ? -1 : 0;
-    try {
-      SWB.catalog.drawFighter(
-        pen,
-        rig,
-        { x: x, y: previewH * 0.21, u: f, ground: previewH * 0.807 },
-        lookFrom2,
-        e,
-        l !== 0 || mirrorMode !== 3,
-      );
-    } finally {
-      mirrorPass = 0;
-    }
-    pen.fillStyle = "#ffddb7";
-    pen.font = "bold 11px 'Barlow Condensed',sans-serif";
-    pen.textAlign = "center";
-    pen.fillText(
-      l ? (l === -1 ? "ACTUEL" : "ESSAI") : ["", "FACE", "PROFIL", "DOS", "PROFIL", "COUPS", "DANSE"][mirrorMode],
-      x,
-      previewH * 0.95,
-    );
-  }
-};
-
 SWB.wardrobe.rivalHammer = function (fight, bot, hands, n) {
   const playerGeometry = SWB.engine.playerGeometry();
   const hamF = fight.hamF;
@@ -550,5 +486,3 @@ let forgeStartedAt = 0;
 let forgeLastFrame = 0;
 let forgeThumbCursor = 0;
 const forgeRigs = new WeakMap();
-let mirrorMode = 0;
-let mirrorLocked = false;

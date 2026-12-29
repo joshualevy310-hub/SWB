@@ -15,8 +15,25 @@ const ECO = {
   video: 25,
   chest: 150, // coffre mystère de la boutique
   passGems: 500, // Pass+ : en gemmes seulement
-  rush: 1.25, // ouvrir un coffre tout de suite coûte un peu plus que ce qu'il contient en moyenne
-  promo: { star: 0.35, day: 0.2, set: 0.25 }, // remises de la boutique
+  /* clés : chacune avance un coffre de 45 min. `packs` : [nombre, prix en pièces] */
+  key: {
+    minutes: 45,
+    price: 150,
+    packs: [
+      [1, 150],
+      [5, 700],
+      [10, 1300],
+    ],
+  },
+  /* boutique du jour */
+  shop: {
+    odds: { ecl: 0.1, obs: 0.05, hemo: 0.03 }, // chances par jour d'une vedette éclipse, obsidienne ou hémorragique
+    cutChance: 0.5, // une vedette normale sur deux est en promo
+    cut: 0.3,
+    set: 0.25, // l'ensemble coûte 25 % de moins que ses pièces
+    owned: 6, // au plus 6 offres déjà à toi
+    rest: 7, // jours avant qu'un article revienne
+  },
   loyalty: { coins: 1000, gems: 5 }, // fidélité : gemmes offertes toutes les 1 000 pièces dépensées en cosmétiques
   chestCoins: {
     rang: [

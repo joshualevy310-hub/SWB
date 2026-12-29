@@ -148,13 +148,7 @@ SWB.render.drawPassHero = function (e) {
   const height = box.height;
   const f = game.vt;
   try {
-    if (activePass.theme === "s3") {
-      SWB.render.drawHeroSeason3(pen, width, height, f);
-    } else if (activePass.theme === "s2") {
-      SWB.render.drawHeroChristmas(pen, width, height, f);
-    } else {
-      SWB.render.drawHeroHalloween(pen, width, height, f);
-    }
+    SWB.render.drawHeroBeta(pen, width, height, f);
   } catch (err) {
     SWB.engine.reportIncident("render.drawPassHero.1", err);
   }
@@ -184,492 +178,52 @@ SWB.render.drawPassHero = function (e) {
   pen.fillRect(0, height * 0.7, width, height * 0.3);
 };
 
-SWB.render.drawHeroHalloween = function (pen, width, height, n) {
-  const gradient = pen.createLinearGradient(0, 0, 0, height);
-  gradient.addColorStop(0, "#0b0518");
-  gradient.addColorStop(0.55, "#2a0f3d");
-  gradient.addColorStop(1, "#4a1a3a");
-  pen.fillStyle = gradient;
+/* le décor du pass bêta : une salle vide avant l'ouverture, un faisceau d'or qui attend le boxeur */
+SWB.render.drawHeroBeta = function (pen, width, height, now) {
+  const sky = pen.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#050914");
+  sky.addColorStop(0.62, "#0b1a38");
+  sky.addColorStop(1, "#070b16");
+  pen.fillStyle = sky;
   pen.fillRect(0, 0, width, height);
-  for (let i = 0; i < 60; i++) {
-    const x = (i * 97.3) % width;
-    const y = (i * 53.7) % (height * 0.6);
-    const g = 0.35 + 0.65 * Math.abs(Math.sin(n / 700 + i * 1.7));
-    pen.fillStyle = `rgba(255,240,220,${g * 0.8})`;
-    pen.fillRect(x, y, i % 7 ? 1 : 2, i % 7 ? 1 : 2);
-  }
-  const l = width * 0.6;
-  const r = height * 0.27;
-  const d = height * 0.16;
-  {
-    const gradient = pen.createRadialGradient(l, r, d * 0.5, l, r, d * 3.2);
-    gradient.addColorStop(0, "rgba(255,170,80,0.45)");
-    gradient.addColorStop(1, "rgba(255,120,40,0)");
-    pen.fillStyle = gradient;
-    pen.fillRect(0, 0, width, height);
-  }
-  {
-    const gradient = pen.createRadialGradient(l - d * 0.3, r - d * 0.3, d * 0.1, l, r, d);
-    gradient.addColorStop(0, "#fff6dc");
-    gradient.addColorStop(0.7, "#ffd9a0");
-    gradient.addColorStop(1, "#f2a65a");
-    pen.fillStyle = gradient;
-    pen.beginPath();
-    pen.arc(l, r, d, 0, Math.PI * 2);
-    pen.fill();
-    pen.fillStyle = "rgba(200,130,70,0.35)";
-    for (const [c, h, g] of [
-      [-0.3, -0.2, 0.2],
-      [0.3, 0.25, 0.14],
-      [0.1, -0.45, 0.09],
-      [-0.1, 0.4, 0.11],
-    ]) {
-      pen.beginPath();
-      pen.arc(l + c * d, r + h * d, g * d, 0, Math.PI * 2);
-      pen.fill();
-    }
-  }
-  for (let i = 0; i < 3; i++) {
-    const c = (((n / 90) * (0.5 + i * 0.25) + i * width * 0.45) % (width * 1.6)) - width * 0.3;
-    const h = height * (0.2 + i * 0.12);
-    pen.fillStyle = `rgba(30,12,40,${0.55 - i * 0.1})`;
-    for (let i = 0; i < 4; i++) {
-      pen.beginPath();
-      pen.ellipse(
-        c + i * height * 0.13,
-        h + Math.sin(i) * height * 0.02,
-        height * 0.14,
-        height * 0.045,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      pen.fill();
-    }
-  }
-  {
-    const p = width * 0.52;
-    const c = height * 0.62;
-    const h = height * 0.26;
-    pen.fillStyle = "#13071c";
-    pen.beginPath();
-    pen.moveTo(p - h * 0.9, c);
-    pen.lineTo(p - h * 0.9, c - h * 0.55);
-    pen.lineTo(p - h * 0.6, c - h * 0.85);
-    pen.lineTo(p - h * 0.3, c - h * 0.55);
-    pen.lineTo(p - h * 0.3, c - h * 0.75);
-    pen.lineTo(p - h * 0.18, c - h * 1.25);
-    pen.lineTo(p - h * 0.06, c - h * 0.75);
-    pen.lineTo(p + h * 0.1, c - h * 0.75);
-    pen.lineTo(p + h * 0.4, c - h * 1);
-    pen.lineTo(p + h * 0.7, c - h * 0.75);
-    pen.lineTo(p + h * 0.7, c);
-    pen.closePath();
-    pen.fill();
-    for (const [g, b, y] of [
-      [-0.62, -0.42, 0],
-      [-0.18, -0.6, 1],
-      [0.25, -0.55, 2],
-      [0.5, -0.5, 3],
-      [0.38, -0.25, 4],
-      [-0.5, -0.2, 5],
-    ]) {
-      const v = Math.sin(n / (400 + y * 130) + y * 2) > -0.6;
-      const A = 0.6 + 0.4 * Math.sin(n / 90 + y);
-      pen.fillStyle = v ? `rgba(255,${180 + Math.round(40 * A)},80,${0.85 * A})` : "rgba(60,30,20,0.6)";
-      pen.fillRect(p + g * h, c + b * h, h * 0.08, h * 0.11);
-    }
-  }
-  for (let i = 0; i < 6; i++) {
-    const c = (n / 7000 + i / 6) % 1;
-    const x = width * 1.1 - c * width * 1.3 + Math.sin(i * 3) * width * 0.05;
-    const y2 = height * (0.18 + 0.08 * Math.sin(c * 9 + i)) + i * height * 0.02;
-    const b = height * (0.03 + 0.01 * (i % 3));
-    const y = Math.sin(n / 55 + i * 1.3);
-    pen.fillStyle = "#0a0410";
-    pen.beginPath();
-    for (const side of [-1, 1]) {
-      pen.moveTo(x, y2);
-      pen.quadraticCurveTo(x + side * b * 0.5, y2 - b * (0.6 + y * 0.6), x + side * b, y2 - b * 0.15 * y);
-      pen.lineTo(x + side * b * 0.7, y2 + b * 0.2);
-      pen.lineTo(x + side * b * 0.45, y2 + b * 0.05);
-      pen.lineTo(x + side * b * 0.2, y2 + b * 0.22);
-      pen.lineTo(x, y2);
-    }
-    pen.fill();
-    pen.beginPath();
-    pen.arc(x, y2, b * 0.2, 0, Math.PI * 2);
-    pen.fill();
-  }
-  const f = height * 0.86;
-  pen.fillStyle = "#1a0a22";
+  const floor = height * 0.8;
+  const x = width * 0.78;
+  /* faisceau */
+  const sway = reducedMotion ? 0 : Math.sin(now / 2600) * width * 0.02;
+  const beam = pen.createLinearGradient(0, 0, 0, floor);
+  beam.addColorStop(0, "rgba(255,226,150,.55)");
+  beam.addColorStop(1, "rgba(255,206,96,.06)");
+  pen.fillStyle = beam;
   pen.beginPath();
-  pen.moveTo(0, height);
-  pen.lineTo(0, f - height * 0.04);
-  pen.quadraticCurveTo(width * 0.3, f - height * 0.14, width * 0.55, f - height * 0.03);
-  pen.quadraticCurveTo(width * 0.8, f + height * 0.03, width, f - height * 0.06);
-  pen.lineTo(width, height);
-  pen.closePath();
+  pen.moveTo(x + sway - 10, 0);
+  pen.lineTo(x + sway + 10, 0);
+  pen.lineTo(x + width * 0.2, height * 0.88);
+  pen.lineTo(x - width * 0.2, height * 0.88);
   pen.fill();
-  {
-    const p = width * 0.08;
-    const c = f - height * 0.06;
-    pen.strokeStyle = "#0d0512";
-    pen.lineCap = "round";
-    const h = (g, b, y, v, lineWidth, S) => {
-      if (S > 4 || v < 2) return;
-      const P = g + Math.cos(y) * v;
-      const x = b + Math.sin(y) * v;
-      pen.lineWidth = lineWidth;
-      SWB.engine.line(pen, g, b, P, x);
-      h(P, x, y - 0.45 + Math.sin(S * 3) * 0.15, v * 0.7, lineWidth * 0.65, S + 1);
-      h(P, x, y + 0.5, v * 0.62, lineWidth * 0.6, S + 1);
-    };
-    h(p, c, -Math.PI / 2 + 0.08, height * 0.22, height * 0.035, 0);
-  }
-  for (const [p, c, h] of [
-    [0.3, 0.12, 0],
-    [0.38, 0.09, 1],
-    [0.6, 0.11, 2],
-    [0.67, 0.08, 3],
-  ]) {
-    const x = width * p;
-    const y2 = f - height * 0.05 + Math.sin(p * 20) * height * 0.01;
-    const y = height * 0.07;
-    const v = height * c;
-    pen.fillStyle = "#2c1838";
+  /* tapis et cordes */
+  pen.fillStyle = "#101c3a";
+  pen.fillRect(0, floor, width, height - floor);
+  pen.fillStyle = "rgba(255,214,120,.22)";
+  pen.beginPath();
+  pen.ellipse(x, height * 0.875, width * 0.2, height * 0.055, 0, 0, 7);
+  pen.fill();
+  for (const [index, color] of ["#e9b93a", "#f4f7ff", "#3f7dff"].entries()) {
+    const y = height * (0.46 + index * 0.11);
+    pen.strokeStyle = color;
+    pen.globalAlpha = 0.5;
+    pen.lineWidth = Math.max(2, height * 0.011);
     pen.beginPath();
-    pen.moveTo(x - y / 2, y2);
-    pen.lineTo(x - y / 2, y2 - v + y / 2);
-    pen.arc(x, y2 - v + y / 2, y / 2, Math.PI, 0);
-    pen.lineTo(x + y / 2, y2);
-    pen.closePath();
-    pen.fill();
-    pen.fillStyle = "rgba(180,140,200,0.35)";
-    pen.font = `700 ${Math.round(y * 0.32)}px "Barlow Condensed", sans-serif`;
-    pen.textAlign = "center";
-    pen.fillText(h % 2 ? "✝" : "RIP", x, y2 - v * 0.45);
-  }
-  for (let i = 0; i < 5; i++) {
-    const c = (((n / 60) * (0.6 + i * 0.2) + i * width * 0.3) % (width * 1.5)) - width * 0.25;
-    const h = f - height * 0.02 + Math.sin(i) * height * 0.02;
-    const gradient = pen.createRadialGradient(c, h, 0, c, h, height * 0.35);
-    gradient.addColorStop(0, "rgba(190,160,220,0.18)");
-    gradient.addColorStop(1, "rgba(190,160,220,0)");
-    pen.fillStyle = gradient;
-    pen.fillRect(c - height * 0.35, h - height * 0.35, height * 0.7, height * 0.7);
-  }
-  for (let i = 0; i < 5; i++) {
-    const c = 0.7 + (i % 3) * 0.25;
-    const h = i % 2 ? -1 : 1;
-    const g = width + height * 0.6;
-    const b = ((n / 1000) * c * height * 0.18 + (i * g) / 5) % g;
-    const y = h > 0 ? b - height * 0.3 : width + height * 0.3 - b;
-    const v = (Math.max(0, Math.sin(n / 260 + i * 2.1)) > 0.97, 0);
-    const A = height * (0.068 + 0.014 * (i % 2));
-    const S = n / (140 / c) + i;
-    const P = Math.abs(Math.sin(S)) * A * 0.22;
-    const x =
-      Math.floor(n / 3000 + i) % 4 === 0 ? Math.max(0, Math.sin(((n / 3000 + i) % 1) * Math.PI * 2)) * A * 1.2 : 0;
-    const k = f - A * 0.95 - P - x + (h > 0 ? 0 : height * 0.015);
-    pen.strokeStyle = "#0d0512";
-    pen.lineWidth = Math.max(1.5, A * 0.16);
-    pen.lineCap = "round";
-    for (const side of [-1, 1]) {
-      const E = Math.sin(S + (side > 0 ? Math.PI : 0)) * 0.6;
-      SWB.engine.line(
-        pen,
-        y + side * A * 0.3,
-        k + A * 0.7,
-        y + side * A * 0.3 + Math.sin(E) * A * 0.45 * h,
-        k + A * 0.7 + Math.cos(E) * A * 0.55 + P * 0.3,
-      );
-    }
-    for (const side of [-1, 1]) {
-      const E = Math.sin(S + (side > 0 ? 0 : Math.PI)) * 0.7;
-      SWB.engine.line(pen, y + side * A * 0.85, k, y + side * A * 1.25, k + A * 0.25 + Math.sin(E) * A * 0.25);
-    }
-    const L = 0.75 + 0.25 * Math.sin(n / 70 + i * 3) * Math.sin(n / 113 + i);
-    pen.save();
-    pen.shadowColor = "#ff8a1a";
-    pen.shadowBlur = A * 0.9 * L;
-    for (const [I, E] of [
-      [-0.45, 0.6],
-      [0.45, 0.6],
-      [0, 0.72],
-    ]) {
-      const gradient = pen.createRadialGradient(y + I * A - A * 0.2, k - A * 0.25, A * 0.05, y + I * A, k, A);
-      gradient.addColorStop(0, "#ffb35a");
-      gradient.addColorStop(1, "#d9620f");
-      pen.fillStyle = gradient;
-      pen.beginPath();
-      pen.ellipse(y + I * A, k, E * A, A * 0.85, 0, 0, Math.PI * 2);
-      pen.fill();
-    }
-    pen.restore();
-    pen.fillStyle = "#3d7a2a";
-    pen.fillRect(y - A * 0.08, k - A * 1.12, A * 0.16, A * 0.3);
-    pen.save();
-    pen.shadowColor = "#ffd23f";
-    pen.shadowBlur = A * 0.7 * L;
-    pen.fillStyle = `rgba(255,${Math.round(200 + 40 * L)},90,1)`;
-    const R = h * A * 0.12;
-    for (const side of [-1, 1]) {
-      pen.beginPath();
-      pen.moveTo(y + R + side * A * 0.12, k - A * 0.05);
-      pen.lineTo(y + R + side * A * 0.48, k - A * 0.05);
-      pen.lineTo(y + R + side * A * 0.3, k - A * 0.38);
-      pen.closePath();
-      pen.fill();
-    }
-    pen.beginPath();
-    pen.moveTo(y + R - A * 0.5, k + A * 0.22);
-    for (let i = 0; i <= 4; i++) pen.lineTo(y + R - A * 0.5 + i * A * 0.25, k + A * (i % 2 ? 0.34 : 0.22));
-    pen.quadraticCurveTo(y + R, k + A * 0.75, y + R - A * 0.5, k + A * 0.22);
-    pen.fill();
-    pen.restore();
-  }
-  {
-    const p = (n % 11000) / 11000;
-    if (p < 0.45) {
-      const c = p / 0.45;
-      const lerp2 = lerp(-height * 0.2, width + height * 0.2, c);
-      const y = height * 0.42 + Math.sin(c * 12) * height * 0.04;
-      const b = height * 0.07;
-      pen.save();
-      pen.globalAlpha = Math.sin(c * Math.PI) * 0.75;
-      pen.fillStyle = "#eef4ff";
-      pen.shadowColor = "#cfe2ff";
-      pen.shadowBlur = b;
-      pen.beginPath();
-      pen.arc(lerp2, y, b, Math.PI, 0);
-      pen.lineTo(lerp2 + b, y + b * 1.3);
-      for (let i = 0; i < 4; i++) {
-        pen.lineTo(lerp2 + b - ((i + 0.5) * b) / 2, y + b * 1.6 + Math.sin(n / 120 + i) * b * 0.1);
-        pen.lineTo(lerp2 + b - ((i + 1) * b) / 2, y + b * 1.3);
-      }
-      pen.closePath();
-      pen.fill();
-      pen.shadowBlur = 0;
-      pen.fillStyle = "#1b1d2a";
-      for (const side of [-1, 1]) {
-        pen.beginPath();
-        pen.ellipse(lerp2 + side * b * 0.35, y, b * 0.13, b * 0.2, 0, 0, Math.PI * 2);
-        pen.fill();
-      }
-      pen.beginPath();
-      pen.ellipse(lerp2, y + b * 0.45, b * 0.14, b * 0.2, 0, 0, Math.PI * 2);
-      pen.fill();
-      pen.restore();
-    }
-  }
-  pen.save();
-  pen.strokeStyle = "rgba(230,220,255,0.28)";
-  pen.lineWidth = 1;
-  const u = height * 0.35;
-  for (let i = 0; i < 6; i++) {
-    const c = ((i / 5) * Math.PI) / 2;
-    SWB.engine.line(pen, width, 0, width - Math.cos(c) * u, Math.sin(c) * u);
-  }
-  for (let i = 1; i <= 4; i++) {
-    pen.beginPath();
-    for (let j = 0; j <= 5; j++) {
-      const h = ((j / 5) * Math.PI) / 2;
-      const g = (u * i) / 4.4;
-      const x = width - Math.cos(h) * g;
-      const y = Math.sin(h) * g;
-      if (j) {
-        pen.quadraticCurveTo(width - Math.cos(h - 0.15) * g * 0.9, Math.sin(h - 0.15) * g * 0.9, x, y);
-      } else {
-        pen.moveTo(x, y);
-      }
-    }
+    pen.moveTo(0, y - height * 0.02);
+    pen.quadraticCurveTo(width * 0.5, y + height * 0.03, width, y - height * 0.02);
     pen.stroke();
   }
-  {
-    const y = height * 0.12 + Math.sin(n / 900) * height * 0.05;
-    SWB.engine.line(pen, width - u * 0.45, 0, width - u * 0.45, y);
-    pen.fillStyle = "#0a0410";
-    pen.beginPath();
-    pen.arc(width - u * 0.45, y, height * 0.02, 0, Math.PI * 2);
-    pen.fill();
-    pen.strokeStyle = "#0a0410";
-    for (const side of [-1, 1])
-      for (let i = 0; i < 3; i++)
-        SWB.engine.line(
-          pen,
-          width - u * 0.45,
-          y,
-          width - u * 0.45 + side * height * 0.035,
-          y - height * 0.015 + i * height * 0.015,
-        );
-  }
-  pen.restore();
-};
-
-SWB.render.drawHeroSeason3 = function (pen, width, height, n) {
-  const gradient = pen.createLinearGradient(0, 0, 0, height);
-  gradient.addColorStop(0, "#0b0f2e");
-  gradient.addColorStop(0.6, "#3a2a6e");
-  gradient.addColorStop(1, "#ff9ccf");
-  pen.fillStyle = gradient;
-  pen.fillRect(0, 0, width, height);
-  const random = SWB.combat.mulberry32(5);
-  for (let i = 0; i < 40; i++) {
-    const x = random() * width;
-    const y = random() * height * 0.55;
-    const p = 0.4 + 0.6 * Math.abs(Math.sin(n / 700 + i));
-    pen.fillStyle = `rgba(255,255,255,${p * 0.8})`;
-    pen.fillRect(x, y, 1.5, 1.5);
-  }
-  SWB.render.drawSeason3Fireworks(pen, width * 0.42, height * 0.45, width * 0.16, n, 6, 1);
-  pen.fillStyle = "#5fbf6a";
-  pen.beginPath();
-  pen.moveTo(0, height * 0.86);
-  for (let x = 0; x <= width; x += 12) pen.lineTo(x, height * 0.84 + Math.sin(x / 30) * 4);
-  pen.lineTo(width, height);
-  pen.lineTo(0, height);
-  pen.fill();
-  const r = ["#ffb3cf", "#9fe8d0", "#c9b6ff", "#fff1a8", "#7fd6ff"];
-  for (let i = 0; i < 7; i++) {
-    const x = width * (0.06 + i * 0.09);
-    const y = height * 0.86 - Math.abs(Math.sin(n / 400 + i)) * 4;
-    const p = height * 0.05;
-    pen.save();
-    pen.translate(x, y);
-    pen.rotate(Math.sin(i * 2) * 0.3);
-    pen.fillStyle = r[i % 5];
-    pen.strokeStyle = "rgba(20,10,30,.6)";
-    pen.lineWidth = 1.5;
-    pen.beginPath();
-    pen.ellipse(0, 0, p * 0.75, p, 0, 0, Math.PI * 2);
-    pen.fill();
-    pen.stroke();
-    pen.strokeStyle = "#fff";
-    pen.lineWidth = 2;
-    pen.beginPath();
-    pen.moveTo(-p * 0.7, 0);
-    pen.lineTo(-p * 0.3, p * 0.2);
-    pen.lineTo(0, 0);
-    pen.lineTo(p * 0.3, p * 0.2);
-    pen.lineTo(p * 0.7, 0);
-    pen.stroke();
-    pen.restore();
-  }
-};
-
-SWB.render.drawHeroChristmas = function (pen, width, height, n) {
-  const gradient = pen.createLinearGradient(0, 0, 0, height);
-  gradient.addColorStop(0, "#050b1e");
-  gradient.addColorStop(0.6, "#0e2240");
-  gradient.addColorStop(1, "#1c3358");
-  pen.fillStyle = gradient;
-  pen.fillRect(0, 0, width, height);
-  pen.save();
-  pen.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 30; i++) {
-    const d = i / 29;
-    const f = d * width;
-    const u = 0.18 * Math.pow(Math.sin(d * Math.PI), 1.5) * (0.5 + 0.5 * Math.sin(d * 9 + n / 800));
-    const p = height * (0.05 + 0.08 * Math.sin(d * 5 + n / 1200));
-    const gradient = pen.createLinearGradient(0, p, 0, height * 0.6);
-    gradient.addColorStop(0, "rgba(90,255,180,0)");
-    gradient.addColorStop(0.3, `rgba(90,255,180,${u})`);
-    gradient.addColorStop(1, "rgba(120,140,255,0)");
-    pen.fillStyle = gradient;
-    pen.fillRect(f - width / 58, p, width / 29, height * 0.6);
-  }
-  pen.restore();
-  for (let i = 0; i < 40; i++) {
-    const x = (i * 97.3) % width;
-    const y = (i * 41.7) % (height * 0.5);
-    pen.fillStyle = `rgba(255,255,255,${0.3 + 0.5 * Math.abs(Math.sin(n / 800 + i))})`;
-    pen.fillRect(x, y, 1.5, 1.5);
-  }
-  {
-    const r = (n % 9000) / 9000;
-    if (r < 0.5) {
-      const d = r / 0.5;
-      const lerp2 = lerp(width + 40, -120, d);
-      const y = height * 0.22 + Math.sin(d * 6) * height * 0.03;
-      pen.fillStyle = "#081020";
-      pen.beginPath();
-      pen.moveTo(lerp2, y);
-      pen.lineTo(lerp2 + 40, y);
-      pen.quadraticCurveTo(lerp2 + 50, y - 10, lerp2 + 46, y - 14);
-      pen.lineTo(lerp2 + 10, y - 10);
-      pen.closePath();
-      pen.fill();
-      for (let i = 0; i < 3; i++) {
-        pen.beginPath();
-        pen.ellipse(lerp2 - 20 - i * 18, y - 6, 8, 4, 0, 0, Math.PI * 2);
-        pen.fill();
-      }
-      pen.strokeStyle = "#081020";
-      SWB.engine.line(pen, lerp2, y - 5, lerp2 - 60, y - 6);
-    }
-  }
-  const l = height * 0.86;
-  pen.fillStyle = "#e8f1ff";
-  pen.beginPath();
-  pen.moveTo(0, height);
-  pen.lineTo(0, l - height * 0.04);
-  pen.quadraticCurveTo(width * 0.4, l - height * 0.12, width * 0.7, l - height * 0.02);
-  pen.quadraticCurveTo(width * 0.9, l + height * 0.02, width, l - height * 0.05);
-  pen.lineTo(width, height);
-  pen.closePath();
-  pen.fill();
-  for (const [r, d] of [
-    [0.06, 0.32],
-    [0.17, 0.24],
-    [0.35, 0.2],
-    [0.58, 0.26],
-  ]) {
-    const x = width * r;
-    const u = l - height * 0.04;
-    const p = height * d;
-    pen.fillStyle = "#0d2a22";
-    for (let i = 0; i < 3; i++) {
-      pen.beginPath();
-      pen.moveTo(x, u - p + i * p * 0.25);
-      pen.lineTo(x + p * (0.28 + i * 0.08), u - p * 0.35 + i * p * 0.25);
-      pen.lineTo(x - p * (0.28 + i * 0.08), u - p * 0.35 + i * p * 0.25);
-      pen.closePath();
-      pen.fill();
-    }
-    pen.fillStyle = "#f4f8ff";
-    pen.beginPath();
-    pen.moveTo(x, u - p);
-    pen.lineTo(x + p * 0.12, u - p * 0.75);
-    pen.lineTo(x - p * 0.12, u - p * 0.75);
-    pen.closePath();
-    pen.fill();
-  }
-  {
-    const r = width * 0.45;
-    const d = l - height * 0.07;
-    const f = height * 0.2;
-    pen.fillStyle = "#3a2418";
-    pen.fillRect(r - f * 0.5, d - f * 0.5, f, f * 0.5);
-    pen.fillStyle = "#f4f8ff";
-    pen.beginPath();
-    pen.moveTo(r - f * 0.65, d - f * 0.5);
-    pen.lineTo(r, d - f * 0.95);
-    pen.lineTo(r + f * 0.65, d - f * 0.5);
-    pen.closePath();
-    pen.fill();
-    pen.fillStyle = `rgba(255,200,90,${0.75 + 0.25 * Math.sin(n / 200)})`;
-    pen.fillRect(r - f * 0.3, d - f * 0.38, f * 0.18, f * 0.16);
-    pen.fillRect(r + f * 0.12, d - f * 0.38, f * 0.18, f * 0.16);
-  }
-  for (let i = 0; i < 70; i++) {
-    const d = 0.5 + (i % 5) * 0.15;
-    const f = ((n / 1000) * d * 0.12 + i * 0.137) % 1;
-    const x = ((i * 0.37) % 1) * width + Math.sin(n / 900 + i) * 12;
-    const y = f * height;
-    pen.fillStyle = "rgba(255,255,255,0.85)";
-    pen.beginPath();
-    pen.arc(x, y, 0.8 + (i % 3) * 0.7, 0, Math.PI * 2);
+  pen.globalAlpha = 1;
+  /* poussière dans la lumière */
+  for (let i = 0; i < 18; i++) {
+    const t = ((reducedMotion ? 0 : now / 9000) + i * 0.137) % 1;
+    const dx = (((i * 53) % 100) / 100 - 0.5) * width * 0.34 * (0.3 + 0.7 * (1 - t));
+    pen.fillStyle = "rgba(255,232,170," + (0.55 * Math.sin(t * Math.PI)).toFixed(2) + ")";
+    SWB.engine.circle(pen, x + dx, height * (0.86 - t * 0.8), 1 + (i % 3) * 0.5);
     pen.fill();
   }
 };
@@ -686,7 +240,6 @@ SWB.render.drawPreviewScene = function (e) {
   if (shopTab === "vest" && SWB.emotes.isFilmCinematic(previewEmote))
     return SWB.emotes.previewFilmCinematic(previewEmote);
   filmPreview = null;
-  if (shopTab === "store" && storeAisle?.id === "sets") return SWB.wardrobe.mirrorDrawHammer(e);
   if (game.vt > previewRig.next) {
     previewRig.seq = (previewRig.seq + 1) % PREVIEW_MOVES.length;
     previewRig.next = game.vt + (PREVIEW_MOVES[previewRig.seq] === "center" ? 380 : 620);

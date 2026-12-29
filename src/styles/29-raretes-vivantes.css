@@ -1,0 +1,236 @@
+/* Les trois raretés vivantes : Obsidienne (verre noir brisé), Hémorragique (la carte bat et saigne), Éclipse (noir et or) */
+:root {
+  --glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23495672' d='M70,30L86,30L87,40L70,30z'/%3E%3Cpath fill='%230a0c14' d='M86,30L119,29L108,51L87,40z'/%3E%3Cpath fill='%2304050a' d='M119,29L184,27L163,109L108,51z'/%3E%3Cpath fill='%23070810' d='M70,30L87,40L74,44L70,30z'/%3E%3Cpath fill='%23070810' d='M87,40L108,51L80,65L74,44z'/%3E%3Cpath fill='%23141826' d='M108,51L163,109L105,162L80,65z'/%3E%3Cpath fill='%23141826' d='M70,30L74,44L68,47L70,30z'/%3E%3Cpath fill='%230a0c14' d='M74,44L80,65L64,74L68,47z'/%3E%3Cpath fill='%230a0c14' d='M80,65L105,162L51,166L64,74z'/%3E%3Cpath fill='%23495672' d='M70,30L68,47L60,45L70,30z'/%3E%3Cpath fill='%23070810' d='M68,47L64,74L35,68L60,45z'/%3E%3Cpath fill='%23495672' d='M64,74L51,166L-30,128L35,68z'/%3E%3Cpath fill='%23141826' d='M70,30L60,45L55,34L70,30z'/%3E%3Cpath fill='%2304050a' d='M60,45L35,68L35,42L55,34z'/%3E%3Cpath fill='%230a0c14' d='M35,68L-30,128L-60,70L35,42z'/%3E%3Cpath fill='%23232a3d' d='M70,30L55,34L54,27L70,30z'/%3E%3Cpath fill='%23232a3d' d='M55,34L35,42L21,24L54,27z'/%3E%3Cpath fill='%23141826' d='M35,42L-60,70L-52,4L21,24z'/%3E%3Cpath fill='%23141826' d='M70,30L54,27L59,15L70,30z'/%3E%3Cpath fill='%23070810' d='M54,27L21,24L43,2L59,15z'/%3E%3Cpath fill='%23141826' d='M21,24L-52,4L-26,-88L43,2z'/%3E%3Cpath fill='%23070810' d='M70,30L59,15L69,16L70,30z'/%3E%3Cpath fill='%23232a3d' d='M59,15L43,2L66,-22L69,16z'/%3E%3Cpath fill='%2304050a' d='M43,2L-26,-88L56,-88L66,-22z'/%3E%3Cpath fill='%23141826' d='M70,30L69,16L78,18L70,30z'/%3E%3Cpath fill='%2304050a' d='M69,16L66,-22L89,-12L78,18z'/%3E%3Cpath fill='%230a0c14' d='M66,-22L56,-88L133,-93L89,-12z'/%3E%3Cpath fill='%23232a3d' d='M70,30L78,18L82,20L70,30z'/%3E%3Cpath fill='%2304050a' d='M78,18L89,-12L106,5L82,20z'/%3E%3Cpath fill='%23070810' d='M89,-12L133,-93L180,-49L106,5z'/%3E%3Cpath fill='%23070810' d='M70,30L82,20L86,30L70,30z'/%3E%3Cpath fill='%23141826' d='M82,20L106,5L119,29L86,30z'/%3E%3Cpath fill='%23070810' d='M106,5L180,-49L184,27L119,29z'/%3E%3Cg fill='none' vector-effect='non-scaling-stroke'%3E%3Cpath d='M86,30L87,40M119,29L108,51M70,30L86,30L119,29L184,27M87,40L74,44M108,51L80,65M70,30L87,40L108,51L163,109M74,44L68,47M80,65L64,74M70,30L74,44L80,65L105,162M68,47L60,45M64,74L35,68M70,30L68,47L64,74L51,166M60,45L55,34M35,68L35,42M70,30L60,45L35,68L-30,128M55,34L54,27M35,42L21,24M70,30L55,34L35,42L-60,70M54,27L59,15M21,24L43,2M70,30L54,27L21,24L-52,4M59,15L69,16M43,2L66,-22M70,30L59,15L43,2L-26,-88M69,16L78,18M66,-22L89,-12M70,30L69,16L66,-22L56,-88M78,18L82,20M89,-12L106,5M70,30L78,18L89,-12L133,-93M82,20L86,30M106,5L119,29M70,30L82,20L106,5L180,-49' stroke='%23cfe0ff' stroke-opacity='.42' stroke-width='.5'/%3E%3Cpath d='M70,30L86,30L119,29M70,30L68,47L64,74M70,30L54,27L21,24M70,30L78,18L89,-12' stroke='%237a3cff' stroke-opacity='.55' stroke-width='2.2'/%3E%3Cpath d='M70,30L86,30L119,29M70,30L68,47L64,74M70,30L54,27L21,24M70,30L78,18L89,-12' stroke='%23e2d2ff' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+  --veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M0,30L8,33L15,40L19,48L27,52L36,53L44,57L49,64M27,52L33,52L40,50L46,46M36,53L40,47L42,41L48,37M44,57L50,57L56,53L58,47M49,64L54,61L58,55L60,49M100,20L93,26L85,30L80,37L73,43L64,46L56,50L52,58M85,30L81,36L80,42L79,49M80,37L78,44L75,50L72,55M73,43L66,41L60,40L53,40M64,46L65,53L66,59L67,66M56,50L53,56L48,61L42,63M52,58L46,61L39,64L33,64M0,88L4,80L12,75L14,66L12,58L7,50L2,42L-6,39M12,58L15,52L21,49L28,47M7,50L1,49L-5,45L-12,44M100,80L96,72L96,63L92,55L87,48L88,39L95,32L104,30M96,72L98,66L100,60L99,53M96,63L99,57L105,54L111,51M87,48L91,42L93,35L95,29M95,32L102,32L108,29L114,26M104,30L107,24L108,18L106,11M50,100L48,91L50,83L55,75L58,66L58,57L57,49L60,40M50,83L57,82L63,83L70,84M55,75L61,77L66,82L68,88M58,66L57,60L55,53L50,48M58,57L64,54L70,52L77,54' stroke='%23ff1f3d' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M0,30L8,33L15,40L19,48L27,52L36,53L44,57L49,64M27,52L33,52L40,50L46,46M36,53L40,47L42,41L48,37M44,57L50,57L56,53L58,47M49,64L54,61L58,55L60,49M100,20L93,26L85,30L80,37L73,43L64,46L56,50L52,58M85,30L81,36L80,42L79,49M80,37L78,44L75,50L72,55M73,43L66,41L60,40L53,40M64,46L65,53L66,59L67,66M56,50L53,56L48,61L42,63M52,58L46,61L39,64L33,64M0,88L4,80L12,75L14,66L12,58L7,50L2,42L-6,39M12,58L15,52L21,49L28,47M7,50L1,49L-5,45L-12,44M100,80L96,72L96,63L92,55L87,48L88,39L95,32L104,30M96,72L98,66L100,60L99,53M96,63L99,57L105,54L111,51M87,48L91,42L93,35L95,29M95,32L102,32L108,29L114,26M104,30L107,24L108,18L106,11M50,100L48,91L50,83L55,75L58,66L58,57L57,49L60,40M50,83L57,82L63,83L70,84M55,75L61,77L66,82L68,88M58,66L57,60L55,53L50,48M58,57L64,54L70,52L77,54' stroke='%23ff5a6a' stroke-width='.9'/%3E%3C/g%3E%3C/svg%3E");
+  --drip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%235a000e'/%3E%3Cstop offset='1' stop-color='%23ff1a36'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0,0H100V8H100.0Q97.8,9 97.5,25Q98.1,32 95.0,32Q91.9,32 92.5,25Q92.2,9 90.0,8H88.0Q86.2,9 86.0,81Q86.5,88 84.0,88Q81.5,88 82.0,81Q81.8,9 80.0,8H78.0Q75.3,9 75.0,43Q75.7,50 72.0,50Q68.3,50 69.0,43Q68.7,9 66.0,8H65.0Q63.2,9 63.0,21Q63.5,28 61.0,28Q58.5,28 59.0,21Q58.8,9 57.0,8H54.0Q51.8,9 51.5,71Q52.1,78 49.0,78Q45.9,78 46.5,71Q46.2,9 44.0,8H41.5Q39.9,9 39.8,9Q40.2,16 38.0,16Q35.8,16 36.2,9Q36.1,9 34.5,8H31.0Q28.3,9 28.0,27Q28.7,34 25.0,34Q21.3,34 22.0,27Q21.7,9 19.0,8H17.0Q15.2,9 15.0,53Q15.5,60 13.0,60Q10.5,60 11.0,53Q10.8,9 9.0,8H8.0Q5.8,9 5.5,15Q6.1,22 3.0,22Q-0.1,22 0.5,15Q0.2,9 -2.0,8H0z'/%3E%3Cpath d='M2.1,12V13M12.3,12V51M23.9,12V25M37.4,12V7M48.1,12V69M60.3,12V19M70.9,12V41M83.3,12V79M94.1,12V23' stroke='%23ffb0b8' stroke-opacity='.6' stroke-width='.7' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+#shop #items .item:is(.r6, .r7, .r8),
+#shop #items .starCard:is(.r6, .r7, .r8) {
+  isolation: isolate;
+}
+#shop #items .item:is(.r6, .r7, .r8)::before,
+#shop #items .item:is(.r6, .r7, .r8)::after,
+#shop #items .starCard:is(.r6, .r7, .r8)::before,
+#shop #items .starCard:is(.r6, .r7, .r8)::after {
+  content: "";
+  display: block !important;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+/* la vedette rare : l'image respire à droite, le prix passe en dessous sur toute la largeur */
+#shop #items .starCard:is(.r6, .r7, .r8) {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 14px;
+}
+#shop #items .starCard:is(.r6, .r7, .r8) .starText {
+  box-sizing: border-box;
+  min-height: 150px;
+  padding-right: 42%;
+  align-content: center;
+}
+
+/* ===== OBSIDIENNE ===== */
+#shop #items .item.r6,
+#shop #items .starCard.r6 {
+  --cut: 11px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut) * 2) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut) * 0.6),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut) * 1.6)
+  );
+  background: #05060b !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(214, 228, 255, 0.75),
+    inset 0 0 22px rgba(0, 0, 0, 0.8) !important;
+}
+#shop #items .item.r6::before,
+#shop #items .starCard.r6::before {
+  background: var(--glass) center / 100% 100%;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(222, 234, 255, 0.8),
+    inset 0 0 20px rgba(0, 0, 0, 0.65);
+}
+/* le reflet glacé qui balaie le verre */
+#shop #items .item.r6::after,
+#shop #items .starCard.r6::after {
+  inset: -20% -60%;
+  background: linear-gradient(
+    112deg,
+    transparent 44%,
+    rgba(225, 238, 255, 0.1) 46%,
+    rgba(255, 255, 255, 0.62) 49%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(214, 230, 255, 0.34) 51.5%,
+    transparent 55%
+  );
+  transform: translateX(-60%);
+  animation: glassGlint 5.2s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes glassGlint {
+  0%,
+  45% {
+    transform: translateX(-60%);
+  }
+  80%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+/* ===== HÉMORRAGIQUE ===== */
+#shop #items .item.r7,
+#shop #items .starCard.r7 {
+  border: 1.5px solid #ff1f3d !important;
+  background: radial-gradient(90% 75% at 50% 42%, #7a0014, #2a0007 62%, #0c0002) !important;
+  box-shadow:
+    0 0 16px rgba(255, 20, 45, 0.45),
+    inset 0 0 26px rgba(0, 0, 0, 0.8) !important;
+  animation: heartBeat 1.3s ease-out infinite !important;
+}
+#shop #items .item.r7::before,
+#shop #items .starCard.r7::before {
+  background: var(--veins) center / 100% 100%;
+  animation: veinBeat 1.3s ease-out infinite;
+}
+/* le sang coule du haut de la carte */
+#shop #items .item.r7::after,
+#shop #items .starCard.r7::after {
+  bottom: auto;
+  height: 52px;
+  background: var(--drip) top / 100% 100%;
+  transform-origin: top;
+  animation: bloodRun 4.6s ease-in-out infinite;
+}
+@keyframes heartBeat {
+  0%,
+  44%,
+  100% {
+    transform: scale(1);
+  }
+  9% {
+    transform: scale(1.022);
+  }
+  19% {
+    transform: scale(1);
+  }
+  29% {
+    transform: scale(1.013);
+  }
+}
+@keyframes veinBeat {
+  0%,
+  50%,
+  100% {
+    opacity: 0.4;
+  }
+  9% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.6;
+  }
+  29% {
+    opacity: 0.95;
+  }
+}
+@keyframes bloodRun {
+  0%,
+  100% {
+    transform: scaleY(0.5);
+  }
+  62% {
+    transform: scaleY(1.25);
+  }
+}
+
+/* ===== ÉCLIPSE ===== */
+#shop #items .item.r8,
+#shop #items .starCard.r8 {
+  border: 1.5px solid #ffcf5e !important;
+  background: linear-gradient(170deg, #12100c, #050507 55%) !important;
+  box-shadow:
+    0 0 18px rgba(255, 160, 20, 0.5),
+    inset 0 0 20px rgba(255, 160, 20, 0.22) !important;
+}
+/* le soleil éclipsé derrière l'article */
+#shop #items .item.r8::before,
+#shop #items .starCard.r8::before {
+  --disc: 88px;
+  inset: 12px auto auto calc(50% - var(--disc) / 2);
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 68%, #020203 66%, transparent 67%), #ffc53a;
+  box-shadow:
+    0 0 6px #fff1c0,
+    0 0 22px rgba(255, 170, 30, 0.95),
+    0 0 46px rgba(255, 130, 0, 0.55);
+  animation: coronaTurn 14s linear infinite;
+}
+#shop #items .starCard.r8::before {
+  --disc: min(34%, 124px);
+  aspect-ratio: 1;
+  height: auto;
+  inset: 26px 6% auto auto;
+}
+#shop #items .item.r8::after,
+#shop #items .starCard.r8::after {
+  background:
+    radial-gradient(circle, #ffe39a 0 1px, transparent 1.6px) 12% 20% / 47px 61px,
+    radial-gradient(circle, #ffb21a 0 1px, transparent 1.6px) 60% 70% / 71px 53px;
+  opacity: 0.55;
+  animation: emberBreath 3.4s ease-in-out infinite;
+}
+#shop #items .item.r8 .nm,
+#shop #items .starCard.r8 strong {
+  color: #fff3cf !important;
+  text-shadow: 0 0 10px rgba(255, 170, 30, 0.75) !important;
+}
+#shop #items .starCard.r8 .rarityBadge {
+  justify-self: start;
+  margin: 3px 0;
+  padding: 5px 12px 6px;
+  border: 1.5px solid #ffcf5e;
+  border-radius: 99px;
+  background: #050507;
+  color: #fff3cf;
+  font: 700 14px/1 var(--f-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0 12px rgba(255, 160, 20, 0.6);
+}
+#shop #items .starCard.r8 .rarityBadge::before {
+  content: "◆ ";
+}
+@keyframes coronaTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes emberBreath {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #shop #items .item:is(.r6, .r7, .r8),
+  #shop #items .item:is(.r6, .r7, .r8)::before,
+  #shop #items .item:is(.r6, .r7, .r8)::after,
+  #shop #items .starCard:is(.r6, .r7, .r8),
+  #shop #items .starCard:is(.r6, .r7, .r8)::before,
+  #shop #items .starCard:is(.r6, .r7, .r8)::after {
+    animation: none !important;
+  }
+}

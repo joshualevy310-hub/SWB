@@ -870,7 +870,6 @@ dialog.messageDialog {
 }
 
 #hammerTrial:not([hidden]),
-#forgeMirror:not([hidden]),
 #forge header,
 #forge nav {
   display: flex;
@@ -891,17 +890,14 @@ dialog.messageDialog {
   min-width: 120px;
 }
 #hammerTrial small,
-#forge small,
-.skillCard small {
+#forge small {
   display: block;
   color: #ffbdaf;
   font: 600 14px var(--f-body);
 }
 #shop #hammerTrial button,
-#shop #forgeMirror button,
 #forge button,
-#forge select,
-#shop .skillCard button {
+#forge select {
   color: #fff3e3;
   border: 1px solid #ffffff30;
   background: #ffffff0b;
@@ -935,8 +931,7 @@ dialog.messageDialog {
 #forge::backdrop {
   background: #07050bd9;
 }
-#forge strong,
-.skillCard b {
+#forge strong {
   font: 400 22px/1.1 var(--f-display);
 }
 #forge section {
@@ -994,75 +989,6 @@ dialog.messageDialog {
   margin: auto;
   width: 80px;
   height: 82px;
-}
-#shop.forgeSets #preview {
-  display: block;
-  width: 100%;
-  height: clamp(175px, 28dvh, 270px) !important;
-  flex: none;
-  object-fit: fill;
-  border-radius: 16px;
-  margin: 8px 0;
-}
-#shop.forgeSets #forgeMirror button {
-  padding: 5px;
-  font-size: 12px;
-  flex: auto;
-}
-#shop.forgeSets #items {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-#shop.forgeSets #items > .skillCard,
-#shop.forgeSets #items > p {
-  grid-column: 1/-1;
-}
-.skillCard {
-  display: grid;
-  grid-template-columns: 35% minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  overflow: hidden;
-  border: 1px solid var(--tier);
-  background: #201626;
-  background: linear-gradient(108deg, color-mix(in srgb, var(--tier) 28%, #17121d), #191521 72%);
-  border-radius: 16px;
-  text-align: left;
-}
-#shop .skillCard button[data-fit] {
-  background: repeating-linear-gradient(130deg, #ffffff06 0 2px, transparent 2px 12px);
-  color: var(--tier);
-  padding: 4px;
-}
-.skillCard img {
-  display: block;
-  width: 100%;
-  height: 109px;
-  object-fit: contain;
-}
-.skillCard b {
-  display: block;
-  margin: 4px 0;
-}
-.skillCard small {
-  color: var(--tier);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-}
-.skillCard details {
-  font: 500 15px/1.4 var(--f-body);
-  color: #d9cedd;
-  margin: 6px 0;
-}
-#shop .skillCard button[data-set] {
-  width: 100%;
-  color: #17131e;
-  background: var(--tier);
-}
-.skillCard s {
-  opacity: 0.68;
 }
 
 body.cinemaShot :is(#vsTopCv, #emoBtn, #oppCard, .hud, #pauseBtn, #cornerAdvice) {

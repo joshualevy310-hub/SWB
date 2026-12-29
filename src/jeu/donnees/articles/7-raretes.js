@@ -243,9 +243,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#3a7bd5",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Le t-shirt rayé bleu et blanc du bébé stickman",
   },
   {
@@ -256,9 +254,7 @@ ITEMS.push(
     rar: 1,
     color: "#fbfbf7",
     pat: "couche",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Propre, promis. Avec ses attaches bleues",
   },
   {
@@ -268,9 +264,7 @@ ITEMS.push(
     price: 80,
     rar: 1,
     color: "#a9d3ff",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Bonnet de naissance, pompon et cordons",
   },
   {
@@ -280,9 +274,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#ff9cc0",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Grands yeux, joues roses… et la tétine",
   },
   {
@@ -293,9 +285,7 @@ ITEMS.push(
     rar: 2,
     color: "#f3d6c4",
     gtype: "potele",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Des petits poings tout ronds, avec les plis",
   },
   {
@@ -305,9 +295,7 @@ ITEMS.push(
     price: 80,
     rar: 1,
     color: "#d6322a",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Les premiers chaussons, bride et semelle blanche",
   },
   {
@@ -316,9 +304,7 @@ ITEMS.push(
     name: "Bébé poussé",
     price: 900,
     rar: 4,
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Maman stickman arrive en poussant le bébé… qui saute dans l’arène",
   },
   {
@@ -327,9 +313,7 @@ ITEMS.push(
     name: "Waves",
     price: 200,
     rar: 2,
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Coupe courte, vagues parfaites",
   },
   {
@@ -340,9 +324,7 @@ ITEMS.push(
     rar: 3,
     color: "#8a8478",
     gtype: "stone",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Taillés dans la roche. Ça fait mal rien qu’à les regarder",
   },
   {
@@ -352,9 +334,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#3a2a1e",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Cuir épais jusqu’aux genoux, semelle crantée",
   },
   {
@@ -364,9 +344,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#f2d64b",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Les yeux qui se croisent, la dent en avant, la langue de côté",
   },
   {
@@ -376,9 +354,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#f2d64b",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "T-shirt trop court, pantalon trois tailles au-dessus",
   },
   {
@@ -388,9 +364,7 @@ ITEMS.push(
     price: 80,
     rar: 1,
     color: "#f4f4f0",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Une au pied gauche. Le pied droit ? Rien",
   },
   {
@@ -400,9 +374,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#55663a",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Veste et pantalon de combat, camouflage vert, ceinturon",
   },
   {
@@ -412,9 +384,7 @@ ITEMS.push(
     price: 80,
     rar: 1,
     color: "#55663a",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Bonnet de troupe, revers épais",
   },
   {
@@ -425,9 +395,7 @@ ITEMS.push(
     rar: 2,
     color: "#55663a",
     pat: "camo",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Gants de boxe au motif militaire",
   },
   {
@@ -437,9 +405,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#1d1f1a",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Bottes militaires lacées jusqu’aux genoux",
   },
   {
@@ -448,9 +414,7 @@ ITEMS.push(
     name: "Garde à vous !",
     price: 200,
     rar: 2,
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Talons joints, bras le long du corps… et le salut",
   },
   {
@@ -460,9 +424,7 @@ ITEMS.push(
     price: 440,
     rar: 3,
     fin: true,
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Emote de fin : il salue, fait demi-tour réglementaire et repart au pas",
   },
   {
@@ -472,9 +434,7 @@ ITEMS.push(
     price: 600,
     rar: 4,
     color: "#15171d",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Torse nu d’athlète, jogging noir lâché à gauche, remonté au genou à droite",
   },
   {
@@ -484,9 +444,7 @@ ITEMS.push(
     price: 200,
     rar: 2,
     color: "#f4f4f0",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Baskets montantes, lacets serrés",
   },
   {
@@ -496,9 +454,7 @@ ITEMS.push(
     price: 440,
     rar: 3,
     color: "#15171d",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Très sérieux. Deux traits noirs sous les yeux",
   },
   {
@@ -510,9 +466,7 @@ ITEMS.push(
     color: "#1b1c20",
     pat: "greg",
     cuff: "#f4f4f0",
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Les gants de l’ancien champion du quartier : cuir usé, scotch blanc, G doré",
   },
   {
@@ -522,9 +476,7 @@ ITEMS.push(
     price: 440,
     rar: 3,
     fin: true,
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Emote de fin : balayage au ras du sol, puis bras croisés",
   },
   {
@@ -534,9 +486,7 @@ ITEMS.push(
     price: 900,
     rar: 4,
     fin: true,
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Emote de fin : il sort chercher une chaise, revient, s’assoit… et mange du pop-corn",
   },
   {
@@ -545,9 +495,7 @@ ITEMS.push(
     name: "Esquive débile",
     price: 440,
     rar: 3,
-    pass: true,
-    s4: true,
-    src: "pass",
+    src: "week",
     note: "Panique, il se baisse, trébuche… et lève le pouce : même pas touché",
   },
 );
@@ -617,7 +565,6 @@ for (const item of ITEMS)
   if (!item.src)
     if (!item.price) item.src = "base";
     else if (item.prem) item.src = "prem";
-    else if (item.pass) item.src = "pass";
     else if (item.excl) item.src = "defi";
     else if (item.daily) item.src = "day";
     else {
@@ -652,7 +599,7 @@ for (const item of ITEMS)
     }
 
 for (const item of ITEMS) {
-  if (item.src === "soon" && item.price < 999 && !item.excl && !item.pass) {
+  if (item.src === "soon" && item.price < 999 && !item.excl) {
     item.src = item.cat === "emote" ? "set" : priceJitter(item.id) < 5 ? "week" : "day";
   }
 }
@@ -662,13 +609,13 @@ const SOURCE_LABELS = {
   demon: "Ensemble démoniaque",
   aca: "Examen de l’Académie",
   obs: `Coffres · ${(0.4 / Math.max(1, ITEMS.filter((item) => item.obs).length)).toFixed(2).replace(".", ",")} %`,
+  ecl: "Boutique, en vedette",
   chest: "Coffres",
   exo: "Boutique",
   set: "Boutique",
   base: "De base",
   day: "Boutique",
   week: "Boutique",
-  pass: "Pass de saison",
   defi: "Défi du palmarès",
   soon: "Bientôt",
   prem: "Premium",

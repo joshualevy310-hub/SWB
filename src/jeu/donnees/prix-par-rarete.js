@@ -34,7 +34,7 @@ const PRICED_SOURCES = new Set(["base", "day", "week", "set", "chest", "obs", "h
 
 (function () {
   ITEMS.forEach((item) => {
-    if (item.price > 0 && !item.rar && !item.exo && !item.obs && !item.hemo) {
+    if (item.price > 0 && !item.rar && !item.exo && !item.obs && !item.hemo && !item.ecl) {
       item.rar = rarityByPrice(item.price)[2];
     }
     item.price0 = item.price;
@@ -86,6 +86,7 @@ for (const o of new Set([...ITEMS, ...ghostItems])) {
     [1800, 2500],
     [3000, 4000],
     [4500, 6000],
+    [8000, 8000],
   ][rar];
   if (rar <= 4) {
     o.rar = rar;

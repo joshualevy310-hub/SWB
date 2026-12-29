@@ -64,7 +64,7 @@ SWB.progress.tierXPEconomy = function (passState, step) {
   SWB.progress.sessionEconomy().xp += s;
 };
 
-SWB.progress.payoutEconomy = function (e, t, s, n, passActive) {
+SWB.progress.payoutEconomy = function (e, t, s, n) {
   function l(r, d) {
     const f = (e[r] || 0) + t * d;
     const u = Math.floor(f / 3600000);
@@ -74,7 +74,7 @@ SWB.progress.payoutEconomy = function (e, t, s, n, passActive) {
   return {
     coins: l("cash", ECO.combat.base + ECO.combat.win * s),
     fans: l("fan", 450 + 300 * s + n),
-    xp: l(passActive.id, PASS_XP_PER_HOUR),
+    xp: l(activePass.id, PASS_XP_PER_HOUR),
   };
 };
 
@@ -110,11 +110,7 @@ SWB.progress.settleEconomy = function (e, result) {
       : Math.min(1, ((game.dodges || 0) + (game.kos || 0) * 2) / Math.max(10, game.active43 / 3000));
   const f = ranked && a ? (r ? 30 : 0) + (fight.awaited ? 60 : 0) : 0;
   const cash = save.e43?.cash || 0;
-  let {
-    coins: p,
-    fans: fans,
-    xp: h,
-  } = SWB.progress.payoutEconomy(save.e43 || (save.e43 = {}), game.active43, d, f, SWB.progress.passActive());
+  let { coins: p, fans: fans, xp: h } = SWB.progress.payoutEconomy(save.e43 || (save.e43 = {}), game.active43, d, f);
   if (
     fight?.ranked &&
     !fight.online &&
@@ -127,9 +123,7 @@ SWB.progress.settleEconomy = function (e, result) {
       save.e43.cash = cash;
     }
   }
-  const passActive = SWB.progress.passActive();
-  const b = save.pass?.id === passActive.id ? save.pass : save.passArc?.[passActive.id];
-  h = Math.max(0, Math.min(h, passActive.tiers.length * passActive.step - (b?.xp || 0)));
+  h = Math.max(0, Math.min(h, activePass.tiers.length * activePass.step - SWB.progress.passState().xp));
   SWB.stats.statisticsBook().fans += fans;
   SWB.stats.statisticsBook().xp += h;
   game.cash49 = p;
@@ -168,9 +162,8 @@ SWB.progress.settleEconomy = function (e, result) {
 };
 
 SWB.progress.sessionHTMLEconomy = function () {
-  const passActive = SWB.progress.passActive();
-  const t = save.pass?.id === passActive.id ? save.pass : save.passArc?.[passActive.id];
-  const count = Math.min(passActive.tiers.length, Math.floor((t?.xp || 0) / passActive.step));
+  const passState = SWB.progress.passState();
+  const count = SWB.progress.passLevel();
   const sessionEconomy = SWB.progress.sessionEconomy();
   const a = Math.floor(sessionEconomy.ms / 60000);
   const l = Math.floor(sessionEconomy.ms / 1000) % 60;
@@ -186,7 +179,7 @@ SWB.progress.sessionHTMLEconomy = function () {
  <div><span>Précision en duel</span><b>${sessionEconomy.tries ? Math.round((sessionEconomy.hits / sessionEconomy.tries) * 100) + " %" : "—"}</b></div>
  <div><span>Pièces</span><b>+${sessionEconomy.gain} / −${sessionEconomy.cost}</b></div>
  <div><span>+${sessionEconomy.fans} fans · +${sessionEconomy.xp} XP</span><b>+${Math.max(0, Object.values(save.owned).filter(Boolean).length - sessionEconomy.start)} cosmétiques</b></div>
- <div><span>Pass actif · palier ${count}/${passActive.tiers.length}</span><b>${count === passActive.tiers.length ? "Terminé" : ((t?.xp || 0) % passActive.step) + " / " + passActive.step + " XP"}</b></div>
+ <div><span>Pass · palier ${count}/${activePass.tiers.length}</span><b>${count === activePass.tiers.length ? "Terminé" : (passState.xp % activePass.step) + " / " + activePass.step + " XP"}</b></div>
  <div><span>Prochaine pièce de combat</span><b>${Math.floor((save.e43?.cash || 0) / 36000)} %</b></div>
  ${SWB.stats.packetTools("session")}<details><summary>Journal · 60 dernières opérations</summary>${text || "Aucune opération enregistrée."}${SWB.stats.packetTools("ledger")}</details></section>`;
 };

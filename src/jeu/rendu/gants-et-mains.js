@@ -611,6 +611,7 @@ SWB.render.drawHand = function (pen, x, s, n, look, l, r) {
 
 SWB.render.drawBaseGlove = function (pen, t, s, n, angle, look, r, d, f) {
   if (look.gfx === "verre") return SWB.render.glassGlove(pen, t, s, n, angle, look, r, d, f);
+  if (look.gfx === "eclipse") return SWB.render.eclGlove(pen, t, s, n, angle, look, r, d, f);
   hemoGlovePass = !!look.ghemo;
   const gfx = look.gfx || "";
   const p = gfx === "heavy";
@@ -1433,7 +1434,7 @@ SWB.render.drawPlayerGlove = function (pen, t, s, n, look, l, r, angle = -Math.P
     return;
   }
   SWB.render.drawBoxGlove(pen, t, s, n, angle, look, l, r, f);
-  if (!(f || look.gfx === "verre")) {
+  if (!(f || look.gfx === "verre" || look.gfx === "eclipse")) {
     SWB.wardrobe.cuffCosmetic(pen, t, s, n, angle, look.tierGlove39 || 0, l);
   }
   if (look.gfx === "carte")

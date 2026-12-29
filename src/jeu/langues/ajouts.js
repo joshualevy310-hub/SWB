@@ -72,7 +72,6 @@ Sortie du trône|Throne exit|Salida del trono|Saída do trono
 Paradis|Heaven|Paraíso|Paraíso
 Enfer|Hell|Infierno|Inferno
 Avec les gemmes : le Pass+, des pièces, ou n’importe quel article.|With gems: the Pass+, coins, or any item.|Con gemas: el Pase+, monedas o cualquier artículo.|Com gemas: o Passe+, moedas ou qualquer item.
-Pass gratuit, sur toute la saison|Free pass, over the whole season|Pase gratis, en toda la temporada|Passe grátis, na temporada toda
 Fidélité, toutes les {n} pièces dépensées|Loyalty, every {n} coins spent|Fidelidad, cada {n} monedas gastadas|Fidelidade, a cada {n} moedas gastas
 Change tes gemmes en pièces. Plus tu en changes, plus tu en reçois.|Turn your gems into coins. The more you swap, the more you get.|Cambia tus gemas por monedas. Cuantas más cambies, más recibes.|Troque suas gemas por moedas. Quanto mais trocar, mais recebe.
 Une heure de combat|One hour of fights|Una hora de combate|Uma hora de luta
@@ -394,7 +393,6 @@ palier|tier|nivel|nível
 Palier {n}|Tier {n}|Nivel {n}|Nível {n}
 Saison {n}|Season {n}|Temporada {n}|Temporada {n}
 ● Saison {n}|● Season {n}|● Temporada {n}|● Temporada {n}
-Glisse vers la gauche ou la droite pour changer de saison|Swipe left or right to change season|Desliza a izquierda o derecha para cambiar de temporada|Desliza para a esquerda ou direita para mudar de temporada
 ✓ Pass actif : ton XP va ici|✓ Active pass: your XP goes here|✓ Pase activo: tu XP va aquí|✓ Passe ativo: o teu XP vem para aqui
 +{n} niveau|+{n} level|+{n} nivel|+{n} nível
 Les récompenses déjà atteintes sont récupérables.|Rewards already reached can be claimed.|Puedes reclamar las recompensas ya alcanzadas.|As recompensas já alcançadas podem ser recolhidas.
@@ -1427,6 +1425,184 @@ TRANSLATION_PATTERNS.unshift(
   ],
   [/^(.+) te défie$/, { en: "$1 challenges you", es: "$1 te desafía", pt: "$1 desafia-te" }],
 );
+
+/* Boutique du jour, clés, Éclipse et pass bêta (6.7) */
+for (const part of `
+Avec les gemmes : n’importe quel article, des clés ou des pièces.|With gems: any item, keys or coins.|Con gemas: cualquier artículo, llaves o monedas.|Com gemas: qualquer item, chaves ou moedas.
+Ta boutique du jour|Your shop today|Tu tienda de hoy|Sua loja de hoje
+Change dans {n} h {n}|Changes in {n} h {n}|Cambia en {n} h {n}|Muda em {n} h {n}
+Change dans {n} h|Changes in {n} h|Cambia en {n} h|Muda em {n} h
+Change dans {n} min|Changes in {n} min|Cambia en {n} min|Muda em {n} min
+Clés|Keys|Llaves|Chaves
+Clés de coffre|Chest keys|Llaves de cofre|Chaves de baú
+clé de coffre|chest key|llave de cofre|chave de baú
+clés de coffre|chest keys|llaves de cofre|chaves de baú
+{n} clé de coffre|{n} chest key|{n} llave de cofre|{n} chave de baú
+{n} clés de coffre|{n} chest keys|{n} llaves de cofre|{n} chaves de baú
+Une clé avance un coffre de {n} min.|A key speeds up a chest by {n} min.|Una llave adelanta un cofre {n} min.|Uma chave adianta um baú em {n} min.
+Chaque clé avance un coffre de {n} min.|Each key speeds up a chest by {n} min.|Cada llave adelanta un cofre {n} min.|Cada chave adianta um baú em {n} min.
+Utilise-les sur tes coffres|Use them on your chests|Úsalas en tus cofres|Use nos seus baús
+{n} à toi|{n} owned|Tienes {n}|Você tem {n}
+À toi|Owned|Ya es tuyo|Já é seu
+Tu en as {n}|You have {n}|Tienes {n}|Você tem {n}
+Il t’en manque {n} :|You need {n} more:|Te faltan {n}:|Faltam {n}:
+Ouvrir maintenant|Open now|Abrir ahora|Abrir agora
+{n} clé|{n} key|{n} llave|{n} chave
+{n} clés|{n} keys|{n} llaves|{n} chaves
+prêt dans {n} h {n}|ready in {n} h {n}|listo en {n} h {n}|pronto em {n} h {n}
+prêt dans {n} h|ready in {n} h|listo en {n} h|pronto em {n} h
+prêt dans {n} min|ready in {n} min|listo en {n} min|pronto em {n} min
+encore {n} h {n}|{n} h {n} left|quedan {n} h {n}|faltam {n} h {n}
+encore {n} h|{n} h left|quedan {n} h|faltam {n} h
+encore {n} min|{n} min left|quedan {n} min|faltam {n} min
+cosm.|items|cosm.|itens
+Un cosmétique au hasard|A random cosmetic|Un cosmético al azar|Um cosmético aleatório
+Un cosmétique au hasard, souvent commun.|A random cosmetic, often common.|Un cosmético al azar, a menudo común.|Um cosmético aleatório, muitas vezes comum.
+Un cosmétique au hasard, souvent commun. {n}/{n} à toi|A random cosmetic, often common. {n}/{n} owned|Un cosmético al azar, a menudo común. Tienes {n}/{n}|Um cosmético aleatório, muitas vezes comum. Você tem {n}/{n}
+Un cosmétique au hasard, le plus souvent commun|A random cosmetic, most often common|Un cosmético al azar, casi siempre común|Um cosmético aleatório, quase sempre comum
+Un cosmétique, avec de bonnes chances d’être rare.|One cosmetic, with a good chance of a rare.|Un cosmético, con buenas opciones de que sea raro.|Um cosmético, com boas chances de ser raro.
+Ouvrir ×{n}|Open ×{n}|Abrir ×{n}|Abrir ×{n}
+Les surprises|Surprises|Las sorpresas|As surpresas
+L’ensemble du jour|Set of the day|El conjunto del día|O conjunto do dia
+Emotes|Emotes|Gestos|Emotes
+{n} × Bon épique|{n} × Epic voucher|{n} × Vale épico|{n} × Vale épico
+{n} × Bon légendaire|{n} × Legendary voucher|{n} × Vale legendario|{n} × Vale lendário
+Choisis un article rare ou épique du jour.|Pick one of today’s rare or epic items.|Elige un artículo raro o épico de hoy.|Escolha um item raro ou épico de hoje.
+Choisis un article rare, épique ou légendaire du jour.|Pick one of today’s rare, epic or legendary items.|Elige un artículo raro, épico o legendario de hoy.|Escolha um item raro, épico ou lendário de hoje.
+Boutique, en vedette|Shop, as the highlight|Tienda, como destacado|Loja, como destaque
+Coffre ou boutique|Chest or shop|Cofre o tienda|Baú ou loja
+Coffre ou vedette|Chest or highlight|Cofre o destacado|Baú ou destaque
+Coffre hémo ou vedette|Hemo chest or highlight|Cofre hemo o destacado|Baú hemo ou destaque
+En boutique aujourd’hui|In the shop today|En la tienda hoy|Na loja hoje
+Pas en boutique aujourd’hui|Not in the shop today|Hoy no está en la tienda|Fora da loja hoje
+Seulement dans les coffres|Only in chests|Solo en cofres|Só nos baús
+Jamais en boutique|Never in the shop|Nunca en la tienda|Nunca na loja
+Sans date de fin|No end date|Sin fecha de fin|Sem data de fim
+Sans date de fin · {n}/{n} XP gagnés|No end date · {n}/{n} XP earned|Sin fecha de fin · {n}/{n} XP ganados|Sem data de fim · {n}/{n} XP ganhos
+bêta|beta|beta|beta
+Pass bêta|Beta pass|Pase beta|Passe beta
+Pass gratuit|Free pass|Pase gratis|Passe grátis
+Le pass bêta arrive|The beta pass is coming|Llega el pase beta|O passe beta está chegando
+Un seul pass, ouvert jusqu’à la sortie officielle du jeu.|A single pass, open until the game’s official release.|Un solo pase, abierto hasta el lanzamiento oficial del juego.|Um único passe, aberto até o lançamento oficial do jogo.
+Ses cosmétiques ne seront jamais en boutique.|Its cosmetics will never be in the shop.|Sus cosméticos nunca estarán en la tienda.|Seus cosméticos nunca estarão na loja.
+Ils ne tomberont jamais d’un coffre.|They will never drop from a chest.|Nunca saldrán de un cofre.|Nunca sairão de um baú.
+Ton XP compte déjà : tes paliers seront gardés.|Your XP already counts: you’ll keep your tiers.|Tu XP ya cuenta: conservarás tus niveles.|Seu XP já conta: você manterá seus níveis.
+Ton avance est gardée pour l’ouverture du pass|Your progress is saved for when the pass opens|Tu avance se guarda para la apertura del pase|Seu progresso fica guardado para a abertura do passe
+Objectif du pass|Pass objective|Objetivo del pase|Objetivo do passe
+Objectifs du pass|Pass objectives|Objetivos del pase|Objetivos do passe
+Premier gong|First bell|Primera campana|Primeiro gongo
+Jouer 3 parties|Play 3 games|Juega 3 partidas|Jogue 3 partidas
+Jeu de jambes|Footwork|Juego de piernas|Jogo de pernas
+Esquiver 50 coups|Dodge 50 punches|Esquiva 50 golpes|Esquive 50 golpes
+Au contact|Up close|Cuerpo a cuerpo|Corpo a corpo
+Placer 40 coups en 1v1|Land 40 punches in 1v1|Conecta 40 golpes en 1v1|Acerte 40 golpes em 1v1
+Main levée|Raised hand|Mano en alto|Mão erguida
+Gagner 10 combats 1v1|Win 10 1v1 fights|Gana 10 combates 1v1|Vença 10 lutas 1v1
+Pas dupe|Not fooled|A mí no me engañas|Não me engana
+Timing parfait|Perfect timing|Ritmo perfecto|Tempo perfeito
+Dernier debout|Last one standing|El último en pie|Último de pé
+Mettre 100 adversaires K.O.|Knock out 100 opponents|Noquea a 100 rivales|Nocauteie 100 adversários
+Chasseur de boss|Boss hunter|Cazajefes|Caçador de chefes
+Seigneur du ring|Lord of the ring|Señor del ring|Senhor do ringue
+Gagner 250 combats 1v1|Win 250 1v1 fights|Gana 250 combates 1v1|Vença 250 lutas 1v1
+Battre le Champion du monde|Beat the World Champion|Vence al Campeón del mundo|Vença o Campeão mundial
++{n} pièces en plus|+{n} extra coins|+{n} monedas extra|+{n} moedas extras
+Maître du bluff|Bluff master|Maestro del farol|Mestre do blefe
+Lire 1 000 feintes au total|Read 1,000 feints in total|Lee 1000 fintas en total|Leia 1.000 fintas no total
+La Faucheuse|The Reaper|La Parca|A Ceifadora
+Mettre 1 000 adversaires K.O. au total|Knock out 1,000 opponents in total|Noquea a 1000 rivales en total|Nocauteie 1.000 adversários no total
+Le dernier gong|The final bell|La última campana|O último gongo
+Poings de brume|Fists of mist|Puños de niebla|Punhos de névoa
+Placer 3 000 coups en 1v1 au total|Land 3,000 punches in 1v1 in total|Conecta 3000 golpes en 1v1 en total|Acerte 3.000 golpes em 1v1 no total
+Horloge parfaite|Perfect clock|Reloj perfecto|Relógio perfeito
+Réussir 1 500 esquives parfaites au total|Land 1,500 perfect dodges in total|Logra 1500 esquivas perfectas en total|Consiga 1.500 esquivas perfeitas no total
+Réussir 1 000 contres en Urbain au total|Land 1,000 counters in Street mode in total|Logra 1000 contras en Urbano en total|Consiga 1.000 contra-ataques no Urbano no total
+Feu d’artifice|Fireworks|Fuegos artificiales|Fogos de artifício
+Éclipse|Eclipse|Eclipse|Eclipse
+Rareté Éclipse découverte|Eclipse rarity discovered|Rareza Eclipse descubierta|Raridade Eclipse descoberta
+Réservée aux boxeurs d’exception|Reserved for exceptional boxers|Reservada a boxeadores excepcionales|Reservada a boxeadores excepcionais
+Le soleil s’éteint pour toi. Presque personne ne la portera.|The sun goes dark for you. Almost no one will wear it.|El sol se apaga por ti. Casi nadie la llevará.|O sol se apaga por você. Quase ninguém vai usá-la.
+Couronne de l’Éclipse|Crown of the Eclipse|Corona del Eclipse|Coroa do Eclipse
+Une couronne noire cerclée d’or solaire. Réservée aux boxeurs d’exception.|A black crown ringed with solar gold. Reserved for exceptional boxers.|Una corona negra ceñida de oro solar. Reservada a boxeadores excepcionales.|Uma coroa negra cercada de ouro solar. Reservada a boxeadores excepcionais.
+Silhouette de l’Éclipse|Silhouette of the Eclipse|Silueta del Eclipse|Silhueta do Eclipse
+Un corps d’ombre que seule la lumière dessine. Une éclipse brûle au cœur, une autre dans le dos.|A body of shadow drawn only by light. One eclipse burns at the heart, another on the back.|Un cuerpo de sombra que solo la luz dibuja. Un eclipse arde en el corazón y otro en la espalda.|Um corpo de sombra que só a luz desenha. Um eclipse arde no coração, outro nas costas.
+Poings de l’Éclipse|Fists of the Eclipse|Puños del Eclipse|Punhos do Eclipse
+Cuir noir, deux cercles d’or au poignet, un croissant de soleil sur les phalanges.|Black leather, two gold rings at the wrist, a crescent of sun on the knuckles.|Cuero negro, dos aros de oro en la muñeca y una media luna de sol en los nudillos.|Couro preto, dois anéis de ouro no pulso, um crescente de sol nos nós dos dedos.
+Visage de l’Éclipse|Face of the Eclipse|Rostro del Eclipse|Rosto do Eclipse
+Une tête noire, un croissant de lumière sur le bord et deux fentes d’or pour regard.|A black head, a crescent of light on the edge and two slits of gold for eyes.|Una cabeza negra, una media luna de luz en el borde y dos rendijas de oro por mirada.|Uma cabeça preta, um crescente de luz na borda e duas fendas de ouro como olhar.
+Cape de la Totalité|Cape of Totality|Capa de la Totalidad|Capa da Totalidade
+La nuit en plein jour : un pan noir, un liseré de feu et l’éclipse au milieu du dos.|Night in broad daylight: a black drape, a trim of fire and the eclipse in the middle of the back.|La noche en pleno día: un paño negro, un ribete de fuego y el eclipse en mitad de la espalda.|A noite em pleno dia: um pano preto, uma borda de fogo e o eclipse no meio das costas.
+Aura de l’Éclipse|Aura of the Eclipse|Aura del Eclipse|Aura do Eclipse
+Le soleil disparaît derrière toi. Sa couronne tourne lentement et des braises montent du ring.|The sun vanishes behind you. Its corona turns slowly and embers rise from the ring.|El sol desaparece detrás de ti. Su corona gira despacio y suben brasas del ring.|O sol desaparece atrás de você. Sua coroa gira devagar e brasas sobem do ringue.
+Cinq coups, et le gant vole en éclats avant de se reforger autour du poing.|Five punches, and the glove shatters before reforging around the fist.|Cinco golpes y el guante estalla en pedazos antes de reforjarse alrededor del puño.|Cinco golpes, e a luva se estilhaça antes de se reforjar em volta do punho.
+Ancienne survivante d’un trou d’obsidienne : t-shirt violet luisant déchiré au ventre, cristal barré, pantalon slim violet|A survivor of an obsidian pit: glossy purple T-shirt torn at the belly, crossed-out crystal, slim purple trousers|Antigua superviviente de un pozo de obsidiana: camiseta violeta brillante rasgada en el vientre, cristal tachado, pantalón ajustado violeta|Antiga sobrevivente de um buraco de obsidiana: camiseta roxa brilhante rasgada na barriga, cristal riscado, calça justa roxa
+Chaussures du survivant|Survivor’s Shoes|Zapatillas del superviviente|Tênis do sobrevivente
+Violettes, un peu montantes, marquées par l’épreuve du tourbillon d’obsidienne|Purple, slightly high-cut, scarred by the obsidian whirlwind|Violetas, algo altas, marcadas por la prueba del torbellino de obsidiana|Roxos, um pouco altos, marcados pela prova do redemoinho de obsidiana
+Ineffrayable|Fearless|Inquebrantable|Destemida
+Le ring reste vide… et elle apparaît à la dernière seconde, téléportée par l’obsidienne|The ring stays empty… and she appears at the last second, teleported by the obsidian|El ring queda vacío… y ella aparece en el último segundo, teletransportada por la obsidiana|O ringue fica vazio… e ela aparece no último segundo, teletransportada pela obsidiana
+Queue d’obsidienne|Obsidian Ponytail|Coleta de obsidiana|Rabo de cavalo de obsidiana
+Queue haute violette et luisante, mèche balayée, attache en éclat d’obsidienne (couleur fixe)|High glossy purple ponytail, swept strand, obsidian-shard tie (fixed colour)|Coleta alta violeta y brillante, mechón ladeado, goma de esquirla de obsidiana (color fijo)|Rabo de cavalo alto roxo e brilhante, mecha de lado, presilha de lasca de obsidiana (cor fixa)
+Rictus d’obsidienne|Obsidian Grin|Mueca de obsidiana|Sorriso de obsidiana
+Masque taillé à facettes dans l’obsidienne : fêlures violettes qui pulsent, sourire figé gravé, yeux en fentes lumineuses, quatre éclats en orbite|A mask cut in facets from obsidian: pulsing purple cracks, a frozen engraved smile, glowing slit eyes, four shards in orbit|Máscara tallada en facetas de obsidiana: grietas violetas que laten, sonrisa grabada, ojos como rendijas de luz, cuatro esquirlas en órbita|Máscara lapidada em obsidiana: rachaduras roxas que pulsam, sorriso gravado, olhos em fendas luminosas, quatro lascas em órbita
+Gueule de la Sangsue|Maw of the Leech|Fauces de la Sanguijuela|Boca da Sanguessuga
+Masque lisse rouge sang aux veines qui battent : deux fentes rouges et une bouche ronde de sangsue à trois rangées de dents qui tournent. Il goutte.|A smooth blood-red mask with beating veins: two red slits and a round leech mouth with three rows of turning teeth. It drips.|Máscara lisa rojo sangre con venas que laten: dos rendijas rojas y una boca redonda de sanguijuela con tres filas de dientes que giran. Gotea.|Máscara lisa vermelho-sangue com veias que pulsam: duas fendas vermelhas e uma boca redonda de sanguessuga com três fileiras de dentes que giram. Ela pinga.
+Queue hémorragique|Hemorrhagic Ponytail|Coleta hemorrágica|Rabo de cavalo hemorrágico
+La queue de Panyta, rouge sang et luisante, parcourue de veines qui battent. Attache en goutte de sang.|Panyta’s ponytail, blood red and glossy, run through with beating veins. Blood-drop tie.|La coleta de Panyta, rojo sangre y brillante, recorrida por venas que laten. Goma en gota de sangre.|O rabo de cavalo da Panyta, vermelho-sangue e brilhante, percorrido por veias que pulsam. Presilha em gota de sangue.
+Panyta hémorragique|Hemorrhagic Panyta|Panyta hemorrágica|Panyta hemorrágica
+Elle est revenue de la Sangsue : tenue noire et rouge, fissures de lave, sang qui coule du cristal.|She came back from the Leech: black and red outfit, lava cracks, blood running from the crystal.|Volvió de la Sanguijuela: traje negro y rojo, grietas de lava, sangre que cae del cristal.|Ela voltou da Sanguessuga: roupa preta e vermelha, rachaduras de lava, sangue escorrendo do cristal.
+Gants farceurs hémorragiques|Hemorrhagic Trickster Gloves|Guantes bromistas hemorrágicos|Luvas brincalhonas hemorrágicas
+Les gants farceurs, version sang : le poing plonge dans un portail rouge et ressort devant l’adversaire.|The trickster gloves, blood version: the fist dives into a red portal and comes out in front of the opponent.|Los guantes bromistas, versión sangre: el puño se hunde en un portal rojo y sale frente al rival.|As luvas brincalhonas, versão sangue: o punho mergulha num portal vermelho e sai na frente do adversário.
+Vapeur hémorragique|Hemorrhagic Vapour|Vapor hemorrágico|Vapor hemorrágico
+Des flammes rouge sang s’échappent de ton corps comme de la vapeur et flottent tout autour de toi, avec des braises.|Blood-red flames pour off your body like steam and float all around you, with embers.|Llamas rojo sangre escapan de tu cuerpo como vapor y flotan a tu alrededor, con brasas.|Chamas vermelho-sangue escapam do seu corpo como vapor e flutuam ao seu redor, com brasas.
+Fusion d’obsidienne|Obsidian Fusion|Fusión de obsidiana|Fusão de obsidiana
+Un noir obscur au cœur, et sur les bords une brillance inconnue : l’obsidienne en fusion|Pitch black at the core, and an unknown shine at the edges: molten obsidian|Negro profundo en el centro y, en los bordes, un brillo desconocido: obsidiana fundida|Preto profundo no centro e, nas bordas, um brilho desconhecido: obsidiana em fusão
+Tourbillon d’obsidienne|Obsidian Whirlwind|Torbellino de obsidiana|Redemoinho de obsidiana
+Emote de fin : un tourbillon d’obsidienne s’ouvre et aspire le perdant|Finishing emote: an obsidian whirlwind opens and swallows the loser|Gesto final: se abre un torbellino de obsidiana y se traga al perdedor|Emote final: um redemoinho de obsidiana se abre e engole o perdedor
+Ensemble Éclipse|Eclipse Set|Conjunto Eclipse|Conjunto Eclipse
+Ensemble Vampire|Vampire Set|Conjunto Vampiro|Conjunto Vampiro
+Ensemble Sorcellerie|Witchcraft Set|Conjunto Brujería|Conjunto Bruxaria
+Ensemble Citrouille|Pumpkin Set|Conjunto Calabaza|Conjunto Abóbora
+Ensemble Père Noël|Santa Set|Conjunto Papá Noel|Conjunto Papai Noel
+Ensemble Traîneau|Sleigh Set|Conjunto Trineo|Conjunto Trenó
+Ensemble Réveillon|New Year’s Eve Set|Conjunto Nochevieja|Conjunto Réveillon
+Ensemble Lapin|Rabbit Set|Conjunto Conejo|Conjunto Coelho
+Ensemble Caserne|Fire Station Set|Conjunto Cuartel|Conjunto Quartel
+Ensemble Gregorious|Gregorious Set|Conjunto Gregorious|Conjunto Gregorious
+Ensemble Carton|Cardboard Set|Conjunto Cartón|Conjunto Papelão
+Ensemble Chien|Dog Set|Conjunto Perro|Conjunto Cachorro
+Ensemble Cimetière|Graveyard Set|Conjunto Cementerio|Conjunto Cemitério
+Ensemble Mariage|Wedding Set|Conjunto Boda|Conjunto Casamento
+Ensemble Royaume|Kingdom Set|Conjunto Reino|Conjunto Reino
+Ensemble Tonnerre|Thunder Set|Conjunto Trueno|Conjunto Trovão
+Ensemble Espace|Space Set|Conjunto Espacio|Conjunto Espaço
+Ensemble Enfer|Inferno Set|Conjunto Infierno|Conjunto Inferno
+Hyper rare : une obsidienne garantie.|Hyper rare: a guaranteed obsidian.|Hiperraro: una obsidiana garantizada.|Hiper-raro: uma obsidiana garantida.
+Un légendaire inédit ou une compensation si ta collection est complète.|A new legendary, or compensation if your collection is complete.|Un legendario nuevo o una compensación si tu colección está completa.|Um lendário inédito ou uma compensação se sua coleção estiver completa.
+Un légendaire inédit. Collection complète · compensation en pièces.|A new legendary. Complete collection · compensation in coins.|Un legendario nuevo. Colección completa · compensación en monedas.|Um lendário inédito. Coleção completa · compensação em moedas.
+Un cosmétique que tu n’as pas encore. Collection complète · compensation en pièces.|A cosmetic you don’t have yet. Complete collection · compensation in coins.|Un cosmético que aún no tienes. Colección completa · compensación en monedas.|Um cosmético que você ainda não tem. Coleção completa · compensação em moedas.
+Un cosmétique rare, épique ou légendaire.|A rare, epic or legendary cosmetic.|Un cosmético raro, épico o legendario.|Um cosmético raro, épico ou lendário.
+{n} cosmétiques d’un coup.|{n} cosmetics at once.|{n} cosméticos de una vez.|{n} cosméticos de uma vez.
+Un cosmétique et des pièces. Plus ton Elo est haut, plus le coffre vaut cher.|A cosmetic and coins. The higher your Elo, the more the chest is worth.|Un cosmético y monedas. Cuanto más alto es tu Elo, más vale el cofre.|Um cosmético e moedas. Quanto maior seu Elo, mais vale o baú.
+Les plus chanceux repartent avec le gros lot.|The luckiest walk away with the jackpot.|Los más afortunados se llevan el premio gordo.|Os mais sortudos levam a bolada.
+Une pluie d’or|A rain of gold|Una lluvia de oro|Uma chuva de ouro
+Oublié depuis longtemps…|Long forgotten…|Olvidado hace mucho…|Esquecido há muito tempo…
+Brise les chaînes|Break the chains|Rompe las cadenas|Quebre as correntes
+Analyse de ta collection…|Analysing your collection…|Analizando tu colección…|Analisando sua coleção…
+Intelligent|Smart|Inteligente|Inteligente
+Interdit|Forbidden|Prohibido|Proibido
+Perdu|Lost|Perdido|Perdido
+Coffre de la Sangsue|Leech Chest|Cofre de la Sanguijuela|Baú da Sanguessuga
+Coffre hémorragique|Hemorrhagic Chest|Cofre hemorrágico|Baú hemorrágico
+Sangsue {n}|Leech {n}|Sanguijuela {n}|Sanguessuga {n}
+Hémo {n}|Hemo {n}|Hemo {n}|Hemo {n}
+La qualité progresse à chaque table.|Quality improves with every table.|La calidad mejora en cada mesa.|A qualidade melhora a cada mesa.
+Bonus hémorragique {n} %.|Hemorrhagic bonus {n}%.|Bono hemorrágico {n} %.|Bônus hemorrágico {n}%.
+`
+  .trim()
+  .split("\n")) {
+  const [french, en, es, pt] = part.split("|");
+  TRANSLATIONS[french] = { en, es, pt };
+}
 
 /* textes dessinés sur le ring : traduits au moment du tracé (rien ne change en français) */
 {

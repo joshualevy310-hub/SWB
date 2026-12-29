@@ -22,6 +22,9 @@
   color: #b9c4d8;
   text-align: center;
 }
+.chval span {
+  margin-right: 6px;
+}
 .chval b {
   color: #ffd76a;
 }

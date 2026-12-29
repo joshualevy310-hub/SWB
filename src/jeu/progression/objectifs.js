@@ -1,4 +1,4 @@
-/* Objectifs du jour, de la semaine et de la saison */
+/* Objectifs du jour, de la semaine et du pass */
 
 SWB.ui.weekGoals = function () {
   const weekIndex = SWB.combat.weekIndex();
@@ -15,18 +15,7 @@ SWB.ui.seasonGoals = function () {
 };
 
 SWB.ui.seasonAdd = function (e, t = 1) {
-  const s = activePass;
-  activePass = SWB.progress.passActive();
-  try {
-    SWB.ui.seasonAddBase(e, t);
-  } finally {
-    activePass = s;
-    SWB.progress.passState();
-  }
-};
-
-SWB.ui.seasonAddBase = function (e, t = 1) {
-  if (game.free || game.tuto || !activePass.quests) return;
+  if (game.free || game.tuto) return;
   const seasonGoals = SWB.ui.seasonGoals();
   const plus = SWB.progress.passState().plus || net.dev;
   for (const quest of activePass.quests) {
@@ -36,8 +25,7 @@ SWB.ui.seasonAddBase = function (e, t = 1) {
         seasonGoals.done[quest.id] = true;
         SWB.progress.addPassXp(quest.xp);
         setTimeout(
-          () =>
-            SWB.ui.toast(quest.ic + " " + quest.name, `+${toPassPoints(quest.xp)} XP de pass`, "Objectif de saison"),
+          () => SWB.ui.toast(quest.ic + " " + quest.name, `+${toPassPoints(quest.xp)} XP de pass`, "Objectif du pass"),
           1500,
         );
       }
@@ -81,7 +69,6 @@ SWB.ui.passGoalsHtml = function () {
   const seasonGoals = SWB.ui.seasonGoals();
   const weekGoals = SWB.ui.weekGoals();
   const plus = SWB.progress.passState().plus || net.dev;
-  const theme = activePass.theme || "";
   const l = (g, b, y, v, A, S, P, x) => {
     const k = Math.min(1, v / A);
     return `<div class="pobj ${P ? "done" : ""} ${x ? "lock" : ""}"><span class="poi">${P ? "✓" : g}</span><div class="pot"><b>${b}</b><small>${y}</small><i><u style="width:${Math.round(k * 100)}%"></u></i></div><em>${P ? "Fait" : `${Math.min(v, A)}/${A}`}<br><strong>+${toPassPoints(S)} XP</strong></em></div>`;
@@ -90,11 +77,11 @@ SWB.ui.passGoalsHtml = function () {
   date.setHours(24, 0, 0, 0);
   const d = Math.max(0, Math.floor((date - new Date()) / 3600000));
   const f = Math.max(0, Math.floor((date - new Date()) / 60000) % 60);
-  let html = `<div class="pobjs ${theme}">`;
-  const quests = activePass.quests || [];
+  let html = '<div class="pobjs">';
+  const quests = activePass.quests;
   const c = quests.filter((quest) => !quest.plus || plus).reduce((total, b) => total + toPassPoints(b.xp), 0);
   const h = quests.filter((quest) => seasonGoals.done[quest.id]).reduce((total, b) => total + toPassPoints(b.xp), 0);
-  html += `<div class="pohd"><b>${theme === "h1" ? "\uE112 Objectifs d'Halloween" : theme === "s2" ? "\uE111 Objectifs de Noël" : theme === "s3" ? "\uE124 Objectifs du Nouvel An et de Pâques" : "Objectifs de saison"}</b><span>Toute la saison · ${h}/${c} XP gagnés</span></div>`;
+  html += `<div class="pohd"><b>Objectifs du pass</b><span>Sans date de fin · ${h}/${c} XP gagnés</span></div>`;
   html += quests
     .map((quest) =>
       l(
@@ -134,6 +121,7 @@ SWB.ui.passGoalsHtml = function () {
 };
 
 SWB.ui.passClaimable = function () {
+  if (activePass.soon) return 0;
   const passState = SWB.progress.passState();
   const passLevel = SWB.progress.passLevel();
   const plus = passState.plus || net.dev;

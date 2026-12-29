@@ -782,40 +782,6 @@ html.rm *::after {
   font-size: 20px;
   color: #7dff6a;
 }
-.passhd.h1 {
-  position: relative;
-  overflow: hidden;
-  border-color: #ff8a1a;
-  background:
-    radial-gradient(80% 90% at 100% 0%, rgba(255, 138, 26, 0.35), transparent 60%),
-    radial-gradient(70% 90% at 0% 100%, rgba(120, 40, 200, 0.45), transparent 60%),
-    linear-gradient(135deg, #1a0b22, #0c0a14);
-}
-.passhd.h1 b {
-  color: #ffb347;
-  font: 400 26px/1 var(--f-display);
-  letter-spacing: 0.03em;
-  text-shadow: 0 0 16px rgba(255, 138, 26, 0.6);
-}
-.passhd.h1 .passbar i {
-  background: linear-gradient(90deg, #7a3fd6, #ff8a1a, #ffd23f);
-}
-.passhd.h1 > *:not(.p1bats) {
-  position: relative;
-}
-.p1bats {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(1.5px 1.5px at 15% 25%, #ffb347, transparent 60%),
-    radial-gradient(2px 2px at 70% 20%, #c77dff, transparent 60%),
-    radial-gradient(1.5px 1.5px at 40% 70%, #ffb347, transparent 60%),
-    radial-gradient(2px 2px at 88% 65%, #c77dff, transparent 60%);
-  background-size: 200px 130px;
-  animation: p2s 7s linear infinite reverse;
-  opacity: 0.8;
-}
 .prow.secretrow .pn {
   background: #0e0f13;
   color: #5cff9d;
@@ -849,87 +815,6 @@ html.rm *::after {
 }
 .pr.secret b {
   color: #5cff9d;
-}
-@media (prefers-reduced-motion: reduce) {
-  .p1bats {
-    animation: none;
-  }
-}
-.p2lock {
-  grid-column: 1/-1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(120, 40, 200, 0.35), rgba(255, 138, 26, 0.2));
-  border: 1px dashed #ffb347;
-}
-.p2lock b {
-  font-size: 16px;
-  color: #fff;
-}
-.p2lock span {
-  font-size: 13px;
-  color: #ffd9a8;
-}
-.p2lock i {
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-.p2lock u {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #7a3fd6, #ff8a1a);
-  text-decoration: none;
-}
-.passhd.s2 {
-  position: relative;
-  overflow: hidden;
-  border-color: #e8303a;
-  background:
-    radial-gradient(80% 90% at 100% 0%, rgba(232, 48, 58, 0.35), transparent 60%),
-    radial-gradient(70% 90% at 0% 100%, rgba(31, 138, 59, 0.4), transparent 60%),
-    linear-gradient(135deg, #1a0f22, #0d1a2e);
-}
-.passhd.s2 b {
-  color: #fff;
-  font: 400 26px/1 var(--f-display);
-  letter-spacing: 0.03em;
-  text-shadow: 0 0 14px rgba(255, 120, 120, 0.5);
-}
-.passhd.s2 .passbar i {
-  background: linear-gradient(90deg, #e8303a, #fff 50%, #1f8a3b);
-}
-.passhd.s2 > *:not(.p2snow) {
-  position: relative;
-}
-.p2snow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(2px 2px at 10% 20%, #fff, transparent 60%),
-    radial-gradient(1.5px 1.5px at 30% 60%, #fff, transparent 60%),
-    radial-gradient(2px 2px at 55% 30%, #fff, transparent 60%),
-    radial-gradient(1.5px 1.5px at 75% 75%, #fff, transparent 60%),
-    radial-gradient(2px 2px at 90% 40%, #fff, transparent 60%);
-  background-size: 180px 120px;
-  animation: p2s 6s linear infinite;
-  opacity: 0.8;
-}
-@keyframes p2s {
-  to {
-    background-position: 0 120px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .p2snow {
-    animation: none;
-  }
 }
 .passhd span,
 .passhd small {
@@ -1010,9 +895,6 @@ html.rm *::after {
 }
 .prow.cur .pneed b {
   color: #7dff6a;
-}
-#shop.th-s2 .pneed b {
-  color: #bfe6ff;
 }
 .pn {
   display: flex;

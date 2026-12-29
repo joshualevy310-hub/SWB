@@ -305,6 +305,16 @@ SWB.eco.pay = function (coins, e, t) {
   element.showModal();
 };
 
+/* prix de plusieurs clés, avec les lots de la boutique quand ils sont plus avantageux */
+SWB.eco.keysPrice = (count) => {
+  let total = 0;
+  for (const [size, cost] of [...ECO.key.packs].reverse()) {
+    total += Math.floor(count / size) * cost;
+    count %= size;
+  }
+  return total;
+};
+
 /* prix affiché : pièces, et l'équivalent en gemmes */
 SWB.eco.tag = (coins) =>
   COIN_ICON + formatNumber(coins) + '<span class="orgem">' + GEM_ICON + formatNumber(gemsFor(coins)) + "</span>";
@@ -320,20 +330,24 @@ const openGems = () => {
 SWB.eco.gemsHTML = function () {
   const row = (text, gems) => "<li><span>" + text + "</span><b>" + GEM_ICON + gems + "</b></li>";
   const free = activePass.tiers.reduce((total, tier) => total + (tier.f.gems || 0), 0);
+  const open = !activePass.soon;
   return (
     '<div class="gemhd">' +
     GEM_ICON +
     "<b>" +
     formatNumber(save.diamonds || 0) +
-    "</b><span>gemmes</span><p>Avec les gemmes : le Pass+, des pièces, ou n’importe quel article.</p></div>" +
-    '<button type="button" class="passTeaser" data-open-pass><i>' +
-    GEM_ICON.repeat(3) +
-    "</i><span><b>Pass+</b><small>" +
-    escapeHtml(activePass.name) +
-    "</small></span><em>" +
-    GEM_ICON +
-    ECO.passGems +
-    '</em></button><p class="todayhd"><b>Packs de gemmes</b></p><div class="packs">' +
+    "</b><span>gemmes</span><p>Avec les gemmes : n’importe quel article, des clés ou des pièces.</p></div>" +
+    (open
+      ? '<button type="button" class="passTeaser" data-open-pass><i>' +
+        GEM_ICON.repeat(3) +
+        "</i><span><b>Pass+</b><small>" +
+        escapeHtml(activePass.name) +
+        "</small></span><em>" +
+        GEM_ICON +
+        ECO.passGems +
+        "</em></button>"
+      : "") +
+    '<p class="todayhd"><b>Packs de gemmes</b></p><div class="packs">' +
     ECO.packs
       .map(
         (pack, index) =>
@@ -347,11 +361,10 @@ SWB.eco.gemsHTML = function () {
       )
       .join("") +
     '</div><p class="todayhd"><b>En gagner en jouant</b></p><ul class="gemli">' +
-    row("Pass gratuit, sur toute la saison", free) +
+    (open ? row("Pass gratuit", free) : "") +
     row("Fidélité, toutes les 1 000 pièces dépensées", ECO.loyalty.gems) +
     row("Tous les 25 niveaux de fans", 10) +
-    row("Paliers du Pass+", 1) +
-    row("Tous les 5 paliers du Pass+", 5) +
+    (open ? row("Paliers du Pass+", 1) + row("Tous les 5 paliers du Pass+", 5) : "") +
     "</ul>"
   );
 };
@@ -394,10 +407,12 @@ SWB.eco.coinsHTML = function () {
     row("Une heure de combat", ECO.combat.base + " à " + (ECO.combat.base + ECO.combat.win)) +
     row("Coffre d’or", ECO.chestCoins.or.join(" à ")) +
     row("Un doublon", "50 %") +
-    row(
-      "Pass gratuit, sur toute la saison",
-      activePass.tiers.reduce((total, tier) => total + (tier.f.coins || 0), 0),
-    ) +
+    (activePass.soon
+      ? ""
+      : row(
+          "Pass gratuit",
+          activePass.tiers.reduce((total, tier) => total + (tier.f.coins || 0), 0),
+        )) +
     "</ul>"
   );
 };

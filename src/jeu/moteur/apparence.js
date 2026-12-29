@@ -94,7 +94,8 @@ SWB.engine.lookFrom = function (look) {
     head: look.head,
     mask: look.mask,
     face: look.face || "f-neutre",
-    skinHead: look.face === "f-obs-verre" ? "#150d26" : t("skin").head || DEFAULT_SKIN,
+    skinHead:
+      look.face === "f-ecl" ? "#050507" : look.face === "f-obs-verre" ? "#150d26" : t("skin").head || DEFAULT_SKIN,
     bodyCol: t("skin").body || null,
     aura:
       s.price && save.settings.dfx !== "off"

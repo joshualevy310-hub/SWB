@@ -69,16 +69,6 @@ SWB.ui.showScreen = function (e) {
       noticeReadyAt = performance.now() + 360;
     }
   }
-  if (e !== "shop")
-    try {
-      const passActive = SWB.progress.passActive();
-      if (activePass !== passActive) {
-        activePass = passActive;
-        SWB.progress.passState();
-      }
-    } catch (err) {
-      SWB.engine.reportIncident("ui.show.1", err);
-    }
   if (e !== "online" && net.searching) {
     SWB.network.cancelSearch();
   }
@@ -328,7 +318,7 @@ SWB.ui.renderMenu = function () {
     byId("passLv").textContent = passLevel;
     byId("passW").setAttribute(
       "aria-label",
-      SWB.catalog.translate("Pass de saison") + " " + passLevel + "/" + activePass.tiers.length,
+      SWB.catalog.translate("Pass bêta") + " " + passLevel + "/" + activePass.tiers.length,
     );
     byId("passW").classList.toggle("claimable", !!passClaimable);
     byId("passBar").style.width =

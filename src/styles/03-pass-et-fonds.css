@@ -1,32 +1,5 @@
-/* Couleurs du pass selon la saison et fonds des onglets */
+/* Le pass (affiche, onglets, objectifs) et les fonds de page */
 
-/* ===== écran du pass, thématisé par saison ===== */
-#shop.v-pass.th-h1 {
-  background:
-    radial-gradient(70% 40% at 15% 0%, rgba(255, 138, 26, 0.28), transparent 70%),
-    radial-gradient(60% 50% at 100% 30%, rgba(122, 63, 214, 0.35), transparent 70%),
-    linear-gradient(180deg, #160a24 0%, #0f0818 50%, #08050e 100%);
-}
-#shop.v-pass.th-s2 {
-  background:
-    radial-gradient(70% 40% at 15% 0%, rgba(90, 255, 180, 0.18), transparent 70%),
-    radial-gradient(60% 50% at 100% 30%, rgba(232, 48, 58, 0.2), transparent 70%),
-    linear-gradient(180deg, #071428 0%, #0a1020 100%);
-}
-#shop.th-h1 #shopTitle {
-  font: 400 30px/1 var(--f-display);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #ffb347;
-  text-shadow: 0 0 18px rgba(255, 138, 26, 0.55);
-}
-#shop.th-s2 #shopTitle {
-  font: 400 30px/1 var(--f-display);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #eaf6ff;
-  text-shadow: 0 0 18px rgba(120, 200, 255, 0.5);
-}
 .phero {
   grid-column: 1/-1;
   position: relative;
@@ -35,12 +8,7 @@
   overflow: hidden;
   box-shadow:
     0 14px 40px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 170, 80, 0.25);
-}
-.phero.s2 {
-  box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(160, 220, 255, 0.3);
+    inset 0 0 0 1px rgba(127, 180, 255, 0.35);
 }
 .phero ~ .passhd > b {
   display: none;
@@ -69,27 +37,18 @@
   padding: 6px 10px;
   border-radius: 999px;
   background: rgba(10, 4, 16, 0.6);
-  color: #ffcf8a;
-  border: 1px solid rgba(255, 170, 80, 0.45);
+  color: #ffe39a;
+  border: 1px solid rgba(255, 215, 106, 0.45);
   backdrop-filter: blur(4px);
-}
-.phero.s2 .phtag {
-  color: #cfeaff;
-  border-color: rgba(160, 220, 255, 0.45);
 }
 .phname {
   font: 400 34px/0.95 var(--f-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #fff3e0;
+  color: #ffffff;
   text-shadow:
-    0 2px 0 #3a0d1a,
-    0 0 22px rgba(255, 138, 26, 0.7);
-}
-.phero.s2 .phname {
-  text-shadow:
-    0 2px 0 #0a1a33,
-    0 0 22px rgba(120, 200, 255, 0.7);
+    0 2px 0 #0b1330,
+    0 0 22px rgba(255, 201, 77, 0.55);
 }
 .phlv {
   position: absolute;
@@ -113,14 +72,10 @@
 }
 .phlv .fg {
   fill: none;
-  stroke: #ff8a1a;
+  stroke: #ffd23f;
   stroke-width: 4;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px #ff8a1a);
-}
-.phero.s2 .phlv .fg {
-  stroke: #7fd6ff;
-  filter: drop-shadow(0 0 4px #7fd6ff);
+  filter: drop-shadow(0 0 4px #ffd23f);
 }
 .phlv b {
   position: relative;
@@ -133,7 +88,7 @@
   font: 800 8px/1 var(--f-body);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #ffcf8a;
+  color: #ffe39a;
   margin-top: -14px;
 }
 .ptabs {
@@ -143,14 +98,11 @@
   padding: 4px;
   border-radius: 14px;
   background: rgba(10, 4, 16, 0.7);
-  border: 1px solid rgba(255, 170, 80, 0.25);
+  border: 1px solid rgba(127, 180, 255, 0.3);
   position: sticky;
   top: 0;
   z-index: 3;
   backdrop-filter: blur(8px);
-}
-.ptabs.s2 {
-  border-color: rgba(160, 220, 255, 0.25);
 }
 .ptabs button {
   flex: 1;
@@ -179,14 +131,9 @@
   padding: 0 4px;
 }
 .ptabs button[aria-pressed="true"] {
-  background: linear-gradient(160deg, #ffc070, #ff8a1a 55%, #d9620f);
-  color: #2a0d02;
-  box-shadow: 0 2px 12px rgba(255, 138, 26, 0.45);
-}
-.ptabs.s2 button[aria-pressed="true"] {
-  background: linear-gradient(160deg, #ffffff, #bfe6ff 55%, #7fd6ff);
-  color: #06213a;
-  box-shadow: 0 2px 12px rgba(120, 200, 255, 0.45);
+  background: linear-gradient(180deg, #ffe58f, #f2b93b);
+  color: #241500;
+  box-shadow: 0 2px 12px rgba(242, 185, 59, 0.4);
 }
 .pobjs {
   grid-column: 1/-1;
@@ -204,16 +151,12 @@
   font: 400 22px/1 var(--f-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #ffb347;
-  text-shadow: 0 0 14px rgba(255, 138, 26, 0.4);
+  color: #ffe39a;
+  text-shadow: 0 0 14px rgba(255, 201, 77, 0.3);
 }
 .pohd span {
   font-size: 12px;
   color: var(--muted);
-}
-.pobjs.s2 .pohd b {
-  color: #cfeaff;
-  text-shadow: 0 0 14px rgba(120, 200, 255, 0.4);
 }
 .pobj {
   display: grid;
@@ -222,12 +165,8 @@
   align-items: center;
   padding: 10px 12px;
   border-radius: 14px;
-  background: linear-gradient(120deg, rgba(60, 20, 80, 0.55), rgba(20, 10, 30, 0.85));
-  border: 1px solid rgba(255, 170, 80, 0.18);
-}
-.pobjs.s2 .pobj {
-  background: linear-gradient(120deg, rgba(20, 50, 90, 0.55), rgba(8, 16, 32, 0.85));
-  border-color: rgba(160, 220, 255, 0.18);
+  background: linear-gradient(120deg, rgba(47, 98, 220, 0.3), rgba(16, 23, 46, 0.9));
+  border: 1px solid rgba(127, 180, 255, 0.2);
 }
 .poi {
   width: 44px;
@@ -264,12 +203,9 @@
 .pot u {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #7a3fd6, #ff8a1a, #ffd23f);
+  background: linear-gradient(90deg, #2f62dc, #7fb4ff, #ffd23f);
   text-decoration: none;
-  box-shadow: 0 0 8px rgba(255, 138, 26, 0.6);
-}
-.pobjs.s2 .pot u {
-  background: linear-gradient(90deg, #1f8a3b, #ffffff, #e8303a);
+  box-shadow: 0 0 8px rgba(255, 210, 63, 0.4);
 }
 .pobj em {
   font-style: normal;
@@ -296,40 +232,6 @@
 }
 .pobj.lock {
   opacity: 0.55;
-}
-#shop.th-h1 .prow .pn {
-  background: #2a1238;
-  color: #ffcf8a;
-}
-#shop.th-h1 .prow.ok .pn {
-  background: linear-gradient(160deg, #ffc070, #ff8a1a);
-  color: #2a0d02;
-  box-shadow: 0 0 10px rgba(255, 138, 26, 0.5);
-}
-#shop.th-h1 .prow.cur .pn {
-  box-shadow:
-    0 0 0 3px #b46bff,
-    0 0 14px rgba(180, 107, 255, 0.7);
-}
-#shop.th-h1 .pr {
-  background: linear-gradient(140deg, rgba(50, 20, 70, 0.75), rgba(18, 10, 28, 0.92));
-  border-color: rgba(180, 107, 255, 0.25);
-}
-#shop.th-h1 .pr.gold {
-  border-color: rgba(255, 170, 80, 0.55);
-  background: linear-gradient(140deg, rgba(80, 40, 10, 0.75), rgba(24, 12, 10, 0.92));
-}
-#shop.th-h1 .pr button {
-  background: linear-gradient(160deg, #ffc070, #ff8a1a);
-  color: #2a0d02;
-}
-#shop.th-s2 .prow .pn {
-  background: #10243f;
-  color: #cfeaff;
-}
-#shop.th-s2 .prow.ok .pn {
-  background: linear-gradient(160deg, #ffffff, #7fd6ff);
-  color: #06213a;
 }
 @media (prefers-reduced-motion: reduce) {
   .ptabs {

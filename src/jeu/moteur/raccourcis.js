@@ -28,17 +28,19 @@ const rarityByPrice = (price) =>
           : ["Légendaire", "#f2c14e", 4];
 
 const rarityOf = (item) =>
-  item && item.hemo
-    ? ["Hémorragique", "#ff1f3d", 7]
-    : item && item.obs
-      ? ["Obsidienne", "#9b5cff", 6]
-      : item && item.exo
-        ? ["Exotique", "#5fe3c8", 5]
-        : item && item.prem && item.price
-          ? ["Premium", "#cfe9ff", 4]
-          : item && item.rar
-            ? BASE_RARITIES[item.rar]
-            : rarityByPrice(item ? item.price : 0);
+  item && item.ecl
+    ? ["Éclipse", "#ffb21a", 8]
+    : item && item.hemo
+      ? ["Hémorragique", "#ff1f3d", 7]
+      : item && item.obs
+        ? ["Obsidienne", "#cfe3ff", 6]
+        : item && item.exo
+          ? ["Exotique", "#5fe3c8", 5]
+          : item && item.prem && item.price
+            ? ["Premium", "#cfe9ff", 4]
+            : item && item.rar
+              ? BASE_RARITIES[item.rar]
+              : rarityByPrice(item ? item.price : 0);
 
 const priceJitter = (o) => {
   let e = 2166136261;

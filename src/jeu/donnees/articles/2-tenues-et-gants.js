@@ -796,11 +796,10 @@ ITEMS.push(
     name: "Tempête d’émeraude",
     price: 5000,
     exo: true,
-    pass: true,
-    src: "pass",
+    src: "chest",
     color: "#3fd0ff",
     style: "exo",
-    note: "Pass+ · palier 30 · flammes bleu-vert et éclairs qui crépitent autour de toi",
+    note: "Flammes bleu-vert et éclairs qui crépitent autour de toi",
   },
   {
     id: "e-exo",

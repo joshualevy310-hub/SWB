@@ -471,7 +471,7 @@ SWB.chests.chestFx = function (item, sub, s) {
       }
     }
   }
-  if (item && (item.obs || item.hemo))
+  if (item && (item.obs || item.hemo || item.ecl))
     try {
       SWB.render.obsidianRevealStart(item, sub);
       return;

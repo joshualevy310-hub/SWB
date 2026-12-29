@@ -37,7 +37,7 @@ byId("chestBtn").addEventListener("click", () => {
     {
       kind: "Boutique",
       title: "Coffre mystère",
-      note: "Un objet qu’on ne trouve que dans les coffres",
+      note: "Un cosmétique au hasard, le plus souvent commun",
       label: "Coffre",
       color: "#c06bff",
     },
@@ -79,7 +79,6 @@ byId("shopNav").addEventListener("click", (event) => {
   const target = event.target.closest("[data-view]");
   if (target) {
     shopTab = target.dataset.view;
-    storeAisle = null;
     previewSet = armedPurchase = null;
     previewEmote = null;
     tryOn = null;
@@ -189,37 +188,22 @@ byId("items").addEventListener("click", (event) => {
     return;
   }
   {
-    const target = event.target.closest("[data-aisle],[data-store-cat],[data-reach],[data-exchange],[data-open-pass]");
+    const target = event.target.closest("[data-key-pack],[data-exchange],[data-open-pass]");
     if (target) {
       SWB.engine.audio();
-      const { aisle, storeCat, exchange } = target.dataset;
+      const { keyPack, exchange } = target.dataset;
       if (exchange !== undefined) {
         SWB.eco.exchange(+exchange);
-        return;
-      }
-      if (aisle !== undefined) {
-        SWB.progress.openAisle(aisle);
-        byId("shop").scrollTop = 0;
-      } else if (storeCat !== undefined) storeCategory = storeCat || null;
-      else if ("reach" in target.dataset) storeReach = !storeReach;
-      else {
+      } else if (keyPack !== undefined) {
+        SWB.progress.buyKeys(+keyPack);
+      } else {
         shopTab = "pass";
         SWB.progress.renderShop.passScrolled = true;
         byId("shop").scrollTop = 0;
+        SWB.progress.renderShop();
       }
-      SWB.progress.renderShop();
       return;
     }
-  }
-  if (event.target.closest("[data-shoprr]")) {
-    const dayKey2 = dayKey();
-    const f = save.shopRR && save.shopRR.d === dayKey2 ? save.shopRR : (save.shopRR = { d: dayKey2, n: 0 });
-    if (f.n) return;
-    f.n++;
-    tryOn = armedPurchase = null;
-    SWB.engine.persist();
-    SWB.progress.renderShop();
-    return;
   }
   if (event.target.closest("[data-devall]")) {
     showOwnedOnly = !showOwnedOnly;
@@ -256,7 +240,8 @@ byId("items").addEventListener("click", (event) => {
     const setPrice = SWB.chests.setPrice(itemSet);
     const items = itemSet.items.filter((item) => !isOwned(item));
     const p = () => SWB.wardrobe.wearSet(itemSet);
-    if (items.length && armedPurchase !== "set:" + itemSet.id && tryOn?.__n !== itemSet.name) {
+    /* le bouton de prix achète tout de suite ; le reste de la carte fait essayer */
+    if (items.length && !event.target.closest(".priceButton") && tryOn?.__n !== itemSet.name) {
       tryOn = Object.assign(
         { __n: itemSet.name },
         Object.fromEntries(itemSet.items.map((item) => [ITEM_BY_ID[item].cat, item])),
@@ -311,7 +296,7 @@ byId("items").addEventListener("click", (event) => {
       {
         kind: "Ensemble",
         title: itemSet.name,
-        note: items.length + " à réunir · " + percent(ECO.promo.set),
+        note: items.length + " à réunir · " + percent(ECO.shop.set),
         label: "Ensemble",
         loyal: true,
       },
@@ -385,32 +370,6 @@ byId("items").addEventListener("click", (event) => {
       return;
     }
   }
-  {
-    const target = event.target.closest("[data-pgo]");
-    if (target) {
-      const pass = PASSES.find((pass) => pass.id === target.dataset.pgo);
-      if (pass && isPassAvailable(pass)) {
-        activePass = pass;
-        SWB.progress.passState();
-        SWB.progress.renderShop.passScrolled = false;
-        SWB.progress.renderShop();
-      }
-      return;
-    }
-  }
-  if (event.target.closest("[data-pact]")) {
-    save.passAct = activePass.id;
-    SWB.engine.persist();
-    SFX.trophy();
-    SWB.ui.toast(activePass.name, "Pass activé : toute ton XP va maintenant ici", "Pass");
-    SWB.progress.renderShop();
-    try {
-      SWB.ui.hud();
-    } catch (err) {
-      SWB.engine.reportIncident("040-pass-de-saison.2", err);
-    }
-    return;
-  }
   if (event.target.closest("[data-pbuylv]")) {
     const passState = SWB.progress.passState();
     if (SWB.progress.passLevel() >= activePass.tiers.length) return;
@@ -440,7 +399,7 @@ byId("items").addEventListener("click", (event) => {
     const reward = claim.endsWith("p") ? tier.p : tier.f;
     const passState = SWB.progress.passState();
     if (
-      !isPassAvailable(activePass) ||
+      activePass.soon ||
       passState.got[claim] ||
       SWB.progress.passLevel() < parseInt(claim) + 1 ||
       (claim.endsWith("p") && !(passState.plus || net.dev))
@@ -514,14 +473,9 @@ byId("items").addEventListener("click", (event) => {
     SWB.progress.renderShop();
     return;
   }
-  if (event.target.closest("[data-passbuy]") && !isPassAvailable(activePass)) {
-    SWB.ui.toast("Pass de Noël verrouillé", "Termine le pass Halloween (palier 30) pour l'ouvrir", "Pass");
-    return;
-  }
   if (event.target.closest("[data-passbuy]")) {
     const passState = SWB.progress.passState();
-    const u = activePass;
-    if (passState.plus) return;
+    if (passState.plus || activePass.soon) return;
     SWB.eco.pay(
       0,
       {
@@ -538,7 +492,6 @@ byId("items").addEventListener("click", (event) => {
         passState.plus = true;
         SWB.engine.persist();
         SWB.ui.hud();
-        activePass = u;
         SWB.progress.renderShop();
         SWB.render.passPlusRevealStart();
       },
@@ -617,7 +570,7 @@ byId("items").addEventListener("click", (event) => {
       armedPurchase = null;
       SWB.engine.persist();
       SWB.ui.checkShop();
-    } else if (armedPurchase === item.id || (shopTab === "store" && event.target.closest(".priceButton, .starCard"))) {
+    } else if (armedPurchase === item.id || (shopTab === "store" && event.target.closest(".priceButton"))) {
       /* en boutique, le bouton de prix achète tout de suite ; le reste de la carte fait essayer */
       armedPurchase = item.id;
       SWB.eco.pay(
@@ -648,6 +601,10 @@ byId("items").addEventListener("click", (event) => {
             SWB.ui.checkShop();
             SWB.ui.hud();
             SWB.progress.renderShop();
+            /* une vedette éclipse, obsidienne ou hémorragique mérite sa révélation */
+            if (item.ecl || item.obs || item.hemo) {
+              SWB.render.obsidianRevealStart(item);
+            }
           }
         },
       );
@@ -668,7 +625,6 @@ document.addEventListener("click", async (event) => {
   const slot = Number(target.dataset.slot);
   const chSlot = save.chSlots?.[slot];
   const r = game.sg;
-  const d = activePass.id;
   videoPending = true;
   target.disabled = true;
   try {
@@ -693,9 +649,9 @@ document.addEventListener("click", async (event) => {
       SWB.combat.sangsueResumeReward(true);
     } else if (t === "chest") {
       if (!chSlot || save.chSlots?.[slot] !== chSlot || chSlot.st !== "open") return;
-      chSlot.end -= 7200000;
+      chSlot.end -= ECO.key.minutes * 60000;
     } else if (t === "level") {
-      if (activePass.id !== d || SWB.progress.passLevel() >= activePass.tiers.length) return;
+      if (SWB.progress.passLevel() >= activePass.tiers.length) return;
       SWB.progress.tierXPEconomy(SWB.progress.passState(), activePass.step);
     } else {
       if (t === "coins") {

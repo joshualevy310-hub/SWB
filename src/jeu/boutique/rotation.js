@@ -1,4 +1,4 @@
-/* Vedette et promos du jour */
+/* La boutique du jour */
 
 SWB.emotes.weekKey = function () {
   const date = new Date();
@@ -80,49 +80,103 @@ SWB.ui.pathMenu = function (item) {
         " ou plus.";
 };
 
-/* une vedette épique ou légendaire et quatre promos, tirées de la date : les mêmes toute la journée */
+/* graine propre au compte : deux joueurs n'ont pas la même boutique */
+SWB.ui.shopSeed = function () {
+  if (!save.shopSeed) {
+    save.shopSeed = 1 + Math.floor(Math.random() * 2147483646);
+  }
+  return save.shopSeed;
+};
+
+const setOwned = (itemSet) => itemSet.items.every((id) => isOwned(id));
+
+/* La boutique du jour : 12 offres tirées au sort pour ce compte, les mêmes toute la journée.
+   Le hasard ne regarde pas la collection, avec trois limites : la vedette est nouvelle pour le joueur,
+   au plus ECO.shop.owned offres déjà à lui, et rien ne revient avant ECO.shop.rest jours.
+   Quand la collection est presque complète, c'est le repos des articles qui passe avant. */
 SWB.ui.dailyShop = function () {
   const date = dayKey();
-  const roll = save.shopRR && save.shopRR.d === date ? save.shopRR.n : 0;
-  const deal = save.deal66;
-  if (
-    deal?.date === date &&
-    deal.roll === roll &&
-    deal.promos?.length === 4 &&
-    [deal.star, ...deal.promos].every((id) => isShopItem(ITEM_BY_ID[id]))
-  )
-    return deal;
-  const random = SWB.combat.mulberry32(+date.replace(/-/g, "") * 7 + 3 + roll * 7919);
-  const seen = new Set(deal ? [deal.star, ...(deal.promos || [])] : []);
-  const items = ITEMS.filter(isShopItem);
-  const cats = new Set();
-  /* d'abord ce qui manque au joueur, puis du neuf, puis un autre rayon */
-  const pick = (match) => {
-    let best = null;
-    let bestScore = -1;
-    for (const item of items) {
-      if (!match(item) || item === best) continue;
-      const score =
-        random() * 2 + (isOwned(item.id) ? 0 : 12) + (seen.has(item.id) ? 0 : 5) + (cats.has(item.cat) ? 0 : 3);
-      if (score > bestScore) {
-        bestScore = score;
-        best = item;
-      }
-    }
-    items.splice(items.indexOf(best), 1);
-    cats.add(best.cat);
-    return best.id;
-  };
-  const visible = ["outfit", "gloves", "aura", "extra", "mask", "head"];
-  const star = pick((item) => rarityOf(item)[2] >= 3 && visible.includes(item.cat));
-  const promos = [2, 3, 1, 2].map((tier) => pick((item) => rarityOf(item)[2] === tier));
-  save.deal66 = { date: date, roll: roll, star: star, promos: promos };
+  const last = save.shop67;
+  if (last?.date === date && [last.star, ...last.items].every((id) => ITEM_BY_ID[id])) return last;
+  save.shop67 = SWB.ui.drawShop(date, last);
   SWB.engine.writeSave(save);
-  return save.deal66;
+  return save.shop67;
+};
+
+SWB.ui.drawShop = function (date, last) {
+  const day = Math.floor(Date.parse(date) / 864e5);
+  const random = SWB.combat.mulberry32((SWB.ui.shopSeed() ^ Math.imul(+date.replace(/-/g, ""), 2654435761)) >>> 0);
+  const seen = Object.fromEntries(
+    Object.entries(last?.seen || {}).filter(([, at]) => at < day && day - at < ECO.shop.rest),
+  );
+  const mine = (entry) => (entry.items ? setOwned(entry) : isOwned(entry.id));
+  const any = (list) => list[Math.floor(random() * list.length)];
+  const items = ITEMS.filter(isShopItem);
+  const fresh = (list) => list.filter((entry) => !mine(entry) && !seen[entry.id]);
+
+  /* la vedette : éclipse, obsidienne ou hémorragique certains jours, sinon épique ou légendaire */
+  let roll = random();
+  const special = SHOP_SPECIALS.find((entry) => (roll -= ECO.shop.odds[entry.id]) < 0);
+  const rare = special ? fresh(ITEMS.filter((item) => isSpecialItem(item) && special.match(item))) : [];
+  const visible = ["outfit", "gloves", "aura", "extra", "mask", "head"];
+  const wanted = random() < 0.55 ? 4 : 3;
+  const stars = items.filter((item) => rarityOf(item)[2] >= 3 && visible.includes(item.cat));
+  const choices = [
+    rare,
+    fresh(stars.filter((item) => rarityOf(item)[2] === wanted)),
+    fresh(stars),
+    fresh(items),
+    stars,
+  ];
+  const star = any(choices.find((list) => list.length));
+  const cut = !rare.length && random() < ECO.shop.cutChance ? ECO.shop.cut : 0;
+
+  /* onze offres au hasard, sans regarder la collection */
+  const offers = [];
+  const taken = (entry) => entry === star || offers.some((offer) => offer.entry === entry);
+  const draw = (list) => {
+    const free = list.filter((entry) => !taken(entry));
+    const rested = free.filter((entry) => !seen[entry.id]);
+    return any(rested.length ? rested : free);
+  };
+  const put = (list) => {
+    const entry = draw(list);
+    if (entry) offers.push({ entry, list });
+  };
+  for (const row of SHOP_ROWS) {
+    const shelf = items.filter((item) => row.cats.includes(item.cat));
+    for (let i = 0; i < row.count; i++) put(shelf);
+  }
+  /* un ensemble qui ne répète pas une offre déjà sortie aujourd'hui */
+  const sets = storeSets();
+  const apart = sets.filter((itemSet) => !itemSet.items.some((id) => taken(ITEM_BY_ID[id])));
+  put(apart.length ? apart : sets);
+
+  /* trop d'offres déjà à lui : on en remplace, là où il reste le plus de nouveautés */
+  for (let owned = offers.filter(({ entry }) => mine(entry)).length; owned > ECO.shop.owned; owned--) {
+    const swap = offers
+      .filter(({ entry }) => mine(entry))
+      .map((offer) => ({ offer, list: fresh(offer.list).filter((entry) => !taken(entry)) }))
+      .sort((one, two) => two.list.length - one.list.length)[0];
+    if (!swap.list.length) break;
+    swap.offer.entry = any(swap.list);
+  }
+  const ids = offers.map(({ entry }) => entry.id);
+  for (const id of [star.id, ...ids]) seen[id] = day;
+  return { date, star: star.id, cut, set: ids.pop(), items: ids, seen };
+};
+
+/* en vente aujourd'hui, pour ce compte */
+SWB.ui.inShopToday = function (id) {
+  const deal = SWB.ui.dailyShop();
+  return (
+    deal.star === id ||
+    deal.items.includes(id) ||
+    ITEM_SETS.some((itemSet) => itemSet.id === deal.set && itemSet.items.includes(id))
+  );
 };
 
 SWB.ui.priceOf = function (item) {
   const deal = SWB.ui.dailyShop();
-  const cut = deal.star === item.id ? ECO.promo.star : deal.promos.includes(item.id) ? ECO.promo.day : 0;
-  return cut ? SWB.eco.round(item.price * (1 - cut)) : item.price;
+  return deal.cut && deal.star === item.id ? SWB.eco.round(item.price * (1 - deal.cut)) : item.price;
 };

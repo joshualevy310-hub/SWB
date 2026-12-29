@@ -283,8 +283,52 @@
   cursor: pointer;
 }
 .chf .acts .sec.key {
-  border-color: rgba(255, 210, 63, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 62px;
+  border-color: rgba(255, 210, 63, 0.6);
+  background: rgba(255, 210, 63, 0.12);
   color: #ffe08a;
+}
+.chf .acts .sec.key > svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.chf .acts .sec.key span {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+.chf .acts .sec.key b {
+  font: 700 18px/1.1 var(--f-body);
+  color: #fff;
+}
+.chf .acts .sec.key small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 15px/1.1 var(--f-body);
+  color: #ffe08a;
+}
+.chf .acts .sec.key .coin {
+  width: 14px;
+  height: 14px;
+}
+.chf .acts .sec.key .orgem {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.chf .acts .sec.key .orgem::before {
+  content: "ou";
+  margin: 0 2px;
+}
+.chf .acts .sec.key .orgem svg {
+  width: 14px;
+  height: 14px;
 }
 .chf .acts .sec.full {
   grid-column: 1/-1;

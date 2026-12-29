@@ -68,7 +68,7 @@ SWB.wardrobe.filterWardrobe = function () {
       )
       .join("") +
     "<fieldset><legend>Rareté</legend>" +
-    ["Commun", "Rare", "Épique", "Légendaire", "Exotique", "Obsidienne", "Hémorragique"]
+    ["Commun", "Rare", "Épique", "Légendaire", "Exotique", "Obsidienne", "Hémorragique", "Éclipse"]
       .map((a, index) => s("lv", index + 1, a, t.levels.includes(index + 1)))
       .join("") +
     '</fieldset><footer><button type="button" id="filtersClear">Effacer</button><button value="apply">Appliquer</button></footer></form>';
@@ -293,13 +293,23 @@ const SOURCE_NAMES = {
 };
 
 const sourceName = (entry) =>
-  isHammerPiece(entry) || entry.hemo
-    ? "Coffre hémo"
-    : entry.excl && !entry.prem
-      ? "Défi"
-      : SOURCE_NAMES[entry.src] || "Boutique";
+  entry.excl && !entry.prem
+    ? "Défi"
+    : SWB.ui.inShopToday(entry.id)
+      ? "En boutique aujourd’hui"
+      : entry.ecl
+        ? "Boutique, en vedette"
+        : isHammerPiece(entry)
+          ? "Coffre hémo"
+          : entry.hemo
+            ? "Coffre hémo ou vedette"
+            : entry.obs
+              ? "Coffre ou vedette"
+              : isChestItem(entry) && isShopItem(entry)
+                ? "Coffre ou boutique"
+                : SOURCE_NAMES[entry.src] || "Boutique";
 const CATEGORY_SINGULAR = {
-  outfit: "Ensemble",
+  outfit: "Tenue",
   top: "Haut",
   shorts: "Short",
   shoes: "Chaussures",
@@ -468,7 +478,8 @@ SWB.wardrobe.vestBars = function () {
     wardrobeFilter.worn ? "Sur moi" : "",
     wardrobeFilter.text,
     ...wardrobeFilter.levels.map(
-      (level) => ["", "Commun", "Rare", "Épique", "Légendaire", "Exotique", "Obsidienne", "Hémorragique"][level],
+      (level) =>
+        ["", "Commun", "Rare", "Épique", "Légendaire", "Exotique", "Obsidienne", "Hémorragique", "Éclipse"][level],
     ),
   ].filter(Boolean);
   return (

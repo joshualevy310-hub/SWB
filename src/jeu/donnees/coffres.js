@@ -3,30 +3,31 @@
 const MYTHIC_ODDS = 0.002;
 
 const CHEST_TIER_ODDS = [
-  [1, 0.73],
-  [2, 0.225],
-  [3, 0.04],
-  [4, 0.005],
+  [1, 0.85],
+  [2, 0.125],
+  [3, 0.022],
+  [4, 0.003],
 ];
 
 let tapTracker = null;
 byId("connectButton").onclick = () => byId("accBtn").click();
 
+/* nom, chance par victoire (%), durée d'ouverture (comptée double : 80 = 40 min en jeu), couleur */
 const CHESTS = {
-  rang: ["rang", "Coffre de rang", 71.95, 60, "#7fb4ff"],
-  or: ["or", "Coffre d’or", 12, 30, "#ffd23f"],
-  perdu: ["perdu", "Coffret perdu", 6, 180, "#8fbf6a"],
-  gros: ["gros", "Gros coffre", 4, 240, "#ff9a4d"],
-  luxe: ["luxe", "Coffre de luxe", 2.5, 480, "#c06bff"],
-  intelligent: ["intelligent", "Coffre intelligent", 3, 240, "#3fe0c5"],
-  interdit: ["interdit", "Coffre interdit", 0.35, 720, "#9b5cff"],
-  legendaire: ["legendaire", "Coffre légendaire", 0.15, 720, "#ffb52e"],
-  obsidienne: ["obsidienne", "Coffre d’obsidienne", 0.05, 1440, "#5a1fd1"],
-  sang: ["sang", "Coffre de la Sangsue", 0, 30, "#e0303a"],
-  hemo: ["hemo", "Coffre hémorragique", 0, 480, "#c4001f"],
-  classique: ["classique", "Coffre classique", 0, 60, "#5fa8ff"],
-  urbain: ["urbain", "Coffre urbain", 0, 60, "#17c9b2"],
-  ultime: ["ultime", "Coffre ultime", 0, 60, "#a35cff"],
+  rang: ["rang", "Coffre de rang", 71.95, 80, "#7fb4ff"],
+  or: ["or", "Coffre d’or", 12, 40, "#ffd23f"],
+  perdu: ["perdu", "Coffret perdu", 6, 230, "#8fbf6a"],
+  gros: ["gros", "Gros coffre", 4, 300, "#ff9a4d"],
+  luxe: ["luxe", "Coffre de luxe", 2.5, 600, "#c06bff"],
+  intelligent: ["intelligent", "Coffre intelligent", 3, 300, "#3fe0c5"],
+  interdit: ["interdit", "Coffre interdit", 0.35, 900, "#9b5cff"],
+  legendaire: ["legendaire", "Coffre légendaire", 0.15, 900, "#ffb52e"],
+  obsidienne: ["obsidienne", "Coffre d’obsidienne", 0.05, 1800, "#5a1fd1"],
+  sang: ["sang", "Coffre de la Sangsue", 0, 40, "#e0303a"],
+  hemo: ["hemo", "Coffre hémorragique", 0, 600, "#c4001f"],
+  classique: ["classique", "Coffre classique", 0, 80, "#5fa8ff"],
+  urbain: ["urbain", "Coffre urbain", 0, 80, "#17c9b2"],
+  ultime: ["ultime", "Coffre ultime", 0, 80, "#a35cff"],
 };
 
 /* Coffres de mode : un seul par partie, au meilleur palier atteint. `goals` : où commence chaque palier. */
@@ -37,12 +38,12 @@ const MODE_CHESTS = {
 };
 const MODE_CHEST_STEPS = ["I", "II", "III"];
 const MODE_CHEST_ODDS = [
-  [87, 12, 1, 0],
-  [38, 48, 13, 1],
-  [0, 62, 33, 5],
+  [92, 7.5, 0.5, 0],
+  [72, 23, 4.5, 0.5],
+  [45, 40, 13, 2],
 ];
-/* durée d'ouverture, comptée comme CHESTS : 60 = 30 min en jeu */
-const MODE_CHEST_MINUTES = [60, 150, 240];
+/* durée d'ouverture, comptée comme CHESTS : 80 = 40 min en jeu */
+const MODE_CHEST_MINUTES = [80, 180, 300];
 /* chaque coffre de mode a ses rayons : on sait ce qu'on vient chercher */
 const MODE_CHEST_THEMES = {
   classique: ["gloves", "shorts"],
@@ -53,23 +54,23 @@ const MODE_CHEST_THEMES = {
 const CHEST_ORDER = ["obsidienne", "legendaire", "interdit", "intelligent", "luxe", "gros", "perdu", "or", "rang"];
 
 const RANK_CHEST_ODDS = [
-  [96, 4, 0, 0],
-  [94.5, 5, 0.5, 0],
-  [93, 6.2, 0.8, 0],
-  [91, 7.8, 1.2, 0],
-  [88, 10, 1.9, 0.1],
-  [84, 13, 2.7, 0.3],
-  [79, 16.5, 4, 0.5],
-  [73, 20.7, 5.5, 0.8],
-  [66, 25.4, 7.4, 1.2],
+  [98, 2, 0, 0],
+  [97, 2.8, 0.2, 0],
+  [96, 3.6, 0.4, 0],
+  [95, 4.4, 0.6, 0],
+  [93, 6, 0.9, 0.1],
+  [91, 7.6, 1.2, 0.2],
+  [88, 10, 1.7, 0.3],
+  [85, 12.2, 2.4, 0.4],
+  [81, 15.2, 3.2, 0.6],
 ];
 
 const CHEST_ODDS = {
-  perdu: [0, 95, 5, 0],
-  luxe: [0, 40, 57, 3],
+  perdu: [55, 42, 3, 0],
+  luxe: [0, 74, 24, 2],
   interdit: [0, 0, 0, 100],
-  gros: [84, 14, 2, 0],
-  intelligent: [55, 36, 8, 1],
+  gros: [88, 11, 1, 0],
+  intelligent: [58, 34, 7, 1],
   legendaire: [0, 0, 0, 100],
   obsidienne: [0, 0, 0, 0],
 };
@@ -122,16 +123,16 @@ const CHEST_ITEM_COUNT = {
   ultime: [1, 1],
 };
 const SPECIAL_CHESTS = { intelligent: 1, interdit: 1, legendaire: 1, obsidienne: 1 };
-const SANGSUE_CHEST = { durMax: 480 };
+const SANGSUE_CHEST = { durMax: 600 };
 const HAMMER_SET_WEIGHT = 3;
 const HEMO_PITY = 8;
 
 const CHEST_ODDS_PLUS = {
-  perdu: [0, 97, 3, 0],
-  luxe: [0, 48, 50, 2],
+  perdu: [60, 38, 2, 0],
+  luxe: [0, 80, 19, 1],
   interdit: [0, 0, 0, 100],
-  gros: [87, 12, 1, 0],
-  intelligent: [60, 33, 6.5, 0.5],
+  gros: [90, 9.5, 0.5, 0],
+  intelligent: [62, 31.5, 6, 0.5],
   legendaire: [0, 0, 0, 100],
   obsidienne: [0, 0, 0, 0],
 };

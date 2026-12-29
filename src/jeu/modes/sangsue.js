@@ -83,7 +83,7 @@ SWB.combat.sangsueWin = function (fight) {
   setTimeout(
     () =>
       SWB.ui.fx(
-        `LE COFFRE GROSSIT · NIV. ${l} · ${formatDuration(sangsueChestMinutes("sang", l) * 60000)}`,
+        `LE COFFRE GROSSIT · NIV. ${l} · ${formatDuration(sangsueChestMinutes("sang", l) * 30000)}`,
         viewW / 2,
         viewH * 0.5,
         "#ff6a78",
@@ -337,4 +337,6 @@ SWB.combat.sangsueResumeReward = function (e) {
 
 const continueOdds = (o) => (o < 3 ? 0 : (0.32 * (o - 2)) / (o + 26));
 
-const sangsueChestMinutes = (o, e) => Math.min(SANGSUE_CHEST.durMax, o === "hemo" ? 120 + 40 * e : 20 + 35 * e);
+/* durée comptée double, comme CHESTS, arrondie aux 5 minutes en jeu */
+const sangsueChestMinutes = (o, e) =>
+  Math.min(SANGSUE_CHEST.durMax, Math.round((o === "hemo" ? 150 + 50 * e : 25 + 44 * e) / 10) * 10);

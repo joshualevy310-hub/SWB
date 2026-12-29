@@ -28,6 +28,8 @@ SWB.catalog.translate = function (e) {
         ),
       );
   }
+  /* suite de phrase : « · Tenue » */
+  if (text.startsWith("· ")) return String(e).replace(text, "· " + SWB.catalog.translate(text.slice(2)));
   if (text.includes(" · ")) {
     const parts = text.split(" · ");
     const list = parts.map((part) => SWB.catalog.translate(part));

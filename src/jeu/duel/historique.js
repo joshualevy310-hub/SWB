@@ -192,7 +192,7 @@ SWB.duel.fightCard = function (e) {
       element.setAttribute("aria-pressed", "true");
       const isOwned2 = isOwned(x);
       const rarityOf2 = rarityOf(item);
-      const onSale = isShopItem(item);
+      const onSale = SWB.ui.inShopToday(x);
       const F = isHammerPiece(item)
         ? SWB.ui.pathMenu(item)
         : item.excl ||
@@ -214,7 +214,13 @@ SWB.duel.fightCard = function (e) {
         "</small><p>" +
         escapeHtml(String(F)) +
         "</p><small>" +
-        (onSale ? "En boutique" : isChestItem(item) ? "Seulement dans les coffres" : "Hors boutique") +
+        (onSale
+          ? "En boutique aujourd’hui"
+          : isShopItem(item) || isSpecialItem(item)
+            ? "Pas en boutique aujourd’hui"
+            : isChestItem(item)
+              ? "Seulement dans les coffres"
+              : "Jamais en boutique") +
         "</small>" +
         (K ? '<button class="detailTry">Essayer sur moi</button>' : "") +
         (onSale && !isOwned2 ? '<button class="detailBuy">Voir en boutique</button>' : "") +

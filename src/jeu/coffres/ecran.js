@@ -18,7 +18,7 @@ SWB.chests.chestDetail = function (e) {
     {
       rang: "Un cosmétique et des pièces. Plus ton Elo est haut, plus le coffre vaut cher.",
       or: "Les plus chanceux repartent avec le gros lot.",
-      perdu: "Un cosmétique, jamais commun.",
+      perdu: "Un cosmétique, avec de bonnes chances d’être rare.",
       luxe: "Un cosmétique rare, épique ou légendaire.",
       interdit: "Un légendaire inédit. Collection complète · compensation en pièces.",
       gros: "3 cosmétiques d’un coup.",
@@ -98,17 +98,20 @@ SWB.chests.chestDetail = function (e) {
       : hasPassPlus()
         ? `<button class="go" type="button" disabled>En attente<small>Départ automatique dans ${formatDuration(Math.max(0, t.start50 - Date.now()))}</small></button>`
         : `<button class="go" type="button" data-chs="${e}" ${l ? "disabled" : ""}>${l ? "Un autre coffre s’ouvre" : "Lancer l’ouverture"}<small>${l ? "un seul à la fois" : "prêt dans " + formatDuration(chestDurationMs2)}</small></button>`;
-  const L =
-    !isChestReady2 && (hasFreeKeys() || save.keys > 0)
-      ? `<button class="sec key" type="button" data-chk="${e}">\uE109 Ouvrir avec une clé${hasFreeKeys() ? " · ∞" : ` · ${save.keys}`}</button>`
-      : "";
+  const needed = SWB.chests.keysNeeded(t);
+  const missing = hasFreeKeys() ? 0 : Math.max(0, needed - (save.keys || 0));
+  const keyWord = (count) => count + (count > 1 ? " clés" : " clé");
+  const L = needed
+    ? `<button class="sec key" type="button" data-chk="${e}">${KEY_ICON}<span><b>Ouvrir maintenant · ${keyWord(needed)}</b><small>${missing ? `Il t’en manque ${missing} : ${SWB.eco.tag(SWB.eco.keysPrice(missing))}` : hasFreeKeys() ? "∞" : `Tu en as ${save.keys}`}</small></span></button>`
+    : "";
   const R =
-    (t.st === "open" && !isChestReady2
-      ? `<button class="sec" type="button" data-chh="${e}">Ouvrir maintenant ${SWB.eco.tag(SWB.chests.instantPrice(t))}</button>`
+    (t.st === "open" && needed > 1 && (hasFreeKeys() || save.keys > 0)
+      ? `<button class="sec" type="button" data-chh="${e}">−${ECO.key.minutes} min · 1 clé</button>`
       : "") + (save.modAcc ? `<button class="sec" type="button" data-chm="${e}">\uE114 Changer</button>` : "");
-  const I = (L ? 1 : 0) + (R ? 1 : 0);
+  const full = (html) => html.replace('class="sec', 'class="sec full');
   const chPopCardEl = byId("chPopCard");
   chPopCardEl.currentChest = t;
+  chPopCardEl.dataset.keys = needed;
   chPopCardEl.className = "elocard chf";
   chPopCardEl.style.setProperty("--cc", chestColor2);
   chPopCardEl.innerHTML = `<button class="chfx" type="button" data-chx="1" aria-label="Fermer">✕</button><canvas class="chestPreview" id="chPv"></canvas>
@@ -119,8 +122,8 @@ SWB.chests.chestDetail = function (e) {
       ${x}<small>${chestOdds ? "Chances par tirage avant minimum garanti et bonus" : ""}</small><div class="odds">${text}</div>${A}
       ${t.off ? '<p class="note">Hors ligne · bonus de cristaux et d’obsidienne réduits.</p>' : ""}
       <p class="chval"><span>Valeur moyenne</span>${SWB.eco.tag(SWB.eco.round(SWB.eco.chestValue(t)))}</p>
-      ${t.st === "open" && !isChestReady2 ? SWB.progress.videoButtonReward("chest", "Réduire de 2 h", e) : ""}
-      <div class="acts">${html2}${I === 1 ? (L || R).replace('class="sec', 'class="sec full') : L + R}</div></div>`;
+      ${t.st === "open" && !isChestReady2 ? SWB.progress.videoButtonReward("chest", "−" + ECO.key.minutes + " min", e) : ""}
+      <div class="acts">${html2}${full(L)}${(R.match(/<button/g) || []).length === 1 ? full(R) : R}</div></div>`;
   byId("chPop").hidden = false;
   const chPvEl = byId("chPv");
   chestPreview.c = t;
@@ -263,7 +266,7 @@ SWB.chests.dodgeRow = function () {
 
 SWB.chests.setPrice = function (itemSet) {
   const t = itemSet.items.filter((item) => !isOwned(item)).reduce((total, n) => total + ITEM_BY_ID[n].price, 0);
-  return SWB.eco.round(t * (1 - ECO.promo.set));
+  return SWB.eco.round(t * (1 - ECO.shop.set));
 };
 
 SWB.chests.setThumb = function (itemSet) {

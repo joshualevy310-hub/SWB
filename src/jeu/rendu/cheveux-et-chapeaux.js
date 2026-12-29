@@ -1421,6 +1421,8 @@ SWB.render.drawHeadItem = function (pen, head, s, n, a, l, r, color, front = tru
     if ((l / 700) % 1 < 0.2) {
       SWB.render.star(pen, s + u * 0.7, f - a * 0.55, a * 0.22, "#ffffff", l / 300);
     }
+  } else if (head === "ecl-couronne") {
+    SWB.render.eclCrown(pen, s, n, a, l);
   } else if (head === "halo") {
     const y = n - a * 1.55 + Math.sin(l / 400) * a * 0.12;
     pen.shadowColor = "#fff2b0";

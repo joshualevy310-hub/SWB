@@ -39,14 +39,85 @@ SWB.render.obsidianRevealBeat = function (e) {
   }
 };
 
+/* couleurs et textes des trois révélations rares */
+const REVEAL_LOOKS = {
+  hemo: {
+    found: "Rareté Hémorragique découverte",
+    name: "Hémorragique",
+    toast: "Arrachée à la Sangsue",
+    core: "255,200,200",
+    light: "255,30,50",
+    fade: "rgba(120,0,10,0)",
+    crack: "rgba(255,30,50,.5)",
+    crackCore: "#ffe0e0",
+    sky: "#4a0008",
+    skyLow: "#140003",
+    pale: "#ffd6d6",
+    ink: "#0a0002",
+    edge: "#ff3a4a",
+    flash: "#ffe6e6",
+    glow: "#ff2a3a",
+    gem: "#d0001e",
+    gemLow: "#3a0008",
+    soft: "#ff8a90",
+    title: "HÉMORRAGIQUE",
+    line: "#ffc8c8",
+    story: "Arrachée à la Sangsue. Seuls les survivants la portent.",
+  },
+  obs: {
+    found: "Rareté Obsidienne découverte",
+    name: "Obsidienne",
+    toast: "Une rareté que presque personne ne connaît",
+    core: "240,246,255",
+    light: "176,200,240",
+    fade: "rgba(90,110,150,0)",
+    crack: "rgba(155,92,255,.45)",
+    crackCore: "#f4f8ff",
+    sky: "#1c2130",
+    skyLow: "#07080e",
+    pale: "#e8f0ff",
+    ink: "#05060a",
+    edge: "#dbe9ff",
+    flash: "#f6faff",
+    glow: "#a9c4ff",
+    gem: "#7186ae",
+    gemLow: "#12141f",
+    soft: "#cfe0ff",
+    title: "OBSIDIENNE",
+    line: "#d5e2f8",
+    story: "Une rareté dont personne ne parle. Tu viens de la trouver.",
+  },
+  ecl: {
+    found: "Rareté Éclipse découverte",
+    name: "Éclipse",
+    toast: "Réservée aux boxeurs d’exception",
+    core: "255,244,210",
+    light: "255,170,30",
+    fade: "rgba(255,120,0,0)",
+    crack: "rgba(255,170,30,.5)",
+    crackCore: "#fff1c0",
+    sky: "#3a2200",
+    skyLow: "#0b0600",
+    pale: "#ffe9a8",
+    ink: "#050507",
+    edge: "#ffc53a",
+    flash: "#fff8e0",
+    glow: "#ff9d0a",
+    gem: "#ffb21a",
+    gemLow: "#1a1003",
+    soft: "#ffd76a",
+    title: "ÉCLIPSE",
+    line: "#ffe9b8",
+    story: "Le soleil s’éteint pour toi. Presque personne ne la portera.",
+  },
+};
+const rareLook = (item) => REVEAL_LOOKS[item.ecl ? "ecl" : item.hemo ? "hemo" : "obs"];
+
 SWB.render.obsidianRevealStart = function (item, sub) {
   SWB.render.obsidianRevealEnd();
   const canvas = document.createElement("canvas");
   canvas.id = "oba";
-  canvas.setAttribute(
-    "aria-label",
-    SWB.catalog.translate(item.hemo ? "Rareté Hémorragique découverte" : "Rareté Obsidienne découverte"),
-  );
+  canvas.setAttribute("aria-label", SWB.catalog.translate(rareLook(item).found));
   canvas.style.cssText =
     "position:fixed;inset:0;width:100vw;height:100vh;z-index:10000;touch-action:none;cursor:pointer;background:#000";
   document.body.appendChild(canvas);
@@ -83,6 +154,8 @@ SWB.render.obsidianRevealStart = function (item, sub) {
   obsidianReveal = {
     cv: canvas,
     hemo: !!item.hemo,
+    ecl: !!item.ecl,
+    look: rareLook(item),
     t0: performance.now(),
     skip: 0,
     it: item,
@@ -116,6 +189,7 @@ SWB.render.obsidianRevealEnd = function () {
   if (!obsidianReveal) return;
   const e = obsidianReveal.it;
   const t = obsidianReveal.cb;
+  const origin = obsidianReveal.sub ? "Coffre" : "Boutique";
   if (t) {
     setTimeout(t, 60);
   }
@@ -127,9 +201,9 @@ SWB.render.obsidianRevealEnd = function () {
   obsidianReveal = null;
   try {
     SWB.ui.toast(
-      SWB.catalog.translate(e.hemo ? "Hémorragique" : "Obsidienne") + " · " + SWB.catalog.translate(e.name),
-      SWB.catalog.translate(e.hemo ? "Arrachée à la Sangsue" : "Une rareté que presque personne ne connaît"),
-      "Coffre",
+      SWB.catalog.translate(rareLook(e).name) + " · " + SWB.catalog.translate(e.name),
+      SWB.catalog.translate(rareLook(e).toast),
+      origin,
     );
   } catch (err) {
     SWB.engine.reportIncident("render.obsidianRevealEnd.2", err);
@@ -179,9 +253,9 @@ SWB.render.drawObsidianReveal = function (e) {
   if (d < 2300) {
     const g = Math.max(0, Math.sin(((d - 300) / 650) * Math.PI * 2)) * clamp(d / 300, 0, 1);
     const gradient = pen.createRadialGradient(x2, y2, 0, x2, y2, p * (0.05 + 0.1 * g + (d / 2300) * 0.2));
-    gradient.addColorStop(0, `rgba(${t.hemo ? "255,200,200" : "233,216,255"},${0.9})`);
-    gradient.addColorStop(0.3, `rgba(${t.hemo ? "255,30,50" : "155,92,255"},${0.6})`);
-    gradient.addColorStop(1, t.hemo ? "rgba(120,0,10,0)" : "rgba(90,31,209,0)");
+    gradient.addColorStop(0, `rgba(${t.look.core},${0.9})`);
+    gradient.addColorStop(0.3, `rgba(${t.look.light},${0.6})`);
+    gradient.addColorStop(1, t.look.fade);
     pen.fillStyle = gradient;
     pen.fillRect(0, 0, width, height);
     const ratio = clamp((d - 500) / 1700, 0, 1);
@@ -194,10 +268,10 @@ SWB.render.drawObsidianReveal = function (e) {
       pen.beginPath();
       pen.moveTo(0, 0);
       for (let i = 1; i < A; i++) pen.lineTo(crack[i][0] * p * 1.6, crack[i][1] * p * 1.6);
-      pen.strokeStyle = t.hemo ? "rgba(255,30,50,.5)" : "rgba(155,92,255,.45)";
+      pen.strokeStyle = t.look.crack;
       pen.lineWidth = p * 0.014;
       pen.stroke();
-      pen.strokeStyle = t.hemo ? "#ffe0e0" : "#efe2ff";
+      pen.strokeStyle = t.look.crackCore;
       pen.lineWidth = Math.max(1, p * 0.0035);
       pen.stroke();
     }
@@ -207,7 +281,7 @@ SWB.render.drawObsidianReveal = function (e) {
       pen.save();
       pen.translate((Math.random() - 0.5) * v * 12, (Math.random() - 0.5) * v * 12);
       pen.restore();
-      pen.fillStyle = `rgba(${t.hemo ? "255,30,50" : "155,92,255"},${v * 0.25})`;
+      pen.fillStyle = `rgba(${t.look.light},${v * 0.25})`;
       pen.fillRect(0, 0, width, height);
     }
   } else {
@@ -232,8 +306,8 @@ SWB.render.drawObsidianReveal = function (e) {
     }
     {
       const gradient = pen.createRadialGradient(x2, y2, 0, x2, y2, Math.max(width, height) * 0.8);
-      gradient.addColorStop(0, t.hemo ? "#4a0008" : "#2a0b55");
-      gradient.addColorStop(0.5, t.hemo ? "#140003" : "#0b0414");
+      gradient.addColorStop(0, t.look.sky);
+      gradient.addColorStop(0.5, t.look.skyLow);
       gradient.addColorStop(1, "#000");
       pen.fillStyle = gradient;
       pen.fillRect(0, 0, width, height);
@@ -244,7 +318,7 @@ SWB.render.drawObsidianReveal = function (e) {
         const y = SWB.ui.shardRandom(i + 1900) * height;
         const L = 0.3 + 0.7 * Math.abs(Math.sin(d / (500 + i * 13) + i));
         pen.globalAlpha = alpha * L * 0.8;
-        pen.fillStyle = i % 5 ? (t.hemo ? "#ffd6d6" : "#e9d8ff") : "#fff";
+        pen.fillStyle = i % 5 ? t.look.pale : "#fff";
         pen.fillRect(x, y, 1.5, 1.5);
       }
       pen.restore();
@@ -266,9 +340,9 @@ SWB.render.drawObsidianReveal = function (e) {
         pen.lineTo(x * 0.8, x * 0.3);
         pen.lineTo(-x * 0.6, x * 0.7);
         pen.closePath();
-        pen.fillStyle = t.hemo ? "#0a0002" : "#05020a";
+        pen.fillStyle = t.look.ink;
         pen.fill();
-        pen.strokeStyle = t.hemo ? "#ff3a4a" : "#b46bff";
+        pen.strokeStyle = t.look.edge;
         pen.lineWidth = 1.5;
         pen.stroke();
         pen.restore();
@@ -276,7 +350,7 @@ SWB.render.drawObsidianReveal = function (e) {
       pen.restore();
       if (g < 0.25) {
         pen.globalAlpha = alpha * (1 - g / 0.25);
-        pen.fillStyle = t.hemo ? "#ffe6e6" : "#f3e8ff";
+        pen.fillStyle = t.look.flash;
         pen.fillRect(0, 0, width, height);
         pen.globalAlpha = alpha;
       }
@@ -288,7 +362,7 @@ SWB.render.drawObsidianReveal = function (e) {
       pen.save();
       pen.translate(x2, y);
       const S = d / 1600;
-      pen.shadowColor = t.hemo ? "#ff2a3a" : "#9b5cff";
+      pen.shadowColor = t.look.glow;
       pen.shadowBlur = v * 0.8;
       const list = [];
       for (let i = 0; i < 6; i++) {
@@ -302,14 +376,14 @@ SWB.render.drawObsidianReveal = function (e) {
       pen.lineTo(0, v * 1.1);
       pen.closePath();
       const gradient = pen.createLinearGradient(-v, -v, v, v);
-      gradient.addColorStop(0, t.hemo ? "#ffd6d6" : "#e9d8ff");
-      gradient.addColorStop(0.25, t.hemo ? "#d0001e" : "#7d3cff");
-      gradient.addColorStop(0.6, t.hemo ? "#3a0008" : "#1b0838");
-      gradient.addColorStop(1, t.hemo ? "#0a0002" : "#05020a");
+      gradient.addColorStop(0, t.look.pale);
+      gradient.addColorStop(0.25, t.look.gem);
+      gradient.addColorStop(0.6, t.look.gemLow);
+      gradient.addColorStop(1, t.look.ink);
       pen.fillStyle = gradient;
       pen.fill();
       pen.shadowBlur = 0;
-      pen.strokeStyle = t.hemo ? "#ff8a90" : "#c9a2ff";
+      pen.strokeStyle = t.look.soft;
       pen.lineWidth = 1.5;
       pen.stroke();
       pen.strokeStyle = "rgba(255,255,255,.7)";
@@ -320,10 +394,8 @@ SWB.render.drawObsidianReveal = function (e) {
     if (A > 0) {
       const S = d > 3400;
       const text = S
-        ? t.hemo
-          ? "HÉMORRAGIQUE"
-          : "OBSIDIENNE"
-        : (d < 3000 ? "RARETÉ INCONNUE" : t.hemo ? "HÉMORRAGIQUE" : "OBSIDIENNE")
+        ? t.look.title
+        : (d < 3000 ? "RARETÉ INCONNUE" : t.look.title)
             .split("")
             .map((part) =>
               part !== " " && Math.random() < (S ? 0 : 0.45) ? "◆▲▼■?#"[Math.floor(Math.random() * 6)] : part,
@@ -348,26 +420,18 @@ SWB.render.drawObsidianReveal = function (e) {
       }
       const gradient = pen.createLinearGradient(0, y2 - k / 2, 0, y2 + k / 2);
       gradient.addColorStop(0, "#ffffff");
-      gradient.addColorStop(0.5, t.hemo ? "#ffd6d6" : "#e9d8ff");
-      gradient.addColorStop(1, t.hemo ? "#ff2a3a" : "#9b5cff");
+      gradient.addColorStop(0.5, t.look.pale);
+      gradient.addColorStop(1, t.look.glow);
       pen.fillStyle = gradient;
-      pen.shadowColor = t.hemo ? "#ff2a3a" : "#9b5cff";
+      pen.shadowColor = t.look.glow;
       pen.shadowBlur = 24;
       pen.fillText(text, x2, y2);
       pen.shadowBlur = 0;
       if (d > 3500) {
         pen.globalAlpha = alpha * c((d - 3500) / 500);
         pen.font = `600 ${Math.round(k * 0.3)}px "Barlow Condensed", sans-serif`;
-        pen.fillStyle = t.hemo ? "#ffc8c8" : "#d9c8ff";
-        pen.fillText(
-          SWB.catalog.translate(
-            t.hemo
-              ? "Arrachée à la Sangsue. Seuls les survivants la portent."
-              : "Une rareté dont personne ne parle. Tu viens de la trouver.",
-          ),
-          x2,
-          y2 + k * 0.78,
-        );
+        pen.fillStyle = t.look.line;
+        pen.fillText(SWB.catalog.translate(t.look.story), x2, y2 + k * 0.78);
       }
       pen.restore();
     }
@@ -380,6 +444,7 @@ SWB.render.drawObsidianReveal = function (e) {
       pen.save();
       pen.globalAlpha = alpha * S;
       if (t.hemo) SWB.render.hemoCore(pen, x2, ground, x, d);
+      else if (t.ecl) SWB.render.eclDisc(pen, x2, ground - x * 3.7, x * 1.9, d);
       else
         try {
           SWB.ui.drawShardCore(pen, x2, ground - x * 3.35, x, ground, d, 0.9, 0.9, "back", 1.05);
@@ -406,7 +471,7 @@ SWB.render.drawObsidianReveal = function (e) {
       } catch (err) {
         SWB.engine.reportIncident("render.drawObsidianReveal.4", err);
       }
-      if (!t.hemo)
+      if (!t.hemo && !t.ecl)
         try {
           SWB.ui.drawShardCore(pen, x2, ground - x * 3.35, x, ground, d, 0.9, 0.9, "front", 1.05, true);
         } catch (err) {
@@ -414,27 +479,34 @@ SWB.render.drawObsidianReveal = function (e) {
         }
       pen.textAlign = "center";
       pen.textBaseline = "middle";
-      const y = ground - x * 5.1;
+      /* l'aura peut laisser sa transparence : le nom reste net, au-dessus des flammes */
+      pen.globalAlpha = alpha * S;
+      pen.globalCompositeOperation = "source-over";
+      pen.shadowBlur = 0;
+      const story = y + p * 0.188 + Math.min(width * 0.11, p * 0.1) * 0.55;
+      const nameY = Math.max(ground - x * 6.7, story + x * 1.2);
       pen.font = `700 ${Math.round(x * 0.36)}px "Barlow Condensed", sans-serif`;
-      pen.fillStyle = t.hemo ? "#ff8a90" : "#c9a2ff";
-      pen.fillText(
-        "◆ " +
-          SWB.catalog.translate(t.hemo ? "HÉMORRAGIQUE" : "OBSIDIENNE") +
-          " · " +
-          SWB.catalog.translate((CATEGORIES.find((category) => category.id === item.cat) || {}).name || ""),
-        x2,
-        y - x * 0.55,
-      );
-      pen.font = `900 ${Math.round(x * 0.6)}px "Anton", Impact, sans-serif`;
+      const kind = (CATEGORIES.find((category) => category.id === item.cat) || {}).name || "";
+      const label = `◆ ${SWB.catalog.translate(t.look.title)} · ${SWB.catalog.translate(kind)}`;
+      pen.lineWidth = 3;
+      pen.strokeStyle = t.look.ink;
+      pen.strokeText(label, x2, nameY - x * 0.6);
+      pen.fillStyle = t.look.pale;
+      pen.fillText(label, x2, nameY - x * 0.6);
+      const name = SWB.catalog.translate(item.name);
+      const nameFont = (size) => (pen.font = `900 ${Math.round(size)}px "Anton", Impact, sans-serif`);
+      nameFont(x * 0.6);
+      /* un nom trop long rétrécit au lieu de sortir de l'écran */
+      nameFont(x * 0.6 * Math.min(1, (width * 0.9) / pen.measureText(name).width));
       pen.lineWidth = 4;
-      pen.strokeStyle = t.hemo ? "#0a0002" : "#05020a";
-      pen.strokeText(SWB.catalog.translate(item.name), x2, y);
+      pen.strokeStyle = t.look.ink;
+      pen.strokeText(name, x2, nameY);
       pen.fillStyle = "#fff";
-      pen.fillText(SWB.catalog.translate(item.name), x2, y);
+      pen.fillText(name, x2, nameY);
       if (t.sub && /Doublon/.test(t.sub)) {
         pen.font = `600 ${Math.round(x * 0.3)}px "Barlow Condensed", sans-serif`;
         pen.fillStyle = "#ffe3a0";
-        pen.fillText(SWB.catalog.translate(t.sub), x2, y + x * 0.5);
+        pen.fillText(SWB.catalog.translate(t.sub), x2, nameY + x * 0.5);
       }
       pen.restore();
     }
@@ -443,7 +515,7 @@ SWB.render.drawObsidianReveal = function (e) {
       pen.globalAlpha = alpha * (0.55 + 0.45 * Math.sin(d / 300));
       pen.textAlign = "center";
       pen.font = `600 ${Math.round(Math.min(16, width * 0.04))}px "Barlow Condensed", sans-serif`;
-      pen.fillStyle = t.hemo ? "#ffd6d6" : "#e9d8ff";
+      pen.fillStyle = t.look.pale;
       pen.fillText(SWB.catalog.translate("Touche pour continuer"), x2, height - 22);
       pen.restore();
     }
@@ -462,33 +534,21 @@ SWB.render.passPlusRevealStart = function () {
   canvas.style.cssText =
     "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;touch-action:none;cursor:pointer";
   document.body.appendChild(canvas);
-  const theme = activePass.theme || "h1";
-  const s = theme === "h1";
-  const list = (
-    {
-      h1: ["o-h-vampire", "o-h-sorciere", "o-h-joker"],
-      s2: ["o-pere-noel", "o-casse-noisette", "o-pn-minuit"],
-      s3: ["o-s3-smoking", "o-s3-paillettes", "o-s3-lapin"],
-      s4: ["o-s4-bebe", "o-s4-debile", "o-s4-bebe"],
-    }[theme] || ["o-pere-noel"]
-  ).filter((a) => ITEM_BY_ID[a]);
+  const list = ["o-champion", "o-dragon", "o-cyber"].filter((id) => ITEM_BY_ID[id]);
   passPlusReveal = {
     cv: canvas,
     t: 0,
     t0: performance.now(),
     skip: 0,
-    h1: s,
     show: list,
-    aura: s ? "a-h-joker" : "a-exo-noel",
+    aura: "a-lune",
     parts: [],
     rings: [],
     st: { ox: 0, oy: 0, sc: 1, sq: 0, hit: 0, hitDir: 0, stun: false, phys: newHairPhysics() },
     shown: -1,
     boom: false,
     done: false,
-    pal: s
-      ? { bg0: "#14051f", bg1: "#030106", a: "#ff8a1a", b: "#b46bff", c: "#ffd27a", glyph: "\uE112" }
-      : { bg0: "#06213a", bg1: "#01060d", a: "#7fd6ff", b: "#ffffff", c: "#ffe7a0", glyph: "\uE124" },
+    pal: { bg0: "#0b1a38", bg1: "#03060f", a: "#f2c14e", b: "#5f9bff", c: "#fff1c4", glyph: "\uE124" },
   };
   canvas.addEventListener("pointerdown", (event) => {
     event.preventDefault();
@@ -540,7 +600,6 @@ SWB.render.passPlusRevealBurst = function (look, t, s, n, a) {
       dec: 0.35 + Math.random() * 0.5,
       r: 1.5 + Math.random() * 3.5,
       col: [pal.a, pal.b, pal.c][i % 3],
-      kind: look.h1 ? (i % 9 === 0 ? "bat" : "ember") : i % 4 === 0 ? "flake" : "ember",
       rot: Math.random() * 6,
       vr: (Math.random() - 0.5) * 8,
     });
@@ -677,10 +736,7 @@ SWB.render.drawPassPlusReveal = function (e) {
     const I = (i / 14) * Math.PI * 2;
     const radius = Math.max(width, l);
     const gradient = pen.createLinearGradient(0, 0, Math.cos(I) * radius, Math.sin(I) * radius);
-    gradient.addColorStop(
-      0,
-      i % 2 ? "rgba(242,193,78,.22)" : look.h1 ? "rgba(180,107,255,.18)" : "rgba(127,214,255,.18)",
-    );
+    gradient.addColorStop(0, i % 2 ? "rgba(242,193,78,.22)" : "rgba(95,155,255,.18)");
     gradient.addColorStop(1, "rgba(0,0,0,0)");
     pen.fillStyle = gradient;
     pen.beginPath();
@@ -693,20 +749,13 @@ SWB.render.drawPassPlusReveal = function (e) {
   pen.globalCompositeOperation = "source-over";
   pen.globalAlpha = alpha * g * 0.8;
   for (let i = 0; i < 26; i++) {
-    const I = (d / (look.h1 ? 5200 : 6500) + i * 0.137) % 1;
+    const I = (d / 5200 + i * 0.137) % 1;
     const x = ((i * 97.3) % 1) * width + Math.sin(d / 900 + i) * 20;
-    const y = look.h1 ? l - I * l * 1.1 : I * l * 1.1 - 20;
-    if (look.h1) {
-      pen.fillStyle = i % 2 ? "#ff8a1a" : "#b46bff";
-      pen.beginPath();
-      pen.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
-      pen.fill();
-    } else {
-      pen.fillStyle = "#ffffff";
-      pen.beginPath();
-      pen.arc(x, y, 1.2 + (i % 3) * 0.8, 0, Math.PI * 2);
-      pen.fill();
-    }
+    const y = l - I * l * 1.1;
+    pen.fillStyle = i % 2 ? pal.a : pal.b;
+    pen.beginPath();
+    pen.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
+    pen.fill();
   }
   pen.globalAlpha = alpha;
   const y = p * 0.46;
@@ -763,56 +812,25 @@ SWB.render.drawPassPlusReveal = function (e) {
   for (const part of look.parts) {
     part.x += (part.vx * e) / 16;
     part.y += (part.vy * e) / 16;
-    part.vy += ((part.kind === "flake" ? 0.02 : 0.06) * e) / 16;
+    part.vy += (0.06 * e) / 16;
     part.vx *= 0.985;
     part.life -= (part.dec * e) / 1000;
     part.rot += (part.vr * e) / 1000;
     if (!(part.life <= 0)) {
       pen.globalAlpha = alpha * Math.min(1, part.life * 1.5);
       pen.fillStyle = part.col;
-      if (part.kind === "bat") {
-        pen.save();
-        pen.translate(part.x, part.y);
-        pen.rotate(Math.sin(part.rot) * 0.3);
-        const I = part.r * 2.6;
-        const E = Math.sin(d / 60 + part.rot) * 0.5;
-        pen.fillStyle = "#120818";
-        pen.beginPath();
-        pen.moveTo(0, 0);
-        pen.quadraticCurveTo(-I, -I * (0.8 + E), -I * 2, -I * 0.1);
-        pen.quadraticCurveTo(-I, -I * 0.2, 0, I * 0.4);
-        pen.quadraticCurveTo(I, -I * 0.2, I * 2, -I * 0.1);
-        pen.quadraticCurveTo(I, -I * (0.8 + E), 0, 0);
-        pen.fill();
-        pen.restore();
-      } else if (part.kind === "flake") {
-        pen.save();
-        pen.translate(part.x, part.y);
-        pen.rotate(part.rot);
-        pen.strokeStyle = "#fff";
-        pen.lineWidth = 1.2;
-        for (let i = 0; i < 3; i++) {
-          pen.rotate(Math.PI / 3);
-          pen.beginPath();
-          pen.moveTo(-part.r * 1.6, 0);
-          pen.lineTo(part.r * 1.6, 0);
-          pen.stroke();
-        }
-        pen.restore();
-      } else {
-        pen.save();
-        pen.globalCompositeOperation = "lighter";
-        const radius = part.r * part.life;
-        pen.globalAlpha *= 0.35;
-        pen.beginPath();
-        pen.arc(part.x, part.y, radius * 2.4, 0, Math.PI * 2);
-        pen.fill();
-        pen.globalAlpha /= 0.35;
-        pen.beginPath();
-        pen.arc(part.x, part.y, radius, 0, Math.PI * 2);
-        pen.fill();
-        pen.restore();
-      }
+      pen.save();
+      pen.globalCompositeOperation = "lighter";
+      const radius = part.r * part.life;
+      pen.globalAlpha *= 0.35;
+      pen.beginPath();
+      pen.arc(part.x, part.y, radius * 2.4, 0, Math.PI * 2);
+      pen.fill();
+      pen.globalAlpha /= 0.35;
+      pen.beginPath();
+      pen.arc(part.x, part.y, radius, 0, Math.PI * 2);
+      pen.fill();
+      pen.restore();
     }
   }
   look.parts = look.parts.filter((part) => part.life > 0);

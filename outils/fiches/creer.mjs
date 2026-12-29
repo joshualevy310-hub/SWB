@@ -1178,6 +1178,7 @@ const COFFRES = ["rang", "or", "perdu", "gros", "luxe", "intelligent", "interdit
 /* les réglages des coffres comptent double : 60 = 30 min dans le jeu */
 const dureeCoffre = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) : ""));
 const eco = C.eco;
+const cles = (minutes) => Math.ceil(minutes / eco.key.minutes);
 const argent = [
   cover(
     "Elo, coffres et pièces",
@@ -1235,7 +1236,7 @@ const argent = [
     "Quel coffre tombe",
     "<p>Chaque victoire en duel donne un coffre, s’il te reste une place.</p>" +
       table(
-        ["Coffre", "Chance", "Attente", "Pièces"],
+        ["Coffre", "Chance", "Attente", "Clés", "Pièces"],
         COFFRES.map((k) => {
           const c = C.coffres[k];
           const p = k === "rang" ? [eco.chestCoins.rang[0][0], eco.chestCoins.rang[8][1]] : eco.chestCoins[k];
@@ -1250,6 +1251,7 @@ const argent = [
             ),
             nb(c[2], c[2] % 1 ? 2 : 0) + " %",
             dureeCoffre(c[3] / 2),
+            cles(c[3] / 2),
             `${p[0]} à ${p[1]}`,
           ];
         }),
@@ -1282,7 +1284,7 @@ const argent = [
         ["Légendaire", "legendaire"],
       ].map(([nom, k]) => [avecCoffre(k, nom), ...C.coffresHorsLigne[k].map((v) => nb(v, v % 1 ? 1 : 0) + " %")]),
       {
-        note: "Coffres gagnés contre les bots. En ligne, les chances sont un peu meilleures (coffre de luxe : 57 % d’épique, 3 % de légendaire).",
+        note: `Coffres gagnés contre les bots. En ligne, les chances sont un peu meilleures (coffre de luxe : ${C.coffresChances.luxe[2]} % d’épique, ${C.coffresChances.luxe[3]} % de légendaire).`,
       },
     ) +
       points([
@@ -1312,12 +1314,13 @@ const argent = [
         }),
       ) +
       table(
-        ["Palier", "Attente", "Pièces", "Com.", "Rare", "Épique", "Lég."],
+        ["Palier", "Attente", "Clés", "Pièces", "Com.", "Rare", "Épique", "Lég."],
         ["I", "II", "III"].map((palier, i) => [
           palier,
           dureeCoffre(C.coffresMode.minutes[i] / 2),
+          cles(C.coffresMode.minutes[i] / 2),
           eco.chestCoins.mode[i].join(" à "),
-          ...C.coffresMode.chances[i].map((v) => v + " %"),
+          ...C.coffresMode.chances[i].map((v) => nb(v, v % 1 ? 1 : 0) + " %"),
         ]),
         { note: "Un article par coffre." },
       ) +
@@ -1346,10 +1349,8 @@ const argent = [
       table(
         ["Gemmes", ""],
         [
-          ["Pass gratuit", `${nb(C.pass[1].libre.gems)} par saison`],
           ["Fidélité", `${eco.loyalty.gems} toutes les ${nb(eco.loyalty.coins)} pièces dépensées en boutique`],
           ["Fans", "10 tous les 25 niveaux"],
-          ["Pass+", "1 par palier, 5 tous les 5 paliers"],
         ],
       ) +
       "<h2>Changer des gemmes en pièces</h2>" +
@@ -1361,62 +1362,85 @@ const argent = [
     { cls: "dense" },
   ),
   page(
-    "Boutique ou coffres",
-    `<p>Un article n’a qu’un seul endroit. En boutique, tu choisis : <strong>${C.boutique.articles} articles</strong>, toujours en vente. Dans les coffres, tu tires au sort : <strong>${C.boutique.coffres} autres articles</strong> qu’on ne peut pas acheter.</p>` +
+    "Clés de coffre",
+    `<p>Une clé avance un coffre de <strong>${eco.key.minutes} minutes</strong>. Tu peux en utiliser une seule, ou toutes celles qu’il faut pour ouvrir tout de suite.</p>` +
       table(
-        ["En boutique", "Pièces", "Temps de combat<br>(une victoire sur deux)"],
-        [
-          ["Commun", 1],
-          ["Rare", 2],
-          ["Épique", 3],
-          ["Légendaire", 4],
-        ].map(([nom, k]) => {
-          const temps = C.prix[k].map((v) =>
-            dureeCoffre(Math.round(((v / (eco.combat.base + eco.combat.win / 2)) * 60) / 5) * 5),
-          );
-          return [nom, `${nb(C.prix[k][0])} à ${nb(C.prix[k][1])}`, `${temps[0]} à ${temps[1]}`];
-        }),
-        {
-          note: `Sans compter les pièces des coffres, du pass et des objectifs. Tu peux aussi payer en gemmes : 1 gemme = ${eco.gem} pièces.`,
-        },
+        ["Pack", "Pièces", "Gemmes"],
+        eco.key.packs.map(([count, price]) => [`${count} clé${count > 1 ? "s" : ""}`, nb(price), nb(price / eco.gem)]),
       ) +
-      "<h2>Payer moins cher</h2>" +
+      points([
+        "Un coffre qui a déjà attendu demande moins de clés. Un coffret perdu en demande 3, puis 2 au bout de 25 minutes.",
+        "S’il te manque des clés, tu peux les acheter directement sur la fiche du coffre.",
+        `Une vidéo avance aussi un coffre de ${eco.key.minutes} minutes.`,
+      ]),
+  ),
+  page(
+    "La boutique du jour",
+    `<p>Chaque joueur a <strong>sa boutique</strong> : 12 offres, au moins rares, qui changent à minuit. Les <strong>${C.boutique.communs} communs</strong> ne sortent que des coffres.</p>` +
       table(
-        ["", "Réduction"],
+        ["Offres", "Nombre", "Prix"],
         [
-          ["Vedette du jour", `−${eco.promo.star * 100} %`],
-          ["Quatre promos du jour", `−${eco.promo.day * 100} %`],
-          [`${C.boutique.ensembles} ensembles`, `−${eco.promo.set * 100} % sur ce qui te manque`],
-          ["Bon épique", "un article rare ou épique offert"],
-          ["Bon légendaire", "n’importe quel article offert"],
+          ["Vedette, tout en haut", 1, `une fois sur deux à −${eco.shop.cut * 100} %`],
+          ...C.boutique.rangees.map(([nom, count]) => [nom, count, "normal"]),
+          ["Ensemble", 1, `−${eco.shop.set * 100} % sur ce qui te manque`],
         ],
       ) +
       points([
-        "Les bons se gagnent dans le pass.",
-        `Le coffre mystère coûte ${eco.chest} pièces.`,
-        `L’obsidienne ne s’achète pas : elle sort des coffres. Elle vaut ${nb(C.prix[6][0])} à ${nb(C.prix[6][1])} pièces.`,
+        "La vedette est toujours un article que tu n’as pas, sauf si tu as tout.",
+        `Au plus ${eco.shop.owned} offres sur 12 sont déjà à toi, tant qu’il te reste assez de nouveautés.`,
+        `Un article ne revient pas avant ${eco.shop.rest} jours.`,
+        `<strong>${C.boutique.articles} articles</strong> et ${C.boutique.ensembles} ensembles peuvent y passer. Quelques-uns tombent aussi des coffres.`,
+        "N’y passent jamais : les exotiques, les récompenses (rangs, boss, défis) et les articles du pass.",
       ]),
     { cls: "dense" },
   ),
   page(
-    "Pass gratuit et Pass+",
-    `<p>Le Pass+ coûte <strong>${nb(eco.passGems)} gemmes</strong>. Il n’a plus de prix en pièces. Le pass avance de ${C.passXp} XP par heure de combat, et un palier demande 100 XP.</p>` +
+    "Les prix",
+    table(
+      ["Rareté", "Pièces", "Temps de combat<br>(une victoire sur deux)"],
+      [
+        ["Rare", 2],
+        ["Épique", 3],
+        ["Légendaire", 4],
+        ["Obsidienne", 6],
+        ["Hémorragique", 7],
+        ["Éclipse", 8],
+      ].map(([nom, k]) => {
+        const temps = C.prix[k].map((v) =>
+          dureeCoffre(Math.round(((v / (eco.combat.base + eco.combat.win / 2)) * 60) / 5) * 5),
+        );
+        const span = (list) => (list[0] === list[1] ? list[0] : `${list[0]} à ${list[1]}`);
+        return [nom, span(C.prix[k].map((v) => nb(v))), span(temps)];
+      }),
+      {
+        note: `Sans compter les pièces des coffres et des objectifs. Tu peux aussi payer en gemmes : 1 gemme = ${eco.gem} pièces.`,
+      },
+    ) +
+      "<h2>Les vedettes rares</h2>" +
       table(
-        ["Saison", "Cosm.", "Bons", "Coffres", "Gemmes", "Clés", "Pièces"],
-        C.pass.flatMap((pass, i) =>
-          [
-            [`${i + 1} · gratuit`, pass.libre],
-            [`${i + 1} · Pass+`, pass.plus],
-          ].map(([nom, k]) => [nom, k.items, k.bons, k.boxes, k.gems, k.keys, nb(k.coins)]),
-        ),
-        { note: `Paliers : ${C.pass.map((pass) => pass.paliers).join(", ")}.` },
+        ["", "Chance par jour", "Articles", "Dans les coffres ?"],
+        [
+          ["Éclipse", `${eco.shop.odds.ecl * 100} %`, C.boutique.speciaux[0], "jamais"],
+          ["Obsidienne", `${eco.shop.odds.obs * 100} %`, C.boutique.speciaux[1], "oui"],
+          ["Hémorragique", `${eco.shop.odds.hemo * 100} %`, C.boutique.speciaux[2], "oui"],
+        ],
       ) +
       points([
-        "Le Pass+ garde aussi tout le pass gratuit.",
-        "Avec le Pass+ : un 5e emplacement de coffre, 2 coffres en ouverture, et des coffres 20 % plus rapides.",
-        "Si tu l’achètes en cours de saison, tu récupères aussitôt tout ce que tu as déjà atteint.",
+        "Ces trois raretés ne sont jamais en promo.",
+        "Bon épique : un article rare ou épique du jour offert. Bon légendaire : aussi un légendaire.",
+        `Le coffre mystère coûte ${eco.chest} pièces.`,
       ]),
     { cls: "dense" },
+  ),
+  page(
+    "Le pass bêta",
+    "<p>Un seul pass, <strong>sans date de fin</strong>, ouvert jusqu’à la sortie officielle du jeu. Ses récompenses ne sont pas encore choisies.</p>" +
+      points([
+        `Ton XP compte déjà : ${C.passXp} XP par heure de combat, un palier tous les ${C.pass.palierXp} XP. Tes paliers seront gardés à l’ouverture.`,
+        "Ses cosmétiques seront exclusifs : jamais en boutique, jamais dans un coffre.",
+        "Les cosmétiques des anciennes saisons sont maintenant en boutique, dans les coffres et dans les défis.",
+      ]),
+    { image: photo("rang-7"), haut: 70, place: "50% 25%" },
   ),
 ];
 

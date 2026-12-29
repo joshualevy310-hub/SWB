@@ -14,6 +14,7 @@ const CAPES = {
   "cape-coeurs": { col: "#ff8fbf", trim: "#ffffff", hearts: true },
   "cape-heros": { col: "#2346b8", trim: "#d6322a", emblem: true },
   "cape-galaxie": { col: "#1b0f3a", trim: "#b46bff", stars: true },
+  "cape-ecl": { col: "#08080a", trim: "#ffb21a", len: 1.9, eclipse: true },
   "cape-abysses": { col: "#1a0204", trim: "#e0102a", len: 1.95, torn: true, abyss: true },
 };
 
@@ -233,6 +234,7 @@ const OUTFITS = {
     cuffc: "#c9d6ff",
     hhat: "nuit",
   },
+  "o-ecl": { top: "#050507", sleeve: "long", pants: "#050507", fx: "eclipse" },
   "o-obs-verre": { top: "#0b0716", sleeve: "long", pants: "#0b0716", fx: "verre" },
   "o-obs-carteman": { top: "#14052b", sleeve: "none", pants: "#14052b", fx: "carte", hhat: "carte" },
   "o-obs-illu": { top: "#0d0a14", sleeve: "long", pants: "#0b0810", fx: "obsi", hhat: "illu", cuffc: "#d4a84a" },

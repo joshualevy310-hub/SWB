@@ -1804,6 +1804,10 @@ SWB.render.drawAuraFxBase = function (pen, aura, lerp22, n, a, l, r, d) {
     }
     return;
   }
+  if (aura.style === "eclipse") {
+    SWB.render.eclAura(pen, lerp22, a, l, r, d);
+    return;
+  }
   if (aura.style === "reflex") {
     if (d) {
       SWB.render.drawReflexAura(pen, lerp22, n, a, l, r);

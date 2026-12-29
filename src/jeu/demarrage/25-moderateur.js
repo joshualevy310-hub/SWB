@@ -20,11 +20,6 @@ byId("modEco").addEventListener("click", (event) => {
       SWB.engine.reportIncident("078-compte-moderateur-local.1", err);
     }
   else if (text === "all") {
-    try {
-      SWB.progress.testerItems();
-    } catch (err) {
-      SWB.engine.reportIncident("078-compte-moderateur-local.2", err);
-    }
     const items = ITEMS.concat(typeof ghostItems < "u" ? ghostItems : []);
     for (const item of items) save.owned[item.id] = true;
     try {

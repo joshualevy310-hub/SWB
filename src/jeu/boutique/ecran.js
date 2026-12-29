@@ -13,9 +13,6 @@ SWB.progress.renderShop = function () {
   }
   byId("shop").classList.toggle("challengeList", shopTab === "defi");
   const store = shopTab === "store";
-  const setsAisle = store && storeAisle?.id === "sets";
-  byId("shop").classList.toggle("forgeSets", setsAisle);
-  byId("forgeMirror").hidden = !setsAisle;
   requestAnimationFrame(SWB.wardrobe.sizePreview);
   SWB.ui.expireLoan();
   if (shopTab === "vest" && wardrobeSection !== "presets") {
@@ -48,11 +45,7 @@ SWB.progress.renderShop = function () {
     const shopEl = byId("shop");
     shopEl.classList.toggle("v-vest", shopTab === "vest");
     shopEl.classList.toggle("v-pass", shopTab === "pass");
-    shopEl.classList.toggle("storeFront", store && !storeAisle);
-    shopEl.classList.toggle("th-h1", shopTab === "pass" && activePass.theme === "h1");
-    shopEl.classList.toggle("th-s2", shopTab === "pass" && activePass.theme === "s2");
-    shopEl.classList.toggle("th-s3", shopTab === "pass" && activePass.theme === "s3");
-    shopEl.classList.toggle("th-s4", shopTab === "pass" && activePass.theme === "s4");
+    shopEl.classList.toggle("storeFront", store);
     shopEl.classList.toggle("v-store", shopTab !== "vest" && shopTab !== "pass");
   }
   byId("shopTitle").textContent = {
@@ -64,7 +57,7 @@ SWB.progress.renderShop = function () {
     coins: "Boutique",
     pass: "Pass",
   }[shopTab];
-  byId("chestWrap").hidden = !store || !!storeAisle;
+  byId("chestWrap").hidden = !store;
   byId("tabs").hidden = shopTab !== "vest";
   byId("resetLook").hidden = shopTab !== "vest" || wardrobeSection !== "presets";
   const chestItems = ITEMS.filter((item) => isChestItem(item) || (item.obs && save.owned[item.id]));
@@ -78,7 +71,7 @@ SWB.progress.renderShop = function () {
   }
   byId("chestInfo").textContent = save.probaAcc
     ? `Compte probabilité : coffres gratuits et illimités. Doublon : la moitié de son prix. ${got}/${chestItems.length}`
-    : `Un objet qu’on ne trouve que dans les coffres. ${got}/${chestItems.length} à toi`;
+    : `Un cosmétique au hasard, souvent commun. ${got}/${chestItems.length} à toi`;
   if (shopTab === "pass") {
     byId("items").innerHTML = SWB.progress.passHtml();
     SWB.wardrobe.thumbsWardrobe();
@@ -99,16 +92,15 @@ SWB.progress.renderShop = function () {
     return;
   }
   if (store) {
-    if (!storeAisle && !tryOn && !previewEmote) {
+    if (!tryOn && !previewEmote) {
       /* la vitrine : le mannequin porte la vedette */
       const star = ITEM_BY_ID[SWB.ui.dailyShop().star];
       if (save.equip[star.cat] !== star.id) {
         SWB.ui.tryOn(star);
       }
     }
-    byId("items").innerHTML = storeAisle ? SWB.progress.renderAisle(storeAisle) : SWB.progress.storeFront();
+    byId("items").innerHTML = SWB.progress.storeFront();
     SWB.wardrobe.thumbsWardrobe();
-    SWB.progress.paintAisles();
     SWB.wardrobe.renderTryOn();
     return;
   }
@@ -136,7 +128,6 @@ SWB.progress.renderShop = function () {
     SWB.wardrobe.scrollChipIntoView();
     const d = (item) =>
       (item.id !== "e-studio" || (save.studioDraft && save.studioDraft.f)) &&
-      (!item.obs || save.owned[item.id] || (net.dev && showOwnedOnly)) &&
       (!item.price ||
         save.owned[item.id] ||
         (Object.values(HAMMER_OUTFIT).includes(item.id) && isOwned(item.id)) ||
@@ -308,8 +299,7 @@ SWB.progress.oddsOpen = function (e) {
 
 SWB.progress.oddsRender = function () {
   const probaBarEl = byId("probaBar");
-  if (!probaBarEl || ((probaBarEl.hidden = !(save.probaAcc && shopTab === "store" && !storeAisle)), probaBarEl.hidden))
-    return;
+  if (!probaBarEl || ((probaBarEl.hidden = !(save.probaAcc && shopTab === "store")), probaBarEl.hidden)) return;
   const oddsState = SWB.progress.oddsState();
   const hits = oddsState.hits;
   const n = hits.length ? Math.round(hits.reduce((total, l) => total + l, 0) / hits.length) : 0;

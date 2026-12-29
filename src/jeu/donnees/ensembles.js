@@ -1,4 +1,4 @@
-/* Ensembles d'articles : uniquement des articles vendus en boutique (sauf les exotiques, qui se gagnent) */
+/* Ensembles d'articles (les exotiques se gagnent, ils ne se vendent pas) */
 
 const ITEM_SETS = [
   { id: "carton", name: "Ensemble Carton", items: ["o-carton", "m-carton", "g-carton"] },
@@ -23,9 +23,28 @@ const ITEM_SETS = [
   { id: "nuit", name: "Ensemble Ombre", items: ["o-ninja-rouge", "m-oni", "a-noire"] },
   { id: "instinct", name: "Ensemble Instinct", items: ["o-gi", "gd-ui", "f-glacial"] },
   { id: "cyber", name: "Ensemble Cyberpunk", items: ["o-cyber", "m-cyber", "g-cyber"] },
+  { id: "vampire", name: "Ensemble Vampire", items: ["o-h-vampire", "cape-vampire", "a-h-spectrale"] },
+  { id: "sorcellerie", name: "Ensemble Sorcellerie", items: ["o-h-sorciere", "chap-sorciere", "a-h-mystique"] },
+  {
+    id: "courge",
+    name: "Ensemble Citrouille",
+    items: ["m-h-citrouille", "g-h-citrouille", "h-h-citrouille", "a-h-epou"],
+  },
+  { id: "noel", name: "Ensemble Père Noël", items: ["o-pere-noel", "g-sucre-orge", "e-hohoho"] },
+  { id: "traineau", name: "Ensemble Traîneau", items: ["o-lutin-rouge", "m-renne", "g-s2-givre"] },
+  { id: "reveillon", name: "Ensemble Réveillon", items: ["o-s3-smoking", "lunettes-etoiles", "g-s3-or", "a-s3-feux"] },
+  { id: "terrier", name: "Ensemble Lapin", items: ["o-s3-lapin", "oreilles-lapin", "e-s3-lapin"] },
+  { id: "caserne", name: "Ensemble Caserne", items: ["o-s4-militaire", "g-s4-camo", "sh-s4-rangers", "e-s4-garde"] },
+  { id: "arene", name: "Ensemble Gregorious", items: ["o-s4-gregorious", "f-s4-gregorious", "g-s4-gregorious"] },
+  {
+    id: "eclipse",
+    name: "Ensemble Éclipse",
+    items: ["ecl-couronne", "o-ecl", "g-ecl", "f-ecl", "cape-ecl", "a-ecl"],
+    ecl: true,
+  },
   { id: "legende", name: "Ensemble Légende", exo: true, items: ["o-hero", "cape-legende", "en-hero", "e-depart"] },
   { id: "reflexe", name: "Ensemble Réflexe", exo: true, items: ["o-reflex", "g-reflex", "a-reflex"] },
 ].filter((o) => o.items.every((item) => ITEM_BY_ID[item] && !isHiddenGhost(item)));
 
-/* en rayon : les ensembles qu'on peut vraiment acheter */
-const storeSets = () => ITEM_SETS.filter((itemSet) => !itemSet.exo);
+/* l'ensemble du jour : seulement des pièces rares ou plus, qu'on peut acheter */
+const storeSets = () => ITEM_SETS.filter((itemSet) => itemSet.items.every((id) => isShopItem(ITEM_BY_ID[id])));

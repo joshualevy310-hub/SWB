@@ -602,6 +602,14 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
     }
     return;
   }
+  if (t.fx === "eclipse") {
+    try {
+      SWB.render.eclOutfit(pen, t, s, A, S);
+    } catch (err) {
+      SWB.engine.reportIncident("render.eclOutfit", err);
+    }
+    return;
+  }
   if (t.fx === "carte") {
     try {
       SWB.render.drawCarteOutfit(pen, t, s, A, S, v);
@@ -1801,6 +1809,14 @@ SWB.render.drawCape = function (pen, t, phys, point, point2, l, r, d, f = false,
   pen.strokeStyle = COLORS.ink;
   pen.lineWidth = l * 0.06 * distance;
   pen.stroke();
+  if (t.eclipse) {
+    V();
+    eclRim(pen, l * 0.05 * distance, 1);
+    if (!u) {
+      const sun = F(0, 0.44);
+      SWB.render.eclDisc(pen, sun[0], sun[1], l * distance * 0.42, d);
+    }
+  }
   if (t.legend) {
     if (f) {
       pen.save();
@@ -2720,7 +2736,7 @@ SWB.render.rangeOutfit = function () {
 };
 
 SWB.render.fieldOutfit = function (pen, look, lerp2, n, y2, l, r, rig) {
-  if (l < 13 || y2 < n || save.settings.perf === "on") return;
+  if (l < 13 || y2 < n || save.settings.perf === "on" || look.aura.style === "eclipse") return;
   const aura = look.aura;
   const u = reducedMotion ? 0 : r / 960;
   const p = reducedMotion ? 0 : Math.sin(Math.PI * clamp(rig.punchK || 0, 0, 1));
@@ -3077,8 +3093,9 @@ SWB.wardrobe.forgeCosmetic = function (pen, x, y, n, a, l, r) {
 };
 
 SWB.wardrobe.trimCosmetic = function (pen, pen3, point, point2, a, l, r) {
-  if (l < 4 || !pen3) return;
-  const color = l === 4 ? "#ffd77d" : l === 5 ? "#84ffec" : l === 6 ? "#cc97ff" : "#ff4245";
+  /* l'Éclipse a déjà son contour d'or */
+  if (l < 4 || l > 7 || !pen3) return;
+  const color = l === 4 ? "#ffd77d" : l === 5 ? "#84ffec" : l === 6 ? "#dbe9ff" : "#ff4245";
   pen.save();
   pen.clip(pen3);
   pen.lineJoin = "round";
@@ -3131,7 +3148,7 @@ SWB.wardrobe.cuffCosmetic = function (pen, x, y, n, angle, l, r) {
   pen.translate(x, y);
   pen.rotate(angle);
   pen.scale(n, n);
-  const color = ["#ffcf60", "#86ffdf", "#bb81ff", "#ff353d"][l - 4];
+  const color = ["#ffcf60", "#86ffdf", "#dbe9ff", "#ff353d", "#ffb21a"][l - 4];
   pen.strokeStyle = "#151122";
   pen.lineWidth = 0.22;
   SWB.engine.line(pen, -0.96, -0.44, -0.96, 0.44);
@@ -3152,12 +3169,12 @@ SWB.wardrobe.cuffCosmetic = function (pen, x, y, n, angle, l, r) {
 
 SWB.wardrobe.highAuraCosmetic = function (pen, look, x, y, a, l) {
   const r = look.tierAura39;
-  if (!r || r < 5 || save.settings.dauraf === "on" || save.settings.dfx === "off") return;
+  if (!r || r < 5 || r > 7 || save.settings.dauraf === "on" || save.settings.dfx === "off") return;
   pen.save();
   pen.translate(x, y);
   pen.scale(a, a);
   const d = reducedMotion ? 0 : l / 1050;
-  const color = r === 5 ? "#b8ffe6" : r === 6 ? "#b378ff" : "#ff343f";
+  const color = r === 5 ? "#b8ffe6" : r === 6 ? "#dbe9ff" : "#ff343f";
   pen.globalAlpha *= 0.76;
   pen.strokeStyle = color;
   pen.lineWidth = 0.024;
@@ -3187,7 +3204,7 @@ SWB.wardrobe.highAuraCosmetic = function (pen, look, x, y, a, l) {
       pen.bezierCurveTo(-0.16, 0.08, -0.022, -0.05, 0, -0.18);
     }
     pen.closePath();
-    pen.fillStyle = r === 6 ? "#391964" : color;
+    pen.fillStyle = r === 6 ? "#0d0f18" : color;
     pen.fill();
     pen.stroke();
     pen.restore();
@@ -3200,7 +3217,7 @@ SWB.wardrobe.maskEdgeCosmetic = function (pen, x, y, n, a) {
   pen.save();
   pen.translate(x, y);
   pen.scale(n, n);
-  const color = ["#ffd487", "#96efde", "#dd9fff", "#ff4936"][a - 4];
+  const color = ["#ffd487", "#96efde", "#dbe9ff", "#ff4936", "#ffb21a"][a - 4];
   for (const side of [-1, 1]) {
     pen.save();
     pen.scale(side, 1);
@@ -3267,6 +3284,7 @@ const RANK_ARMOR_COLORS = [
 
 SWB.render.shoulderLuxe = function (pen, e, point, point2, point3, a, scaleX, r) {
   if (e.fx === "verre") return SWB.render.glassArm(pen, point, point2, point3, a, r);
+  if (e.fx === "eclipse") return SWB.render.eclArm(pen, point, point2, point3, a);
   const d = a / 0.3;
   const lineWidth = Math.max(1, d * 0.045);
   if (e.fx === "reflex" && !reducedMotion) {
@@ -3453,6 +3471,7 @@ const FOE_OUTFITS = [
   ["luxe", "o-obs-carteman", "g-obs-carte", "a-obs", "sh-obs-panyta"],
   ["luxe", "o-obs-illu", "g-obs-farceur", "a-obs-panyta", "sh-obs-panyta"],
   ["luxe", "o-obs-panyta", "g-obs-carte", "a-obs-panyta", "sh-obs-panyta"],
+  ["luxe", "o-ecl", "g-ecl", "a-ecl"],
   ["luxe", "o-hemo-mort", "g-hemo-farceur", "a-hemo-rage"],
   ["luxe", "o-hemo-panyta", "g-hemo-farceur", "a-hemo-panyta"],
 ];
