@@ -37,7 +37,8 @@ SWB.engine.botFrame = function (playerGeometry) {
 };
 
 SWB.engine.guardPos = function (body, side) {
-  return { x: body.x + side * 0.32 * body.u, y: body.neck - 0.15 * body.u, r: 0.26 * body.u };
+  const [wide, low] = body.guard || [0.32, -0.15];
+  return { x: body.x + side * wide * body.u, y: body.neck + low * body.u, r: 0.26 * body.u };
 };
 
 SWB.engine.windPos = function (body, att, side) {
@@ -65,7 +66,12 @@ SWB.engine.attackGlove = function (playerGeometry, body, bot) {
   const guardPos = SWB.engine.guardPos(body, side);
   const windPos = SWB.engine.windPos(body, att, side);
   if (bot.phase === "windup") {
-    const easeOutQuad2 = easeOutQuad(Math.min(1, l / (bot.dur * 0.7)));
+    /* le Profiteur : le bras part à moitié, hésite, puis finit d'un coup */
+    const lure = bot.dur - (bot.T?.snap || 0);
+    const late = bot.T?.snap ? clamp((l - lure) / (bot.T.snap * 0.55), 0, 1) : 0;
+    const easeOutQuad2 = bot.T?.snap
+      ? lerp(0.42 * easeOutQuad(Math.min(1, l / (lure * 0.5))), 1, easeOutQuad(late))
+      : easeOutQuad(Math.min(1, l / (bot.dur * 0.7)));
     let x = lerp(guardPos.x, windPos.x, easeOutQuad2);
     let y = lerp(guardPos.y, windPos.y, easeOutQuad2);
     /* feinte avancée : le premier geste se défait pendant que le nouveau se forme, avec le même bras ou avec l'autre */
@@ -85,7 +91,7 @@ SWB.engine.attackGlove = function (playerGeometry, body, bot) {
       y: y,
       leaving: leaving,
       r: guardPos.r,
-      glow: Math.min(1, l / bot.dur),
+      glow: bot.T?.snap ? Math.max(0.12, late) : Math.min(1, l / bot.dur),
       front: false,
       side: side,
     };

@@ -1407,52 +1407,86 @@
  },
  "ennemis": {
   "voyou": {
-   "name": "Voyou",
+   "name": "Malfrat",
    "hp": 2,
    "wind": 950,
    "idle": 1500,
    "dmg": 15,
    "feint": 0,
-   "sc": 1,
-   "hat": "cap",
-   "col": "#e07a2e",
-   "shirt": "#4a5568"
+   "combo": 0,
+   "sc": 1
   },
   "bagarreur": {
-   "name": "Bagarreur",
+   "name": "Bandit",
    "hp": 3,
    "wind": 780,
    "idle": 1250,
    "dmg": 18,
-   "feint": 0.08,
-   "sc": 1.05,
-   "hat": "bandana",
-   "col": "#d6322a",
-   "shirt": "#2d3748"
+   "feint": 0,
+   "combo": 0,
+   "sc": 1.05
   },
   "rapide": {
-   "name": "Rapide",
+   "name": "Voleur",
    "hp": 2,
    "wind": 540,
    "idle": 1000,
    "dmg": 14,
-   "feint": 0.3,
-   "sc": 0.94,
-   "hat": "hood",
-   "col": "#7b4ae0",
-   "shirt": "#7b4ae0"
+   "feint": 0,
+   "combo": 0,
+   "sc": 0.94
   },
   "costaud": {
-   "name": "Costaud",
+   "name": "Brute",
    "hp": 4,
    "wind": 1080,
    "idle": 1600,
    "dmg": 28,
    "feint": 0,
-   "sc": 1.25,
-   "hat": "none",
-   "col": "#3d4452",
-   "shirt": "#1f6f5c"
+   "combo": 0,
+   "sc": 1.25
+  },
+  "impulsif": {
+   "name": "Impulsif",
+   "hp": 3,
+   "wind": 720,
+   "idle": 1300,
+   "dmg": 16,
+   "feint": 0,
+   "combo": 0.75,
+   "sc": 1.02
+  },
+  "peureux": {
+   "name": "Peureux",
+   "hp": 2,
+   "wind": 820,
+   "idle": 1500,
+   "dmg": 12,
+   "feint": 0,
+   "combo": 0,
+   "sc": 0.95,
+   "coward": true
+  },
+  "indecis": {
+   "name": "Indécis",
+   "hp": 2,
+   "wind": 760,
+   "idle": 1100,
+   "dmg": 16,
+   "feint": 0.55,
+   "combo": 0,
+   "sc": 1
+  },
+  "profiteur": {
+   "name": "Profiteur",
+   "hp": 3,
+   "wind": 860,
+   "idle": 1300,
+   "dmg": 20,
+   "feint": 0,
+   "combo": 0,
+   "sc": 1.03,
+   "snap": 300
   }
  },
  "vagues": [
@@ -1479,9 +1513,50 @@
    "bagarreur",
    "rapide",
    "costaud"
+  ],
+  [
+   "voyou",
+   "impulsif",
+   "bagarreur",
+   "rapide"
+  ],
+  [
+   "rapide",
+   "bagarreur",
+   "costaud",
+   "peureux"
+  ],
+  [
+   "bagarreur",
+   "indecis",
+   "rapide",
+   "costaud"
+  ],
+  [
+   "rapide",
+   "costaud",
+   "profiteur",
+   "bagarreur"
   ]
  ],
- "feinteVague": 8,
+ "ennemisSpeciaux": {
+  "impulsif": {
+   "title": "L’IMPULSIF",
+   "tip": "Il enchaîne les coups"
+  },
+  "peureux": {
+   "title": "LE PEUREUX",
+   "tip": "Il se cache derrière les autres"
+  },
+  "indecis": {
+   "title": "L’INDÉCIS",
+   "tip": "Il fait semblant de frapper"
+  },
+  "profiteur": {
+   "title": "LE PROFITEUR",
+   "tip": "Il attend ton esquive pour frapper"
+  }
+ },
  "solo": {
   "coups": {
    "jab": {
@@ -1872,9 +1947,6 @@
    "comboP": 0.45,
    "comboMax": 3,
    "sc": 1.55,
-   "hat": "none",
-   "col": "#3d4452",
-   "shirt": "#5a2a12",
    "reward": "a-colosse"
   },
   {
@@ -1889,9 +1961,6 @@
    "comboP": 0.5,
    "comboMax": 3,
    "sc": 1.3,
-   "hat": "hood",
-   "col": "#14161c",
-   "shirt": "#14161c",
    "reward": "a-ombre2"
   },
   {
@@ -1906,9 +1975,6 @@
    "comboP": 0.8,
    "comboMax": 6,
    "sc": 1.35,
-   "hat": "bandana",
-   "col": "#d6322a",
-   "shirt": "#7a1010",
    "reward": "a-furieux"
   },
   {
@@ -1923,9 +1989,6 @@
    "comboP": 0.55,
    "comboMax": 4,
    "sc": 1.35,
-   "hat": "bandana",
-   "col": "#f1f3f6",
-   "shirt": "#f1f3f6",
    "strict": true,
    "reward": "a-maitre"
   }

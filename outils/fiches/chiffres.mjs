@@ -15,7 +15,7 @@ const values = await page.evaluate(() =>
     personnalites: STRATEGIES, bots: BOTS, eloBots: BOT_ELO, sangsue: Array.from({ length: 15 }, (e, i) => SWB.combat.sangsueDifficulty(i + 1)), sangsueNoms: SANGSUE_NAMES, sangsuePv: SANGSUE_HP, sangsueRegles: SANGSUE_RULES,
     sangsueCoffre: [1,2,3,5,8,10,13,15].map((n) => [n, sangsueChestMinutes("sang", n), sangsueChestMinutes("hemo", n)]),
     entrainement: Object.fromEntries(["atk","dodge","duel"].flatMap((type) => ["facile","normal","difficile","legende","impossible"].map((lvl) => [type + "-" + lvl, SWB.training.trainingDifficulty({ type, lvl })]))),
-    ennemis: ENEMY_TYPES, vagues: WAVES, feinteVague: URBAN_FEINT_WAVE, solo: { coups: ATTACKS, juste: JUST_WINDOW, marge: PERFECT_MARGIN, tot: EARLY_LEAD, flow: FLOW, flowUrbain: FLOW_DODGE },
+    ennemis: ENEMY_TYPES, vagues: WAVES, ennemisSpeciaux: SPECIAL_TYPES, solo: { coups: ATTACKS, juste: JUST_WINDOW, marge: PERFECT_MARGIN, tot: EARLY_LEAD, flow: FLOW, flowUrbain: FLOW_DODGE },
     vagueReglages: [1,2,3,4,5,6,8,10,15].map((n) => { const w = game.wave; game.wave = n; const r = SWB.combat.urbanParamsBase(); game.wave = w; return [n, r]; }),
     ultime: [0,10,20,30,40,50,58].map((n) => { game.game = "ultimate"; game.streak = n; game.uBonus = 0; game.uAdv = null; game.uUI = 0; game.uResetAt = null; const r = SWB.combat.baseParams(); return [n, r]; }),
     classique: [1,2,3,4,5,6,7,8,9].map((n) => { game.game = "classic"; game.round = n; return [n, SWB.combat.baseParams()]; }),

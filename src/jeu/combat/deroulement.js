@@ -1,30 +1,14 @@
 /* Début, coups reçus, esquive et fin d'un combat solo */
 
-SWB.combat.comboLen = function (enemy, t) {
-  if (enemy.T.boss) {
-    let a = 1;
-    for (; a < enemy.T.comboMax && Math.random() < enemy.T.comboP;) {
-      a++;
-    }
-    return a;
+SWB.combat.comboLen = function ({ T }) {
+  if (T.boss) {
+    let length = 1;
+    while (length < T.comboMax && Math.random() < T.comboP) length++;
+    return length;
   }
-  let s;
-  if (game.free) {
-    s = game.free.combos ? Math.min(0.75, COMBO_CHANCE[enemy.type] * 1.5 + 0.1) : 0;
-  } else {
-    s = game.wave < 3 || t ? 0 : Math.min(0.55, COMBO_CHANCE[enemy.type] + (game.wave - 3) * 0.03);
-  }
-  if (game.free && t) {
-    s *= 0.4;
-  }
-  let n = 1;
-  if (Math.random() < s) {
-    n = 2;
-    if ((game.free ? enemy.type === "rapide" || game.free.combos : game.wave >= 7) && !t && Math.random() < s * 0.6) {
-      n = 3;
-    }
-  }
-  return n;
+  if (!T.combo || (game.free && !game.free.combos) || Math.random() >= T.combo) return 1;
+  /* trois coups d'affilée à partir de la vague 10 */
+  return (game.free || game.wave >= 10) && Math.random() < 0.45 ? 3 : 2;
 };
 
 SWB.combat.sideFor = function (att, slot) {

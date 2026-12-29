@@ -9,8 +9,10 @@ const PLATE_BOXES = {
   head: [-4.4, -5, 4.4, 4.6],
   glove: [-2.5, -2.5, 2.5, 2.5],
   shoe: [-1.1, -1.6, 1.1, 0.8],
-  mask: [-0.8, -1, 0.8, 0.9],
-  vest: [-1.15, 0.3, 1.15, 2.6],
+  mask: [-1, -1.15, 1, 0.9],
+  vest: [-1.15, 0.2, 1.15, 3.1],
+  body: [-1.15, 0.2, 1.15, 3.75],
+  fist: [-1.6, -1.6, 1.6, 1.6],
 };
 
 /* ce qui change l'allure d'un boxeur */
@@ -148,13 +150,13 @@ SWB.render.gloveOn = function (pen, rig, name, x, y, r, look, side, angle, { fro
   else paint(pen);
 };
 
-/* le masque ou la veste d'un adversaire de rue */
-SWB.render.rivalPlate = function (pen, rig, look, pose, part) {
+/* un morceau d'adversaire de rue ou de boss : la tête, le haut ou le corps entier */
+SWB.render.rivalPlate = function (pen, rig, look, pose, part, mood = "") {
   const { rival, variant } = rig;
   const paint = (ink) =>
-    SWB.combat.drawRivalPortrait(ink, { x: pose.x, hy: pose.y, u: pose.unit }, rival, variant, part);
+    SWB.combat.drawRivalPortrait(ink, { x: pose.x, hy: pose.y, u: pose.unit }, rival, variant, part, mood);
   const set = SWB.render.plateSet(rig, look);
-  const plate = set && SWB.render.plate(pen, set, part, PLATE_BOXES[part], pose, rival + !!variant, paint);
+  const plate = set && SWB.render.plate(pen, set, part, PLATE_BOXES[part], pose, rival + !!variant + mood, paint);
   if (plate) SWB.render.putPlate(pen, plate, pose);
   else paint(pen);
 };

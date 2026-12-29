@@ -219,18 +219,6 @@ const EXTRA_TRANSLATIONS = [
     "Prepara o golpe devagar. Pratique contra-ataques.",
   ],
   [
-    "Frappe plus vite et peut feinter. Surveille son gant.",
-    "Faster and can feint. Watch the glove.",
-    "Más rápido y puede fintar. Observa el guante.",
-    "Mais rápido e pode fingir. Observe a luva.",
-  ],
-  [
-    "Arme très vite et feinte souvent. Ne pars pas au premier mouvement.",
-    "Fast, frequent feints. Wait for the punch.",
-    "Rápido y con muchas fintas. Espera el golpe.",
-    "Rápido, com muitas fintas. Espere o golpe.",
-  ],
-  [
     "Lent mais puissant. Attends le départ du coup avant de bouger.",
     "Slow but powerful. Wait for the punch before moving.",
     "Lento pero potente. Espera el golpe antes de moverte.",
@@ -362,10 +350,10 @@ const EXTRA_TRANSLATIONS = [
   ["Clavier", "Keyboard", "Teclado", "Teclado"],
   ["Garde et parade", "Guard and parry", "Guardia y parada", "Guarda e defesa"],
   [
-    "Survis le plus longtemps possible aux vagues de voyous.",
+    "Survis le plus longtemps possible aux vagues de malfrats.",
     "Survive waves of thugs as long as possible.",
-    "Sobrevive a las oleadas de matones todo lo que puedas.",
-    "Sobreviva às ondas de capangas pelo maior tempo possível.",
+    "Sobrevive a las oleadas de maleantes todo lo que puedas.",
+    "Sobreviva às ondas de malandros pelo maior tempo possível.",
   ],
   [
     "Gagne le 1 contre 1 par K.O. ou aux points.",
@@ -1078,7 +1066,6 @@ const EXTRA_TRANSLATIONS = [
   ["ULTIME", "ULTIMATE", "DEFINITIVO", "SUPREMO"],
   ["TUTORIEL", "TUTORIAL", "TUTORIAL", "TUTORIAL"],
   ["TAPE POUR CONTRER", "TAP TO COUNTER", "TOCA PARA CONTRAATACAR", "TOQUE PARA CONTRA-ATACAR"],
-  ["ATTENTION : ILS FEINTENT", "WATCH OUT: THEY FEINT", "CUIDADO: HACEN FINTAS", "ATENÇÃO: ELES FINTAM"],
   ["IL ESQUIVE !", "HE DODGES!", "¡ESQUIVA!", "ELE ESQUIVA!"],
   ["FEINTE : NE BOUGE PAS", "FEINT: DON'T MOVE", "FINTA: NO TE MUEVAS", "FINTA: NÃO SE MEXA"],
   [
@@ -2248,10 +2235,7 @@ const EXTRA_TRANSLATIONS = [
   ["Or", "Gold", "Oro", "Ouro"],
   ["Diamant", "Diamond", "Diamante", "Diamante"],
   ["Royale", "Royal", "Real", "Real"],
-  ["Voyou", "Thug", "Matón", "Bandido"],
-  ["Bagarreur", "Brawler", "Peleador", "Brigão"],
   ["Rapide", "Quick", "Rápido", "Rápido"],
-  ["Costaud", "Heavy", "Grandullón", "Grandalhão"],
   ["Pfff…", "Pfff…", "Pfff…", "Pfff…"],
   ["Tu parles trop", "You talk too much", "Hablas demasiado", "Você fala demais"],
   ["Frappe-moi si tu peux", "Hit me if you can", "Pégame si puedes", "Me acerta se puder"],
@@ -2437,10 +2421,10 @@ const EXTRA_TRANSLATIONS = [
     "O rival prepara o golpe e para. Se você não se mexer, ganha 2 moedas, e no Urbano ele fica aberto ao contra-ataque. Se cair, fica atordoado por um instante. No Clássico, também custa 6 PV.",
   ],
   [
-    "Tu affrontes plusieurs voyous à la fois, sur des vagues de 2, puis 3, puis 4 contre 1. Chaque adversaire ne frappe que depuis son côté. Quand tu esquives un coup, son auteur reste ouvert un instant (point d'exclamation doré) : tape l'écran ou appuie sur Contre pour le frapper. Après une esquive parfaite, le contre fait double dégât. Si tu frappes dans le vide, tu te déséquilibres. Pour passer une vague, mets tout le monde K.O.",
+    "Tu affrontes plusieurs malfrats à la fois, sur des vagues de 2, puis 3, puis 4 contre 1. Chaque adversaire ne frappe que depuis son côté. Quand tu esquives un coup, son auteur reste ouvert un instant (point d'exclamation doré) : tape l'écran ou appuie sur Contre pour le frapper. Après une esquive parfaite, le contre fait double dégât. Si tu frappes dans le vide, tu te déséquilibres. Pour passer une vague, mets tout le monde K.O.",
     "You face several thugs at once, in waves of 2, then 3, then 4 against 1. Each opponent only hits from his side. When you dodge a punch, its thrower stays open for a moment (gold exclamation mark): tap the screen or press Counter to hit him. After a perfect dodge, the counter does double damage. If you whiff, you lose your balance. To clear a wave, knock everyone out.",
-    "Te enfrentas a varios matones a la vez, en oleadas de 2, luego 3, luego 4 contra 1. Cada rival solo golpea desde su lado. Cuando esquivas un golpe, su autor queda abierto un instante (signo de exclamación dorado): toca la pantalla o pulsa Contra para golpearlo. Tras una esquiva perfecta, el contraataque hace el doble de daño. Si golpeas al aire, te desequilibras. Para pasar una oleada, noquea a todos.",
-    "Você enfrenta vários bandidos ao mesmo tempo, em ondas de 2, depois 3, depois 4 contra 1. Cada rival só bate do lado dele. Quando você esquiva um golpe, quem o deu fica aberto por um instante (ponto de exclamação dourado): toque a tela ou aperte Contra para acertá-lo. Depois de uma esquiva perfeita, o contra-ataque causa dano dobrado. Se bater no vazio, você se desequilibra. Para passar uma onda, nocauteie todo mundo.",
+    "Te enfrentas a varios maleantes a la vez, en oleadas de 2, luego 3, luego 4 contra 1. Cada rival solo golpea desde su lado. Cuando esquivas un golpe, su autor queda abierto un instante (signo de exclamación dorado): toca la pantalla o pulsa Contra para golpearlo. Tras una esquiva perfecta, el contraataque hace el doble de daño. Si golpeas al aire, te desequilibras. Para pasar una oleada, noquea a todos.",
+    "Você enfrenta vários malandros ao mesmo tempo, em ondas de 2, depois 3, depois 4 contra 1. Cada rival só bate do lado dele. Quando você esquiva um golpe, quem o deu fica aberto por um instante (ponto de exclamação dourado): toque a tela ou aperte Contra para acertá-lo. Depois de uma esquiva perfeita, o contra-ataque causa dano dobrado. Se bater no vazio, você se desequilibra. Para passar uma onda, nocauteie todo mundo.",
   ],
   [
     "Tu affrontes un vrai joueur en direct, en 4 sessions de 30 secondes. Les rôles alternent : une session tu attaques, la suivante tu défends.",

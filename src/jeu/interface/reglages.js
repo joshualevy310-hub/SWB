@@ -68,7 +68,7 @@ SWB.ui.freeConfig = function () {
     type: "furtif",
     bot: "normal",
     n: 4,
-    lineup: ["voyou", "bagarreur", "rapide", "costaud", "bagarreur", "rapide", "costaud"],
+    lineup: ["voyou", "bagarreur", "rapide", "costaud", "impulsif", "indecis", "profiteur"],
     counter: true,
     combos: true,
     speed: "normal",
@@ -109,7 +109,7 @@ SWB.ui.renderFree = function () {
     const element2 = document.createElement("select");
     element2.id = "fSlot" + i;
     element2.dataset.i = i;
-    for (const [value, text] of FREE_ENEMIES) {
+    for (const [value, { name: text }] of Object.entries(ENEMY_TYPES)) {
       const element = document.createElement("option");
       element.value = value;
       element.textContent = text;
@@ -130,10 +130,3 @@ SWB.ui.renderFree = function () {
       .forEach((element) => element.setAttribute("aria-pressed", element.dataset.v === r));
   });
 };
-
-const FREE_ENEMIES = [
-  ["voyou", "Voyou"],
-  ["bagarreur", "Bagarreur"],
-  ["rapide", "Rapide"],
-  ["costaud", "Costaud"],
-];

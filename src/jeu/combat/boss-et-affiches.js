@@ -1,26 +1,24 @@
 /* Boss, affiches de combat et écran de résultat */
 
 SWB.combat.fighterIdentity = function (rival) {
+  const street = SWB.render.streetStyle(rival);
+  if (street) return [street.tone, street.shade];
   return (
     {
       colosse: ["#ffac47", "#4c231e", "PUISSANCE", "Reste mobile. Il accélère à mi-vie."],
       ombre: ["#c297ff", "#251544", "FEINTES", "Attends le départ du gant pour esquiver."],
       furieux: ["#ff5147", "#59182c", "PRESSION", "Garde ton rythme pendant ses séries de six."],
       maitre: ["#68f3cf", "#113d44", "PRÉCISION", "Esquive au dernier instant pour pouvoir contrer."],
-      voyou: ["#ffa849", "#263047"],
-      rapide: ["#bf86ff", "#352452"],
-      bagarreur: ["#ff5955", "#432131"],
-      costaud: ["#57ebbc", "#153e41"],
     }[rival] || ["#ffac47", "#292337"]
   );
 };
 
 /* part : "mask" (la tête), "legs" (le pantalon) ou "vest" (la veste) */
-SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, part) {
-  const [l, color, d] = SWB.combat.fighterIdentity(rival);
+SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, part, mood) {
+  if (SWB.render.streetStyle(rival)) return SWB.render.drawStreetPart(pen, body, rival, variant, part, mood);
+  const [l, color] = SWB.combat.fighterIdentity(rival);
   const color2 = "#0b0e18";
-  const u = !!d;
-  const p = rival === "colosse" ? 0.86 : rival === "costaud" ? 0.72 : u ? 0.64 : 0.53;
+  const p = rival === "colosse" ? 0.86 : 0.64;
   pen.save();
   pen.translate(body.x, body.hy);
   pen.scale(body.u, body.u);
@@ -43,7 +41,7 @@ SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, part) {
     pen.lineWidth = lineWidth;
     SWB.engine.line(pen, ...y);
   };
-  if (part === "mask")
+  if (part === "mask") {
     if (rival === "colosse") {
       c(
         "#3a2326",
@@ -59,7 +57,7 @@ SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, part) {
         h("#ffc670", 0.045, side * 0.43, -0.29, side * 0.2, -0.44);
       }
       for (let g = -1; g < 2; g++) h("#f59945", 0.041, g * 0.105, 0.25, g * 0.105, 0.44);
-    } else if (rival === "ombre" || rival === "rapide") {
+    } else if (rival === "ombre") {
       c(color, [-0.62, 0.49, -0.54, -0.31, 0, -0.73, 0.54, -0.31, 0.62, 0.49, 0, 0.69]);
       c(color2, [-0.44, 0.02, 0, -0.42, 0.44, 0.02, 0.28, 0.4, 0, 0.57, -0.28, 0.4]);
       for (const side of [-1, 1]) {
@@ -86,19 +84,8 @@ SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, part) {
       h("#ffae42", 0.07, -0.37, -0.29, 0, -0.36, 0.37, -0.29);
       c(color2, [-0.44, 0.12, 0, 0.23, 0.44, 0.12, 0.27, 0.46, 0, 0.56, -0.27, 0.46]);
       h(l, 0.06, -0.21, 0.28, 0, 0.38, 0.21, 0.28);
-    } else {
-      c(color, [-0.47, 0.07, 0, 0.16, 0.47, 0.07, 0.39, 0.42, 0, 0.66, -0.39, 0.42]);
-      for (let i = 0; i < 3; i++) h(l, 0.037, -0.18 + i * 0.135, 0.36, -0.1 + i * 0.135, 0.25);
-      if (rival === "costaud" || variant) {
-        h(color2, 0.17, -0.47, -0.025, 0.47, -0.025);
-        h(l, 0.033, -0.31, -0.04, -0.13, -0.04, 0.01, -0.01);
-      }
-      if (rival === "voyou") {
-        h(variant ? color2 : l, 0.16, -0.42, -0.22, 0.42, -0.22);
-        h(l, 0.075, -0.45, -0.29, 0.43, -0.29);
-      }
     }
-  else if (part === "legs")
+  } else if (part === "legs")
     for (const side of [-1, 1]) {
       const leg = body.legs[side];
       const v = (L) => (L - body.x) / body.u;
@@ -160,14 +147,7 @@ SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, part) {
         h("#b2b9cb", 0.028, side * 0.18, 0.72, side * 0.16, 1.16);
         h("#6f8198", 0.04, side * 0.39, 1.43, side * 0.18, 1.59);
       }
-      if (rival === "ombre")
-        for (let i = 0; i < 3; i++) h(l, 0.05, -0.3, 1.12 + i * 0.19, 0, 1.27 + i * 0.19, 0.3, 1.12 + i * 0.19);
-      else {
-        pen.fillStyle = l;
-        pen.font = "italic 900 .31px sans-serif";
-        pen.textAlign = "center";
-        pen.fillText(variant ? "IX" : "07", 0, 1.43);
-      }
+      for (let i = 0; i < 3; i++) h(l, 0.05, -0.3, 1.12 + i * 0.19, 0, 1.27 + i * 0.19, 0.3, 1.12 + i * 0.19);
     }
   }
   pen.restore();
@@ -190,8 +170,6 @@ SWB.combat.drawPoster = function (element, rival) {
       rival: rival,
       glove: SWB.combat.fighterIdentity(rival)[0],
       big: !!boss,
-      hat: boss ? "none" : "cap",
-      hatCol: SWB.combat.fighterIdentity(rival)[0],
       fist: true,
     });
   } finally {

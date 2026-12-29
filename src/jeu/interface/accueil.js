@@ -371,7 +371,9 @@ SWB.ui.pickMode = function (o) {
 
 /* ===== SCÈNE D'ACCUEIL 6.0 : un vrai échange, avec le décor et l'adversaire du mode choisi ===== */
 const homeSceneCache = new Map();
-const HOME_RIVALS = ["voyou", "rapide", "bagarreur"];
+const HOME_RIVALS = ["voyou", "impulsif", "bagarreur", "profiteur", "rapide", "costaud"];
+/* un tour sur deux, l'autre tenue de ceux qui en ont une */
+const otherOutfit = (round) => Math.floor(round / HOME_RIVALS.length) % 2 > 0;
 
 const homeSceneBackdrop = function (mode, width, height, rankIndex) {
   if (mode === "ranked" || mode === "online") return SWB.ui.hallShowcase(width, height, rankIndex);
@@ -425,11 +427,15 @@ const homeSceneFoe = function (mode, round) {
     };
   }
   if (mode === "urban") {
-    const homeRival = HOME_RIVALS[round % 3];
+    const homeRival = HOME_RIVALS[round % HOME_RIVALS.length];
+    const look = SWB.engine.lookFrom({ hair: "rase", gloves: "g-rouge" });
+    /* les bras prennent la couleur des manches */
+    const { sleeve } = SWB.render.streetStyle(homeRival, otherOutfit(round));
+    if (sleeve) look.bodyCol = sleeve.color;
     return {
       rival: homeRival,
       k: 1,
-      look: SWB.engine.lookFrom({ hair: "rase", gloves: "g-rouge" }),
+      look,
       glove: SWB.combat.fighterIdentity(homeRival)[0],
     };
   }
@@ -468,7 +474,7 @@ SWB.ui.homeShowcase = function (pen, width, height, dt) {
     f.foe60 = homeSceneFoe(mode, f.round);
     f.them = f.foe60.look;
     f.foe.rival = f.foe60.rival;
-    f.foe.variant = f.round % 2 > 0;
+    f.foe.variant = otherOutfit(f.round);
   }
   f.me = SWB.engine.look();
   f.bg = homeSceneBackdrop(mode, width, height, rankIndexOf2);
@@ -675,6 +681,7 @@ const drawHomeFoeHead = function (pen, f, x, y, u, ang) {
     f.foe60.rival,
     f.foe.variant,
     "mask",
+    Math.abs(ang) > 0.5 ? "out" : f.foe.hit > 0.25 ? "hit" : "",
   );
   pen.restore();
 };

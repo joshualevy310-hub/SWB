@@ -1684,6 +1684,30 @@ Impossible de filmer|Couldn’t record|No se pudo grabar|Não foi possível grav
 Son non enregistré sur cet appareil.|Sound isn’t recorded on this device.|El sonido no se graba en este dispositivo.|O som não é gravado neste aparelho.
 vidéos gardées jusqu'à la fermeture du jeu seulement|videos kept only until the game closes|vídeos guardados solo hasta cerrar el juego|vídeos guardados só até fechar o jogo
 Ce navigateur ne permet pas de filmer le jeu.|This browser can’t record the game.|Este navegador no permite grabar el juego.|Este navegador não permite gravar o jogo.
+L’Impulsif enchaîne 2 ou 3 coups.|The Hothead throws 2 or 3 punches in a row.|El Impulsivo encadena 2 o 3 golpes.|O Impulsivo emenda 2 ou 3 golpes.
+Malfrat|Thug|Maleante|Malandro
+Bandit|Bandit|Bandido|Bandido
+Voleur|Thief|Ladrón|Ladrão
+Brute|Brute|Bruto|Brutamontes
+Impulsif|Hothead|Impulsivo|Impulsivo
+Peureux|Coward|Cobarde|Medroso
+Indécis|Waverer|Indeciso|Indeciso
+Profiteur|Opportunist|Oportunista|Oportunista
+L’IMPULSIF|THE HOTHEAD|EL IMPULSIVO|O IMPULSIVO
+LE PEUREUX|THE COWARD|EL COBARDE|O MEDROSO
+L’INDÉCIS|THE WAVERER|EL INDECISO|O INDECISO
+LE PROFITEUR|THE OPPORTUNIST|EL OPORTUNISTA|O OPORTUNISTA
+Il enchaîne les coups|He throws combos|Encadena golpes|Ele emenda golpes
+Il se cache derrière les autres|He hides behind the others|Se esconde detrás de los demás|Ele se esconde atrás dos outros
+Il fait semblant de frapper|He fakes his punches|Finge que va a golpear|Ele finge que vai bater
+Il attend ton esquive pour frapper|He strikes right after you dodge|Espera tu esquiva para golpear|Ele espera sua esquiva para bater
+PLUS OÙ SE CACHER|NOWHERE TO HIDE|SIN ESCONDITE|SEM ESCONDERIJO
+Frappe plus vite et encaisse un coup de plus.|Hits faster and takes one more punch.|Golpea más rápido y aguanta un golpe más.|Bate mais rápido e aguenta um golpe a mais.
+Arme très vite. Garde les yeux sur ses gants.|Very fast windup. Keep your eyes on his gloves.|Prepara muy rápido. No pierdas de vista sus guantes.|Prepara muito rápido. Fique de olho nas luvas dele.
+Le seul qui enchaîne : jusqu’à trois coups d’affilée. Contre-le après le dernier.|The only one who throws combos: up to three punches in a row. Counter after the last one.|El único que encadena: hasta tres golpes seguidos. Contraataca después del último.|O único que emenda: até três golpes seguidos. Contra-ataque depois do último.
+Il se cache derrière les autres et esquive tout. Fais-le tomber en dernier.|He hides behind the others and dodges everything. Take him down last.|Se esconde detrás de los demás y lo esquiva todo. Túmbalo el último.|Ele se esconde atrás dos outros e esquiva tudo. Derrube-o por último.
+Le seul qui feinte. Ne pars pas au premier mouvement.|The only one who feints. Don’t react to the first move.|El único que hace fintas. No reacciones al primer movimiento.|O único que finge. Não reaja ao primeiro movimento.
+Son bras traîne, puis part d’un coup, souvent juste après ton esquive. Attends l’accélération.|His arm lingers, then snaps, often right after you dodge. Wait for the burst.|Su brazo se demora y sale de golpe, a menudo justo tras tu esquiva. Espera la aceleración.|O braço demora e sai de repente, muitas vezes logo após sua esquiva. Espere a aceleração.
 `
   .trim()
   .split("\n")) {

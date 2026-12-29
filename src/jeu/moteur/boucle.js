@@ -209,7 +209,10 @@ SWB.engine.paintFrame = function (e) {
           SWB.render.drawStreet();
         }
       }
-      const g = game.enemies.length < 2 ? game.enemies : [...game.enemies].sort((b, y) => b.xf - y.xf);
+      const g =
+        game.enemies.length < 2
+          ? game.enemies
+          : [...game.enemies].sort((b, y) => !!y.behind - !!b.behind || b.xf - y.xf);
       for (const b of g) {
         const enemyFrame = SWB.combat.enemyFrame(playerGeometry, b);
         let v = 0;
@@ -254,18 +257,15 @@ SWB.engine.paintFrame = function (e) {
               SWB.render.drawFoe(enemyFrame, emoteActive ? null : attackGlove, {
                 look:
                   b.ringLook ??
-                  (b.ringLook = Object.assign(SWB.engine.lookFrom({ hair: b.T.boss ? "rase" : b.hair }), {
-                    hcolor: b.hcol || "#15171d",
+                  (b.ringLook = Object.assign(SWB.engine.lookFrom({ hair: "rase" }), {
                     shorts: SWB.combat.fighterIdentity(b.T.boss ? game.boss.B.id : b.type)[1],
                   })),
                 boss2: !!b.T.boss,
                 rival: b.T.boss ? game.boss.B.id : b.type,
-                variant: b.xf > 0.5,
+                variant: b.slot > 0.5,
+                mood: b.ko ? "out" : game.t < b.flashUntil || b.phase === "stagger" ? "hit" : "",
                 rot: v || P * (b.slot < 0.5 ? -1 : 1),
                 alpha: alpha,
-                hat: b.T.boss ? "none" : b.T.hat,
-                hatCol: b.T.col,
-                shirt: b.T.shirt,
                 big: b.type === "costaud" || !!b.T.boss,
                 glove: SWB.combat.fighterIdentity(b.T.boss ? game.boss.B.id : b.type)[0],
                 fist: true,
@@ -274,15 +274,16 @@ SWB.engine.paintFrame = function (e) {
                 later: later,
                 pips: b.ko || b.T.boss || emoteActive ? 0 : b.hp,
                 maxPips: b.T.hp,
-                hair: b.hair,
-                hcol: b.hcol,
                 emo: emoteActive,
               }),
             null,
           );
         }
         if (attackGlove) {
-          attackGlove.col2 = SWB.combat.fighterIdentity(b.T.boss ? game.boss.B.id : b.type)[0];
+          const street = SWB.render.streetStyle(b.type, b.slot > 0.5);
+          attackGlove.col2 = street
+            ? SWB.render.streetTone(street, b.side)
+            : SWB.combat.fighterIdentity(game.boss.B.id)[0];
         }
         if (attackGlove && (attackGlove.front || attackGlove.tp)) {
           list.push(attackGlove);

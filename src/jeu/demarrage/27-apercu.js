@@ -220,11 +220,15 @@ if (!labLocked && location.hash === "#solstice") {
   ];
   const f = {
     voyou: "Arme lentement. Profite de son rythme pour apprendre à contrer.",
-    bagarreur: "Frappe plus vite et peut feinter. Surveille son gant.",
-    rapide: "Arme très vite et feinte souvent. Ne pars pas au premier mouvement.",
+    bagarreur: "Frappe plus vite et encaisse un coup de plus.",
+    rapide: "Arme très vite. Garde les yeux sur ses gants.",
     costaud: "Lent mais puissant. Attends le départ du coup avant de bouger.",
+    impulsif: "Le seul qui enchaîne : jusqu’à trois coups d’affilée. Contre-le après le dernier.",
+    peureux: "Il se cache derrière les autres et esquive tout. Fais-le tomber en dernier.",
+    indecis: "Le seul qui feinte. Ne pars pas au premier mouvement.",
+    profiteur: "Son bras traîne, puis part d’un coup, souvent juste après ton esquive. Attends l’accélération.",
   };
-  a("Urbain", "Survis le plus longtemps possible aux vagues de voyous.", [
+  a("Urbain", "Survis le plus longtemps possible aux vagues de malfrats.", [
     l,
     d,
     ["Contre manuel", "En Urbain, le contre manuel double les dégâts. Le bonus ne s’applique pas au Boss."],

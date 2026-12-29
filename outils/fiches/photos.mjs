@@ -24,6 +24,7 @@ await Promise.all(
           let mode = { rang: "vs", sangsue: "vs", classique: "classic", ultime: "ultimate", urbain: "urban", boss: "boss" }[kind];
           if (kind === "rang") { save.off = { elo: ${elo}, games: 24, wins: 14, losses: 10, draws: 0, peak: ${elo}, hist: [] }; game.vsKey = "ranked"; }
           if (kind === "sangsue") { game.vsKey = "sangsue"; game.sg = { n: n || 1, hp: 100, coins: 0, healed: 0, t0: Date.now() }; }
+          if (kind === "urbain") SWB.combat.waveList = () => ["voyou", "impulsif", "profiteur", "costaud"];
           SWB.combat.start.picked = true;
           SWB.combat.start(mode);
           window.__shot = 0;

@@ -4,8 +4,29 @@ SWB.combat.waveList = function (e) {
   if (game.boss) return ["__boss"];
   if (game.free) return game.free.lineup.slice(0, game.free.n);
   if (e <= WAVES.length) return WAVES[e - 1];
-  const t = ["bagarreur", "rapide", "costaud", "bagarreur", "rapide"];
-  return Array.from({ length: 4 }, () => t[Math.floor(Math.random() * t.length)]);
+  /* chaque type spécial une fois au plus : un seul Peureux, sinon personne ne serait jamais « le dernier » */
+  const pick = (list) => list.splice(Math.floor(Math.random() * list.length), 1)[0];
+  const specials = Object.keys(SPECIAL_TYPES);
+  const wave = Array.from({ length: specialsInWave(e) }, () => pick(specials));
+  while (wave.length < 4) wave.push(REGULAR_CROWD[Math.floor(Math.random() * REGULAR_CROWD.length)]);
+  return Array.from({ length: 4 }, () => pick(wave));
+};
+
+/* le Peureux se cache tant qu'un autre que lui tient debout */
+SWB.combat.isHiding = (enemy) =>
+  !!enemy.T.coward && !enemy.ko && standingEnemies().some((one) => one !== enemy && !one.T.coward);
+
+/* celui derrière qui il se cache : le plus proche encore debout */
+SWB.combat.coverFor = (enemy) =>
+  standingEnemies()
+    .filter((one) => !one.T.coward)
+    .reduce((a, b) => (Math.abs(b.slot - enemy.slot) < Math.abs(a.slot - enemy.slot) ? b : a));
+
+/* la place de chacun dans la rue, en part de la largeur */
+SWB.combat.enemyHome = (enemy) => {
+  if (!SWB.combat.isHiding(enemy)) return enemy.slot;
+  const cover = SWB.combat.coverFor(enemy);
+  return cover.slot + (enemy.slot < cover.slot ? -0.125 : 0.125) * cover.T.sc;
 };
 
 SWB.combat.urbanParams = function () {
@@ -149,8 +170,10 @@ SWB.combat.spawnWave = function (e) {
       trapped: false,
       impactAt: 0,
       chainLeft: 0,
+      back: enemy.coward ? 1 : 0, // en retrait : 0 devant, 1 caché
+      behind: !!enemy.coward,
       bob: Math.random() * 6,
-      ...SWB.combat.urbanStyle(enemy, e, index),
+      ...SWB.combat.urbanStyle(e),
     };
   });
   if ((e === 1 || e % 5 === 0 || game.boss) && !game.free) {
@@ -173,37 +196,26 @@ SWB.combat.spawnWave = function (e) {
   if (!game.boss) {
     SWB.ui.fx(`${waveList.length} CONTRE 1`, viewW / 2, viewH * 0.16 + 42, COLORS.gold, 26, 1300);
   }
-  if (!game.boss && !game.free && e === URBAN_FEINT_WAVE) {
-    SWB.ui.fx("ATTENTION : ILS FEINTENT", viewW / 2, viewH * 0.16 + 76, COLORS.red, 20, 1800);
+  /* la première fois qu'on croise un type spécial, on dit qui c'est */
+  const newcomer = !game.boss && !game.free && WAVES[e - 1]?.find((type) => SPECIAL_TYPES[type]);
+  if (newcomer) {
+    const { title, tip } = SPECIAL_TYPES[newcomer];
+    const tone = SWB.render.streetStyle(newcomer).tone;
+    SWB.ui.fx(title, viewW / 2, viewH * 0.16 + 80, tone, 30, 2600);
+    SWB.ui.fx(tip, viewW / 2, viewH * 0.16 + 108, COLORS.text, 18, 2600);
   }
   SWB.ui.hud();
 };
 
-SWB.combat.urbanFeint = function (enemy) {
-  return game.boss || game.free
-    ? enemy.T.feint
-    : game.wave < URBAN_FEINT_WAVE
-      ? 0
-      : enemy.T.feint * Math.min(0.5, 0.25 + (game.wave - URBAN_FEINT_WAVE) * 0.05);
-};
-
-SWB.combat.urbanStyle = function (enemy, t, index) {
-  const none = enemy.hat === "hood" ? null : URBAN_HAIR_BY_HAT[enemy.hat] || URBAN_HAIR_BY_HAT.none;
-  const a = {};
-  if (none) {
-    a.hair = none[Math.floor(Math.random() * none.length)];
-    a.hcol = URBAN_HAIR_COLORS[Math.floor(Math.random() * URBAN_HAIR_COLORS.length)];
-  }
+SWB.combat.urbanStyle = function (t) {
   if ((t === 1 || t % 5 === 0 || game.boss) && !game.free) {
     const list = ["en-gants", "en-echauffe", "en-cote", "en-ciel", "en-salto"].concat(
       game.boss || t >= 10 ? ["en-teleport", "en-aura"] : [],
     );
     const r = list[Math.floor(Math.random() * list.length)];
-    if (EMOTES[r]) {
-      a.emo = { id: r, t0: game.vt };
-    }
+    if (EMOTES[r]) return { emo: { id: r, t0: game.vt } };
   }
-  return a;
+  return {};
 };
 
 SWB.combat.enemyPhase = function (enemy, phase, s) {
@@ -215,38 +227,52 @@ SWB.combat.enemyPhase = function (enemy, phase, s) {
   }
 };
 
+/* ce que l'ennemi va tenter : un enchaînement, une feinte ou un coup simple */
+SWB.combat.planAttack = function (enemy) {
+  const combo = SWB.combat.comboLen(enemy);
+  return { combo, feint: combo === 1 && Math.random() < enemy.T.feint };
+};
+
 SWB.combat.tryAttack = function (enemy) {
   const urbanParams = SWB.combat.urbanParams();
-  const standingEnemies2 = standingEnemies().filter(
-    (standingEnemy) =>
-      standingEnemy !== enemy && (standingEnemy.phase === "windup" || standingEnemy.phase === "strike"),
-  );
-  if (standingEnemies2.length >= urbanParams.maxAtk && !(enemy.chainLeft > 0)) {
-    enemy.dur += 120;
-    return;
+  const others = standingEnemies().filter((one) => one !== enemy);
+  const attackers = others.filter((one) => one.phase === "windup" || one.phase === "strike");
+  const chained = enemy.chainLeft > 0;
+  if (!chained) {
+    enemy.plan ??= SWB.combat.planAttack(enemy);
+    const { feint } = enemy.plan;
+    /* une feinte attend que la rue soit calme, et les autres lui laissent son tour : esquiver l'un ne doit jamais te faire piéger par l'autre */
+    const wait = feint
+      ? attackers.length > 0 || others.some((one) => one.chainLeft > 0)
+      : attackers.length >= urbanParams.maxAtk || others.some((one) => one.plan?.feint && one.phase === "idle");
+    if (wait) {
+      enemy.dur += feint ? 40 : 120;
+      return;
+    }
   }
   const att = attacksForPosition(enemy.slot)[Math.floor(Math.random() * 4)];
-  const a = enemy.chainLeft > 0;
-  const l = a
+  let wind = chained
     ? Math.max(260, enemy.T.wind * urbanParams.mul * 0.62)
     : enemy.T.wind * urbanParams.mul * randomBetween(0.85, 1.15);
+  /* le Profiteur traîne plus ou moins longtemps, puis accélère toujours pareil */
+  if (enemy.T.snap) wind = enemy.T.snap + Math.max(180, wind - enemy.T.snap) * randomBetween(0.7, 1.9);
   const strike = urbanParams.strike;
-  const impactAt = game.t + l + strike;
-  if (standingEnemies2.some((u) => Math.abs(u.impactAt - impactAt) < urbanParams.gap)) {
-    enemy.dur += a ? 60 : 120;
+  const impactAt = game.t + wind + strike;
+  /* pendant une feinte, on ne peut partir que pour frapper bien après elle */
+  const tooClose = (one) =>
+    one.feint ? impactAt < one.start + one.dur + FEINT_MARGIN_MS : Math.abs(one.impactAt - impactAt) < urbanParams.gap;
+  if (attackers.some(tooClose)) {
+    enemy.dur += chained ? 60 : 120;
     return;
   }
-  let feint = false;
-  if (a) {
-    enemy.chainLeft--;
-  } else {
-    const comboLen = SWB.combat.comboLen(enemy, game.game === "urban" && standingEnemies2.length > 0);
-    enemy.chainLeft = comboLen - 1;
-    feint = comboLen === 1 && standingEnemies2.length === 0 && Math.random() < SWB.combat.urbanFeint(enemy);
-    if (comboLen > 1) {
+  if (chained) enemy.chainLeft--;
+  else {
+    const { combo } = enemy.plan;
+    enemy.chainLeft = combo - 1;
+    if (combo > 1) {
       const enemyFrame = SWB.combat.enemyFrame(SWB.engine.playerGeometry(), enemy);
       SWB.ui.fx(
-        `COMBO x${comboLen}`,
+        `COMBO x${combo}`,
         enemyFrame.x,
         enemyFrame.hy - enemyFrame.u * 1.7,
         COLORS.red,
@@ -260,20 +286,30 @@ SWB.combat.tryAttack = function (enemy) {
     side: SWB.combat.sideFor(att, enemy.slot),
     strike: strike,
     impactAt: impactAt,
-    feint: feint,
+    feint: enemy.plan.feint,
     trapped: false,
     dodged: false,
   });
-  SWB.combat.enemyPhase(enemy, "windup", l);
+  SWB.combat.enemyPhase(enemy, "windup", wind);
+};
+
+/* son tour est fini : il lâche la scène et réfléchira à la suite */
+SWB.combat.endPlan = function (enemy) {
+  enemy.plan = null;
+  enemy.chainLeft = 0;
 };
 
 SWB.combat.enemyFrame = function (playerGeometry, enemy) {
-  const s = playerGeometry.eu * enemy.T.sc;
+  const back = enemy.back || 0;
+  const s = playerGeometry.eu * enemy.T.sc * (1 - 0.08 * back);
   const n = (game.t - (enemy.evadeAt || -1e9)) / 420;
   const a = n >= 0 && n < 1 ? Math.sin(n * Math.PI) * s * 1.3 * enemy.evadeDir : 0;
-  const l = enemy.xf * viewW + Math.sin(game.vt / 450 + enemy.bob) * s * 0.12 + a;
-  const efy = playerGeometry.efy || playerGeometry.bfy;
-  return { u: s, x: l, fy: efy, hip: efy - 1.6 * s, neck: efy - 3 * s, hy: efy - 3.55 * s };
+  /* le Peureux tremble */
+  const shiver = back && !reducedMotion ? Math.sin(game.vt / 26) * s * 0.025 * back : 0;
+  const l = enemy.xf * viewW + Math.sin(game.vt / 450 + enemy.bob) * s * 0.12 + a + shiver;
+  const efy = (playerGeometry.efy || playerGeometry.bfy) - 0.28 * s * back;
+  const guard = SWB.render.streetStyle(enemy.type)?.guard;
+  return { u: s, x: l, fy: efy, hip: efy - 1.6 * s, neck: efy - 3 * s, hy: efy - 3.55 * s, guard };
 };
 
 SWB.combat.resolveUrban = function (enemy) {
@@ -313,9 +349,14 @@ SWB.combat.resolveUrban = function (enemy) {
     }
     SWB.combat.eventAdd("bdodge");
     if (!(enemy.chainLeft > 0) && !(game.free && !game.free.counter) && !(enemy.T.strict && !f)) {
-      enemy.openUntil = game.t + urbanParams.open;
+      /* caché, il ne s'ouvre pas : pas de « ! », et ton contre passerait dans le vide */
+      enemy[SWB.combat.isHiding(enemy) ? "fleeUntil" : "openUntil"] = game.t + urbanParams.open;
       enemy.openGrade = grade;
     }
+    /* le Profiteur saute sur l'occasion : tu viens d'esquiver quelqu'un d'autre */
+    for (const one of standingEnemies())
+      if (one !== enemy && one.T.snap && one.phase === "idle" && Math.random() < 0.6)
+        one.dur = Math.min(one.dur, game.t - one.start + 90);
     const score = (grade === "just" ? 20 : f ? 15 : grade === "early" ? 5 : 10) * (1 + Math.floor(game.streak / 5));
     game.score += score;
     SWB.combat.dodgeFeedback(grade);
@@ -615,6 +656,19 @@ SWB.combat.drawScytheSwing = function (pen, playerGeometry, player, body) {
   pen.restore();
 };
 
+/* l'ennemi se dérobe : ton coup passe à côté */
+SWB.combat.enemyDodge = function (enemy) {
+  const frame = SWB.combat.enemyFrame(SWB.engine.playerGeometry(), enemy);
+  enemy.openUntil = 0;
+  enemy.evadeAt = game.t;
+  enemy.evadeDir = enemy.slot < 0.5 ? -1 : 1;
+  SFX.whoosh();
+  SWB.ui.fx("IL ESQUIVE !", frame.x, frame.hy - frame.u * 1.1, COLORS.muted, 22, 700);
+  SWB.combat.endPlan(enemy);
+  SWB.combat.enemyPhase(enemy, "idle", 350);
+  SWB.ui.hud();
+};
+
 SWB.combat.counter = function (e, t) {
   if (game.paused) return;
   if (game.mode === "play" && game.game === "vs") {
@@ -664,6 +718,13 @@ SWB.combat.counter = function (e, t) {
     game.punchUntil = game.t + P;
   }
   const playerGeometry = SWB.engine.playerGeometry();
+  /* rien d'ouvert, mais le Peureux vient de frapper : il esquive et se recache, sans te déséquilibrer */
+  const runner = !n && standingEnemies().find((one) => game.t < one.fleeUntil && SWB.combat.isHiding(one));
+  if (runner) {
+    runner.fleeUntil = 0;
+    SWB.combat.enemyDodge(runner);
+    return;
+  }
   if (!n) {
     player.stunUntil = game.t + 380;
     SFX.trap();
@@ -676,14 +737,7 @@ SWB.combat.counter = function (e, t) {
   const openGrade = n.openGrade;
   const f = 1 + Math.floor(game.streak / 5);
   if (openGrade === "early") {
-    n.openUntil = 0;
-    n.evadeAt = game.t;
-    n.evadeDir = n.slot < 0.5 ? -1 : 1;
-    SFX.whoosh();
-    SWB.ui.fx("IL ESQUIVE !", enemyFrame.x, enemyFrame.hy - enemyFrame.u * 1.1, COLORS.muted, 22, 700);
-    n.chainLeft = 0;
-    SWB.combat.enemyPhase(n, "idle", 350);
-    SWB.ui.hud();
+    SWB.combat.enemyDodge(n);
     return;
   }
   const flowActive2 = flowActive();
@@ -698,7 +752,7 @@ SWB.combat.counter = function (e, t) {
     setTimeout(() => {
       if (game.mode !== "play" || game.game !== "urban" || !flowActive()) return;
       const y = standingEnemies()
-        .filter((standingEnemy) => standingEnemy !== b && !standingEnemy.ko)
+        .filter((standingEnemy) => standingEnemy !== b && !SWB.combat.isHiding(standingEnemy))
         .sort((v, A) => v.hp - A.hp)[0];
       if (y) {
         game.punchUntil = 0;
@@ -797,7 +851,7 @@ SWB.combat.counter = function (e, t) {
       SWB.combat.waveCleared();
     }
   } else {
-    n.chainLeft = 0;
+    SWB.combat.endPlan(n);
     SWB.combat.enemyPhase(n, "stagger", 450);
     if (game.boss && !game.boss.rage && n.hp <= game.boss.B.hp / 2) {
       game.boss.rage = true;
@@ -1698,6 +1752,14 @@ SWB.combat.waveCleared = function () {
   game.waveClearAt = game.t + 1800;
 };
 
+/* plus personne pour le couvrir : il sort de sa cachette */
+SWB.combat.cowardAlone = function (enemy) {
+  const frame = SWB.combat.enemyFrame(SWB.engine.playerGeometry(), enemy);
+  SWB.ui.fx("PLUS OÙ SE CACHER", frame.x, frame.hy - frame.u * 1.5, COLORS.gold, 20, 1300);
+  SWB.combat.endPlan(enemy);
+  SWB.combat.enemyPhase(enemy, "idle", 700);
+};
+
 SWB.combat.updateUrban = function (e) {
   if (game.waveClearAt && game.t >= game.waveClearAt) {
     game.waveClearAt = 0;
@@ -1708,10 +1770,19 @@ SWB.combat.updateUrban = function (e) {
   const s = 1 - Math.exp(-e / 260);
   for (const enemy of game.enemies) {
     if (enemy.ko) continue;
-    enemy.xf = lerp(enemy.xf, enemy.slot, s);
+    const home = SWB.combat.enemyHome(enemy);
+    enemy.xf = lerp(enemy.xf, home, s);
+    if (enemy.T.coward) {
+      const hiding = SWB.combat.isHiding(enemy);
+      if (enemy.hiding && !hiding) SWB.combat.cowardAlone(enemy);
+      enemy.hiding = hiding;
+      /* il passe devant le temps de frapper : son gant ne doit jamais partir de derrière quelqu'un */
+      enemy.behind = hiding && !["windup", "strike"].includes(enemy.phase);
+      enemy.back = lerp(enemy.back, enemy.behind ? 1 : 0, s);
+    }
     const a = game.t - enemy.start;
     if (enemy.phase === "idle" && a >= enemy.dur) {
-      if ((game.t < enemy.openUntil && !(enemy.chainLeft > 0)) || Math.abs(enemy.xf - enemy.slot) > 0.04) {
+      if ((game.t < enemy.openUntil && !(enemy.chainLeft > 0)) || Math.abs(enemy.xf - home) > 0.04) {
         enemy.dur += 100;
       } else {
         SWB.combat.tryAttack(enemy);
@@ -1744,10 +1815,12 @@ SWB.combat.updateUrban = function (e) {
       if (enemy.phase === "follow" && a >= enemy.dur) {
         SWB.combat.enemyPhase(enemy, "recover", enemy.chainLeft > 0 ? 40 : 160);
       } else if (enemy.phase === "recover" && a >= enemy.dur) {
+        if (!(enemy.chainLeft > 0)) SWB.combat.endPlan(enemy);
+        const [short, long] = enemy.T.snap ? [0.4, 1.6] : [0.7, 1.3];
         SWB.combat.enemyPhase(
           enemy,
           "idle",
-          enemy.chainLeft > 0 ? 30 : enemy.T.idle * urbanParams.mul * randomBetween(0.7, 1.3),
+          enemy.chainLeft > 0 ? 30 : enemy.T.idle * urbanParams.mul * randomBetween(short, long),
         );
       } else {
         if (enemy.phase === "stagger" && a >= enemy.dur) {
@@ -1809,15 +1882,7 @@ const attacksForPosition = (slot) =>
       : ["jab", "hookL", "hookR", "upper"];
 
 const standingEnemies = () => game.enemies.filter((enemy) => !enemy.ko);
-const URBAN_FEINT_WAVE = 8;
-
-const URBAN_HAIR_BY_HAT = {
-  cap: ["longs", "ondules", "tresses", "queue"],
-  bandana: ["longs", "ondules", "afro", "pointes", "tresses"],
-  none: ["crete", "afro", "pointes", "chignon", "rase", "ondules"],
-};
-
-const URBAN_HAIR_COLORS = ["#15171d", "#2b1d14", "#4a2f1d", "#6b4423", "#a8743a", "#d9b26a", "#c94a2a", "#e8e2d4"];
+const FEINT_MARGIN_MS = 320;
 const SCYTHE_RAISE_MS = 150;
 const SCYTHE_SWEEP_MS = 150;
 const SCYTHE_HIT_MS = 235;

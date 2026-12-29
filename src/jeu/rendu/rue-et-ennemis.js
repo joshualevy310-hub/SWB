@@ -245,6 +245,8 @@ SWB.render.drawFoe = function (body, t, s) {
   const look =
     s.look || (game.classicLook ?? (game.classicLook = SWB.engine.lookFrom({ gloves: "g-rouge", shorts: "s-rouge" })));
   const outfit = OUTFITS[look.outfit];
+  const street = SWB.render.streetStyle(s.rival, s.variant);
+  if (street) body.guard = street.guard;
   if (look && look.guard === "gd-levitation" && !s.ko && game.vs) {
     const fight = game.vs;
     const y = fight.botStance === "down" ? 0 : 0.45 + 0.1 * Math.sin(game.vt / 650);
@@ -270,6 +272,7 @@ SWB.render.drawFoe = function (body, t, s) {
     foeRig.transfer = transfer;
     foeRig.rival = s.rival;
     foeRig.variant = s.variant;
+    if (street) SWB.render.drawStreetBody(pen, foeRig, look, body);
     pen.save();
     const stance = body.stance;
     foeRig.trip = body.trip;
@@ -278,16 +281,17 @@ SWB.render.drawFoe = function (body, t, s) {
     foeRig.oy = stance?.oy ?? 0;
     foeRig.sq = stance?.sq ?? 0;
     try {
-      SWB.render.drawFighterRaw(
-        pen,
-        foeRig,
-        { x: body.baseX ?? x, y: body.hy - foeRig.oy, u: n, ground: body.fy - 0.4 * n },
-        look,
-        16,
-        true,
-        null,
-        null,
-      );
+      if (!street)
+        SWB.render.drawFighterRaw(
+          pen,
+          foeRig,
+          { x: body.baseX ?? x, y: body.hy - foeRig.oy, u: n, ground: body.fy - 0.4 * n },
+          look,
+          16,
+          true,
+          null,
+          null,
+        );
       if (stance) {
         r = foeRig.shoulderX;
         neck = foeRig.shoulderY;
@@ -297,37 +301,15 @@ SWB.render.drawFoe = function (body, t, s) {
     }
   }
   if (s.rival) {
-    pen.strokeStyle = COLORS.ink;
-    if (s.hat === "cap") {
-      pen.fillStyle = s.hatCol;
-      pen.lineWidth = n * 0.05;
-      pen.beginPath();
-      pen.arc(x, body.hy - 0.05 * n, 0.47 * n, Math.PI, 0);
-      pen.closePath();
+    const head = { x: body.x, y: body.hy, unit: body.u };
+    SWB.render.rivalPlate(pen, SWB.render.foeRig(look), look, head, "mask", street ? s.mood : "");
+    if (street && s.flash) {
+      pen.fillStyle = "rgba(214,50,42,.3)";
+      SWB.engine.circle(pen, x, body.hy, 0.5 * n);
       pen.fill();
-      pen.stroke();
-      pen.fillRect(x - 0.05 * n, body.hy - 0.12 * n, 0.7 * n, 0.1 * n);
-      pen.strokeRect(x - 0.05 * n, body.hy - 0.12 * n, 0.7 * n, 0.1 * n);
-    } else if (s.hat === "bandana") {
-      pen.strokeStyle = s.hatCol;
-      pen.lineWidth = n * 0.16;
-      SWB.engine.line(pen, x - 0.44 * n, body.hy - 0.25 * n, x + 0.44 * n, body.hy - 0.25 * n);
-      pen.lineWidth = n * 0.08;
-      SWB.engine.line(pen, x + 0.44 * n, body.hy - 0.25 * n, x + 0.7 * n, body.hy - 0.05 * n);
-      pen.strokeStyle = COLORS.ink;
-    } else {
-      if (s.hat === "hood") {
-        pen.strokeStyle = s.hatCol;
-        pen.lineWidth = n * 0.14;
-        pen.beginPath();
-        pen.arc(x, body.hy, 0.52 * n, Math.PI * 1.1, Math.PI * 1.9);
-        pen.stroke();
-        pen.strokeStyle = COLORS.ink;
-      }
     }
-  }
-  if (s.rival) {
-    SWB.render.rivalPlate(pen, SWB.render.foeRig(look), look, { x: body.x, y: body.hy, unit: body.u }, "mask");
+    if (street && !s.ko && s.mood !== "out") SWB.render.streetAlive(pen, s.rival, x, body.hy, n, game.vt);
+    pen.strokeStyle = COLORS.ink;
   }
   if (s.open) {
     const b = 0.6 + 0.4 * Math.sin(game.vt / 70);
@@ -422,8 +404,9 @@ SWB.render.drawFoe = function (body, t, s) {
     pen.globalAlpha *= v && t.alpha !== undefined ? Math.max(0.15, t.alpha) : 1;
     pen.lineWidth = (s.rival ? 0.17 : 0.15) * n;
     pen.strokeStyle = look?.bodyCol || (look?.body === "b-athlete" ? look.skinHead : COLORS.ink);
-    SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, brush.x, brush.y);
-    if (s.rival) {
+    if (!street?.sleeve) SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, brush.x, brush.y);
+    if (street) SWB.render.drawStreetSleeve(pen, street, side, point, point2, brush, n);
+    else if (s.rival) {
       pen.strokeStyle = SWB.combat.fighterIdentity(s.rival)[1];
       pen.lineWidth = n * (s.big ? 0.26 : 0.19);
       SWB.engine.line(pen, point.x, point.y, point2.x, point2.y);
@@ -518,7 +501,12 @@ SWB.render.drawFoe = function (body, t, s) {
       }
     }
     if (!(v && t.front && !t.hide31)) {
-      if (s.fist) {
+      if (street) {
+        const tone = SWB.render.streetTone(street, side);
+        const angle = Math.atan2(brush.y - point2.y, brush.x - point2.x);
+        const fist = { x: brush.x, y: brush.y, r: brush.r * 0.85 };
+        SWB.render.streetGloveOn(pen, SWB.render.foeRig(look), look, side, fist, tone, angle, v ? t.glow : 0);
+      } else if (s.fist) {
         SWB.render.drawGlove(pen, brush.x, brush.y, brush.r * 0.85, s.glove, v ? t.glow : 0);
       } else {
         if (v && t.glow) {
@@ -615,12 +603,13 @@ SWB.render.drawFoe = function (body, t, s) {
     }
   /* points de vie et « ! » : des repères pour le joueur, jamais dans la vidéo */
   const marks = () => {
+    const top = body.hy - (street?.tall || 0) * n;
     if (s.pips) {
       const maxPips = s.maxPips;
       const y = 0.22 * n;
       for (let i = 0; i < maxPips; i++) {
         pen.fillStyle = i < s.pips ? COLORS.red : "rgba(255,255,255,0.18)";
-        pen.fillRect(x - (maxPips * y) / 2 + i * y + 1, body.hy - 0.95 * n, y - 2, 0.12 * n);
+        pen.fillRect(x - (maxPips * y) / 2 + i * y + 1, top - 0.95 * n, y - 2, 0.12 * n);
       }
     }
     if (s.open) {
@@ -629,9 +618,9 @@ SWB.render.drawFoe = function (body, t, s) {
       pen.textBaseline = "middle";
       pen.lineWidth = 4;
       pen.strokeStyle = COLORS.ink;
-      pen.strokeText("!", x, body.hy - 1.4 * n);
+      pen.strokeText("!", x, top - 1.4 * n);
       pen.fillStyle = COLORS.gold;
-      pen.fillText("!", x, body.hy - 1.4 * n);
+      pen.fillText("!", x, top - 1.4 * n);
     }
   };
   if (s.pips || s.open) {

@@ -61,6 +61,8 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | les dégâts, le souffle, la garde, la parade | `donnees/bots-et-duel.js` |
 | la vitesse des coups | `duel/intelligence-bots.js`, `TRAINING_STRIKES` et `strikeWind` |
 | les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
+| les huit types de l'Urbain : PV, vitesse, combos, feintes, vague où ils arrivent | `donnees/combat-de-rue.js`, `ENEMY_TYPES`, `SPECIAL_TYPES`, `WAVES` (code : `modes/urbain.js`) |
+| les tenues et les visages de l'Urbain | `rendu/gens-de-la-rue.js` |
 | les rangs et leur Elo | `donnees/classement.js` |
 | les prix, les gains, les gemmes, l'échange gemmes → pièces, les clés, les promos et les chances des vedettes rares | `donnees/economie.js` |
 | ce qui passe en boutique, ce qui sort des coffres, les rangées de la boutique | `donnees/articles-de-coffre.js` |
@@ -91,6 +93,7 @@ Après un changement : `npm run construire`, puis les tests.
 npm run essai                              → fabrique essai/ (le jeu, ouvert aux tests)
 node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
+node tests/urbain.mjs                      → les huit types de l'Urbain : qui enchaîne, qui feinte, qui se cache, trente vagues sans blocage, boss inchangés
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/coffres.mjs                     → les coffres de mode : gagnés au bon palier, une fois par partie, avec le bon contenu
 node tests/boutique.mjs                    → boutique du jour sur 3 000 jours simulés, achats, bons, fidélité, clés, échange de gemmes, les 20 paliers du pass bêta

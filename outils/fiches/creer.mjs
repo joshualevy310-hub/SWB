@@ -1118,23 +1118,14 @@ const autres = [
     "Urbain",
     table(
       ["Ennemi", "PV", "Armement", "Dégâts", "Feintes", "Séries"],
-      Object.entries(C.ennemis).map(([k, e]) => [
-        e.name,
-        e.hp,
-        ms(e.wind),
-        e.dmg,
-        pct(e.feint),
-        pct({ voyou: 0.1, bagarreur: 0.3, rapide: 0.42, costaud: 0.15 }[k]),
-      ]),
-      {
-        note: "Vague 1. Avant la vague 8, aucune feinte ; ensuite, elles montent petit à petit jusqu’à la moitié de ces chances.",
-      },
+      Object.values(C.ennemis).map((e) => [e.name, e.hp, ms(e.wind), e.dmg, pct(e.feint), pct(e.combo)]),
+      { note: "Vitesses de la vague 1. Seul l’Impulsif enchaîne, seul l’Indécis feinte." },
     ) +
       "<h2>Vague après vague</h2>" +
       table(
         ["Vague", "Armement", "Temps pour<br>contrer", "Attaquants<br>à la fois"],
         C.vagueReglages
-          .filter(([n]) => n < 15)
+          .filter(([n]) => n < 15 && n !== 4)
           .map(([n, r]) => [n === 10 ? "10 et plus" : nb(n), "×" + nb(r.mul, 2), ms(r.open), nb(r.maxAtk)]),
       ),
   ),
@@ -1155,8 +1146,21 @@ const autres = [
       table(
         ["Vague", "Ennemis"],
         C.vagues.map((v, i) => [nb(i + 1), `<span class="t">${v.map((k) => C.ennemis[k].name).join(", ")}</span>`]),
-        { note: "À partir de la vague 6 : quatre ennemis tirés au hasard, sans voyou." },
+        {
+          note: "Dès la vague 10 : quatre ennemis au hasard, dont deux types spéciaux. Trois à partir de la vague 15.",
+        },
       ),
+  ),
+  page(
+    "Urbain : les spéciaux",
+    "<p>Un nouveau à chaque vague, de la 6 à la 9.</p>" +
+      points([
+        "<strong>L’Impulsif</strong> enchaîne deux coups, parfois trois à partir de la vague 10. Il ne s’ouvre qu’après le dernier.",
+        "<strong>Le Peureux</strong> se cache derrière les autres et esquive tout. Tu ne perds pas l’équilibre en le ratant. Mets les autres K.O. : une fois seul, il se bat comme tout le monde.",
+        `<strong>L’Indécis</strong> feinte un peu plus d’une fois sur deux. Ne bouge pas : il s’ouvre tout seul. Pendant sa feinte, personne d’autre ne te frappe.`,
+        `<strong>Le Profiteur</strong> laisse traîner son bras, puis accélère d’un coup, toujours pareil : environ <strong>${ms(C.ennemis.profiteur.snap + 130)}</strong> avant l’impact. Il part souvent juste après ton esquive d’un autre.`,
+      ]),
+    { image: photo("urbain"), place: "50% 62%", accent: "#46b27c" },
   ),
   page(
     "Les boss",
