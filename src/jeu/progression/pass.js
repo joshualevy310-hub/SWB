@@ -61,7 +61,7 @@ SWB.progress.passHtml = function () {
   const html = `<div class="phero"><canvas id="passHero" aria-hidden="true"></canvas><div class="phtop"><span class="phtag">Sans date de fin</span><b class="phname">${activePass.name.replace(" ", "<br>")}</b></div><div class="phlv"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" stroke-dasharray="${((l / activePass.step) * 119.4).toFixed(1)} 200"/></svg><b>${passLevel}</b><small>palier</small></div></div><div class="ptabs"><button type="button" data-ptab="rw" aria-pressed="${passTab === "rw"}">Récompenses</button><button type="button" data-ptab="obj" aria-pressed="${passTab === "obj"}">Objectifs${f ? ` <i>${f}</i>` : ""}</button></div>`;
   if (passTab === "obj") return html + SWB.ui.passGoalsHtml();
   const progress = `<div class="passbar"><i style="width:${Math.round((l / activePass.step) * 100)}%"></i></div>
-    <small>${passLevel >= count ? "Pass terminé, bravo !" : `${l}/${activePass.step} XP vers le palier ${passLevel + 1} `} · l'onglet Objectifs te dit comment en gagner</small>`;
+    <small>${passLevel >= count ? "Pass terminé, bravo !" : `${l}/${activePass.step} XP vers le palier ${passLevel + 1} · l'onglet Objectifs te dit comment en gagner`}</small>`;
   if (activePass.soon)
     return (
       html +
