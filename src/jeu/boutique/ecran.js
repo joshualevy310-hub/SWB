@@ -102,7 +102,7 @@ SWB.progress.renderShop = function () {
     if (!storeAisle && !tryOn && !previewEmote) {
       /* la vitrine : le mannequin porte la vedette */
       const star = ITEM_BY_ID[SWB.ui.dailyShop().star];
-      if (!isOwned(star.id)) {
+      if (save.equip[star.cat] !== star.id) {
         SWB.ui.tryOn(star);
       }
     }
