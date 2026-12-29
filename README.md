@@ -43,7 +43,7 @@ npm run servir         → http://localhost:8100
 | `progression/` `statistiques/` | pass, fans, trophées, objectifs, chiffres |
 | `reseau/` `compte/` | jeu en ligne, classement, comptes, rivaux |
 | `langues/` | anglais, espagnol, portugais (le français est la langue d'origine) |
-| `outils/` | replays vidéo, modérateur, studio d'emotes |
+| `outils/` | replays vidéo (`enregistrement.js` filme, `replays.js` range et partage), modérateur, studio d'emotes |
 | `demarrage/` | branche les boutons et lance le jeu, dans l'ordre des numéros |
 
 Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donne l'ordre d'assemblage : un nouveau fichier doit y être ajouté.
@@ -72,6 +72,8 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | les cosmétiques du pass bêta | `donnees/articles/8-pass-beta.js` (dessin : `rendu/pass-beta.js`) |
 | les cosmétiques mis de côté pendant la bêta (`back: true` ressort un groupe) | `donnees/reserve.js` |
 | la date du jeu : heure du serveur du site, changement de jour à minuit à Paris | `moteur/heure.js` |
+| la qualité graphique : ce que chaque niveau (Faible, Normale, Élevée, Ultra) affiche | `moteur/qualite.js` |
+| la baisse automatique de la netteté quand le téléphone rame | `moteur/affichage.js` (`perfTick`) |
 | ce qu'on voit sur le dos des tenues | `rendu/face-et-dos.js` |
 | les chances et la durée des coffres | `donnees/coffres.js` |
 | les coffres Classique, Urbain et Ultime : paliers, chances, contenu | `donnees/coffres.js`, `MODE_CHESTS` et la suite (code : `coffres/modes.js`) |
@@ -96,6 +98,8 @@ node tests/fin.mjs                         → la fin d'un duel ne lance jamais 
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)
 node tests/traits.mjs                      → les traits humains des bots : temps variés, barres, mémoire, coup faible, double esquive, attente reconnue, séries arrêtées, attention
+node tests/qualite.mjs                     → les quatre niveaux de qualité, et l'allègement automatique quand le jeu rame
+node tests/replay.mjs                      → la vidéo ne montre que le combat, sans texte, et ne perd aucune image
 ```
 
 Ils ont besoin de [Playwright](https://playwright.dev) (`npm install --no-save playwright`).

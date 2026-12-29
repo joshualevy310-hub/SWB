@@ -1,4 +1,19 @@
-/* La boucle du jeu : une image = une mise à jour + un dessin */
+/* La boucle du jeu : une image = une mise à jour + un dessin.
+   D'abord le combat, puis la photo pour le replay, et seulement après les textes et les jauges :
+   c'est ce qui donne une vidéo sans interface, sans rien redessiner. */
+
+const labels = [];
+
+/* garde un texte ou une jauge pour après la photo, à la même place */
+const later = function (draw) {
+  const matrix = ctx.getTransform();
+  labels.push(() => {
+    ctx.save();
+    ctx.setTransform(matrix);
+    draw();
+    ctx.restore();
+  });
+};
 
 SWB.engine.frame = function (e) {
   if (currentNotice?.defer && !SWB.ui.menuNotification()) {
@@ -56,7 +71,7 @@ SWB.engine.frame = function (e) {
   }
   if (
     game.mode === "menu" &&
-    byId("menu").hidden &&
+    (byId("menu").hidden || detail().calm) &&
     !recorder.rec &&
     !passPlusReveal &&
     !obsidianReveal &&
@@ -246,6 +261,7 @@ SWB.engine.frame = function (e) {
                 fist: true,
                 flash: game.t < b.flashUntil,
                 open: !b.ko && game.t < b.openUntil,
+                later: later,
                 pips: b.ko || b.T.boss || emoteActive ? 0 : b.hp,
                 maxPips: b.T.hp,
                 hair: b.hair,
@@ -263,12 +279,14 @@ SWB.engine.frame = function (e) {
         }
         if (attackGlove && b.phase === "windup" && game.mode === "play") {
           if (hintsVisible()) {
-            SWB.render.drawText(
-              ATTACKS[b.att].name,
-              enemyFrame.x,
-              enemyFrame.hy - enemyFrame.u * 1.15,
-              Math.round(Math.max(11, enemyFrame.u * 0.36)),
-              COLORS.gold,
+            later(() =>
+              SWB.render.drawText(
+                ATTACKS[b.att].name,
+                enemyFrame.x,
+                enemyFrame.hy - enemyFrame.u * 1.15,
+                Math.round(Math.max(11, enemyFrame.u * 0.36)),
+                COLORS.gold,
+              ),
             );
           }
           if (!p || b.impactAt < p.impactAt) {
@@ -278,15 +296,26 @@ SWB.engine.frame = function (e) {
       }
       if (game.mode === "play" && hintsVisible()) {
         if (p) {
-          SWB.render.drawText(ATTACKS[p.att].hint, viewW / 2, viewH * 0.1, Math.min(32, viewW * 0.07), COLORS.text);
-          SWB.ui.coachDraw(p);
+          const attacker = p;
+          later(() => {
+            SWB.render.drawText(
+              ATTACKS[attacker.att].hint,
+              viewW / 2,
+              viewH * 0.1,
+              Math.min(32, viewW * 0.07),
+              COLORS.text,
+            );
+            SWB.ui.coachDraw(attacker);
+          });
         } else {
           if (
             save.settings.counter !== "auto" &&
             !(game.free && !game.free.counter) &&
             standingEnemies().some((standingEnemy) => game.t < standingEnemy.openUntil)
           ) {
-            SWB.render.drawText("TAPE POUR CONTRER", viewW / 2, viewH * 0.1, Math.min(32, viewW * 0.07), COLORS.gold);
+            later(() =>
+              SWB.render.drawText("TAPE POUR CONTRER", viewW / 2, viewH * 0.1, Math.min(32, viewW * 0.07), COLORS.gold),
+            );
           }
         }
       }
@@ -502,6 +531,7 @@ SWB.engine.frame = function (e) {
                 glove: fight.look && fight.look.gloves && fight.look.gloves[0] === "#" ? fight.look.gloves : COLORS.red,
                 flash: game.t < fight.foeFlash,
                 open: game.t < fight.botOpen,
+                later: later,
                 rot: P + (over ? 0 : fight.fst.rot || 0),
                 look: fight.look || (fight.key === "clone" ? SWB.engine.look() : null),
                 emo: emoteActive,
@@ -599,17 +629,25 @@ SWB.engine.frame = function (e) {
           game.mode === "play" &&
           fight.started
         ) {
-          SWB.render.drawText(
-            ATTACKS[bot.att].name,
-            body2.x,
-            body2.hy - body2.u * 1.1,
-            Math.round(body2.u * 0.4),
-            COLORS.gold,
-          );
-          SWB.render.drawText(ATTACKS[bot.att].hint, viewW / 2, viewH * 0.12, Math.min(30, viewW * 0.07), COLORS.text);
+          later(() => {
+            SWB.render.drawText(
+              ATTACKS[bot.att].name,
+              body2.x,
+              body2.hy - body2.u * 1.1,
+              Math.round(body2.u * 0.4),
+              COLORS.gold,
+            );
+            SWB.render.drawText(
+              ATTACKS[bot.att].hint,
+              viewW / 2,
+              viewH * 0.12,
+              Math.min(30, viewW * 0.07),
+              COLORS.text,
+            );
+          });
         }
         if (attackGlove && !emoteActive && fight.started) {
-          SWB.ui.coachDraw(bot, viewH * 0.2);
+          later(() => SWB.ui.coachDraw(bot, viewH * 0.2));
         }
       } else if (game.game === "duel" && match && match.role === "atk" && game.mode !== "menu") {
         SWB.render.stepFoe(match.fst, match.oppStance, botFrame.u, t, false, null);
@@ -630,16 +668,20 @@ SWB.engine.frame = function (e) {
         });
         const myAtk = match.myAtk;
         if (myAtk && !match.live && game.t - myAtk.t0 < ONLINE_DUEL.wind) {
-          SWB.render.drawText(
-            (myAtk.feint ? "FEINTE · " : "") + ATTACKS[myAtk.type].name + "…",
-            viewW / 2,
-            viewH * 0.12,
-            Math.min(26, viewW * 0.06),
-            myAtk.feint ? COLORS.muted : COLORS.gold,
+          later(() =>
+            SWB.render.drawText(
+              (myAtk.feint ? "FEINTE · " : "") + ATTACKS[myAtk.type].name + "…",
+              viewW / 2,
+              viewH * 0.12,
+              Math.min(26, viewW * 0.06),
+              myAtk.feint ? COLORS.muted : COLORS.gold,
+            ),
           );
         } else {
           if (match.feintArmed) {
-            SWB.render.drawText("FEINTE ARMÉE", viewW / 2, viewH * 0.12, Math.min(26, viewW * 0.06), COLORS.muted);
+            later(() =>
+              SWB.render.drawText("FEINTE ARMÉE", viewW / 2, viewH * 0.12, Math.min(26, viewW * 0.06), COLORS.muted),
+            );
           }
         }
       } else {
@@ -713,28 +755,30 @@ SWB.engine.frame = function (e) {
           list.push(attackGlove);
         }
         if (attackGlove && bot.phase === "windup" && hintsVisible() && game.mode === "play") {
-          SWB.render.drawText(
-            ATTACKS[bot.att].name,
-            botFrame.x,
-            botFrame.hy - botFrame.u * 1,
-            Math.round(botFrame.u * 0.42),
-            COLORS.gold,
-          );
-          if (game.tuto) {
-            SWB.ui.drawTutorialGesture(bot);
-          } else {
+          later(() => {
             SWB.render.drawText(
-              ATTACKS[bot.att].hint,
-              viewW / 2,
-              game.tuto ? SWB.training.tutorialGaugeY() + (game.tuto.step.gauge ? 62 : 30) : viewH * 0.12,
-              Math.min(34, viewW * 0.075),
-              COLORS.text,
-              Math.min(1, (game.t - bot.start) / 120),
+              ATTACKS[bot.att].name,
+              botFrame.x,
+              botFrame.hy - botFrame.u * 1,
+              Math.round(botFrame.u * 0.42),
+              COLORS.gold,
             );
-          }
+            if (game.tuto) {
+              SWB.ui.drawTutorialGesture(bot);
+            } else {
+              SWB.render.drawText(
+                ATTACKS[bot.att].hint,
+                viewW / 2,
+                viewH * 0.12,
+                Math.min(34, viewW * 0.075),
+                COLORS.text,
+                Math.min(1, (game.t - bot.start) / 120),
+              );
+            }
+          });
         }
         if (attackGlove) {
-          SWB.ui.coachDraw(bot);
+          later(() => SWB.ui.coachDraw(bot));
         }
       }
     }
@@ -887,7 +931,7 @@ SWB.engine.frame = function (e) {
     if (game.ghostHist.length > 16) {
       game.ghostHist.shift();
     }
-    if (save.settings.blur !== "off" && game.mode !== "menu") {
+    if (save.settings.blur !== "off" && detail().blur && game.mode !== "menu") {
       const merged = Object.assign({}, look, { trail: null, aura: null, gglow: false, hglow: false });
       const ghostHist = game.ghostHist;
       const uUIret = game.game === "ultimate" && (game.uUI > 0 || game.uUIret || !!game.uiSeq);
@@ -914,7 +958,7 @@ SWB.engine.frame = function (e) {
       }
       if (list.length) {
         const aura = look.aura && look.aura.style === "void";
-        const ghostLayer = SWB.tools.ghostLayer();
+        const ghostLayer = SWB.render.ghostLayer();
         const pen = ghostLayer.c;
         const R = ghostLayer.k;
         const matrix = ctx.getTransform();
@@ -1200,8 +1244,6 @@ SWB.engine.frame = function (e) {
   ctx.restore();
   try {
     SWB.render.drawTomatoes();
-    SWB.duel.drawReport();
-    SWB.duel.drawJudges();
   } catch (err) {
     SWB.engine.reportIncident("engine.frame.18", err);
   }
@@ -1213,73 +1255,12 @@ SWB.engine.frame = function (e) {
     ctx.fillRect(0, 0, viewW, viewH);
     game.flash *= 0.88;
   }
-  game.fx = game.fx.filter((c) => game.vt - c.t0 < c.life);
-  if (game.mode === "play" && !game.tuto) {
-    SWB.ui.drawFeedbackStudio();
-  }
-  for (const c of game.fx) {
-    if ((c.badge37 && game.mode === "play" && !game.tuto) || (save.settings.dtext === "off" && c.size < 40)) continue;
-    const h = (game.vt - c.t0) / c.life;
-    SWB.render.drawText(
-      c.text,
-      c.x,
-      c.y - h * 30,
-      c.size * (h < 0.12 ? 0.8 + h * 1.6 : 1),
-      c.color,
-      h > 0.7 ? (1 - h) / 0.3 : 1,
-    );
-  }
   if (SWB.chests.verdictActive())
     try {
       SWB.chests.drawVerdictFx();
     } catch (err) {
       SWB.engine.reportIncident("engine.frame.19", err);
     }
-  if (game.game === "duel" && game.mode === "play") {
-    SWB.render.drawDuelHud();
-  }
-  if (game.aca)
-    try {
-      SWB.training.drawAcademyHud();
-    } catch (err) {
-      SWB.engine.reportIncident("engine.frame.20", err);
-    }
-  if (game.dring && save.settings.dring !== "off" && game.vt - game.dring.t0 < 420) {
-    const c = (game.vt - game.dring.t0) / 420;
-    const h = game.dring.gr;
-    const x = playerGeometry.phx + player.ox;
-    const y = playerGeometry.phy + player.oy;
-    ctx.save();
-    ctx.globalAlpha = 1 - c;
-    ctx.strokeStyle = h === "just" ? "#ff7a5f" : h === "perfect" ? COLORS.gold : "rgba(237,241,247,0.7)";
-    ctx.lineWidth = h === "just" ? 5 : 3;
-    ctx.beginPath();
-    ctx.arc(x, y, playerGeometry.pu * (0.6 + c * 1.4), 0, Math.PI * 2);
-    ctx.stroke();
-    if (h === "just") {
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x, y, playerGeometry.pu * (0.4 + c * 2.2), 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  if (game.game === "vs" && game.mode === "play") SWB.duel.drawFightHud();
-  else if (game.game === "vs" && game.vs && game.vs.sg && game.mode === "over" && byId("over").hidden)
-    try {
-      SWB.combat.drawSangsueChest(game.vs, true);
-      /* le compteur du haut bascule aussi pendant la victoire */
-      SWB.duel.drawTopBar(game.vs);
-    } catch (err) {
-      SWB.engine.reportIncident("engine.frame.21", err);
-    }
-  if (game.tuto && game.mode === "play") {
-    SWB.training.drawTutorialGauge();
-  }
-  if (game.game === "urban" && game.boss && game.enemies[0] && game.mode !== "menu") {
-    SWB.combat.drawBossBar(game.enemies[0]);
-  }
   if (flowActive2 || (game.flowUntil > performance.now() - 300 && game.mode === "play")) {
     const c = Math.max(0, game.flowUntil - performance.now());
     const h = Math.min(1, c / 300, (FLOW.dur - c) / 200);
@@ -1296,13 +1277,16 @@ SWB.engine.frame = function (e) {
     gradient.addColorStop(1, `rgba(60,200,255,${0.38 * h})`);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, viewW, viewH);
-    ctx.globalAlpha = 0.85 * h;
-    ctx.fillStyle = "rgba(13,20,36,0.7)";
-    ctx.fillRect(viewW / 2 - 70, viewH - 26, 140, 14);
-    ctx.fillStyle = "#7fe9ff";
-    ctx.fillRect(viewW / 2 - 68, viewH - 24, (136 * c) / FLOW.dur, 10);
     ctx.restore();
-    SWB.render.drawText("FLOW", viewW / 2, viewH - 40, 18, "#7fe9ff", 0.9 * h);
+    later(() => {
+      ctx.globalAlpha = 0.85 * h;
+      ctx.fillStyle = "rgba(13,20,36,0.7)";
+      ctx.fillRect(viewW / 2 - 70, viewH - 26, 140, 14);
+      ctx.fillStyle = "#7fe9ff";
+      ctx.fillRect(viewW / 2 - 68, viewH - 24, (136 * c) / FLOW.dur, 10);
+      ctx.globalAlpha = 1;
+      SWB.render.drawText("FLOW", viewW / 2, viewH - 40, 18, "#7fe9ff", 0.9 * h);
+    });
     ctx.save();
     ctx.globalAlpha = 0.35 * h;
     ctx.strokeStyle = "#bff4ff";
@@ -1330,6 +1314,17 @@ SWB.engine.frame = function (e) {
     ctx.arc(flowHitFx.x, flowHitFx.y, 18 + c * 90, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
+  }
+  /* la photo pour le replay : le combat est dessiné, l'interface pas encore */
+  if (recorder.rec && !game.cine?.texts && !document.body.classList.contains("cinemaShot")) {
+    SWB.tools.recordShot(e);
+  }
+  for (const draw of labels.splice(0)) draw();
+  try {
+    SWB.duel.drawReport();
+    SWB.duel.drawJudges();
+  } catch (err) {
+    SWB.engine.reportIncident("engine.frame.20", err);
   }
   if (game.dko && performance.now() - game.dko.t0 < 1400 && game.mode !== "menu") {
     const c = (performance.now() - game.dko.t0) / 1400;
@@ -1370,8 +1365,73 @@ SWB.engine.frame = function (e) {
       ctx.restore();
     }
   }
+  game.fx = game.fx.filter((c) => game.vt - c.t0 < c.life);
+  if (game.mode === "play" && !game.tuto) {
+    SWB.ui.drawFeedbackStudio();
+  }
+  for (const c of game.fx) {
+    if ((c.badge37 && game.mode === "play" && !game.tuto) || (save.settings.dtext === "off" && c.size < 40)) continue;
+    const h = (game.vt - c.t0) / c.life;
+    SWB.render.drawText(
+      c.text,
+      c.x,
+      c.y - h * 30,
+      c.size * (h < 0.12 ? 0.8 + h * 1.6 : 1),
+      c.color,
+      h > 0.7 ? (1 - h) / 0.3 : 1,
+    );
+  }
+  if (game.game === "duel" && game.mode === "play") {
+    SWB.render.drawDuelHud();
+  }
+  if (game.aca)
+    try {
+      SWB.training.drawAcademyHud();
+    } catch (err) {
+      SWB.engine.reportIncident("engine.frame.22", err);
+    }
+  if (game.dring && save.settings.dring !== "off" && game.vt - game.dring.t0 < 420) {
+    const c = (game.vt - game.dring.t0) / 420;
+    const h = game.dring.gr;
+    const x = playerGeometry.phx + player.ox;
+    const y = playerGeometry.phy + player.oy;
+    ctx.save();
+    ctx.globalAlpha = 1 - c;
+    ctx.strokeStyle = h === "just" ? "#ff7a5f" : h === "perfect" ? COLORS.gold : "rgba(237,241,247,0.7)";
+    ctx.lineWidth = h === "just" ? 5 : 3;
+    ctx.beginPath();
+    ctx.arc(x, y, playerGeometry.pu * (0.6 + c * 1.4), 0, Math.PI * 2);
+    ctx.stroke();
+    if (h === "just") {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, playerGeometry.pu * (0.4 + c * 2.2), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (game.game === "vs" && game.mode === "play") SWB.duel.drawFightHud();
+  else if (game.game === "vs" && game.vs && game.vs.sg && game.mode === "over" && byId("over").hidden)
+    try {
+      SWB.combat.drawSangsueChest(game.vs, true);
+      /* le compteur du haut bascule aussi pendant la victoire */
+      SWB.duel.drawTopBar(game.vs);
+    } catch (err) {
+      SWB.engine.reportIncident("engine.frame.21", err);
+    }
+  if (game.tuto && game.mode === "play") {
+    SWB.training.drawTutorialGauge();
+  }
+  if (game.game === "urban" && game.boss && game.enemies[0] && game.mode !== "menu") {
+    SWB.combat.drawBossBar(game.enemies[0]);
+  }
   SWB.render.drawJoystick();
   SWB.emotes.rollCinematic(e);
+  /* pendant un film d'emote, ou si l'on veut garder les textes : la photo se prend à la fin */
+  if (recorder.rec && (game.cine?.texts || document.body.classList.contains("cinemaShot"))) {
+    SWB.tools.recordShot(e);
+  }
   if (!byId("shop").hidden) {
     SWB.render.drawPreview(t);
   }
@@ -1397,23 +1457,6 @@ SWB.engine.frame = function (e) {
   }
   if (!byId("prep").hidden && !byId("prepPv").hidden) {
     SWB.wardrobe.drawPrepPreview(t);
-  }
-  if (recorder.rec && recorder.rec._wc)
-    try {
-      SWB.tools.webcodecsFrame();
-    } catch (err) {
-      recorder.err = "Image non encodée : " + (err.message || err);
-    }
-  else if (recorder.rec && recorder.cv && e - recorder.lastPush >= 32) {
-    recorder.lastPush = e;
-    try {
-      SWB.tools.recordCopy();
-      if (recorder.manual) {
-        recorder.vtrack.requestFrame();
-      }
-    } catch (err) {
-      SWB.engine.reportIncident("engine.frame.22", err);
-    }
   }
   requestAnimationFrame(SWB.engine.frame);
 };

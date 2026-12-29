@@ -362,7 +362,8 @@ SWB.combat.guardDrain = function (e) {
   return GUARD.hold + Math.min(0.035, Math.max(0, e - 3000) * 0.000007);
 };
 
-const hasRageAura = (look) => !!(SWB.render.auraIntensity() && look && look.aura && look.aura.style === "rageastral");
+const hasRageAura = (look) =>
+  !!(!plainAuras() && SWB.render.auraIntensity() && look && look.aura && look.aura.style === "rageastral");
 
 const guardDamageShare = (level) => 0.5 + 0.3 * (1 - clamp(level, 0, 1));
 

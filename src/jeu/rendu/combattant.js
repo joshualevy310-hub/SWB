@@ -534,8 +534,12 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     pen.save();
     try {
       pen.globalAlpha *= SWB.render.auraIntensity() / 100;
-      SWB.render.fieldOutfit(pen, look, lerp2, P, H, f, reducedMotion ? 0 : O, rig);
-      SWB.wardrobe.highAuraCosmetic(pen, look, lerp2, P, f, O);
+      if (plainAuras()) {
+        SWB.render.plainAura(pen, look, lerp2, P, H, f, O);
+      } else {
+        SWB.render.fieldOutfit(pen, look, lerp2, P, H, f, reducedMotion ? 0 : O, rig);
+        SWB.wardrobe.highAuraCosmetic(pen, look, lerp2, P, f, O);
+      }
     } finally {
       pen.restore();
     }

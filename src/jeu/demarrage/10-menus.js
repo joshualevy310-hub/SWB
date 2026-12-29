@@ -133,7 +133,7 @@ document.querySelectorAll("#settings .tog, #coach .tog").forEach((element) =>
   }),
 );
 
-document.querySelectorAll("#settings .seg, #coach .seg").forEach((element) =>
+document.querySelectorAll("#settings .seg[data-key], #coach .seg").forEach((element) =>
   element.addEventListener("click", (event) => {
     const target = event.target.closest("button");
     if (!target) return;

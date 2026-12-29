@@ -218,7 +218,6 @@ Boutons, joystick, contre-attaque, difficulté|Buttons, joystick, counter-attack
 Affichage du combat|Fight display|Pantalla de combate|Ecrã de luta
 Textes, repères, effets|Texts, markers, effects|Textos, guías, efectos|Textos, marcadores, efeitos
 Cercles LCA|LCA rings|Círculos LCA|Círculos LCA
-Confort et image|Comfort and picture|Comodidad e imagen|Conforto e imagem
 Taille du texte, contraste, animations, qualité|Text size, contrast, animations, quality|Tamaño del texto, contraste, animaciones, calidad|Tamanho do texto, contraste, animações, qualidade
 Animations|Animations|Animaciones|Animações
 Qualité graphique|Graphics quality|Calidad gráfica|Qualidade gráfica
@@ -476,7 +475,6 @@ Format actuel|Current format|Formato actual|Formato atual
 {n} jours joués sur {n}|{n} days played out of {n}|{n} días jugados de {n}|{n} dias jogados em {n}
 moyenne {n} pièces et {n} s de jeu par jour joué|average {n} coins and {n} s of play per day played|media de {n} monedas y {n} s de juego por día jugado|média de {n} moedas e {n} s de jogo por dia jogado
 Crochet G, crochet D, direct, uppercut au début du combat. Se coupe seule après {n} combats.|Left hook, right hook, straight, uppercut at the start of the fight. Turns off by itself after {n} fights.|Gancho I, gancho D, directo, uppercut al inicio del combate. Se apaga sola tras {n} combates.|Gancho E, gancho D, direto, uppercut no início da luta. Desliga-se sozinha após {n} lutas.
-Réglage propre à cet appareil. La netteté s’adapte à la fluidité.|Setting for this device only. Sharpness adapts to smoothness.|Ajuste propio de este dispositivo. La nitidez se adapta a la fluidez.|Definição só deste dispositivo. A nitidez adapta-se à fluidez.
 Victoire éligible en duel avec une place libre · 100 %. Entraînement et amical · 0 %. Places pleines : tu peux garder le coffre en trésorerie, au prix de sa valeur moyenne. Contre un smurf, on garde le plus rare de deux tirages. Les taux ci-dessous sont ceux d’un tirage.|Eligible duel win with a free slot · 100%. Training and friendly · 0%. Slots full: you can keep the chest in the vault for its average value. Against a smurf, the rarer of two draws is kept. The rates below are for one draw.|Victoria válida en duelo con un espacio libre · 100 %. Entrenamiento y amistoso · 0 %. Espacios llenos: puedes guardar el cofre en tesorería por su valor medio. Contra un smurf, se guarda el más raro de dos sorteos. Las tasas de abajo son las de un sorteo.|Vitória válida em duelo com um espaço livre · 100 %. Treino e amigável · 0 %. Espaços cheios: podes guardar o baú na tesouraria pelo seu valor médio. Contra um smurf, fica o mais raro de dois sorteios. As taxas abaixo são as de um sorteio.
 Sangsue · conversion en coffre hémorragique puis chance d’objet hémorragique par coffre converti, hors garantie.|Leech · conversion into a hemorrhagic chest, then chance of a hemorrhagic item per converted chest, guarantee aside.|Sanguijuela · conversión en cofre hemorrágico y luego probabilidad de objeto hemorrágico por cofre convertido, sin contar la garantía.|Sanguessuga · conversão em baú hemorrágico e depois probabilidade de objeto hemorrágico por baú convertido, sem contar a garantia.
 Facultatif, sur ce navigateur et ce compte. Combats, progression, économie, coffres et diagnostics techniques sont consultables avec ton profil sur 90 jours. Décoche pour arrêter les envois. La sauvegarde et ses contrôles restent actifs.|Optional, on this browser and this account. Fights, progress, economy, chests and technical diagnostics can be viewed with your profile for 90 days. Untick to stop sending. Saving and its checks stay active.|Opcional, en este navegador y esta cuenta. Combates, progreso, economía, cofres y diagnósticos técnicos se pueden consultar con tu perfil durante 90 días. Desmarca para detener los envíos. El guardado y sus controles siguen activos.|Facultativo, neste navegador e nesta conta. Lutas, progresso, economia, baús e diagnósticos técnicos podem ser consultados com o teu perfil durante 90 dias. Desmarca para parar os envios. A gravação e os seus controlos continuam ativos.
@@ -1532,8 +1530,6 @@ Visage de l’Éclipse|Face of the Eclipse|Rostro del Eclipse|Rosto do Eclipse
 Une tête noire, un croissant de lumière sur le bord et deux fentes d’or pour regard.|A black head, a crescent of light on the edge and two slits of gold for eyes.|Una cabeza negra, una media luna de luz en el borde y dos rendijas de oro por mirada.|Uma cabeça preta, um crescente de luz na borda e duas fendas de ouro como olhar.
 Cape de la Totalité|Cape of Totality|Capa de la Totalidad|Capa da Totalidade
 La nuit en plein jour : un pan noir, un liseré de feu et l’éclipse au milieu du dos.|Night in broad daylight: a black drape, a trim of fire and the eclipse in the middle of the back.|La noche en pleno día: un paño negro, un ribete de fuego y el eclipse en mitad de la espalda.|A noite em pleno dia: um pano preto, uma borda de fogo e o eclipse no meio das costas.
-Aura de l’Éclipse|Aura of the Eclipse|Aura del Eclipse|Aura do Eclipse
-Le soleil disparaît derrière toi. Sa couronne tourne lentement et des braises montent du ring.|The sun vanishes behind you. Its corona turns slowly and embers rise from the ring.|El sol desaparece detrás de ti. Su corona gira despacio y suben brasas del ring.|O sol desaparece atrás de você. Sua coroa gira devagar e brasas sobem do ringue.
 Cinq coups, et le gant vole en éclats avant de se reforger autour du poing.|Five punches, and the glove shatters before reforging around the fist.|Cinco golpes y el guante estalla en pedazos antes de reforjarse alrededor del puño.|Cinco golpes, e a luva se estilhaça antes de se reforjar em volta do punho.
 Ancienne survivante d’un trou d’obsidienne : t-shirt violet luisant déchiré au ventre, cristal barré, pantalon slim violet|A survivor of an obsidian pit: glossy purple T-shirt torn at the belly, crossed-out crystal, slim purple trousers|Antigua superviviente de un pozo de obsidiana: camiseta violeta brillante rasgada en el vientre, cristal tachado, pantalón ajustado violeta|Antiga sobrevivente de um buraco de obsidiana: camiseta roxa brilhante rasgada na barriga, cristal riscado, calça justa roxa
 Chaussures du survivant|Survivor’s Shoes|Zapatillas del superviviente|Tênis do sobrevivente
@@ -1651,6 +1647,49 @@ Gants camouflage|Camo Gloves|Guantes de camuflaje|Luvas camufladas
 for (const { name } of ITEMS.filter((item) => item.src === "pass")) {
   const known = TRANSLATIONS[name];
   if (known) TRANSLATIONS[`Voir ${name}`] = { en: `See ${known.en}`, es: `Ver ${known.es}`, pt: `Ver ${known.pt}` };
+}
+
+/* Qualité graphique à quatre niveaux et replays (6.9) */
+for (const part of `
+Image et confort|Picture and comfort|Imagen y comodidad|Imagem e conforto
+Qualité graphique, taille du texte, contraste, animations|Graphics quality, text size, contrast, animations|Calidad gráfica, tamaño del texto, contraste, animaciones|Qualidade gráfica, tamanho do texto, contraste, animações
+Qualité graphique|Graphics quality|Calidad gráfica|Qualidade gráfica
+Faible|Low|Baja|Baixa
+Normale|Normal|Normal|Normal
+Élevée|High|Alta|Alta
+Ultra|Ultra|Ultra|Ultra
+Tout pour le combat : auras très discrètes, décor posé, menus sans animations. Pour les téléphones qui rament.|All about the fight: very faint auras, still scenery, menus without animations. For phones that struggle.|Todo para el combate: auras muy discretas, decorado fijo, menús sin animaciones. Para teléfonos que van lentos.|Tudo pela luta: auras bem discretas, cenário parado, menus sem animações. Para celulares que travam.
+Le bon équilibre pour la plupart des téléphones.|The right balance for most phones.|El equilibrio justo para la mayoría de los teléfonos.|O equilíbrio certo para a maioria dos celulares.
+Image plus nette et public plus dense.|Sharper picture and a denser crowd.|Imagen más nítida y público más denso.|Imagem mais nítida e público mais cheio.
+La netteté maximale de ton écran, tous les effets. Pour les téléphones récents.|Your screen’s full sharpness, every effect. For recent phones.|La máxima nitidez de tu pantalla y todos los efectos. Para teléfonos recientes.|A nitidez máxima da sua tela, todos os efeitos. Para celulares recentes.
+Ton appareil peinait : les effets ont été allégés tout seuls. Choisis Faible pour un jeu plus fluide.|Your device was struggling, so effects were lightened automatically. Choose Low for a smoother game.|Tu dispositivo iba justo: los efectos se han aligerado solos. Elige Baja para un juego más fluido.|Seu aparelho estava sofrendo: os efeitos foram aliviados sozinhos. Escolha Baixa para um jogo mais fluido.
+Tes 3 derniers combats, gardés sur cet appareil. Rien n'est envoyé sur internet : enregistre dans ton téléphone ceux que tu veux poster.|Your last 3 fights, kept on this device. Nothing is sent online: save the ones you want to post to your phone.|Tus 3 últimos combates, guardados en este dispositivo. No se envía nada a internet: guarda en tu teléfono los que quieras publicar.|Suas 3 últimas lutas, guardadas neste aparelho. Nada é enviado para a internet: salve no celular as que quiser postar.
+Seulement ton combat et le son : ni barres, ni textes, ni boutons.|Only your fight and the sound: no bars, no text, no buttons.|Solo tu combate y el sonido: sin barras, ni textos, ni botones.|Só a sua luta e o som: sem barras, sem textos, sem botões.
+{n} images par seconde|{n} frames per second|{n} imágenes por segundo|{n} quadros por segundo
+aucune image perdue|no lost frames|ninguna imagen perdida|nenhum quadro perdido
+{n} image perdue|{n} lost frame|{n} imagen perdida|{n} quadro perdido
+{n} images perdues|{n} lost frames|{n} imágenes perdidas|{n} quadros perdidos
+{n} replay sur {n}|{n} replay of {n}|{n} repetición de {n}|{n} replay de {n}
+{n} replays sur {n}|{n} replays of {n}|{n} repeticiones de {n}|{n} replays de {n}
+Aucun replay pour l'instant. Lance une partie : elle sera enregistrée automatiquement.|No replays yet. Start a game: it will be recorded automatically.|Aún no hay repeticiones. Empieza una partida: se grabará automáticamente.|Nenhum replay ainda. Comece uma partida: ela será gravada automaticamente.
+Aperçu impossible sur cet appareil, mais le fichier existe : enregistre-le pour le lire dans ta galerie.|No preview on this device, but the file exists: save it to watch it in your gallery.|No se puede previsualizar en este dispositivo, pero el archivo existe: guárdalo para verlo en tu galería.|Sem prévia neste aparelho, mas o arquivo existe: salve-o para ver na sua galeria.
+Enregistrer mes parties|Record my games|Grabar mis partidas|Gravar minhas partidas
+Tester l'enregistrement ({n} s)|Test the recording ({n} s)|Probar la grabación ({n} s)|Testar a gravação ({n} s)
+Vidéo enregistrée.|Video saved.|Vídeo guardado.|Vídeo salvo.
+Vidéo partagée.|Video shared.|Vídeo compartido.|Vídeo compartilhado.
+Enregistrer la vidéo|Save video|Guardar el vídeo|Salvar vídeo
+Enregistrement impossible|Couldn’t save|No se pudo guardar|Não foi possível salvar
+Enregistreur|Recorder|Grabador|Gravador
+Replay non enregistré|Replay not recorded|Repetición no grabada|Replay não gravado
+Impossible de filmer|Couldn’t record|No se pudo grabar|Não foi possível gravar
+Son non enregistré sur cet appareil.|Sound isn’t recorded on this device.|El sonido no se graba en este dispositivo.|O som não é gravado neste aparelho.
+vidéos gardées jusqu'à la fermeture du jeu seulement|videos kept only until the game closes|vídeos guardados solo hasta cerrar el juego|vídeos guardados só até fechar o jogo
+Ce navigateur ne permet pas de filmer le jeu.|This browser can’t record the game.|Este navegador no permite grabar el juego.|Este navegador não permite gravar o jogo.
+`
+  .trim()
+  .split("\n")) {
+  const [french, en, es, pt] = part.split("|");
+  TRANSLATIONS[french] = { en, es, pt };
 }
 
 /* textes dessinés sur le ring : traduits au moment du tracé (rien ne change en français) */

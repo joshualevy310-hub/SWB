@@ -1961,13 +1961,6 @@ html {
   aspect-ratio: auto;
   object-fit: contain;
   border-radius: 0;
-  transition: transform 0.25s;
-}
-.repdual.bot video {
-  transform: translateX(-50%);
-}
-.repcam {
-  margin: 0;
 }
 .rep .rm {
   display: flex;

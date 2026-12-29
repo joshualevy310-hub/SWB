@@ -1,895 +1,35 @@
-/* Enregistrement vidéo et replays */
+/* Filmer les combats.
 
-SWB.tools.recorderSupport = function () {
-  return !!(window.MediaRecorder && ringCanvas.captureStream);
-};
+   La vidéo montre seulement le combat, du côté du joueur : ni barres, ni textes, ni boutons.
+   Elle ne doit rien coûter au jeu : rien n'est redessiné, l'image du combat part telle quelle à l'encodeur
+   du téléphone, juste avant que l'interface soit posée dessus (voir la fin de moteur/boucle.js).
 
-SWB.tools.webcodecsSupport = function () {
-  return !!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer);
-};
-
-SWB.tools.recordStart = function (e) {
-  if (!(!(net.dev || net.tools) || (!e && (save.settings.rec === "off" || game.mode !== "play" || game.tuto)))) {
-    if (recorder.tail) {
-      clearTimeout(recorder.tail);
-      recorder.tail = null;
-    }
-    if (recorder.rec) {
-      SWB.tools.recordStop(true);
-    }
-    if (SWB.tools.webcodecsSupport()) {
-      SWB.tools.webcodecsStart(e);
-    } else {
-      SWB.tools.recordStartFallback(e);
-    }
-  }
-};
-
-SWB.tools.recordCanvas = function () {
-  recorder.dual = game.game === "vs" && !!game.vs;
-  const e = Math.min(1, (recorder.dual ? 480 : 720) / ringCanvas.width);
-  const t = Math.max(2, Math.round((ringCanvas.width * e) / 2) * 2);
-  const height = Math.max(2, Math.round((ringCanvas.height * e) / 2) * 2);
-  if (!recorder.cv) {
-    recorder.cv = document.createElement("canvas");
-    recorder.cv.setAttribute("aria-hidden", "true");
-    recorder.cv.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;pointer-events:none";
-    document.body.appendChild(recorder.cv);
-    recorder.cx = recorder.cv.getContext("2d", { alpha: false });
-  }
-  recorder.cv.width = t * (recorder.dual ? 2 : 1);
-  recorder.cv.height = height;
-  SWB.tools.recordCopy();
-  return [t * (recorder.dual ? 2 : 1), height];
-};
-
-SWB.tools.webcodecsPickVideo = async function (width, height) {
-  for (const [codec, mux] of [
-    ["avc1.42001f", "avc"],
-    ["avc1.4d0028", "avc"],
-    ["avc1.640028", "avc"],
-    ["vp09.00.31.08", "vp9"],
-  ]) {
-    const cfg = {
-      codec: codec,
-      width: width,
-      height: height,
-      bitrate: 2500000,
-      framerate: 30,
-      latencyMode: "realtime",
-    };
-    if (mux === "avc") {
-      cfg.avc = { format: "avc" };
-    }
-    try {
-      const l = await VideoEncoder.isConfigSupported(cfg);
-      if (l && l.supported) return { cfg: cfg, mux: mux };
-    } catch (err) {
-      SWB.engine.reportIncident("tools.webcodecsPickVideo.1", err);
-    }
-  }
-  return null;
-};
-
-SWB.tools.webcodecsPickAudio = async function (sampleRate) {
-  if (!window.AudioEncoder || !window.AudioData) return null;
-  for (const [codec, mux] of [
-    ["mp4a.40.2", "aac"],
-    ["opus", "opus"],
-  ]) {
-    const cfg = { codec: codec, sampleRate: sampleRate, numberOfChannels: 2, bitrate: 128000 };
-    try {
-      const a = await AudioEncoder.isConfigSupported(cfg);
-      if (a && a.supported) return { cfg: cfg, mux: mux };
-    } catch (err) {
-      SWB.engine.reportIncident("tools.webcodecsPickAudio.1", err);
-    }
-  }
-  return null;
-};
-
-SWB.tools.webcodecsStart = function (e) {
-  const [width, height] = SWB.tools.recordCanvas();
-  const n = {
-    _wc: true,
-    state: "starting",
-    _test: !!e,
-    _chunks: [],
-    _mime: "video/mp4",
-    _stream: { getVideoTracks: () => [] },
-    n: 0,
-    lastPush: 0,
-    aSamples: 0,
-    dropped: 0,
-  };
-  n.t0 = performance.now();
-  n._meta = { id: Date.now(), at: Date.now(), mode: e ? "Test" : SWB.tools.modeLabel(), t0: n.t0 };
-  n.stop = () => SWB.tools.webcodecsStop(n);
-  recorder.rec = n;
-  recorder.err = null;
-  recorder.warn = null;
-  byId("recDot").hidden = false;
-  clearTimeout(recorder.timer);
-  recorder.timer = setTimeout(() => SWB.tools.recordStop(true), e ? 3000 : 300000);
-  (async () => {
-    try {
-      const webcodecsPickVideo = await SWB.tools.webcodecsPickVideo(width, height);
-      if (!webcodecsPickVideo) throw new Error("aucun codec vidéo accepté");
-      let l = null;
-      try {
-        if (audioCtx && audioCtx.state !== "closed") {
-          l = await SWB.tools.webcodecsPickAudio(audioCtx.sampleRate);
-        }
-      } catch (err) {
-        SWB.engine.reportIncident("tools.webcodecsStart.1", err);
-      }
-      if (n.state !== "starting") return;
-      const target = new Mp4Muxer.ArrayBufferTarget();
-      const mux = new Mp4Muxer.Muxer(
-        Object.assign(
-          {
-            target: target,
-            video: { codec: webcodecsPickVideo.mux, width: width, height: height },
-            fastStart: "in-memory",
-            firstTimestampBehavior: "offset",
-          },
-          l ? { audio: { codec: l.mux, numberOfChannels: 2, sampleRate: audioCtx.sampleRate } } : {},
-        ),
-      );
-      n.target = target;
-      n.mux = mux;
-      const f = (p, c) => (Number.isFinite(p) && p >= 0 ? p : c);
-      const u = l ? Math.round(((l.mux === "aac" ? 1024 : 960) / audioCtx.sampleRate) * 1000000) : 0;
-      n.venc = new VideoEncoder({
-        output: (p, c) => {
-          try {
-            const h = new Uint8Array(p.byteLength);
-            p.copyTo(h);
-            mux.addVideoChunkRaw(h, p.type, p.timestamp, f(p.duration, 33333), c);
-          } catch (err) {
-            recorder.err = "Muxer vidéo : " + (err.message || err);
-          }
-        },
-        error: (err) => {
-          recorder.err = "Encodeur vidéo : " + (err.message || err);
-        },
-      });
-      n.venc.configure(webcodecsPickVideo.cfg);
-      if (l) {
-        n.aenc = new AudioEncoder({
-          output: (h, g) => {
-            try {
-              const b = new Uint8Array(h.byteLength);
-              h.copyTo(b);
-              mux.addAudioChunkRaw(b, h.type, h.timestamp, f(h.duration, u), g);
-            } catch (err) {
-              recorder.warn = "Muxer son : " + (err.message || err);
-            }
-          },
-          error: (err) => {
-            recorder.warn = "Son : " + (err.message || err);
-            n.aenc = null;
-          },
-        });
-        n.aenc.configure(l.cfg);
-        SWB.engine.soundOutput();
-        const p = audioCtx.createScriptProcessor(4096, 2, 2);
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0;
-        compressor.connect(p);
-        p.connect(gain);
-        gain.connect(audioCtx.destination);
-        p.onaudioprocess = (event) => {
-          if (n.state !== "recording" || !n.aenc || n.aenc.state !== "configured") return;
-          const inputBuffer = event.inputBuffer;
-          const count = inputBuffer.length;
-          const data = new Float32Array(count * 2);
-          data.set(inputBuffer.getChannelData(0), 0);
-          data.set(
-            inputBuffer.numberOfChannels > 1 ? inputBuffer.getChannelData(1) : inputBuffer.getChannelData(0),
-            count,
-          );
-          try {
-            const v = new AudioData({
-              format: "f32-planar",
-              sampleRate: inputBuffer.sampleRate,
-              numberOfFrames: count,
-              numberOfChannels: 2,
-              timestamp: Math.round((n.aSamples / inputBuffer.sampleRate) * 1000000),
-              data: data,
-            });
-            n.aSamples += count;
-            n.aenc.encode(v);
-            v.close();
-          } catch (err) {
-            SWB.engine.reportIncident("tools.webcodecsStart.2", err);
-          }
-        };
-        n.sp = p;
-        n.mute = gain;
-      } else recorder.warn = "Son non enregistré sur cet appareil (pas d'encodeur audio).";
-      recorder.engine = "WebCodecs " + webcodecsPickVideo.mux + (l ? " + " + l.mux : " sans son");
-      n.t0 = performance.now();
-      n._meta.t0 = n.t0;
-      n.state = "recording";
-    } catch (err) {
-      recorder.warn = "WebCodecs indisponible (" + (err.message || err) + "), ancien enregistreur utilisé.";
-      if (recorder.rec === n) {
-        recorder.rec = null;
-        SWB.tools.recordStartFallback(e);
-      }
-    }
-  })();
-};
-
-SWB.tools.webcodecsFrame = function () {
-  const rec = recorder.rec;
-  const now = performance.now();
-  if (rec.state !== "recording" || !rec.venc || rec.venc.state !== "configured" || now - rec.lastPush < 32) return;
-  rec.lastPush = now;
-  if (rec.venc.encodeQueueSize > 4) {
-    rec.dropped++;
-    return;
-  }
-  SWB.tools.recordCopy();
-  const s = new VideoFrame(recorder.cv, { timestamp: Math.round((now - rec.t0) * 1000) });
-  try {
-    rec.venc.encode(s, { keyFrame: rec.n % 60 === 0 });
-    rec.n++;
-  } finally {
-    s.close();
-  }
-};
-
-SWB.tools.webcodecsStop = async function (e) {
-  const state = e.state;
-  e.state = "stopping";
-  if (state === "recording") {
-    try {
-      if (e.sp) {
-        try {
-          compressor.disconnect(e.sp);
-        } catch (err) {
-          SWB.engine.reportIncident("tools.webcodecsStop.1", err);
-        }
-        try {
-          e.sp.disconnect();
-          e.mute.disconnect();
-        } catch (err) {
-          SWB.engine.reportIncident("tools.webcodecsStop.2", err);
-        }
-      }
-      await e.venc.flush();
-      if (e.aenc && e.aenc.state === "configured") {
-        await e.aenc.flush();
-      }
-      e.mux.finalize();
-      if (e.n > 0) {
-        e._chunks = [new Blob([e.target.buffer], { type: "video/mp4" })];
-      }
-    } catch (err) {
-      recorder.err = "Finalisation de la vidéo impossible : " + (err.message || err);
-    }
-    try {
-      e.venc.close();
-    } catch (err) {
-      SWB.engine.reportIncident("tools.webcodecsStop.3", err);
-    }
-    try {
-      if (e.aenc) {
-        e.aenc.close();
-      }
-    } catch (err) {
-      SWB.engine.reportIncident("tools.webcodecsStop.4", err);
-    }
-  }
-  e.state = "inactive";
-  e._stopped = true;
-  if (e._meta.dur === undefined) {
-    e._meta.dur = (performance.now() - e._meta.t0) / 1000;
-  }
-  SWB.tools.recordSave(e);
-};
-
-SWB.tools.makeRecorder = function (e) {
-  let t = null;
-  for (const videoFormat of VIDEO_FORMATS)
-    if (!(videoFormat && MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(videoFormat)))
-      try {
-        return new MediaRecorder(
-          e,
-          videoFormat ? { mimeType: videoFormat, videoBitsPerSecond: 3000000 } : { videoBitsPerSecond: 3000000 },
-        );
-      } catch (err) {
-        t = err;
-      }
-  try {
-    return new MediaRecorder(e);
-  } catch (err) {
-    t = err;
-  }
-  throw t || new Error("aucun format vidéo accepté");
-};
-
-SWB.tools.recordStartFallback = function (e) {
-  recorder.engine = "MediaRecorder";
-  if (!(net.dev || net.tools) || (!e && (save.settings.rec === "off" || game.mode !== "play" || game.tuto))) return;
-  if (!SWB.tools.recorderSupport()) {
-    recorder.err = "Ce navigateur ne sait pas filmer le jeu (MediaRecorder ou captureStream absent).";
-    SWB.ui.toast("Replay non enregistré", recorder.err, "Enregistrement");
-    return;
-  }
-  if (recorder.tail) {
-    clearTimeout(recorder.tail);
-    recorder.tail = null;
-  }
-  if (recorder.rec) {
-    SWB.tools.recordStop(true);
-  }
-  let t;
-  try {
-    recorder.dual = game.game === "vs" && !!game.vs;
-    const s = Math.min(1, (recorder.dual ? 480 : 720) / ringCanvas.width);
-    const width = Math.max(2, Math.round((ringCanvas.width * s) / 2) * 2) * (recorder.dual ? 2 : 1);
-    const height = Math.max(2, Math.round((ringCanvas.height * s) / 2) * 2);
-    if (!recorder.cv) {
-      recorder.cv = document.createElement("canvas");
-      recorder.cv.setAttribute("aria-hidden", "true");
-      recorder.cv.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;pointer-events:none";
-      document.body.appendChild(recorder.cv);
-      recorder.cx = recorder.cv.getContext("2d", { alpha: false });
-    }
-    recorder.cv.width = width;
-    recorder.cv.height = height;
-    SWB.tools.recordCopy();
-    t = recorder.cv.captureStream(0);
-    recorder.vtrack = t.getVideoTracks()[0];
-    if (!recorder.vtrack || !recorder.vtrack.requestFrame) {
-      try {
-        t.getVideoTracks().forEach((d) => d.stop());
-      } catch (err) {
-        SWB.engine.reportIncident("tools.recordStartFallback.1", err);
-      }
-      t = recorder.cv.captureStream(30);
-      recorder.vtrack = t.getVideoTracks()[0];
-      recorder.manual = false;
-    } else recorder.manual = true;
-    recorder.lastPush = 0;
-    try {
-      if (
-        save.settings.mix === "solo" &&
-        audioCtx &&
-        audioCtx.createMediaStreamDestination &&
-        audioCtx.state !== "closed"
-      ) {
-        SWB.engine.soundOutput();
-        if (!recorder.dest || recorder.destCtx !== audioCtx) {
-          recorder.dest = audioCtx.createMediaStreamDestination();
-          recorder.destCtx = audioCtx;
-          compressor.connect(recorder.dest);
-        }
-        recorder.dest.stream.getAudioTracks().forEach((d) => t.addTrack(d));
-      }
-    } catch (err) {
-      recorder.warn = "Son non enregistré : " + (err.message || err);
-    }
-    const recorder2 = SWB.tools.makeRecorder(t);
-    const mimeType = recorder2.mimeType || "video/mp4";
-    recorder2._chunks = [];
-    recorder2._mime = mimeType;
-    recorder2._stream = t;
-    recorder2._test = !!e;
-    recorder2._meta = {
-      id: Date.now(),
-      at: Date.now(),
-      mode: e ? "Test" : SWB.tools.modeLabel(),
-      t0: performance.now(),
-    };
-    recorder2.ondataavailable = (event) => {
-      if (event.data && event.data.size) {
-        recorder2._chunks.push(event.data);
-        if (recorder2._stopped && recorder2._oneBlock && !recorder2._saved) {
-          setTimeout(() => SWB.tools.recordSave(recorder2), 200);
-        }
-      }
-    };
-    recorder2.onstop = () => {
-      recorder2._stopped = true;
-      const now = performance.now();
-      const f = () => {
-        if (recorder2._chunks.length || performance.now() - now > 3000) {
-          SWB.tools.recordSave(recorder2);
-        } else {
-          setTimeout(f, 150);
-        }
-      };
-      setTimeout(f, 300);
-    };
-    recorder2.onerror = (event) => {
-      recorder.err = "Erreur pendant l'enregistrement : " + ((event.error && event.error.message) || "inconnue");
-    };
-    recorder2._oneBlock = /mp4/.test(mimeType);
-    if (recorder2._oneBlock) {
-      recorder2.start();
-    } else {
-      recorder2.start(1000);
-    }
-    recorder.rec = recorder2;
-    recorder.err = null;
-    clearTimeout(recorder.timer);
-    recorder.timer = setTimeout(() => SWB.tools.recordStop(true), e ? 3000 : 300000);
-    byId("recDot").hidden = false;
-  } catch (err) {
-    recorder.rec = null;
-    recorder.err =
-      "Impossible de lancer l'enregistrement : " + (err.name ? err.name + " – " : "") + (err.message || err);
-    SWB.ui.toast("Replay non enregistré", recorder.err, "Enregistrement");
-    try {
-      if (t) {
-        t.getVideoTracks().forEach((n) => n.stop());
-      }
-    } catch (err) {
-      SWB.engine.reportIncident("tools.recordStartFallback.2", err);
-    }
-  }
-};
-
-SWB.tools.ghostLayer = function () {
-  if (!ghostView.cv) {
-    ghostView.cv = document.createElement("canvas");
-    ghostView.c = ghostView.cv.getContext("2d");
-  }
-  const width = Math.max(1, Math.round(ringCanvas.width * ghostView.k));
-  const height = Math.max(1, Math.round(ringCanvas.height * ghostView.k));
-  if (ghostView.cv.width !== width || ghostView.cv.height !== height) {
-    ghostView.cv.width = width;
-    ghostView.cv.height = height;
-  }
-  return ghostView;
-};
-
-SWB.tools.recordCopy = function () {
-  const pen = recorder.cx;
-  const width = recorder.cv.width;
-  const height = recorder.cv.height;
-  pen.fillStyle = "#000";
-  pen.fillRect(0, 0, width, height);
-  if (!ringCanvas.width || !ringCanvas.height) return;
-  const n = recorder.dual ? width / 2 : width;
-  const a = Math.min(n / ringCanvas.width, height / ringCanvas.height);
-  const width2 = ringCanvas.width * a;
-  const height2 = ringCanvas.height * a;
-  pen.drawImage(ringCanvas, (n - width2) / 2, (height - height2) / 2, width2, height2);
-  if (recorder.dual)
-    try {
-      const pov = SWB.tools.drawPov(Math.round(width2), Math.round(height2));
-      if (pov) {
-        pen.drawImage(pov, n + (n - width2) / 2, (height - height2) / 2, width2, height2);
-      }
-    } catch (err) {
-      recorder.warn = "Vue du bot : " + (err.message || err);
-    }
-};
-
-SWB.tools.drawPov = function (width, height) {
-  const fight = game.vs;
-  if (!fight || game.game !== "vs") return null;
-  if (!povView.cv) {
-    povView.cv = document.createElement("canvas");
-    povView.c = povView.cv.getContext("2d");
-  }
-  if (povView.cv.width !== width || povView.cv.height !== height) {
-    povView.cv.width = width;
-    povView.cv.height = height;
-  }
-  const now = performance.now();
-  const a = Math.min(80, povView.last ? now - povView.last : 16);
-  povView.last = now;
-  if (!povView.st || povView.st._v !== fight) {
-    povView.st = {
-      ox: 0,
-      oy: 0,
-      sc: 1,
-      sq: 0,
-      hit: 0,
-      hitDir: 0,
-      stun: false,
-      phys: newHairPhysics(),
-      emo: null,
-      _v: fight,
-    };
-    povView.fst = { ox: 0, oy: 0, sc: 1 };
-  }
-  const l = ctx;
-  ctx = povView.c;
-  try {
-    ctx.setTransform(width / viewW, 0, 0, height / viewH, 0, 0);
-    ctx.clearRect(0, 0, viewW, viewH);
-    {
-      const currentArena = SWB.render.currentArena();
-      SWB.render.drawArena(currentArena || "ar-ring");
-      if (!currentArena) {
-        SWB.render.ringLive();
-      }
-    }
-    const playerGeometry = SWB.engine.playerGeometry();
-    const botFrame = SWB.engine.botFrame(playerGeometry);
-    const player = game.player;
-    const look2 = fight.career ? SWB.engine.lookFrom({}) : SWB.engine.look();
-    SWB.render.stepFoe(povView.fst, player.stance, botFrame.u, a, fight.playerStep?.weak, look2);
-    const body = {
-      stance: povView.fst.pose,
-      baseX: botFrame.x,
-      u: botFrame.u * povView.fst.sc,
-      x: botFrame.x + povView.fst.ox,
-      fy: botFrame.fy,
-      hip: botFrame.hip + povView.fst.oy * 0.4,
-      neck: botFrame.neck + povView.fst.oy,
-      hy: botFrame.hy + povView.fst.oy,
-    };
-    let c = null;
-    const h = fight.my;
-    if (h && !h.feint) {
-      const A = game.t - h.t0;
-      const S = h.w || BOT_STRIKE.wind;
-      const strike = BOT_STRIKE.strike;
-      const follow = BOT_STRIKE.follow;
-      const k = A < S ? "windup" : A < S + strike ? "strike" : A < S + strike + follow ? "follow" : null;
-      if (k) {
-        c = SWB.engine.attackGlove(playerGeometry, body, {
-          att: h.type,
-          side: ATTACKS[h.type].side,
-          phase: k,
-          start: h.t0 + (k === "windup" ? 0 : k === "strike" ? S : S + strike),
-          dur: k === "windup" ? S : k === "strike" ? strike : follow,
-        });
-      }
-    }
-    const look = fight.career ? SWB.engine.lookFrom({}) : SWB.engine.look();
-    const emo = player.emo && SWB.emotes.emoteActive(player.emo) ? player.emo : null;
-    SWB.duel.foeEntree(
-      ctx,
-      body,
-      emo,
-      () =>
-        SWB.render.drawFoe(body, emo ? null : c, {
-          glove: look.gloves && look.gloves[0] === "#" ? look.gloves : COLORS.red,
-          flash: game.t < (player.hitUntil || 0),
-          look: look,
-          emo: emo,
-        }),
-      look,
-    );
-    const bot = game.bot;
-    const rig = povView.st;
-    SWB.render.stepStance(rig, fight.botStance || "center", playerGeometry.pu, a);
-    rig.hit = game.t < fight.foeFlash ? (fight.foeFlash - game.t) / 260 : 0;
-    rig.emo = fight.foeEmo && SWB.emotes.emoteActive(fight.foeEmo) ? fight.foeEmo : null;
-    rig.punchK = 0;
-    if (bot.att && ["windup", "fstrike", "strike", "follow"].includes(bot.phase)) {
-      const A = game.t - bot.start;
-      const dur = Math.max(1, bot.dur);
-      rig.punchSide = bot.att === "hookL" || bot.att === "jab" ? -1 : 1;
-      rig.punchTarget = { x: body.x, y: body.hy };
-      rig.punchK =
-        bot.phase === "windup"
-          ? bot.feint
-            ? Math.sin(Math.min(1, A / dur) * Math.PI) * 0.3
-            : 0.12 * Math.min(1, A / dur)
-          : bot.phase === "strike"
-            ? 0.12 + 0.88 * Math.min(1, A / dur)
-            : bot.phase === "follow"
-              ? 1 - Math.min(1, A / dur)
-              : 0;
-    }
-    SWB.catalog.drawFighter(
-      ctx,
-      rig,
-      { x: playerGeometry.phx, y: playerGeometry.phy, u: playerGeometry.pu, ground: viewH },
-      fight.look || SWB.engine.lookFrom({ gloves: "g-rouge" }),
-      a,
-    );
-    ctx.save();
-    ctx.font = `700 ${Math.round(Math.min(18, viewW * 0.045))}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(10,14,26,0.6)";
-    ctx.fillRect(viewW / 2 - 70, 10, 140, 26);
-    ctx.fillStyle = COLORS.gold;
-    ctx.fillText("VUE DU BOT", viewW / 2, 29);
-    ctx.restore();
-  } finally {
-    ctx = l;
-  }
-  return povView.cv;
-};
-
-SWB.tools.recordStop = function (keep = true) {
-  const rec = recorder.rec;
-  if (rec) {
-    recorder.rec = null;
-    clearTimeout(recorder.timer);
-    byId("recDot").hidden = true;
-    rec._keep = keep;
-    rec._meta.score = rec._test ? "-" : byId("score").textContent;
-    rec._meta.dur = (performance.now() - rec._meta.t0) / 1000;
-    try {
-      if (rec.state !== "inactive") {
-        rec.stop();
-      } else {
-        SWB.tools.recordSave(rec);
-      }
-    } catch (err) {
-      recorder.err = "Arrêt impossible : " + (err.message || err);
-    }
-    setTimeout(() => {
-      try {
-        rec._stream.getVideoTracks().forEach((s) => s.stop());
-      } catch (err) {
-        SWB.engine.reportIncident("tools.recordStop.1", err);
-      }
-    }, 1200);
-  }
-};
-
-SWB.tools.recordSave = function (recorder2) {
-  if (recorder2._saved || ((recorder2._saved = true), !recorder2._keep)) return;
-  if (!recorder2._chunks.length) {
-    recorder.err = "L'enregistrement est vide (le navigateur n'a renvoyé aucune image).";
-    SWB.ui.toast("Replay vide", recorder.err, "Enregistrement");
-    if (!byId("replays").hidden) {
-      SWB.tools.renderReplays();
-    }
-    return;
-  }
-  if (recorder2._meta.dur < 2 && !recorder2._test) return;
-  const blob = new Blob(recorder2._chunks, { type: recorder2._mime.split(";")[0] });
-  const merged = Object.assign({}, recorder2._meta, {
-    mime: recorder2._mime,
-    size: blob.size,
-    blob: blob,
-    dual: !!recorder.dual,
-  });
-  delete merged.t0;
-  recorder.mem = [merged].concat(recorder.mem.filter((n) => n.id !== merged.id)).slice(0, 3);
-  SWB.tools.replayPut(merged).then(() => {
-    SWB.tools.replayCount();
-    if (!byId("replays").hidden) {
-      SWB.tools.renderReplays();
-    }
-  });
-};
-
-SWB.tools.openDatabase = function () {
-  return new Promise((e, t) => {
-    try {
-      const s = indexedDB.open("stickman-replays", 1);
-      s.onupgradeneeded = () => s.result.createObjectStore("r", { keyPath: "id" });
-      s.onsuccess = () => e(s.result);
-      s.onerror = () => t(s.error);
-    } catch (err) {
-      t(err);
-    }
-  });
-};
-
-SWB.tools.replaysAll = async function () {
-  let e = [];
-  try {
-    const openDatabase = await SWB.tools.openDatabase();
-    e = await new Promise((n) => {
-      const list = [];
-      const l = openDatabase.transaction("r");
-      l.objectStore("r").openCursor().onsuccess = (event) => {
-        const result = event.target.result;
-        if (result) {
-          list.push(result.value);
-          result.continue();
-        } else {
-          n(list);
-        }
-      };
-      l.onerror = () => n([]);
-    });
-    recorder.idbOk = true;
-  } catch {
-    recorder.idbOk = false;
-  }
-  const known = new Map();
-  for (const s of e.concat(recorder.mem)) {
-    if (s && s.blob) {
-      known.set(s.id, s);
-    }
-  }
-  return [...known.values()].sort((s, n) => n.id - s.id).slice(0, 3);
-};
-
-SWB.tools.replayDelete = async function (e) {
-  recorder.mem = recorder.mem.filter((t) => t.id !== e);
-  try {
-    const openDatabase = await SWB.tools.openDatabase();
-    await new Promise((s) => {
-      const n = openDatabase.transaction("r", "readwrite");
-      n.objectStore("r").delete(e);
-      n.oncomplete = s;
-      n.onerror = s;
-    });
-  } catch (err) {
-    SWB.engine.reportIncident("tools.replayDelete.1", err);
-  }
-};
-
-SWB.tools.replayPut = async function (merged) {
-  try {
-    const openDatabase = await SWB.tools.openDatabase();
-    await new Promise((oncomplete, a) => {
-      const l = openDatabase.transaction("r", "readwrite");
-      l.objectStore("r").put(merged);
-      l.oncomplete = oncomplete;
-      l.onerror = () => a(l.error);
-    });
-  } catch {
-    recorder.idbOk = false;
-  }
-  const replaysAll = await SWB.tools.replaysAll();
-  for (const s of replaysAll.slice(3)) {
-    await SWB.tools.replayDelete(s.id);
-  }
-};
-
-SWB.tools.replayCount = async function () {
-  const count = (await SWB.tools.replaysAll()).length;
-  byId("mRep").textContent = `${count} replay${count > 1 ? "s" : ""} sur 3`;
-};
-
-SWB.tools.renderReplays = async function () {
-  byId("recTog").setAttribute("aria-pressed", save.settings.rec !== "off");
-  recorder.urls.forEach((url) => URL.revokeObjectURL(url));
-  recorder.urls = [];
-  const replaysAll = await SWB.tools.replaysAll();
-  const repListEl = byId("repList");
-  repListEl.textContent = "";
-  const text =
-    window.MediaRecorder && MediaRecorder.isTypeSupported
-      ? VIDEO_FORMATS.find((videoFormat) => videoFormat && MediaRecorder.isTypeSupported(videoFormat)) ||
-        "format par défaut"
-      : "aucun";
-  byId("repDiag").textContent =
-    `Diagnostic : ${navigator.userAgent.match(/(iPhone|iPad|Android|Mac|Windows)[^;)]*/)?.[0] || "appareil ?"} · ${/CriOS|Chrome/.test(navigator.userAgent) ? "Chrome" : /FxiOS|Firefox/.test(navigator.userAgent) ? "Firefox" : /Safari/.test(navigator.userAgent) ? "Safari" : "app"} · propriétaire ${net.dev ? "oui" : "non"} · moteur ${recorder.engine || (SWB.tools.webcodecsSupport() ? "WebCodecs" : "MediaRecorder")} · capture ${ringCanvas.captureStream ? "oui" : "non"} · format ${text.split(";")[0]} · stockage ${recorder.idbOk === false ? "mémoire seulement (perdu en quittant)" : "appareil"}${recorder.err ? " · \uE11C " + recorder.err : ""}${recorder.warn ? " · " + recorder.warn : ""}`;
-  byId("repMsg").textContent = SWB.tools.recorderSupport()
-    ? replaysAll.length
-      ? ""
-      : "Aucun replay pour l'instant. Lance une partie : elle sera enregistrée automatiquement."
-    : "Ce navigateur ne permet pas de filmer le jeu.";
-  for (const n of replaysAll) {
-    const element = document.createElement("div");
-    element.className = "rep";
-    const element2 = document.createElement("video");
-    element2.controls = true;
-    element2.playsInline = true;
-    element2.preload = "metadata";
-    const src = URL.createObjectURL(n.blob);
-    recorder.urls.push(src);
-    const element3 = document.createElement("source");
-    element3.src = src;
-    element3.type = (n.mime || "").split(";")[0] || "video/mp4";
-    element2.appendChild(element3);
-    const element4 = document.createElement("p");
-    element4.className = "small";
-    element4.hidden = true;
-    element4.textContent =
-      "Aperçu impossible sur cet appareil, mais le fichier existe : télécharge-le pour le lire dans ta galerie.";
-    element2.addEventListener(
-      "error",
-      () => {
-        element4.hidden = false;
-      },
-      true,
-    );
-    element3.addEventListener("error", () => {
-      element4.hidden = false;
-    });
-    const element5 = document.createElement("div");
-    element5.className = "rm";
-    const date = new Date(n.at);
-    const c = Math.floor(n.dur / 60);
-    const h = String(Math.round(n.dur % 60)).padStart(2, "0");
-    const g = document.createElement("b");
-    g.textContent = n.mode;
-    element5.appendChild(g);
-    for (const A of [
-      `Score ${n.score}`,
-      `${c}:${h}`,
-      date.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
-      `${(n.size / 1048576).toFixed(1).replace(".", ",")} Mo`,
-    ]) {
-      const element = document.createElement("span");
-      element.textContent = A;
-      element5.appendChild(element);
-    }
-    const b = document.createElement("div");
-    b.className = "ra";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "cta";
-    button.textContent = "Télécharger";
-    const button2 = document.createElement("button");
-    button2.type = "button";
-    button2.className = "ghost";
-    button2.textContent = "Supprimer";
-    button.addEventListener("click", async () => {
-      const A = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
-      if (!A) {
-        byId("repMsg").textContent = "Le téléchargement n'est pas disponible dans cette vue.";
-        return;
-      }
-      const S = /mp4/.test(n.mime) ? "mp4" : "webm";
-      const filename = `stickman-${n.mode.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}-${String(date.getHours()).padStart(2, "0")}${String(date.getMinutes()).padStart(2, "0")}.${S}`;
-      try {
-        await A.save({ filename: filename, data: n.blob });
-        byId("repMsg").textContent = "Replay téléchargé.";
-      } catch (err) {
-        if (err && err.code !== "declined") {
-          byId("repMsg").textContent = "Téléchargement impossible : " + (err.message || err.code || "erreur");
-        }
-      }
-    });
-    button2.addEventListener("click", async () => {
-      await SWB.tools.replayDelete(n.id);
-      SWB.tools.renderReplays();
-      SWB.tools.replayCount();
-    });
-    b.appendChild(button);
-    b.appendChild(button2);
-    if (n.dual) {
-      const element3 = document.createElement("div");
-      element3.className = "repdual";
-      element3.appendChild(element2);
-      element.appendChild(element3);
-      element2.addEventListener("loadedmetadata", () => {
-        if (element2.videoWidth && element2.videoHeight) {
-          element3.style.aspectRatio = `${element2.videoWidth / 2} / ${element2.videoHeight}`;
-        }
-      });
-      const element4 = document.createElement("div");
-      element4.className = "tabs repcam";
-      for (const [P, text] of [
-        ["me", "Ma vue"],
-        ["bot", "Vue du bot"],
-      ]) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = text;
-        button.setAttribute("aria-selected", P === "me");
-        button.addEventListener("click", () => {
-          element3.classList.toggle("bot", P === "bot");
-          element4
-            .querySelectorAll("button")
-            .forEach((element) => element.setAttribute("aria-selected", element === button));
-        });
-        element4.appendChild(button);
-      }
-      element.appendChild(element4);
-    } else element.appendChild(element2);
-    element.appendChild(element4);
-    element.appendChild(element5);
-    element.appendChild(b);
-    repListEl.appendChild(element);
-  }
-};
+   Deux façons de filmer :
+   - en direct (WebCodecs) : chaque image et chaque morceau de son sont encodés un par un, et comptés ;
+   - en secours (MediaRecorder) : pour les navigateurs qui ne savent pas encoder le son en direct. */
 
 const recorder = {
   rec: null,
-  chunks: [],
-  meta: null,
-  mime: "",
-  dest: null,
-  destCtx: null,
   timer: null,
+  tail: null,
   mem: [],
   urls: [],
+  engine: "",
+  err: null,
+  warn: null,
 };
 
-const VIDEO_FORMATS = [
+/* la vidéo a 60 cases par seconde ; un jeu à 60 images par seconde les remplit toutes */
+const FILM_GRID = 60;
+const FILM_SLOT_US = 1000000 / FILM_GRID;
+const FILM_QUEUE = 12;
+const FILM_KEY_SLOTS = 120;
+/* au-delà, la vidéo est rangée et une suite démarre : le téléphone garde de la mémoire pour jouer */
+const FILM_PART_MS = 300000;
+const FILM_RATE_KEY = "swb-video-fps";
+
+const FILM_FORMATS = [
+  "video/mp4;codecs=avc1.64002a,mp4a.40.2",
   "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
   "video/mp4;codecs=avc1",
   "video/mp4",
@@ -899,5 +39,511 @@ const VIDEO_FORMATS = [
   "",
 ];
 
-const ghostView = { cv: null, c: null, k: 0.2 };
-const povView = { cv: null, c: null, st: null, fst: { ox: 0, oy: 0, sc: 1 }, last: 0 };
+SWB.tools.recorderSupport = function () {
+  return !!(window.MediaRecorder && ringCanvas.captureStream);
+};
+
+SWB.tools.webcodecsSupport = function () {
+  return !!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer);
+};
+
+/* 60 images par seconde, ou 30 sur un appareil où filmer à 60 a déjà ralenti le jeu */
+SWB.tools.filmRate = function () {
+  try {
+    return localStorage.getItem(FILM_RATE_KEY) === "30" ? 30 : 60;
+  } catch {
+    return 60;
+  }
+};
+
+/* le jeu rame pendant qu'on filme : c'est la vidéo qui cède d'abord. Vrai si elle a pu céder. */
+SWB.tools.recordSlower = function () {
+  const rec = recorder.rec;
+  if (!rec || rec.state !== "recording" || rec.rate <= 30) return false;
+  rec.rate = 30;
+  try {
+    localStorage.setItem(FILM_RATE_KEY, "30");
+  } catch {}
+  return true;
+};
+
+SWB.tools.recordStart = function (test) {
+  if (!(net.dev || net.tools)) return;
+  if (!test && ((save.settings.rec === "off" && !game.cine) || game.mode !== "play" || game.tuto)) return;
+  clearTimeout(recorder.tail);
+  recorder.tail = null;
+  SWB.tools.recordStop(true);
+  recorder.err = recorder.warn = null;
+  if (test) {
+    try {
+      localStorage.removeItem(FILM_RATE_KEY);
+    } catch {}
+  }
+  recorder.rec = {
+    state: "armed",
+    wait: 3,
+    test: !!test,
+    rate: SWB.tools.filmRate(),
+    width: 0,
+    height: 0,
+    t0: 0,
+    last: null,
+    next: 0,
+    slot: -1,
+    keySlot: -FILM_KEY_SLOTS,
+    held: 0,
+    shots: 0,
+    lost: 0,
+    out: 0,
+    samples: 0,
+    late: 0,
+    meta: { id: Date.now(), at: Date.now(), mode: test ? "Test" : SWB.tools.modeLabel() },
+  };
+  byId("recDot").hidden = false;
+  clearTimeout(recorder.timer);
+  recorder.timer = setTimeout(
+    () => {
+      const mode = recorder.rec?.meta.mode;
+      SWB.tools.recordStop(true);
+      if (test) return;
+      SWB.tools.recordStart();
+      if (recorder.rec) recorder.rec.meta.mode = /suite$/.test(mode) ? mode : mode + " · suite";
+    },
+    test ? 3300 : FILM_PART_MS,
+  );
+};
+
+/* ----- l'image ----- */
+
+/* une photo du combat, demandée par la boucle à chaque image du jeu */
+SWB.tools.recordShot = function (now) {
+  const rec = recorder.rec;
+  if (rec.state === "armed") {
+    /* l'écran du combat vient de changer de taille : on le laisse se poser */
+    if (--rec.wait <= 0) {
+      rec.state = "starting";
+      SWB.tools.recordOpen(rec);
+    }
+    return;
+  }
+  if (rec.state !== "recording") return;
+  if (game.paused) {
+    SWB.tools.recordHold(rec);
+    return;
+  }
+  if (rec.last === null) {
+    rec.t0 = now;
+  } else if (rec.holding || now - rec.last > 1000) {
+    /* pause, ou téléphone mis de côté : la vidéo reprend sans trou */
+    rec.held += now - rec.last - 1000 / FILM_GRID;
+    rec.next = 0;
+    rec.holding = false;
+    if (rec.media?.state === "paused") rec.media.resume();
+  } else if (now < rec.next - 2) return;
+  const step = 1000 / rec.rate;
+  rec.next = Math.max(rec.next + step, now + step / 2);
+  rec.last = now;
+  rec.slot = Math.max(rec.slot + 1, Math.round(((now - rec.t0 - rec.held) * FILM_GRID) / 1000));
+  rec.shots++;
+  if (rec.media) {
+    SWB.tools.filmCopy(rec);
+    rec.track.requestFrame?.();
+    return;
+  }
+  if (rec.venc.state !== "configured") return;
+  if (rec.venc.encodeQueueSize >= FILM_QUEUE) {
+    rec.lost++;
+    SWB.tools.recordSlower();
+    return;
+  }
+  const image = new VideoFrame(SWB.tools.filmSource(rec), {
+    timestamp: Math.round(rec.slot * FILM_SLOT_US),
+    duration: Math.round((FILM_SLOT_US * FILM_GRID) / rec.rate),
+    alpha: "discard",
+  });
+  try {
+    const keyFrame = rec.slot - rec.keySlot >= FILM_KEY_SLOTS;
+    if (keyFrame) rec.keySlot = rec.slot;
+    rec.venc.encode(image, { keyFrame });
+  } finally {
+    image.close();
+  }
+};
+
+SWB.tools.recordHold = function (rec) {
+  rec.holding = true;
+  if (rec.media?.state === "recording") rec.media.pause();
+};
+
+/* l'écran du combat lui-même ; une copie seulement si sa taille n'est pas celle de la vidéo */
+SWB.tools.filmSource = function (rec) {
+  if (ringCanvas.width === rec.width && ringCanvas.height === rec.height) return ringCanvas;
+  return SWB.tools.filmCopy(rec);
+};
+
+SWB.tools.filmCopy = function (rec) {
+  if (!rec.cv) {
+    rec.cv = document.createElement("canvas");
+    rec.cv.width = rec.width;
+    rec.cv.height = rec.height;
+    rec.pen = rec.cv.getContext("2d", { alpha: false });
+  }
+  const k = Math.min(rec.width / ringCanvas.width, rec.height / ringCanvas.height);
+  const width = ringCanvas.width * k;
+  const height = ringCanvas.height * k;
+  if (width < rec.width - 1 || height < rec.height - 1) {
+    rec.pen.fillStyle = "#000";
+    rec.pen.fillRect(0, 0, rec.width, rec.height);
+  }
+  rec.pen.drawImage(ringCanvas, (rec.width - width) / 2, (rec.height - height) / 2, width, height);
+  return rec.cv;
+};
+
+/* le débit suit la taille de l'image : 5 à 14 millions de bits par seconde */
+SWB.tools.filmBitrate = (width, height, rate) => Math.round(clamp(width * height * rate * 0.1, 5e6, 14e6));
+
+/* le premier réglage que l'encodeur accepte, à la taille de l'écran sinon un peu plus petit */
+SWB.tools.pickVideo = async function (width0, height0, rate) {
+  for (const k of [1, 0.75, 0.5]) {
+    const width = 2 * Math.floor((width0 * k) / 2);
+    const height = 2 * Math.floor((height0 * k) / 2);
+    const blocks = Math.ceil(width / 16) * Math.ceil(height / 16);
+    const level =
+      [
+        [3600, 108000, "1f"],
+        [8192, 245760, "28"],
+        [8704, 522240, "2a"],
+        [36864, 983040, "33"],
+      ].find(([size, speed]) => blocks <= size && blocks * rate <= speed)?.[2] || "34";
+    for (const codec of ["avc1.6400" + level, "avc1.4d00" + level, "avc1.4200" + level, "vp09.00.51.08"]) {
+      const cfg = {
+        codec,
+        width,
+        height,
+        bitrate: SWB.tools.filmBitrate(width, height, rate),
+        framerate: rate,
+        /* « quality » : l'encodeur n'a pas le droit de sauter une image */
+        latencyMode: "quality",
+      };
+      if (codec.startsWith("avc")) cfg.avc = { format: "avc" };
+      try {
+        if ((await VideoEncoder.isConfigSupported(cfg)).supported) {
+          return { cfg, mux: codec.startsWith("avc") ? "avc" : "vp9" };
+        }
+      } catch {}
+    }
+  }
+  return null;
+};
+
+SWB.tools.pickSound = async function (sampleRate) {
+  if (!window.AudioEncoder || !window.AudioData) return null;
+  for (const [codec, mux] of [
+    ["mp4a.40.2", "aac"],
+    ["opus", "opus"],
+  ]) {
+    const cfg = { codec, sampleRate, numberOfChannels: 2, bitrate: 160000 };
+    try {
+      if ((await AudioEncoder.isConfigSupported(cfg)).supported) return { cfg, mux };
+    } catch {}
+  }
+  return null;
+};
+
+/* ----- le démarrage ----- */
+
+SWB.tools.recordOpen = async function (rec) {
+  const sound = audioCtx && audioCtx.state !== "closed" && save.settings.mix !== "off" ? audioCtx : null;
+  try {
+    if (!(SWB.tools.webcodecsSupport() && (await SWB.tools.openDirect(rec, sound)))) {
+      if (rec.state === "starting") SWB.tools.openFallback(rec, sound);
+    }
+  } catch (err) {
+    try {
+      recorder.warn = "Enregistreur direct indisponible (" + (err.message || err) + ").";
+      if (rec.state === "starting") SWB.tools.openFallback(rec, sound);
+    } catch (err2) {
+      if (recorder.rec === rec) recorder.rec = null;
+      rec.state = "closed";
+      byId("recDot").hidden = true;
+      recorder.err = "Impossible de filmer : " + (err2.message || err2);
+      SWB.ui.toast("Replay non enregistré", recorder.err, "Enregistrement");
+    }
+  }
+};
+
+/* faux si cet appareil doit passer par la façon de secours */
+SWB.tools.openDirect = async function (rec, sound) {
+  const video = await SWB.tools.pickVideo(ringCanvas.width, ringCanvas.height, rec.rate);
+  const audio = sound ? await SWB.tools.pickSound(sound.sampleRate) : null;
+  if (!video || (sound && !audio && SWB.tools.recorderSupport())) return false;
+  if (rec.state !== "starting") return true;
+  rec.width = video.cfg.width;
+  rec.height = video.cfg.height;
+  rec.parts = [];
+  rec.size = 0;
+  rec.mux = new Mp4Muxer.Muxer({
+    target: new Mp4Muxer.StreamTarget({
+      onData: (data, position) => {
+        /* « in-memory » écrit tout d'un trait, dans l'ordre : on empile sans tout recopier */
+        if (position !== rec.size) throw new Error("vidéo écrite dans le désordre");
+        rec.size += data.length;
+        rec.parts.push(new Blob([data]));
+      },
+    }),
+    video: { codec: video.mux, width: rec.width, height: rec.height, frameRate: FILM_GRID },
+    ...(audio ? { audio: { codec: audio.mux, numberOfChannels: 2, sampleRate: sound.sampleRate } } : {}),
+    fastStart: "in-memory",
+    firstTimestampBehavior: "offset",
+  });
+  rec.venc = new VideoEncoder({
+    output: (chunk, meta) => {
+      try {
+        const data = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(data);
+        rec.mux.addVideoChunkRaw(data, chunk.type, chunk.timestamp, chunk.duration || FILM_SLOT_US, meta);
+        rec.out++;
+      } catch (err) {
+        recorder.err = "Image non rangée : " + (err.message || err);
+      }
+    },
+    error: (err) => {
+      recorder.err = "Encodeur vidéo : " + (err.message || err);
+    },
+  });
+  rec.venc.configure(video.cfg);
+  if (audio) {
+    rec.aenc = new AudioEncoder({
+      output: (chunk, meta) => {
+        try {
+          const data = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(data);
+          const span = ((audio.mux === "aac" ? 1024 : 960) / sound.sampleRate) * 1000000;
+          rec.mux.addAudioChunkRaw(data, chunk.type, Math.max(0, chunk.timestamp), chunk.duration || span, meta);
+        } catch (err) {
+          recorder.warn = "Son non rangé : " + (err.message || err);
+        }
+      },
+      error: (err) => {
+        recorder.warn = "Son : " + (err.message || err);
+        rec.aenc = null;
+      },
+    });
+    rec.aenc.configure(audio.cfg);
+    await SWB.tools.listen(rec, sound);
+    if (rec.state !== "starting") {
+      rec.unplug?.();
+      return true;
+    }
+  } else if (sound) recorder.warn = "Son non enregistré sur cet appareil.";
+  recorder.engine = "direct " + video.mux + (audio ? " + " + audio.mux : "");
+  rec.mime = "video/mp4";
+  rec.state = "recording";
+  return true;
+};
+
+SWB.tools.openFallback = function (rec, sound) {
+  if (!SWB.tools.recorderSupport()) throw new Error("ce navigateur ne sait pas filmer le jeu");
+  rec.width = 2 * Math.floor(ringCanvas.width / 2);
+  rec.height = 2 * Math.floor(ringCanvas.height / 2);
+  /* certains navigateurs ne filment qu'un écran présent dans la page */
+  SWB.tools.filmCopy(rec);
+  rec.cv.setAttribute("aria-hidden", "true");
+  rec.cv.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;pointer-events:none";
+  document.body.appendChild(rec.cv);
+  let stream = rec.cv.captureStream(0);
+  if (!stream.getVideoTracks()[0]?.requestFrame) {
+    stream.getVideoTracks().forEach((track) => track.stop());
+    stream = rec.cv.captureStream(rec.rate);
+  }
+  rec.track = stream.getVideoTracks()[0];
+  if (sound) {
+    try {
+      SWB.engine.soundOutput();
+      const dest = sound.createMediaStreamDestination();
+      const from = compressor;
+      from.connect(dest);
+      dest.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
+      rec.unplug = () => from.disconnect(dest);
+    } catch (err) {
+      recorder.warn = "Son non enregistré : " + (err.message || err);
+    }
+  }
+  const speed = { videoBitsPerSecond: SWB.tools.filmBitrate(rec.width, rec.height, rec.rate) };
+  for (const mimeType of FILM_FORMATS) {
+    if (rec.media) break;
+    if (mimeType && !MediaRecorder.isTypeSupported?.(mimeType)) continue;
+    try {
+      rec.media = new MediaRecorder(stream, mimeType ? { mimeType, ...speed } : speed);
+    } catch {}
+  }
+  if (!rec.media) throw new Error("aucun format vidéo accepté");
+  rec.stream = stream;
+  rec.parts = [];
+  rec.mime = (rec.media.mimeType || "video/mp4").split(";")[0];
+  rec.media.ondataavailable = (event) => {
+    if (event.data?.size) rec.parts.push(event.data);
+  };
+  rec.media.onerror = (event) => {
+    recorder.err = "Erreur pendant l'enregistrement : " + (event.error?.message || "inconnue");
+  };
+  /* en mp4, un seul bloc à la fin : c'est ce que les téléphones relisent le mieux */
+  if (/mp4/.test(rec.mime)) rec.media.start();
+  else rec.media.start(1000);
+  recorder.engine = "secours " + rec.mime;
+  rec.state = "recording";
+};
+
+/* ----- le son ----- */
+
+/* écoute la sortie du jeu dans le fil du son, à l'abri des ralentissements de l'image ;
+   si la page l'interdit, l'ancien moyen, avec une grande réserve */
+SWB.tools.listen = async function (rec, sound) {
+  SWB.engine.soundOutput();
+  const from = compressor;
+  const mute = sound.createGain();
+  mute.gain.value = 0;
+  mute.connect(sound.destination);
+  let node = null;
+  try {
+    if (!sound.swbTap) {
+      const url = URL.createObjectURL(new Blob([SOUND_TAP], { type: "text/javascript" }));
+      try {
+        await sound.audioWorklet.addModule(url);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      sound.swbTap = true;
+    }
+    node = new AudioWorkletNode(sound, "swb-tap", { outputChannelCount: [2] });
+    node.port.onmessage = ({ data: [left, right, frame] }) => {
+      const ago = sound.currentTime - frame / sound.sampleRate;
+      SWB.tools.recordSound(rec, left, right, performance.now() - ago * 1000, sound.sampleRate, 0.06);
+    };
+  } catch {
+    const size = 8192;
+    node = sound.createScriptProcessor(size, 2, 2);
+    node.onaudioprocess = ({ inputBuffer }) => {
+      const left = new Float32Array(inputBuffer.getChannelData(0));
+      const right = new Float32Array(inputBuffer.getChannelData(1));
+      const start = performance.now() - (size / sound.sampleRate) * 1000;
+      SWB.tools.recordSound(rec, left, right, start, sound.sampleRate, (0.8 * size) / sound.sampleRate);
+    };
+  }
+  from.connect(node);
+  node.connect(mute);
+  rec.unplug = () => {
+    from.disconnect(node);
+    node.disconnect();
+    mute.disconnect();
+    if (node.port) node.port.onmessage = null;
+    else node.onaudioprocess = null;
+  };
+};
+
+/* range un morceau de son à sa place exacte : trou comblé par du silence, retard rogné */
+SWB.tools.recordSound = function (rec, left, right, startMs, rate, slack) {
+  if (rec.state !== "recording" || rec.last === null || rec.holding || rec.aenc?.state !== "configured") return;
+  const want = Math.round(((startMs - rec.t0 - rec.held) / 1000) * rate);
+  const gap = want - rec.samples;
+  let skip = 0;
+  if (rec.samples === 0) {
+    if (gap > 0) SWB.tools.encodeSound(rec, new Float32Array(gap), new Float32Array(gap), rate);
+    else skip = -gap;
+    if (skip >= left.length) return;
+  } else if (Math.abs(gap) > slack * rate) {
+    /* un seul écart peut venir d'une image lente : on corrige s'il se répète */
+    if (++rec.late >= 3) {
+      rec.late = 0;
+      if (gap > 0) SWB.tools.encodeSound(rec, new Float32Array(gap), new Float32Array(gap), rate);
+      else skip = Math.min(left.length, -gap);
+      if (skip >= left.length) {
+        rec.late = 2;
+        return;
+      }
+    }
+  } else rec.late = 0;
+  SWB.tools.encodeSound(rec, left.subarray(skip), right.subarray(skip), rate);
+};
+
+SWB.tools.encodeSound = function (rec, left, right, rate) {
+  const count = left.length;
+  const data = new Float32Array(count * 2);
+  data.set(left, 0);
+  data.set(right, count);
+  const sound = new AudioData({
+    format: "f32-planar",
+    sampleRate: rate,
+    numberOfFrames: count,
+    numberOfChannels: 2,
+    timestamp: Math.round((rec.samples / rate) * 1000000),
+    data,
+  });
+  rec.samples += count;
+  rec.aenc.encode(sound);
+  sound.close();
+};
+
+const SOUND_TAP = `registerProcessor("swb-tap", class extends AudioWorkletProcessor {
+  constructor() { super(); this.size = 2048; this.fresh(); }
+  fresh() { this.left = new Float32Array(this.size); this.right = new Float32Array(this.size); this.n = 0; }
+  process([input]) {
+    if (!this.n) this.start = currentFrame;
+    if (input && input[0]) { this.left.set(input[0], this.n); this.right.set(input[1] || input[0], this.n); }
+    this.n += 128;
+    if (this.n >= this.size) {
+      this.port.postMessage([this.left, this.right, this.start], [this.left.buffer, this.right.buffer]);
+      this.fresh();
+    }
+    return true;
+  }
+});`;
+
+/* ----- la fin ----- */
+
+SWB.tools.recordStop = function (keep = true) {
+  const rec = recorder.rec;
+  if (!rec) return;
+  recorder.rec = null;
+  clearTimeout(recorder.timer);
+  byId("recDot").hidden = true;
+  const state = rec.state;
+  rec.state = "closed";
+  rec.meta.score = rec.test ? "-" : byId("score").textContent;
+  if (state !== "recording") {
+    rec.unplug?.();
+    return;
+  }
+  (rec.media ? SWB.tools.closeFallback(rec) : SWB.tools.closeDirect(rec))
+    .catch((err) => {
+      recorder.err = "Vidéo non terminée : " + (err.message || err);
+    })
+    .then(() => (keep ? SWB.tools.recordSave(rec) : null));
+};
+
+SWB.tools.closeDirect = async function (rec) {
+  rec.unplug?.();
+  await rec.venc.flush();
+  if (rec.aenc?.state === "configured") await rec.aenc.flush();
+  rec.venc.close();
+  if (rec.aenc?.state === "configured") rec.aenc.close();
+  if (rec.out) rec.mux.finalize();
+  /* une image donnée à l'encodeur et jamais rendue est une image perdue */
+  rec.lost = rec.shots - rec.out;
+};
+
+SWB.tools.closeFallback = function (rec) {
+  return new Promise((done) => {
+    const since = performance.now();
+    /* sur iPhone, le bloc vidéo arrive parfois un peu après la fin */
+    const wait = () =>
+      rec.parts.length || performance.now() - since > 3000 ? setTimeout(done, 200) : setTimeout(wait, 150);
+    rec.media.onstop = wait;
+    if (rec.media.state === "inactive") wait();
+    else rec.media.stop();
+  }).then(() => {
+    rec.unplug?.();
+    rec.stream.getTracks().forEach((track) => track.stop());
+    rec.cv.remove();
+  });
+};

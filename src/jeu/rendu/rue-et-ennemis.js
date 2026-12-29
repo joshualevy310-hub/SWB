@@ -622,23 +622,30 @@ SWB.render.drawFoe = function (body, t, s) {
     } catch (err) {
       SWB.engine.reportIncident("render.drawFoe.5", err);
     }
-  if (s.pips) {
-    const maxPips = s.maxPips;
-    const y = 0.22 * n;
-    for (let i = 0; i < maxPips; i++) {
-      pen.fillStyle = i < s.pips ? COLORS.red : "rgba(255,255,255,0.18)";
-      pen.fillRect(x - (maxPips * y) / 2 + i * y + 1, body.hy - 0.95 * n, y - 2, 0.12 * n);
+  /* points de vie et « ! » : des repères pour le joueur, jamais dans la vidéo */
+  const marks = () => {
+    if (s.pips) {
+      const maxPips = s.maxPips;
+      const y = 0.22 * n;
+      for (let i = 0; i < maxPips; i++) {
+        pen.fillStyle = i < s.pips ? COLORS.red : "rgba(255,255,255,0.18)";
+        pen.fillRect(x - (maxPips * y) / 2 + i * y + 1, body.hy - 0.95 * n, y - 2, 0.12 * n);
+      }
     }
-  }
-  if (s.open) {
-    pen.font = `${Math.round(n * 0.7)}px ${DISPLAY_FONT}`;
-    pen.textAlign = "center";
-    pen.textBaseline = "middle";
-    pen.lineWidth = 4;
-    pen.strokeStyle = COLORS.ink;
-    pen.strokeText("!", x, body.hy - 1.4 * n);
-    pen.fillStyle = COLORS.gold;
-    pen.fillText("!", x, body.hy - 1.4 * n);
+    if (s.open) {
+      pen.font = `${Math.round(n * 0.7)}px ${DISPLAY_FONT}`;
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      pen.lineWidth = 4;
+      pen.strokeStyle = COLORS.ink;
+      pen.strokeText("!", x, body.hy - 1.4 * n);
+      pen.fillStyle = COLORS.gold;
+      pen.fillText("!", x, body.hy - 1.4 * n);
+    }
+  };
+  if (s.pips || s.open) {
+    if (s.later) s.later(marks);
+    else marks();
   }
   pen.restore();
 };

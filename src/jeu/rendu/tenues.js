@@ -1315,6 +1315,7 @@ SWB.render.reflexTrack = function (pen, rig, body, look, a, l) {
     !(look.aura && look.aura.style === "reflex") ||
     save.settings.dfx === "off" ||
     !SWB.render.auraIntensity() ||
+    plainAuras() ||
     reducedMotion
   )
     return;
@@ -2719,27 +2720,27 @@ SWB.render.styleOutfit = function (e, t = Math.random) {
 
 SWB.render.syncOutfit = function () {
   for (const element of document.querySelectorAll("[data-power]")) {
-    element.value = SWB.render.auraIntensity();
-    element.nextElementSibling.textContent = SWB.render.auraIntensity() + " %";
+    element.value = SWB.render.auraSetting();
+    element.nextElementSibling.textContent = SWB.render.auraSetting() + " %";
     element.disabled = save.settings.dfx === "off";
-    element.setAttribute("aria-valuetext", SWB.render.auraIntensity() + " %");
+    element.setAttribute("aria-valuetext", SWB.render.auraSetting() + " %");
   }
 };
 
 SWB.render.rangeOutfit = function () {
   return (
     '<label class="power">Aura<input type="range" min="0" max="100" step="5" aria-label="Intensité des auras" data-power value="' +
-    SWB.render.auraIntensity() +
+    SWB.render.auraSetting() +
     '" ' +
     (save.settings.dfx === "off" ? "disabled" : "") +
     "><output>" +
-    SWB.render.auraIntensity() +
+    SWB.render.auraSetting() +
     " %</output></label>"
   );
 };
 
 SWB.render.fieldOutfit = function (pen, look, lerp2, n, y2, l, r, rig) {
-  if (l < 13 || y2 < n || save.settings.perf === "on" || look.aura.style === "eclipse") return;
+  if (l < 13 || y2 < n || save.settings.perf === "on") return;
   const aura = look.aura;
   const u = reducedMotion ? 0 : r / 960;
   const p = reducedMotion ? 0 : Math.sin(Math.PI * clamp(rig.punchK || 0, 0, 1));
@@ -3474,7 +3475,7 @@ const FOE_OUTFITS = [
   ["luxe", "o-obs-carteman", "g-obs-carte", "a-obs", "sh-obs-panyta"],
   ["luxe", "o-obs-illu", "g-obs-farceur", "a-obs-panyta", "sh-obs-panyta"],
   ["luxe", "o-obs-panyta", "g-obs-carte", "a-obs-panyta", "sh-obs-panyta"],
-  ["luxe", "o-ecl", "g-ecl", "a-ecl"],
+  ["luxe", "o-ecl", "g-ecl"],
   ["luxe", "o-hemo-mort", "g-hemo-farceur", "a-hemo-rage"],
   ["luxe", "o-hemo-panyta", "g-hemo-farceur", "a-hemo-panyta"],
 ];

@@ -73,7 +73,7 @@ SWB.ui.showScreen = function (e) {
   if (e !== "online" && net.searching) {
     SWB.network.cancelSearch();
   }
-  if (e && recorder.rec && !recorder.rec._test && !recorder.tail) {
+  if (e && recorder.rec && !recorder.rec.test && !recorder.tail) {
     const rec = recorder.rec;
     recorder.tail = setTimeout(
       () => {

@@ -29,7 +29,10 @@ html.hc button:focus-visible {
 }
 html.rm *,
 html.rm *::before,
-html.rm *::after {
+html.rm *::after,
+html.lite *,
+html.lite *::before,
+html.lite *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;

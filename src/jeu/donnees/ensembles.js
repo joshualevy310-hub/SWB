@@ -39,7 +39,7 @@ const ITEM_SETS = [
   {
     id: "eclipse",
     name: "Ensemble Éclipse",
-    items: ["ecl-couronne", "o-ecl", "g-ecl", "f-ecl", "cape-ecl", "a-ecl"],
+    items: ["ecl-couronne", "o-ecl", "g-ecl", "f-ecl", "cape-ecl"],
     ecl: true,
   },
   { id: "legende", name: "Ensemble Légende", exo: true, items: ["o-hero", "cape-legende", "en-hero", "e-depart"] },

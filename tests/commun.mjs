@@ -70,3 +70,14 @@ export async function openGame({ width = 390, height = 844, scale = 1, phone = 0
   }, PLAYER);
   return { browser, page, errors };
 }
+
+/* une ligne par vérification, et un code de sortie à la fin */
+let failed = 0;
+export function check(label, ok, detail = "") {
+  if (!ok) failed++;
+  console.log(`${ok ? "ok   " : "ÉCHEC"} ${label}${detail === "" ? "" : " · " + detail}`);
+}
+export function done(errors) {
+  check("aucune erreur de page", !errors.length, errors.join(" | "));
+  process.exit(failed ? 1 : 0);
+}

@@ -112,43 +112,6 @@ SWB.render.eclDisc = function (pen, x, y, r, now, power = 1) {
   pen.restore();
 };
 
-SWB.render.eclAura = function (pen, x, ground, wide, now, back) {
-  const u = wide / 1.55;
-  const time = reducedMotion ? 0 : now;
-  if (back) {
-    pen.save();
-    pen.globalAlpha *= 0.55;
-    const pool = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
-    pool.addColorStop(0, "rgba(255,190,60,.75)");
-    pool.addColorStop(1, "rgba(255,140,0,0)");
-    pen.translate(x, ground - u * 0.05);
-    pen.scale(u * 1.9, u * 0.42);
-    pen.fillStyle = pool;
-    pen.fillRect(-1, -1, 2, 2);
-    pen.restore();
-    SWB.render.eclDisc(pen, x, ground - u * 4.05, u * 1.72, now);
-    return;
-  }
-  pen.save();
-  pen.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 12; i++) {
-    const life = (time / (2300 + 190 * (i % 5)) + i * 0.377) % 1;
-    const side = i % 2 ? 1 : -1;
-    const px = x + side * u * (0.75 + 0.95 * ((i * 0.618) % 1)) + Math.sin(time / 600 + i) * u * 0.12;
-    const py = ground - u * 5.6 * life;
-    const size = u * (0.045 + 0.03 * (i % 3)) * (1 - life * 0.6);
-    pen.globalAlpha = Math.sin(Math.PI * life) * 0.9;
-    pen.fillStyle = i % 3 ? ECL_GOLD : ECL_LIGHT;
-    pen.beginPath();
-    pen.moveTo(px, py - size * 2);
-    pen.lineTo(px + size, py);
-    pen.lineTo(px, py + size * 2);
-    pen.lineTo(px - size, py);
-    pen.fill();
-  }
-  pen.restore();
-};
-
 /* couronne : bandeau noir à facettes, cinq pointes de cristal d'or */
 SWB.render.eclCrown = function (pen, x, y, a, now) {
   const glint = reducedMotion ? 0.4 : (now / 2600) % 1.7;

@@ -118,8 +118,8 @@
     <section class="overlay passPlusOwned" id="replays" hidden>
       <div class="card">
         <h2>Replays</h2>
-        <p class="small">Visible seulement par toi. Les 3 dernières parties sont gardées sur cet appareil, et la plus ancienne est supprimée automatiquement. Rien n'est envoyé sur internet : tu télécharges seulement celles que tu veux.</p>
-        <button type="button" class="tog" id="recTog"><b>Enregistrer mes parties</b><span>La vidéo du combat, avec le son du jeu.</span><i></i></button>
+        <p class="small">Tes 3 derniers combats, gardés sur cet appareil. Rien n'est envoyé sur internet : enregistre dans ton téléphone ceux que tu veux poster.</p>
+        <button type="button" class="tog" id="recTog"><b>Enregistrer mes parties</b><span>Seulement ton combat et le son : ni barres, ni textes, ni boutons.</span><i></i></button>
         <button class="ghost" type="button" id="recTest">Tester l'enregistrement (3 s)</button>
         <p class="small" id="repDiag"></p>
         <div class="replist" id="repList"></div>
@@ -416,7 +416,11 @@
           <div class="seg" data-key="blur"><button type="button" data-v="on">Activé</button><button type="button" data-v="off">Désactivé</button></div>
         </div>
         </div></details>
-        <details class="foldPanel"><summary><b>Confort et image</b><small>Taille du texte, contraste, animations, qualité</small></summary><div>
+        <details class="foldPanel"><summary><b>Image et confort</b><small>Qualité graphique, taille du texte, contraste, animations</small></summary><div>
+<div class="set">
+          <div><b>Qualité graphique</b><span id="qualityNote"></span></div>
+          <div class="seg s4" id="qualityPick" role="group" aria-label="Qualité graphique"><button type="button" data-quality="low">Faible</button><button type="button" data-quality="standard">Normale</button><button type="button" data-quality="high">Élevée</button><button type="button" data-quality="ultra">Ultra</button></div>
+        </div>
 <div class="set">
           <div><b>Taille du texte</b><span>Agrandit les textes des menus, de la boutique et des écrans de fin. Le combat n'est pas touché.</span></div>
           <div class="seg" data-key="txt"><button type="button" data-v="n">Normale</button><button type="button" data-v="l">Grande</button><button type="button" data-v="xl">Très grande</button></div>
@@ -429,8 +433,6 @@
           <div><b>Animations</b><span>Réduites : pas de secousses, pas de flash, menus sans mouvement. Utile si les effets te fatiguent les yeux ou te donnent mal au cœur.</span></div>
           <div class="seg" data-key="motion"><button type="button" data-v="full">Complètes</button><button type="button" data-v="low">Réduites</button></div>
         </div>
-<div class="set"><div><b><label for="qualityPick">Qualité graphique</label></b><span>Réglage propre à cet appareil. La netteté s’adapte à la fluidité.</span></div>
-<select id="qualityPick" style="border:1px solid #ffffff44;border-radius:12px;background:#1a2030;color:#ffce70;padding:10px;font-size:16px;min-height:44px"><option value="high">Élevée</option><option value="standard">Standard</option><option value="low">Basse</option></select></div>
 <div class="set">
           <div><b>Compteur de performance</b><span>Pour les tests sur téléphone : images par seconde, pires saccades et netteté de l'écran, en haut à gauche pendant les combats.</span></div>
           <div class="seg" data-key="perf"><button type="button" data-v="off">Masqué</button><button type="button" data-v="on">Affiché</button></div>

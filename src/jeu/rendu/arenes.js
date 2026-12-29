@@ -213,8 +213,40 @@ SWB.render.currentArena = function () {
   return game.arena && ARENAS[game.arena] ? game.arena : null;
 };
 
+/* qualité Faible : la salle entière tient dans une seule image, refaite seulement quand il le faut */
+SWB.render.arenaPosed = function (currentArena, rankIndex) {
+  const sharp = Math.min(maxDpr, window.devicePixelRatio || 1);
+  const flip = currentArena === "ar-colisee" && rankIndex < 0 ? Math.floor(game.vt / 1000) : 0;
+  const key = [currentArena, rankIndex, viewW, viewH, sharp, flip, !!game.tuto, isFontReady("20px Anton")].join("/");
+  if (posedArena.key === key) return posedArena.cv;
+  const canvas = posedArena.cv || (posedArena.cv = document.createElement("canvas"));
+  canvas.width = Math.ceil(viewW * sharp);
+  canvas.height = Math.ceil(viewH * sharp);
+  const pen = canvas.getContext("2d");
+  pen.scale(sharp, sharp);
+  if (rankIndex >= 0) {
+    SWB.ui.stageShowcase(pen, viewW, viewH, rankIndex, 1300);
+  } else {
+    pen.drawImage(SWB.render.arenaCanvas(currentArena), 0, 0, viewW, viewH);
+    pen.save();
+    try {
+      ARENAS[currentArena].anim?.(pen, viewW, viewH, 900);
+    } catch (err) {
+      SWB.engine.reportIncident("render.arenaPosed.1", err);
+    }
+    pen.restore();
+    SWB.render.arenaShade(pen);
+  }
+  posedArena.key = key;
+  return canvas;
+};
+
 SWB.render.drawArena = function (currentArena) {
   const rankIndex = SWB.ui.circuitShowcase();
+  if (!detail().live) {
+    ctx.drawImage(SWB.render.arenaPosed(currentArena, rankIndex), 0, 0, viewW, viewH);
+    return;
+  }
   if (rankIndex >= 0) {
     SWB.ui.stageShowcase(ctx, viewW, viewH, rankIndex, game.vt);
     return;
@@ -230,22 +262,23 @@ SWB.render.drawArena = function (currentArena) {
     }
     ctx.restore();
   }
-  const n = viewW + "x" + viewH;
-  if (SWB.render.drawArena.vk !== n) {
-    SWB.render.drawArena.vk = n;
-    SWB.render.drawArena.v = ctx.createRadialGradient(
-      viewW / 2,
-      viewH * 0.6,
-      Math.min(viewW, viewH) * 0.35,
-      viewW / 2,
-      viewH * 0.6,
-      Math.max(viewW, viewH) * 0.8,
-    );
-    SWB.render.drawArena.v.addColorStop(0, "rgba(0,0,0,0)");
-    SWB.render.drawArena.v.addColorStop(1, "rgba(0,0,0,0.35)");
-  }
-  ctx.fillStyle = SWB.render.drawArena.v;
-  ctx.fillRect(0, 0, viewW, viewH);
+  SWB.render.arenaShade(ctx);
+};
+
+/* les bords s'assombrissent, pour garder l'œil sur les boxeurs */
+SWB.render.arenaShade = function (pen) {
+  const gradient = pen.createRadialGradient(
+    viewW / 2,
+    viewH * 0.6,
+    Math.min(viewW, viewH) * 0.35,
+    viewW / 2,
+    viewH * 0.6,
+    Math.max(viewW, viewH) * 0.8,
+  );
+  gradient.addColorStop(0, "rgba(0,0,0,0)");
+  gradient.addColorStop(1, "rgba(0,0,0,0.35)");
+  pen.fillStyle = gradient;
+  pen.fillRect(0, 0, viewW, viewH);
 };
 
 SWB.render.ringLive = function () {
@@ -277,7 +310,7 @@ SWB.render.crowdMood = function () {
 SWB.render.drawCrowdCached = function (pen, list, s) {
   if (!list || !list.length) return;
   let n = crowdCache.get(s);
-  const devicePixelRatio = Math.min(1.5, maxDpr, window.devicePixelRatio || 1);
+  const devicePixelRatio = Math.min(detail().fine ? 2 : 1.5, maxDpr, window.devicePixelRatio || 1);
   if (!n || n.pixel2 !== devicePixelRatio || n.list !== list || n.W !== viewW || n.H !== viewH) {
     let r = Infinity;
     let d = -1 / 0;
@@ -296,7 +329,13 @@ SWB.render.drawCrowdCached = function (pen, list, s) {
   const crowdMood = SWB.render.crowdMood();
   if (
     game.vt - n.t >
-      (reducedMotion ? 1000 : perf.ema > 19 ? 220 : crowdMood === "cheer" || crowdMood === "mock" ? 90 : 320) ||
+      (reducedMotion
+        ? 1000
+        : crowdMood === "idle" || !detail().live
+          ? detail().tick
+          : perf.ema > 19 || crowdMood === "ooh"
+            ? 220
+            : 90) ||
     crowdMood !== n.mood
   ) {
     n.t = game.vt;
@@ -400,3 +439,5 @@ const ARENA_LIGHTING = {
 const arenaTempCanvases = {};
 let noiseTexture = null;
 const crowdCache = new Map();
+
+const posedArena = { key: "", cv: null };

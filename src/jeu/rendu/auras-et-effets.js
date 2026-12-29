@@ -1611,7 +1611,7 @@ SWB.render.drawSeason3Eggs = function (pen, t, s, n, a, l, r, d) {
 };
 
 SWB.render.drawAuraFx = function (pen, aura, x, n, a, l, r, d) {
-  if (!SWB.render.auraIntensity() || save.settings.dfx === "off") return;
+  if (!SWB.render.auraIntensity() || save.settings.dfx === "off" || plainAuras()) return;
   const f = auraOpacity;
   pen.save();
   try {
@@ -1802,10 +1802,6 @@ SWB.render.drawAuraFxBase = function (pen, aura, lerp22, n, a, l, r, d) {
     } catch (err) {
       SWB.engine.reportIncident("render.drawAuraFxBase.6", err);
     }
-    return;
-  }
-  if (aura.style === "eclipse") {
-    SWB.render.eclAura(pen, lerp22, a, l, r, d);
     return;
   }
   if (aura.style === "reflex") {
@@ -2225,9 +2221,26 @@ SWB.render.drawReflexAura = function (pen, t, s, n, a, l) {
   pen.restore();
 };
 
-SWB.render.auraIntensity = function () {
+/* le réglage du joueur, celui du curseur */
+SWB.render.auraSetting = function () {
   const e = save.settings.aura483;
   return Number.isFinite(e) ? clamp(e, 0, 100) : save.settings.dauraf === "on" ? 40 : 80;
+};
+
+/* ce qui est vraiment dessiné : en qualité Faible, presque rien pendant un combat */
+SWB.render.auraIntensity = () => SWB.render.auraSetting() * (plainAuras() ? 0.35 : 1);
+
+/* qualité Faible : un voile de la couleur de l'aura, rien d'autre */
+SWB.render.plainAura = function (pen, look, x, top, ground, size, now) {
+  const { aura } = look;
+  const color = aura.col === "rainbow" ? rainbow(now, 0) : aura.tint || aura.col || "#8cdfff";
+  const gradient = pen.createRadialGradient(0, 0, 0.1, 0, 0, 1);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, "transparent");
+  pen.translate(x, (top + ground) / 2);
+  pen.scale(size * 1.9, (ground - top) * 0.62);
+  pen.fillStyle = gradient;
+  pen.fillRect(-1, -1, 2, 2);
 };
 
 const hashNoise = (o) => {

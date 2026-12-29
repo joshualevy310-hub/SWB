@@ -976,25 +976,27 @@ SWB.combat.drawUrbanEventLabel = function (body) {
     }
     pen.restore();
   }
-  pen.save();
-  pen.font = '700 13px "Barlow Condensed", sans-serif';
-  pen.textAlign = "center";
-  pen.lineWidth = 3;
-  pen.strokeStyle = "rgba(8,10,20,0.85)";
-  const text =
-    SWB.catalog.translate(n) +
-    (uAdv.type === "dark"
-      ? ` · ${Math.max(0, Math.ceil((10000 - (game.t - uAdv.t0)) / 1000))} s`
-      : uAdv.type === "clone"
-        ? ` · ${Math.max(0, 10 - (game.attackN - uAdv.n0))}`
-        : uAdv.type === "joga"
-          ? ` · ${Math.max(0, 9 - (game.attackN - uAdv.n0))}`
-          : "");
-  const y = viewH * 0.17 + (game.uInv > game.t ? 34 : 0);
-  pen.strokeText(text, viewW / 2, y);
-  pen.fillStyle = color;
-  pen.fillText(text, viewW / 2, y);
-  pen.restore();
+  later(() => {
+    pen.save();
+    pen.font = '700 13px "Barlow Condensed", sans-serif';
+    pen.textAlign = "center";
+    pen.lineWidth = 3;
+    pen.strokeStyle = "rgba(8,10,20,0.85)";
+    const text =
+      SWB.catalog.translate(n) +
+      (uAdv.type === "dark"
+        ? ` · ${Math.max(0, Math.ceil((10000 - (game.t - uAdv.t0)) / 1000))} s`
+        : uAdv.type === "clone"
+          ? ` · ${Math.max(0, 10 - (game.attackN - uAdv.n0))}`
+          : uAdv.type === "joga"
+            ? ` · ${Math.max(0, 9 - (game.attackN - uAdv.n0))}`
+            : "");
+    const y = viewH * 0.17 + (game.uInv > game.t ? 34 : 0);
+    pen.strokeText(text, viewW / 2, y);
+    pen.fillStyle = color;
+    pen.fillText(text, viewW / 2, y);
+    pen.restore();
+  });
 };
 
 SWB.combat.drawUrbanBlackout = function () {

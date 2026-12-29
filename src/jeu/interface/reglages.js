@@ -9,6 +9,7 @@ SWB.ui.applySettings = function () {
   documentElement.classList.toggle("hc", settings.hc === "on");
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || settings.motion === "low";
   documentElement.classList.toggle("rm", settings.motion === "low");
+  SWB.engine.applyQuality();
 };
 
 SWB.ui.renderSettings = function () {
@@ -16,6 +17,7 @@ SWB.ui.renderSettings = function () {
     byId("auraRange").innerHTML = SWB.render.rangeOutfit();
   }
   SWB.render.syncOutfit();
+  SWB.engine.renderQuality();
   const settings = save.settings;
   byId("modBtn").hidden = !(devUnlocked || save.modAcc);
   byId("volM").value = settings.vol ?? 80;
@@ -52,7 +54,7 @@ SWB.ui.renderSettings = function () {
         !!navigator.audioSession || save.settings.mix !== "mix" || !/iPhone|iPad|iPod/.test(navigator.userAgent);
     }
   }
-  document.querySelectorAll("#settings .seg, #coach .seg").forEach((element) => {
+  document.querySelectorAll("#settings .seg[data-key], #coach .seg").forEach((element) => {
     const key = element.dataset.key;
     const n = key === "pad" ? (save.settings.pad ? "1" : "0") : save.settings[key];
     element

@@ -53,15 +53,4 @@ ITEMS.push(
     color: "#0b0b0e",
     note: "La nuit en plein jour : un pan noir, un liseré de feu et l’éclipse au milieu du dos.",
   },
-  {
-    id: "a-ecl",
-    cat: "aura",
-    name: "Aura de l’Éclipse",
-    price: 8000,
-    ecl: true,
-    src: "ecl",
-    color: "#ffb21a",
-    style: "eclipse",
-    note: "Le soleil disparaît derrière toi. Sa couronne tourne lentement et des braises montent du ring.",
-  },
 );

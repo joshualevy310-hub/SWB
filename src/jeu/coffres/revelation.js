@@ -427,7 +427,7 @@ SWB.chests.showTick = function (e) {
     return;
   }
   const canvas = chestShow.cv;
-  const n = Math.min(QUALITY_DPR[quality], chestShow.d44 || 2, devicePixelRatio || 1);
+  const n = Math.min(QUALITIES[quality].dpr, chestShow.d44 || 2, devicePixelRatio || 1);
   const width = innerWidth;
   const height = innerHeight;
   if (canvas.width !== Math.round(width * n) || canvas.height !== Math.round(height * n)) {
@@ -1023,7 +1023,7 @@ SWB.chests.revealItem = function () {
 
 SWB.chests.showRarityBurst = function (col) {
   const e = (t, s) => t + Math.random() * (s - t);
-  SWB.chests.showParticle(quality === "high" ? 36 : quality === "low" ? 12 : 24, () => ({
+  SWB.chests.showParticle(detail().parts, () => ({
     x: chestShow.cx60,
     y: chestShow.cardY,
     vx: e(-9, 9),

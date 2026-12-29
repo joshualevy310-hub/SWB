@@ -2,27 +2,14 @@
 
 let viewW = 300;
 let viewH = 400;
-let quality = "standard";
+let quality = SWB.engine.firstQuality();
+let maxDpr = SWB.engine.firstSharpness();
+SWB.engine.tameGlow(ctx);
 
-try {
-  const o = localStorage.getItem("swb-quality");
-  if (Object.hasOwn(QUALITY_DPR, o)) {
-    quality = o;
-  }
-} catch {}
-
-let maxDpr = QUALITY_DPR[quality];
-const qualitySelect = byId("qualityPick");
-qualitySelect.value = quality;
-
-qualitySelect.onchange = () => {
-  quality = qualitySelect.value;
-  try {
-    localStorage.setItem("swb-quality", quality);
-  } catch {}
-  perf.ready = false;
-  SWB.engine.changeDensityControl(QUALITY_DPR[quality]);
-};
+byId("qualityPick").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-quality]");
+  if (button) SWB.engine.pickQuality(button.dataset.quality);
+});
 
 new ResizeObserver(SWB.engine.resize).observe(ringCanvas);
 SWB.engine.resize();

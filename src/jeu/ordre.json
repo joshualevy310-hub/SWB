@@ -1,6 +1,7 @@
 [
   "socle/espace",
   "moteur/affichage",
+  "moteur/qualite",
   "moteur/apparence",
   "moteur/boucle",
   "moteur/geometrie",
@@ -123,6 +124,7 @@
   "compte/compte",
   "compte/rivaux",
   "outils/enregistrement",
+  "outils/replays",
   "outils/moderateur",
   "outils/studio",
   "demarrage/01-ecran",

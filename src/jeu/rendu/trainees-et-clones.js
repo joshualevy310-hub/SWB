@@ -618,3 +618,20 @@ const cloneShows = new WeakMap();
 const CLONE_OFFSETS = [-2, -1, 0, 1, 2];
 const CLONES_MERGE_START = 2700;
 const CLONES_MERGE_MS = 650;
+
+/* calque réduit des images rémanentes */
+const ghostView = { cv: null, c: null, k: 0.2 };
+
+SWB.render.ghostLayer = function () {
+  if (!ghostView.cv) {
+    ghostView.cv = document.createElement("canvas");
+    ghostView.c = ghostView.cv.getContext("2d");
+  }
+  const width = Math.max(1, Math.round(ringCanvas.width * ghostView.k));
+  const height = Math.max(1, Math.round(ringCanvas.height * ghostView.k));
+  if (ghostView.cv.width !== width || ghostView.cv.height !== height) {
+    ghostView.cv.width = width;
+    ghostView.cv.height = height;
+  }
+  return ghostView;
+};

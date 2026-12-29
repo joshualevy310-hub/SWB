@@ -97,7 +97,7 @@ const RESERVE = [
       "a-hemo-rage cape-abysses hemo-sauvagerie e-hemo-switch e-imprevisibilite",
     ],
   },
-  { name: "Éclipse", items: ["ecl-couronne cape-ecl a-ecl"] },
+  { name: "Éclipse", items: ["ecl-couronne cape-ecl"] },
 ];
 
 for (const { items, back } of RESERVE) {
