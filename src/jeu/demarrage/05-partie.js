@@ -60,6 +60,12 @@ const game = {
   document.addEventListener(o, () => SWB.engine.audio(), { passive: true, capture: true }),
 );
 
+/* jeu quitté ou mis de côté en plein combat : rien ne se perd */
+addEventListener("pagehide", () => SWB.engine.persistLate(true));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) SWB.engine.persistLate(true);
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && audioCtx && audioCtx.state !== "running")
     try {

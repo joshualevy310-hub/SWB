@@ -229,16 +229,14 @@ HALLS[3] = {
       const ledText2 = ledText(V.name, "#ffb52e");
       pen.drawImage(ledText2, -84, y - 13, 168, 22);
     }
-    const ledText2 = ledText(
+    const clockText =
       "R" +
-        (1 + (Math.floor(t / 9000) % 3)) +
-        "  " +
-        String(Math.floor(((((90000 - t) % 90000) + 90000) % 90000) / 30000)) +
-        ":" +
-        String(Math.floor(((((90000 - t) % 30000) + 30000) % 30000) / 1000)).padStart(2, "0"),
-      "#ff5a3c",
-    );
-    pen.drawImage(ledText2, -46, y + 17, 92, 24);
+      (1 + (Math.floor(t / 9000) % 3)) +
+      "  " +
+      String(Math.floor(((((90000 - t) % 90000) + 90000) % 90000) / 30000)) +
+      ":" +
+      String(Math.floor(((((90000 - t) % 30000) + 30000) % 30000) / 1000)).padStart(2, "0");
+    drawLedClock(pen, clockText, "#ff5a3c", -46, y + 17, 92, 24);
     for (let i = 0; i < 30; i++)
       T.r(-86.5 + i * 5.9, y + 52, 2.6, 2.6, (i + Math.floor(t / 110)) % 5 < 2 ? "#ffcf4a" : "#4a2f14");
     for (const side of [-1, 1])
@@ -320,20 +318,22 @@ HALLS[3] = {
 /* texte en points lumineux */
 const ledCache = new Map();
 
-const ledText = (name, c) => {
-  const key = name + c + isFontReady('700 14px "Barlow Condensed"');
+const ledText = (name, c, glyph = false) => {
+  const key = name + c + glyph + isFontReady('700 14px "Barlow Condensed"');
   if (ledCache.has(key)) return ledCache.get(key);
   const height = 13;
   const canvas = document.createElement("canvas");
   const pen = canvas.getContext("2d", { willReadFrequently: true });
   pen.font = '700 14px "Barlow Condensed", "Arial Narrow", sans-serif';
-  const width = Math.max(24, Math.ceil(pen.measureText(name).width) + 4);
+  const width = glyph
+    ? Math.ceil(pen.measureText(name).width) + 1
+    : Math.max(24, Math.ceil(pen.measureText(name).width) + 4);
   canvas.width = width;
   canvas.height = height;
   pen.font = '700 14px "Barlow Condensed", "Arial Narrow", sans-serif';
   pen.textBaseline = "middle";
   pen.fillStyle = "#fff";
-  pen.fillText(name, 2, height / 2 + 1);
+  pen.fillText(name, glyph ? 0.5 : 2, height / 2 + 1);
   const data = pen.getImageData(0, 0, width, height).data;
   const canvas2 = document.createElement("canvas");
   const pen2 = canvas2.getContext("2d");
@@ -352,4 +352,17 @@ const ledText = (name, c) => {
   }
   ledCache.set(key, canvas2);
   return canvas2;
+};
+
+/* une horloge change chaque seconde : ses chiffres sont peints une seule fois, tous ensemble, puis assemblés */
+const LED_DIGITS = "R0123456789: ";
+const drawLedClock = (pen, text, c, x, y, width, height) => {
+  const digits = {};
+  for (const digit of LED_DIGITS) digits[digit] = ledText(digit, c, true);
+  const glyphs = [...text].map((digit) => digits[digit]);
+  const scale = width / glyphs.reduce((sum, glyph) => sum + glyph.width, 0);
+  for (const glyph of glyphs) {
+    pen.drawImage(glyph, x, y, glyph.width * scale, height);
+    x += glyph.width * scale;
+  }
 };

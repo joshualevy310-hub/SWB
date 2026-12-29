@@ -3,7 +3,7 @@
 let viewW = 300;
 let viewH = 400;
 let quality = SWB.engine.firstQuality();
-let maxDpr = SWB.engine.firstSharpness();
+let maxDpr = QUALITIES[quality].dpr;
 SWB.engine.tameGlow(ctx);
 
 byId("qualityPick").addEventListener("click", (event) => {
@@ -12,7 +12,7 @@ byId("qualityPick").addEventListener("click", (event) => {
 });
 
 new ResizeObserver(SWB.engine.resize).observe(ringCanvas);
-SWB.engine.resize();
+SWB.engine.resize(true);
 SWB.engine.fitScreen();
 window.addEventListener("resize", SWB.engine.fitScreen);
 window.addEventListener("orientationchange", () => setTimeout(SWB.engine.fitScreen, 250));

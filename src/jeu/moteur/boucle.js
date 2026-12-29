@@ -16,13 +16,27 @@ const later = function (draw) {
 };
 
 SWB.engine.frame = function (e) {
+  /* l'image suivante est demandée d'abord : si celle-ci plante, le jeu continue au lieu de rester figé */
+  requestAnimationFrame(SWB.engine.frame);
+  try {
+    SWB.engine.paintFrame(e);
+  } catch (err) {
+    SWB.engine.reportIncident("engine.frame", err);
+    labels.length = 0;
+    SWB.engine.resize(true); /* repart d'un crayon sain */
+    throw err;
+  }
+};
+
+SWB.engine.paintFrame = function (e) {
   if (currentNotice?.defer && !SWB.ui.menuNotification()) {
     SWB.ui.holdNotification();
     SWB.ui.nextToast();
   }
-  let t = Math.min(50, e - lastFrameAt);
+  let t = clamp(e - lastFrameAt, 0, 50);
   lastFrameAt = e;
   try {
+    SWB.engine.persistLate();
     SWB.engine.perfTick(e - (SWB.engine.frame.prev || e));
     SWB.render.perfHud(e - (SWB.engine.frame.prev || e));
   } catch (err) {
@@ -57,7 +71,6 @@ SWB.engine.frame = function (e) {
   }
   game.vt += t;
   if (game.mode === "menu" && !byId("welcome").hidden && !recorder.rec && !passPlusReveal && !obsidianReveal) {
-    requestAnimationFrame(SWB.engine.frame);
     return;
   }
   if (
@@ -66,18 +79,16 @@ SWB.engine.frame = function (e) {
     !byId("over").hidden &&
     !recorder.rec
   ) {
-    requestAnimationFrame(SWB.engine.frame);
     return;
   }
   if (
     game.mode === "menu" &&
-    (byId("menu").hidden || detail().calm) &&
+    byId("menu").hidden &&
     !recorder.rec &&
     !passPlusReveal &&
     !obsidianReveal &&
     e - (SWB.engine.frame.menu2 || 0) < 30
   ) {
-    requestAnimationFrame(SWB.engine.frame);
     return;
   }
   if (game.mode === "menu" && SWB.engine.frame.menu2) {
@@ -164,7 +175,6 @@ SWB.engine.frame = function (e) {
     !recorder.rec
   ) {
     SWB.emotes.rollCinematic(e);
-    requestAnimationFrame(SWB.engine.frame);
     return;
   }
   ctx.save();
@@ -533,7 +543,7 @@ SWB.engine.frame = function (e) {
                 open: game.t < fight.botOpen,
                 later: later,
                 rot: P + (over ? 0 : fight.fst.rot || 0),
-                look: fight.look || (fight.key === "clone" ? SWB.engine.look() : null),
+                look: fight.look || (fight.key === "clone" ? (fight.ownLook ??= SWB.engine.look()) : null),
                 emo: emoteActive,
                 ko: over && S >= 1130 ? Math.max(0.01, clamp((S - 1130) / 350, 0, 1)) : 0,
               }),
@@ -950,6 +960,7 @@ SWB.engine.frame = function (e) {
                 stun: false,
                 punchK: 0,
                 phys: Object.assign({}, player.phys),
+                twin: player,
               }),
               a: (uUIret ? 0.3 : flowActive2 ? 0.2 : 0.15) + 0.06 * (A - x),
             });
@@ -957,32 +968,34 @@ SWB.engine.frame = function (e) {
         }
       }
       if (list.length) {
-        const aura = look.aura && look.aura.style === "void";
-        const ghostLayer = SWB.render.ghostLayer();
-        const pen = ghostLayer.c;
-        const R = ghostLayer.k;
-        const matrix = ctx.getTransform();
-        pen.setTransform(1, 0, 0, 1, 0, 0);
-        pen.globalCompositeOperation = "source-over";
-        pen.globalAlpha = 1;
-        pen.clearRect(0, 0, ghostLayer.cv.width, ghostLayer.cv.height);
-        pen.setTransform(matrix.a * R, matrix.b * R, matrix.c * R, matrix.d * R, matrix.e * R, matrix.f * R);
-        for (const E of list) {
-          pen.globalAlpha = Math.min(1, E.a * 3);
-          SWB.catalog.drawFighter(pen, E.f, body, merged, 0);
+        if (detail().blur > 1) {
+          const aura = look.aura && look.aura.style === "void";
+          const ghostLayer = SWB.render.ghostLayer();
+          const pen = ghostLayer.c;
+          const R = ghostLayer.k;
+          const matrix = ctx.getTransform();
+          pen.setTransform(1, 0, 0, 1, 0, 0);
+          pen.globalCompositeOperation = "source-over";
+          pen.globalAlpha = 1;
+          pen.clearRect(0, 0, ghostLayer.cv.width, ghostLayer.cv.height);
+          pen.setTransform(matrix.a * R, matrix.b * R, matrix.c * R, matrix.d * R, matrix.e * R, matrix.f * R);
+          for (const E of list) {
+            pen.globalAlpha = Math.min(1, E.a * 3);
+            SWB.catalog.drawFighter(pen, E.f, body, merged, 0);
+          }
+          pen.setTransform(1, 0, 0, 1, 0, 0);
+          pen.globalAlpha = 1;
+          pen.globalCompositeOperation = "source-in";
+          pen.fillStyle = aura ? "rgb(4,4,10)" : "#bfe9ff";
+          pen.fillRect(0, 0, ghostLayer.cv.width, ghostLayer.cv.height);
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+          ctx.globalAlpha = aura ? 0.55 : flowActive2 ? 0.5 : 0.3;
+          ctx.globalCompositeOperation = aura ? "source-over" : "lighter";
+          ctx.drawImage(ghostLayer.cv, 0, 0, ringCanvas.width, ringCanvas.height);
+          ctx.restore();
         }
-        pen.setTransform(1, 0, 0, 1, 0, 0);
-        pen.globalAlpha = 1;
-        pen.globalCompositeOperation = "source-in";
-        pen.fillStyle = aura ? "rgb(4,4,10)" : "#bfe9ff";
-        pen.fillRect(0, 0, ghostLayer.cv.width, ghostLayer.cv.height);
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.imageSmoothingEnabled = true;
-        ctx.globalAlpha = aura ? 0.55 : flowActive2 ? 0.5 : 0.3;
-        ctx.globalCompositeOperation = aura ? "source-over" : "lighter";
-        ctx.drawImage(ghostLayer.cv, 0, 0, ringCanvas.width, ringCanvas.height);
-        ctx.restore();
         for (const E of list) {
           ctx.save();
           ctx.globalAlpha = E.a;
@@ -1181,16 +1194,18 @@ SWB.engine.frame = function (e) {
           } else {
             ctx.save();
             ctx.globalAlpha = g.alpha ?? 1;
-            SWB.render.drawPlayerGlove(
+            const foeLook = (game.vs && game.vs.look) || game.foeLook;
+            SWB.render.gloveOn(
               ctx,
+              foeLook && SWB.render.foeRig(foeLook),
+              "fist",
               g.x,
               g.y,
               g.r,
-              (game.vs && game.vs.look) || game.foeLook || { gloves: COLORS.red, box: true },
-              game.vt,
+              foeLook || { gloves: COLORS.red, box: true },
               g.tp ? g.side : 1,
               g.tp ? Math.atan2(g.tp.dB.y, g.tp.dB.x) : Math.PI / 2,
-              !g.tp,
+              { front: !g.tp },
             );
             ctx.restore();
           }
@@ -1458,7 +1473,6 @@ SWB.engine.frame = function (e) {
   if (!byId("prep").hidden && !byId("prepPv").hidden) {
     SWB.wardrobe.drawPrepPreview(t);
   }
-  requestAnimationFrame(SWB.engine.frame);
 };
 
 const coachSpeed = () => (game.mode === "play" && coachActive() && +save.settings.cSlow) || 1;

@@ -2775,6 +2775,21 @@ SWB.render.portraitFace = function (pen, face, x2, y2, a, l, skinHead, expressio
   pen.restore();
 };
 
+/* la tache d'ombre ronde, peinte une seule fois */
+let softShadowImage = null;
+SWB.render.softShadow = function () {
+  if (softShadowImage) return softShadowImage;
+  softShadowImage = document.createElement("canvas");
+  softShadowImage.width = softShadowImage.height = 128;
+  const pen = softShadowImage.getContext("2d");
+  const gradient = pen.createRadialGradient(64, 64, 2, 64, 64, 64);
+  gradient.addColorStop(0, "#100e2390");
+  gradient.addColorStop(1, "#0e122000");
+  pen.fillStyle = gradient;
+  pen.fillRect(0, 0, 128, 128);
+  return softShadowImage;
+};
+
 SWB.render.groundFace = function (pen, t, point, point2, a, l, r, d, f) {
   const u = t[-1];
   const p = t[1];
@@ -2784,17 +2799,12 @@ SWB.render.groundFace = function (pen, t, point, point2, a, l, r, d, f) {
   const g = Math.min(f, Math.max(u.fy, p.fy) + d * 0.45) + 0.064 * d;
   const b = (P, x) => [P + (g - x) * 0.2, g - (g - x) * 0.105];
   pen.save();
-  const gradient = pen.createRadialGradient(0, 0, 0.03, 0, 0, 1);
-  gradient.addColorStop(0, "#100e2390");
-  gradient.addColorStop(1, "#0e122000");
+  const shadow = SWB.render.softShadow();
+  const full = pen.globalAlpha;
   const v = (x, y, scaleX, scaleY, alpha) => {
-    pen.save();
-    pen.globalAlpha *= alpha;
-    pen.translate(x, y);
-    pen.scale(scaleX, scaleY);
-    pen.fillStyle = gradient;
-    pen.fillRect(-1, -1, 2, 2);
-    pen.restore();
+    pen.globalAlpha = full * alpha;
+    pen.drawImage(shadow, x - scaleX, y - scaleY, scaleX * 2, scaleY * 2);
+    pen.globalAlpha = full;
   };
   v(c, g - 0.04 * d, 1.3 * d, 0.23 * d, 0.56);
   pen.strokeStyle = "#0f112235";

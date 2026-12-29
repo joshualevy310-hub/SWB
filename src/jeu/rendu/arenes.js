@@ -216,12 +216,15 @@ SWB.render.currentArena = function () {
 /* qualité Faible : la salle entière tient dans une seule image, refaite seulement quand il le faut */
 SWB.render.arenaPosed = function (currentArena, rankIndex) {
   const sharp = Math.min(maxDpr, window.devicePixelRatio || 1);
-  const flip = currentArena === "ar-colisee" && rankIndex < 0 ? Math.floor(game.vt / 1000) : 0;
+  /* le panneau TABLE du Colisée : repeint une fois, quand son volet a fini de tomber entre deux adversaires */
+  const table = currentArena === "ar-colisee" && rankIndex < 0 ? tableFlipState() : null;
+  const flip = table && (table.a > FLIP_MS ? table.to : table.from);
   const key = [currentArena, rankIndex, viewW, viewH, sharp, flip, !!game.tuto, isFontReady("20px Anton")].join("/");
   if (posedArena.key === key) return posedArena.cv;
   const canvas = posedArena.cv || (posedArena.cv = document.createElement("canvas"));
-  canvas.width = Math.ceil(viewW * sharp);
-  canvas.height = Math.ceil(viewH * sharp);
+  /* exactement les points de l'écran : le poser n'est qu'une copie */
+  canvas.width = ringCanvas.width;
+  canvas.height = ringCanvas.height;
   const pen = canvas.getContext("2d");
   pen.scale(sharp, sharp);
   if (rankIndex >= 0) {
@@ -244,7 +247,9 @@ SWB.render.arenaPosed = function (currentArena, rankIndex) {
 SWB.render.drawArena = function (currentArena) {
   const rankIndex = SWB.ui.circuitShowcase();
   if (!detail().live) {
-    ctx.drawImage(SWB.render.arenaPosed(currentArena, rankIndex), 0, 0, viewW, viewH);
+    const posed = SWB.render.arenaPosed(currentArena, rankIndex);
+    const sharp = SWB.engine.resize.dpr;
+    ctx.drawImage(posed, 0, 0, posed.width / sharp, posed.height / sharp);
     return;
   }
   if (rankIndex >= 0) {
@@ -265,20 +270,28 @@ SWB.render.drawArena = function (currentArena) {
   SWB.render.arenaShade(ctx);
 };
 
-/* les bords s'assombrissent, pour garder l'œil sur les boxeurs */
+/* les bords s'assombrissent, pour garder l'œil sur les boxeurs : un voile flou, peint une fois en petit */
 SWB.render.arenaShade = function (pen) {
-  const gradient = pen.createRadialGradient(
-    viewW / 2,
-    viewH * 0.6,
-    Math.min(viewW, viewH) * 0.35,
-    viewW / 2,
-    viewH * 0.6,
-    Math.max(viewW, viewH) * 0.8,
-  );
-  gradient.addColorStop(0, "rgba(0,0,0,0)");
-  gradient.addColorStop(1, "rgba(0,0,0,0.35)");
-  pen.fillStyle = gradient;
-  pen.fillRect(0, 0, viewW, viewH);
+  const key = viewW + "/" + viewH;
+  if (arenaVeil.key !== key) {
+    arenaVeil.key = key;
+    arenaVeil.cv ||= document.createElement("canvas");
+    arenaVeil.cv.width = Math.ceil(viewW / 4);
+    arenaVeil.cv.height = Math.ceil(viewH / 4);
+    const veil = arenaVeil.cv.getContext("2d");
+    const middle = [arenaVeil.cv.width / 2, arenaVeil.cv.height * 0.6];
+    const gradient = veil.createRadialGradient(
+      ...middle,
+      Math.min(viewW, viewH) * 0.0875,
+      ...middle,
+      Math.max(viewW, viewH) * 0.2,
+    );
+    gradient.addColorStop(0, "rgba(0,0,0,0)");
+    gradient.addColorStop(1, "rgba(0,0,0,0.35)");
+    veil.fillStyle = gradient;
+    veil.fillRect(0, 0, arenaVeil.cv.width, arenaVeil.cv.height);
+  }
+  pen.drawImage(arenaVeil.cv, 0, 0, viewW, viewH);
 };
 
 SWB.render.ringLive = function () {
@@ -307,53 +320,52 @@ SWB.render.crowdMood = function () {
   return game.mode === "play" && game.t - (game.lastLandT || -1e9) < 500 ? "ooh" : "idle";
 };
 
+/* Le public : toutes ses poses sont peintes d'avance, avant le gong. Pendant le combat on ne fait que passer de l'une à
+   l'autre. Chaque pose : [humeur, instant]. */
+const CROWD_POSES = { idle: [0, 1400], ooh: [0], cheer: [0, 260, 520] };
+
 SWB.render.drawCrowdCached = function (pen, list, s) {
   if (!list || !list.length) return;
   let n = crowdCache.get(s);
-  const devicePixelRatio = Math.min(detail().fine ? 2 : 1.5, maxDpr, window.devicePixelRatio || 1);
-  if (!n || n.pixel2 !== devicePixelRatio || n.list !== list || n.W !== viewW || n.H !== viewH) {
-    let r = Infinity;
-    let d = -1 / 0;
-    for (const u of list) {
-      r = Math.min(r, u.y - u.r * 2.2);
-      d = Math.max(d, u.y + u.r * 2.6);
-    }
-    r = Math.max(0, Math.floor(r));
-    d = Math.min(viewH, Math.ceil(d));
-    const f = (n && n.cv) || document.createElement("canvas");
-    f.width = Math.max(1, Math.round(viewW * devicePixelRatio));
-    f.height = Math.max(1, Math.round((d - r) * devicePixelRatio));
-    n = { pixel2: devicePixelRatio, cv: f, list: list, W: viewW, H: viewH, y0: r, y1: d, t: -1e9, mood: null };
+  const sharp = Math.min(detail().fine ? 2 : 1.5, maxDpr, window.devicePixelRatio || 1);
+  if (!n || n.sharp !== sharp || n.list !== list || n.W !== viewW || n.H !== viewH) {
+    n = SWB.render.paintCrowd(list, sharp, n);
     crowdCache.set(s, n);
   }
-  const crowdMood = SWB.render.crowdMood();
-  if (
-    game.vt - n.t >
-      (reducedMotion
-        ? 1000
-        : crowdMood === "idle" || !detail().live
-          ? detail().tick
-          : perf.ema > 19 || crowdMood === "ooh"
-            ? 220
-            : 90) ||
-    crowdMood !== n.mood
-  ) {
-    n.t = game.vt;
-    n.mood = crowdMood;
-    const pen = n.cv.getContext("2d");
-    pen.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, -n.y0 * devicePixelRatio);
-    pen.clearRect(0, n.y0, viewW, n.y1 - n.y0);
-    SWB.render.drawCrowdFaces(pen, list);
-  }
-  pen.drawImage(n.cv, 0, n.y0, viewW, n.y1 - n.y0);
+  const mood = SWB.render.crowdMood();
+  const poses = n.poses[mood === "mock" ? "cheer" : mood];
+  const beat = reducedMotion || !detail().live ? 1200 : mood === "idle" ? 700 : 130;
+  pen.drawImage(poses[Math.floor(game.vt / beat) % poses.length], 0, n.y0, viewW, n.y1 - n.y0);
 };
 
-SWB.render.drawCrowdFaces = function (pen = ctx, list = crowd) {
-  const crowdMood = SWB.render.crowdMood();
-  const n = game.vt;
+SWB.render.paintCrowd = function (list, sharp, old) {
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const u of list) {
+    top = Math.min(top, u.y - u.r * 2.2);
+    bottom = Math.max(bottom, u.y + u.r * 2.6);
+  }
+  top = Math.max(0, Math.floor(top));
+  bottom = Math.min(viewH, Math.ceil(bottom));
+  const poses = {};
+  for (const [mood, times] of Object.entries(CROWD_POSES)) {
+    poses[mood] = times.map((time, k) => {
+      const canvas = old?.poses[mood][k] || document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(viewW * sharp));
+      canvas.height = Math.max(1, Math.round((bottom - top) * sharp));
+      const pen = canvas.getContext("2d");
+      pen.setTransform(sharp, 0, 0, sharp, 0, -top * sharp);
+      SWB.render.drawCrowdFaces(pen, list, mood, time);
+      return canvas;
+    });
+  }
+  return { sharp, list, poses, W: viewW, H: viewH, y0: top, y1: bottom };
+};
+
+SWB.render.drawCrowdFaces = function (pen, list, mood, n) {
   for (const a of list) {
     const l = a.r;
-    const r = crowdMood === "cheer" || crowdMood === "mock";
+    const r = mood === "cheer";
     const d = r ? Math.abs(Math.sin(n / (170 + a.sd * 90) + a.ph)) * l * 0.6 : Math.sin(n / 900 + a.ph) * l * 0.08;
     const x = a.x;
     const y = a.y - d;
@@ -402,7 +414,7 @@ SWB.render.drawCrowdFaces = function (pen = ctx, list = crowd) {
     pen.fillStyle = "#0a0c1a";
     if (a.sd > 0.83) pen.fillRect(-0.83, -0.12, 1.66, 0.35);
     else for (const side of [-1, 1]) pen.fillRect(0.31 * side - 0.105, -0.05, 0.21, 0.27);
-    if (r || crowdMood === "ooh") {
+    if (r || mood === "ooh") {
       pen.beginPath();
       pen.arc(0, 0.51, 0.18, 0, Math.PI * 2);
       pen.fill();
@@ -441,3 +453,4 @@ let noiseTexture = null;
 const crowdCache = new Map();
 
 const posedArena = { key: "", cv: null };
+const arenaVeil = { key: "", cv: null };

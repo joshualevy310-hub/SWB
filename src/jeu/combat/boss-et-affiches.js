@@ -15,7 +15,8 @@ SWB.combat.fighterIdentity = function (rival) {
   );
 };
 
-SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, a) {
+/* part : "mask" (la tête), "legs" (le pantalon) ou "vest" (la veste) */
+SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, part) {
   const [l, color, d] = SWB.combat.fighterIdentity(rival);
   const color2 = "#0b0e18";
   const u = !!d;
@@ -42,7 +43,7 @@ SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, a) {
     pen.lineWidth = lineWidth;
     SWB.engine.line(pen, ...y);
   };
-  if (a)
+  if (part === "mask")
     if (rival === "colosse") {
       c(
         "#3a2326",
@@ -97,11 +98,7 @@ SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, a) {
         h(l, 0.075, -0.45, -0.29, 0.43, -0.29);
       }
     }
-  else {
-    const gradient = pen.createLinearGradient(-p, 0, p, 0.1);
-    gradient.addColorStop(0, color);
-    gradient.addColorStop(0.49, color2);
-    gradient.addColorStop(1, color);
+  else if (part === "legs")
     for (const side of [-1, 1]) {
       const leg = body.legs[side];
       const v = (L) => (L - body.x) / body.u;
@@ -116,6 +113,11 @@ SWB.combat.drawRivalPortrait = function (pen, body, rival, variant, a) {
       h(color2, 0.18, x, k - 0.02, x + side * 0.2, k);
       h(l, 0.04, x - side * 0.07, k + 0.072, x + side * 0.26, k + 0.072);
     }
+  else {
+    const gradient = pen.createLinearGradient(-p, 0, p, 0.1);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(0.49, color2);
+    gradient.addColorStop(1, color);
     c(gradient, [-0.34, 0.48, -p, 0.68, -p * 0.75, 1.39, -0.43, 2.02, 0.43, 2.02, p * 0.75, 1.39, p, 0.68, 0.34, 0.48]);
     for (const side of [-1, 1]) {
       h("#ffffff35", 0.028, side * 0.33, 0.51, side * (p - 0.045), 0.69, side * (p * 0.75 - 0.035), 1.34);
@@ -436,16 +438,29 @@ SWB.combat.drawPortrait = function (pen, width, height, look, a) {
   }
 };
 
-SWB.combat.updateHud = function (game2) {
+/* le bandeau des modes de rue : portrait, points de vie, adversaires restants. Complète `show` (interface/combat.js). */
+SWB.combat.updateHud = function (game2, show) {
   const target = byId("hpLbl").closest("header");
-  const s = ["urban", "ultimate", "classic"].includes(game2) && !game.tuto;
-  const boss = s && game.boss;
-  byId("combo").removeAttribute("aria-label");
-  byId("score").style.fontSize = s && String(game.score).length > 5 ? "16px" : "";
-  target.classList.toggle("liveHud", s);
-  target.classList.toggle("bossHud", !!boss);
-  byId("hudPause").hidden = !s || game.mode !== "play";
-  if (!s) return;
+  const live = ["urban", "ultimate", "classic"].includes(game2) && !game.tuto;
+  const boss = live && game.boss;
+  const street = live && game2 !== "ultimate";
+  const few = street && game2 !== "classic" && !boss && game.streak < 2;
+  hudWrite("score", "fontSize", live && String(game.score).length > 5 ? "16px" : "");
+  hudWrite("hudPause", "hidden", !live || game.mode !== "play");
+  const ink = boss ? SWB.combat.fighterIdentity(boss.B.id)[0] : "";
+  const count = few ? standingEnemies().length : 0;
+  const state = [live, !!boss, game2 === "ultimate", ink, few, count].join();
+  if (target.state !== state) {
+    target.state = state;
+    target.classList.toggle("liveHud", live);
+    target.classList.toggle("bossHud", !!boss);
+    if (live) target.classList.toggle("hudSpeed", game2 === "ultimate");
+    if (street && boss) target.style.setProperty("--hud-ink", ink);
+    else if (live && !boss) target.style.removeProperty("--hud-ink");
+    if (few) byId("combo").setAttribute("aria-label", count + " en face");
+    else byId("combo").removeAttribute("aria-label");
+  }
+  if (!live) return;
   if (target.run3 !== game.runId) {
     target.run3 = game.runId;
     try {
@@ -454,32 +469,21 @@ SWB.combat.updateHud = function (game2) {
       SWB.engine.reportIncident("hudPortrait", err);
     }
   }
-  target.classList.toggle("hudSpeed", game2 === "ultimate");
-  if (!boss) {
-    target.style.removeProperty("--hud-ink");
-  }
-  if (game2 === "ultimate") return;
-  const a = Math.max(0, Math.round(game.hp));
-  byId("hpLbl").textContent = a + " PV";
-  byId("hudLoss").style.width = Math.min(100, a) + "%";
-  byId("round").textContent = boss ? "Boss" : game.free ? "Libre" : "Vague " + String(game.wave).padStart(2, "0");
-  if (game2 === "classic") {
-    byId("round").textContent = "Round " + game.round;
-    return;
-  }
+  if (!street) return;
+  const hp = Math.max(0, Math.round(game.hp));
+  show.label = hp + " PV";
+  hudWrite("hudLoss", "width", Math.min(100, hp) + "%");
+  if (game2 === "classic") return;
+  show.round = boss ? "Boss" : game.free ? "Libre" : "Vague " + String(game.wave).padStart(2, "0");
   if (boss) {
-    target.style.setProperty("--hud-ink", SWB.combat.fighterIdentity(boss.B.id)[0]);
-    byId("score").textContent = game.counters;
-    byId("combo").textContent = "Contres";
-  } else if (game.streak < 2) {
-    const count = standingEnemies().length;
-    byId("combo").innerHTML = Array.from(
-      { length: Math.min(count, 5) },
-      () =>
-        '<svg width="12" height="13" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="4" r="4"/><path d="M1 16Q1 9 8 9Q15 9 15 16Z"/></svg>',
-    ).join("");
-    byId("combo").setAttribute("aria-label", count + " en face");
-  } else byId("combo").removeAttribute("aria-label");
+    show.score = game.counters;
+    show.combo = "Contres";
+  } else if (few) {
+    show.combo =
+      '<svg width="12" height="13" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="4" r="4"/><path d="M1 16Q1 9 8 9Q15 9 15 16Z"/></svg>'.repeat(
+        Math.min(count, 5),
+      );
+  }
 };
 
 SWB.combat.drawBossBar = function (enemy) {

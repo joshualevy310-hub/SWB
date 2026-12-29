@@ -73,7 +73,8 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | les cosmétiques mis de côté pendant la bêta (`back: true` ressort un groupe) | `donnees/reserve.js` |
 | la date du jeu : heure du serveur du site, changement de jour à minuit à Paris | `moteur/heure.js` |
 | la qualité graphique : ce que chaque niveau (Faible, Normale, Élevée, Ultra) affiche | `moteur/qualite.js` |
-| la baisse automatique de la netteté quand le téléphone rame | `moteur/affichage.js` (`perfTick`) |
+| les tenues peintes une seule fois avant le combat, puis posées à chaque image (taille, nombre de poses) | `rendu/planches.js` |
+| quand la sauvegarde s'écrit pendant un combat | `moteur/sauvegarde.js` (`persistLate`, `SAVE_WAIT_MS`) |
 | ce qu'on voit sur le dos des tenues | `rendu/face-et-dos.js` |
 | les chances et la durée des coffres | `donnees/coffres.js` |
 | les coffres Classique, Urbain et Ultime : paliers, chances, contenu | `donnees/coffres.js`, `MODE_CHESTS` et la suite (code : `coffres/modes.js`) |
@@ -98,7 +99,8 @@ node tests/fin.mjs                         → la fin d'un duel ne lance jamais 
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)
 node tests/traits.mjs                      → les traits humains des bots : temps variés, barres, mémoire, coup faible, double esquive, attente reconnue, séries arrêtées, attention
-node tests/qualite.mjs                     → les quatre niveaux de qualité, et l'allègement automatique quand le jeu rame
+node tests/qualite.mjs                     → les quatre niveaux de qualité, et rien qui change tout seul, même quand le jeu rame
+node tests/fluidite.mjs                    → pendant un combat, peu de coups de crayon par image, rien de lourd fabriqué, une image qui plante ne fige pas le jeu
 node tests/replay.mjs                      → la vidéo ne montre que le combat, sans texte, et ne perd aucune image
 ```
 

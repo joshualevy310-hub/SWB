@@ -108,7 +108,6 @@ SWB.combat.start = function (e) {
   }
   game.player.hamA = null;
   SWB.combat.forgetFingers();
-  SWB.engine.perfStartControl();
   strikeInk.length = 0;
   lastAttackAt = -1 / 0;
   byId("cornerAdvice").hidden = true;

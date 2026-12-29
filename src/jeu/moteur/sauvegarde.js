@@ -134,7 +134,24 @@ SWB.engine.trophyGifts = function () {
   }
 };
 
+/* Pendant l'action, la sauvegarde attend : l'écrire à chaque coup faisait sauter des images. Elle part dès que le combat
+   s'arrête (fin, pause, jeu quitté : voir 05-partie.js), et au plus tard au bout de 30 secondes. */
+let saveLate = 0;
+const SAVE_WAIT_MS = 30000;
+
 SWB.engine.persist = function () {
+  if (game.mode !== "play" || game.paused || document.hidden) SWB.engine.persistNow();
+  else saveLate ||= performance.now();
+};
+
+SWB.engine.persistLate = function (force) {
+  if (!saveLate) return;
+  if (force || game.mode !== "play" || game.paused || performance.now() - saveLate > SAVE_WAIT_MS)
+    SWB.engine.persistNow();
+};
+
+SWB.engine.persistNow = function () {
+  saveLate = 0;
   try {
     if (save.trophies && !save.trophies["demon-all"] && HAMMER_SET.every((e) => save.owned[e])) {
       setTimeout(() => {

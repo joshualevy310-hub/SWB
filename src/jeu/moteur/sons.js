@@ -186,7 +186,12 @@ SWB.engine.soundLoad = function () {
   const t = audioCtx;
   let s = 0;
   const n = () => {
-    if (audioCtx !== t || s >= e.length) return;
+    if (audioCtx !== t) return;
+    if (s >= e.length) {
+      /* la musique du duel aussi, au calme : la préparer au gong faisait sauter des images */
+      SWB.engine.soundNeed("mus_fight");
+      return;
+    }
     const a = e[s++];
     if (soundBuffers[a]) {
       n();

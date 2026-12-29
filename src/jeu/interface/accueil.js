@@ -674,7 +674,7 @@ const drawHomeFoeHead = function (pen, f, x, y, u, ang) {
     { x: f.foe.hitDir * a * 0.47 * u, hy: -a * (f.foe.hitKind39 === "upper" ? 0.35 : 0.13) * u, u },
     f.foe60.rival,
     f.foe.variant,
-    true,
+    "mask",
   );
   pen.restore();
 };

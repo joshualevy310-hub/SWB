@@ -1,110 +1,42 @@
 /* Taille de l'écran, qualité graphique et mesure de fluidité */
 
-SWB.engine.changeDensityControl = function (value) {
-  maxDpr = clamp(value, QUALITIES[quality].floor, QUALITIES[quality].dpr);
-  SWB.engine.keepSharpness();
+/* La netteté est celle du niveau choisi, du début à la fin : le jeu ne la change jamais tout seul. La changer oblige à
+   refaire toute la salle, et ce gel coûtait plus cher que ce qu'il faisait gagner. */
+SWB.engine.setSharpness = function () {
+  maxDpr = QUALITIES[quality].dpr;
   try {
-    SWB.engine.resize();
+    SWB.engine.resize(true);
   } catch (err) {
     SWB.engine.reportIncident("resize33", err);
   }
 };
 
-/* au début de chaque combat : un cran de netteté en plus si le précédent était parfaitement fluide */
-SWB.engine.perfStartControl = function () {
-  const ready = perf.ready && maxDpr < QUALITIES[quality].dpr && window.devicePixelRatio > maxDpr;
-  Object.assign(perf, { ema: 16.7, n: 0, stable: 0, ready: false, slow: 0 });
-  if (ready) {
-    SWB.engine.changeDensityControl(maxDpr + 0.25);
-  }
-};
-
-/* pendant le combat : si ça rame une seconde, on allège, du moins visible au plus visible */
+/* la durée moyenne d'une image pendant le combat. Si ça rame pendant qu'on filme, c'est la vidéo qui cède. */
 SWB.engine.perfTick = function (e) {
   if (game.mode !== "play" || game.paused || document.hidden || e <= 0 || e > 200) {
-    perf.n = perf.slow = perf.stable = 0;
+    perf.slow = 0;
     perf.ema = 16.7;
     return;
   }
-  const t = perf;
-  t.ema += 0.05 * (Math.min(50, e) - t.ema);
-  t.n++;
-  t.stable = t.ema < 18.5 ? t.stable + e : 0;
-  t.slow = t.ema > 20 ? t.slow + e : 0;
-  if (t.stable >= 12000) {
-    t.ready = true;
+  perf.ema += 0.05 * (Math.min(50, e) - perf.ema);
+  perf.slow = perf.ema > 20 ? perf.slow + e : 0;
+  if (perf.slow > 1000) {
+    perf.slow = 0;
+    SWB.tools.recordSlower();
   }
-  if (t.slow > 500) {
-    t.ready = false;
-  }
-  /* cadence de 30 images par seconde, bien régulière : lent, ou bridé par l'économie d'énergie ? */
-  t.even += 0.05 * ((Math.abs(e - 33.3) < 3 ? 1 : 0) - t.even);
-  if (t.capped) {
-    if (t.even < 0.3) t.capped = false;
-    return;
-  }
-  if (t.n <= 45 || t.slow < 1000) return;
-  if (t.even > 0.9) {
-    /* on essaie une image bien plus légère : si rien ne change, c'est bridé, et on rend la netteté */
-    if (t.probe) {
-      t.capped = true;
-      SWB.engine.changeDensityControl(t.probe);
-      t.probe = 0;
-    } else {
-      t.probe = maxDpr;
-      SWB.engine.changeDensityControl(QUALITIES[quality].floor);
-    }
-    t.slow = t.stable = t.n = 0;
-    return;
-  }
-  t.probe = 0;
-  const sharp = Math.min(maxDpr, window.devicePixelRatio || 1);
-  if (SWB.tools.recordSlower()) {
-    /* quand on filme, c'est d'abord la vidéo qui passe de 60 à 30 images par seconde */
-  } else if (sharp > QUALITIES[quality].floor + 0.01) {
-    SWB.engine.changeDensityControl(sharp - (t.ema > 33 ? 0.5 : 0.25));
-  } else if (!t.light) {
-    t.light = true;
-    SWB.engine.applyQuality();
-  } else return;
-  t.slow = t.stable = t.n = 0;
-  t.ema = 16.7;
 };
 
-SWB.engine.resize = function () {
+/* `force` : même si la place n'a pas bougé (changement de qualité) */
+SWB.engine.resize = function (force) {
   const box = ringCanvas.getBoundingClientRect();
   const devicePixelRatio = Math.min(maxDpr, window.devicePixelRatio || 1);
+  if (force !== true && Math.abs(box.width - viewW) < 0.5 && Math.abs(box.height - viewH) < 0.5) return;
   viewW = Math.max(1, box.width);
   viewH = Math.max(1, box.height);
   /* taille paire : c'est ce que demandent les encodeurs vidéo, et le replay filme cet écran tel quel */
   ringCanvas.width = Math.max(2, 2 * Math.floor((viewW * devicePixelRatio) / 2 + 0.05));
   ringCanvas.height = Math.max(2, 2 * Math.floor((viewH * devicePixelRatio) / 2 + 0.05));
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  crowd = [];
-  let s = 7;
-  const n = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const a = ["#f1d3b3", "#e0b48c", "#c68e5f", "#8d5a3b", "#5c3a26", "#f6e0c8"];
-  const l = ["#1b1b1f", "#4a2e1a", "#7a4a22", "#c9a35a", "#d8d8d8", "#8a2a1a"];
-  const r = ["#d6322a", "#2f6fd6", "#f2c14e", "#3fbf6a", "#ffffff", "#7a4ae0", "#ff8a1a", "#22262e"];
-  for (let i = 0; i < 6; i++) {
-    const f = viewH * (0.07 + i * 0.068);
-    const u = Math.max(3.5, Math.min(viewW, viewH) * (0.011 + i * 0.0028));
-    const p = u * QUALITIES[quality].crowd;
-    for (let c = (i % 2 ? p / 2 : 0) + n() * u; c < viewW + u; c += p * (0.85 + n() * 0.35))
-      crowd.push({
-        x: c,
-        y: f + (n() - 0.5) * u * 0.6,
-        r: u,
-        row: i,
-        a: 0.55 + i * 0.08,
-        ph: n() * 6,
-        sk: a[Math.floor(n() * a.length)],
-        hc: l[Math.floor(n() * l.length)],
-        sh: r[Math.floor(n() * r.length)],
-        hair: Math.floor(n() * 4),
-        sd: n(),
-      });
-  }
   streetLayer = null;
   SWB.engine.resize.dpr = devicePixelRatio;
 };
@@ -276,5 +208,4 @@ SWB.engine.fitScreen = function () {
   window.scrollTo(0, 0);
 };
 
-let crowd = [];
-const perf = { ema: 16.7, n: 0, stable: 0, ready: false, slow: 0, light: false, even: 0, probe: 0, capped: false };
+const perf = { ema: 16.7, slow: 0 };

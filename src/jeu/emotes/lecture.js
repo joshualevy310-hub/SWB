@@ -157,15 +157,14 @@ SWB.emotes.pickEmote = function (item) {
 SWB.emotes.updateEmoteButton = function () {
   if (SWB.duel.endSceneEmote()) return;
   const fight = game.mode === "play" && game.game === "vs" && game.vs && !game.vs.over && !game.vs.career;
-  byId("emoBtn").hidden = !fight;
-  byId("emoBtn").classList.remove("call");
-  if (!fight) {
-    byId("emoWheel").hidden = true;
-  }
+  const emoBtnEl = byId("emoBtn");
+  if (emoBtnEl.hidden === !!fight) emoBtnEl.hidden = !fight;
+  if (emoBtnEl.classList.contains("call")) emoBtnEl.classList.remove("call");
+  if (!fight && !byId("emoWheel").hidden) byId("emoWheel").hidden = true;
   const emoBarEl = byId("emoBar");
   const list = fight ? SWB.emotes.favoriteEmotes() : [];
   const text = list.join(",");
-  emoBarEl.hidden = true;
+  if (!emoBarEl.hidden) emoBarEl.hidden = true;
   if (emoBarEl._k !== text) {
     emoBarEl._k = text;
     emoBarEl.innerHTML = list

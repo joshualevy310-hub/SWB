@@ -80,78 +80,79 @@ SWB.ui.checkRun = function () {
   }
 };
 
+/* N'écrit dans la page que ce qui change. Une valeur réécrite, même identique, oblige le téléphone à refaire la mise en
+   page : à chaque image, ça suffit à faire sauter des images. */
+const hudShown = new Map();
+const hudWrite = function (id, key, value) {
+  const slot = id + "." + key;
+  if (hudShown.get(slot) === value) return;
+  hudShown.set(slot, value);
+  if (key === "width" || key === "fontSize") byId(id).style[key] = value;
+  else byId(id)[key] = value;
+};
+
 SWB.ui.hud = function () {
   SWB.emotes.updateEmoteButton();
-  const game2 = game.game;
-  byId("score").textContent = game2 === "ultimate" ? game.streak : game.score;
-  byId("coins").textContent = net.dev ? "∞" : save.coins;
-  const hpFillEl = byId("hpFill");
+  const show = SWB.ui.hudValues(game.game);
+  SWB.combat.updateHud(game.game, show);
+  hudWrite("score", "textContent", String(show.score));
+  hudWrite("coins", "textContent", net.dev ? "∞" : String(save.coins));
+  hudWrite("hpLbl", "textContent", show.label);
+  hudWrite("hpFill", "width", show.bar + "%");
+  hudWrite("hpFill", "className", show.tone);
+  hudWrite("combo", "innerHTML", show.combo);
+  hudWrite("round", "textContent", show.round);
+};
+
+/* ce que disent les barres du haut, selon le mode */
+SWB.ui.hudValues = function (game2) {
+  const show = { score: game2 === "ultimate" ? game.streak : game.score, label: "Toi", tone: "", combo: "" };
   if (game2 === "vs" && game.vs) {
     const fight = game.vs;
-    byId("score").textContent = `${Math.max(0, game.hp)} – ${fight.botHp}`;
-    byId("hpLbl").textContent = "Toi";
-    hpFillEl.style.width = (Math.max(0, game.hp) / (fight.pMax || 100)) * 100 + "%";
-    hpFillEl.className = game.hp <= 35 ? "low" : "";
-    byId("combo").textContent =
-      fight.started && game.mode === "play"
-        ? fight.endAt === Infinity
-          ? "∞"
-          : `${hasRounds(fight) ? `R${fight.round || 1} · ` : ""}${Math.max(0, Math.ceil((fight.endAt - game.t) / 1000))} s`
-        : "";
-    byId("round").textContent = fight.mind46 ? STRATEGIES[fight.mind46.id][0] : fight.d.name;
+    show.score = `${Math.max(0, game.hp)} – ${fight.botHp}`;
+    show.bar = (Math.max(0, game.hp) / (fight.pMax || 100)) * 100;
+    show.tone = game.hp <= 35 ? "low" : "";
+    if (fight.started && game.mode === "play") {
+      const left = Math.max(0, Math.ceil((fight.endAt - game.t) / 1000));
+      show.combo = fight.endAt === Infinity ? "∞" : `${hasRounds(fight) ? `R${fight.round || 1} · ` : ""}${left} s`;
+    }
+    show.round = fight.mind46 ? STRATEGIES[fight.mind46.id][0] : fight.d.name;
   } else if (game2 === "duel") {
     const match = net.match;
     const duelClock = match ? SWB.combat.duelClock() : null;
-    byId("score").textContent = match ? `${match.myPts} – ${match.oppPts}` : "0 – 0";
+    show.score = match ? `${match.myPts} – ${match.oppPts}` : "0 – 0";
     if (duelClock && duelClock.phase === "fight") {
-      byId("hpLbl").textContent = `Session ${duelClock.k + 1}/${ONLINE_DUEL.n} · ${Math.ceil(duelClock.left / 1000)} s`;
-      hpFillEl.style.width = Math.round((duelClock.left / ONLINE_DUEL.session) * 100) + "%";
-      hpFillEl.className = duelClock.left < 5000 ? "low" : "gold";
+      show.label = `Session ${duelClock.k + 1}/${ONLINE_DUEL.n} · ${Math.ceil(duelClock.left / 1000)} s`;
+      show.bar = Math.round((duelClock.left / ONLINE_DUEL.session) * 100);
+      show.tone = duelClock.left < 5000 ? "low" : "gold";
     } else {
-      byId("hpLbl").textContent = duelClock && duelClock.phase === "break" ? "Changement de rôle" : "Duel";
-      hpFillEl.style.width = "100%";
-      hpFillEl.className = "";
+      show.label = duelClock && duelClock.phase === "break" ? "Changement de rôle" : "Duel";
+      show.bar = 100;
     }
-    byId("combo").textContent =
-      !match || game.mode !== "play"
-        ? ""
-        : match.role === "atk"
-          ? match.feintArmed
-            ? "Feinte armée"
-            : "Tu attaques"
-          : match.role === "def"
-            ? "Tu défends"
-            : "";
-    byId("round").textContent = match && match.bot ? "Entraînement" : "Duel";
+    if (match && game.mode === "play") {
+      if (match.role === "atk") show.combo = match.feintArmed ? "Feinte armée" : "Tu attaques";
+      else if (match.role === "def") show.combo = "Tu défends";
+    }
+    show.round = match && match.bot ? "Entraînement" : "Duel";
   } else if (game2 === "ultimate") {
-    byId("hpLbl").textContent = "Vitesse";
-    hpFillEl.style.width = Math.round(clamp((game.speed - 1) / (820 / 160 - 1), 0, 1) * 100) + "%";
-    hpFillEl.className = "gold";
-    byId("combo").textContent =
-      game.mode === "play"
-        ? `x${game.speed.toFixed(1)}${game.uShield ? " · \uE103" + (game.uShield > 1 ? "×" + formatInfinite(game.uShield) : "") : ""}`
-        : "";
-    byId("round").textContent = "Ultime";
-  } else {
-    byId("hpLbl").textContent = "Toi";
-    hpFillEl.style.width = Math.max(0, game.hp) + "%";
-    hpFillEl.className = game.hp <= 35 ? "low" : "";
-    const s = 1 + Math.floor(game.streak / 5);
-    if (game2 === "urban") {
-      const count = standingEnemies().length;
-      byId("round").textContent = game.boss ? "Boss" : "Vague " + game.wave;
-      byId("combo").textContent =
-        game.streak >= 2
-          ? `Combo ${game.streak}${s > 1 ? " · x" + s : ""}`
-          : game.mode === "play"
-            ? `${count} en face`
-            : "";
-    } else {
-      byId("combo").textContent = game.streak >= 2 ? `Combo ${game.streak}${s > 1 ? " · x" + s : ""}` : "";
-      byId("round").textContent = game.tuto ? "Tutoriel" : "Round " + game.round;
+    show.label = "Vitesse";
+    show.bar = Math.round(clamp((game.speed - 1) / (820 / 160 - 1), 0, 1) * 100);
+    show.tone = "gold";
+    if (game.mode === "play") {
+      const shield = game.uShield ? " · \uE103" + (game.uShield > 1 ? "×" + formatInfinite(game.uShield) : "") : "";
+      show.combo = `x${game.speed.toFixed(1)}${shield}`;
     }
+    show.round = "Ultime";
+  } else {
+    show.bar = Math.max(0, game.hp);
+    show.tone = game.hp <= 35 ? "low" : "";
+    const times = 1 + Math.floor(game.streak / 5);
+    if (game.streak >= 2) show.combo = `Combo ${game.streak}${times > 1 ? " · x" + times : ""}`;
+    else if (game2 === "urban" && game.mode === "play") show.combo = `${standingEnemies().length} en face`;
+    if (game2 === "urban") show.round = game.boss ? "Boss" : "Vague " + game.wave;
+    else show.round = game.tuto ? "Tutoriel" : "Round " + game.round;
   }
-  SWB.combat.updateHud(game2);
+  return show;
 };
 
 SWB.ui.fx = function (text, t, s, color, size = 28, life = 800) {

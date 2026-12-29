@@ -1,4 +1,4 @@
-/* Les quatre niveaux de qualité : netteté, auras, réglage gardé, et allègement automatique quand le jeu rame. */
+/* Les quatre niveaux de qualité : netteté, auras, réglage gardé, et rien qui change tout seul, même quand le jeu rame. */
 import { check, done, openGame } from "./commun.mjs";
 
 const { page, browser, errors } = await openGame({ scale: 3 });
@@ -46,28 +46,36 @@ check("Faible : ni aura animée, ni lueur", low[0] === "0" && low[1] === "0", lo
 check("Ultra : auras et lueurs", +ultra[0] > 0 && ultra[1] === "20", ultra.join());
 check("le réglage des auras du joueur ne bouge pas", low[2] === ultra[2], low[2]);
 
-/* ----- la baisse automatique, avec de fausses cadences ----- */
+/* ----- le jeu ne touche jamais au réglage du joueur, avec de fausses cadences ----- */
 const pace = (id, seconds, ms) =>
   ev(`(() => {
     SWB.engine.pickQuality("${id}");
-    Object.assign(perf, { ema: 16.7, n: 0, stable: 0, slow: 0, even: 0, probe: 0, capped: false, light: false });
+    const made = [];
+    const resize = SWB.engine.resize;
+    SWB.engine.resize = () => made.push("taille");
     game.mode = "play";
-    const cost = ${ms};
-    for (let t = 0, k = 0; t < ${seconds * 1000}; ) {
-      const e = cost(k++, maxDpr);
+    for (let t = 0, k = 0; t < ${seconds * 1000}; k++) {
+      const e = (${ms})(k);
       t += e;
       SWB.engine.perfTick(e);
     }
     game.mode = "menu";
-    return [maxDpr, perf.light, perf.capped].join();
+    SWB.engine.resize = resize;
+    return [maxDpr, quality, made.length].join();
   })()`);
-check("fluide : rien ne change", (await pace("ultra", 5, "() => 16.7")) === "3,false,false");
+check("fluide : rien ne change", (await pace("ultra", 5, "() => 16.7")) === "3,ultra,0");
 check(
-  "lent : la netteté baisse jusqu'à redevenir fluide",
-  +(await pace("ultra", 14, "(k, d) => (d > 1.6 ? (k % 2 ? 33 : 17) : 16.7)")).split(",")[0] <= 1.6,
+  "lent pendant 30 s : rien ne change non plus",
+  (await pace("ultra", 30, "(k) => (k % 3 ? 33 : 50)")) === "3,ultra,0",
 );
-check("très lent : effets allégés aussi", (await pace("standard", 14, "(k) => (k % 3 ? 33 : 50)")) === "1,true,false");
-check("bridé à 30 par la batterie : netteté gardée", (await pace("high", 12, "() => 33.3")) === "2,false,true");
+check("lent en Faible : rien ne change non plus", (await pace("low", 30, "() => 45")) === "1,low,0");
+await page.evaluate(() => {
+  localStorage.setItem("swb-quality", "ultra");
+  localStorage.setItem("swb-nettete", "ultra:1");
+});
+await page.reload();
+await page.waitForFunction(() => window.__T);
+check("la netteté baissée par la 6.9.0 est oubliée", (await ev("maxDpr")) === 3);
 
 await browser.close();
 done(errors);

@@ -327,7 +327,7 @@ SWB.render.drawFoe = function (body, t, s) {
     }
   }
   if (s.rival) {
-    SWB.combat.drawRivalPortrait(pen, body, s.rival, s.variant, true);
+    SWB.render.rivalPlate(pen, SWB.render.foeRig(look), look, { x: body.x, y: body.hy, unit: body.u }, "mask");
   }
   if (s.open) {
     const b = 0.6 + 0.4 * Math.sin(game.vt / 70);
@@ -535,24 +535,15 @@ SWB.render.drawFoe = function (body, t, s) {
         if (v && t.tp) {
           pen.globalAlpha *= t.entry31 ?? 1;
         }
-        if (
+        const strong =
           game.game === "vs" &&
           game.vs &&
           !s.ko &&
-          side === stanceSign(game.vs.online ? game.vs.oppHand : game.vs.d.hand, true)
-        ) {
-          SWB.combat.drawHandGlow(pen, brush.x, brush.y, brush.r);
-        }
-        SWB.render.drawPlayerGlove(
-          pen,
-          brush.x,
-          brush.y,
-          brush.r * 0.95,
-          s.look || { gloves: s.glove, box: true },
-          game.vt,
-          side,
-          Math.atan2(brush.y - point2.y, brush.x - point2.x),
-        );
+          side === stanceSign(game.vs.online ? game.vs.oppHand : game.vs.d.hand, true);
+        const gloveLook = s.look || { gloves: s.glove, box: true };
+        const angle = Math.atan2(brush.y - point2.y, brush.x - point2.x);
+        const rig = SWB.render.foeRig(look);
+        SWB.render.gloveOn(pen, rig, "glove", brush.x, brush.y, brush.r * 0.95, gloveLook, side, angle, { strong });
         pen.restore();
       }
     }
