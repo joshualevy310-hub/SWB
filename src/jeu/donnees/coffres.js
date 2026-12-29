@@ -28,6 +28,8 @@ const CHESTS = {
   classique: ["classique", "Coffre classique", 0, 80, "#5fa8ff"],
   urbain: ["urbain", "Coffre urbain", 0, 80, "#17c9b2"],
   ultime: ["ultime", "Coffre ultime", 0, 80, "#a35cff"],
+  /* une récompense, jamais un coffre de victoire : un épique que le joueur n'a pas */
+  epique: ["epique", "Coffre épique", 0, 600, "#b46bff"],
 };
 
 /* Coffres de mode : un seul par partie, au meilleur palier atteint. `goals` : où commence chaque palier. */
@@ -72,6 +74,7 @@ const CHEST_ODDS = {
   gros: [88, 11, 1, 0],
   intelligent: [58, 34, 7, 1],
   legendaire: [0, 0, 0, 100],
+  epique: [0, 0, 100, 0],
   obsidienne: [0, 0, 0, 0],
 };
 
@@ -89,6 +92,7 @@ const HEMO_ODDS = {
   gros: MYTHIC_ODDS,
   intelligent: MYTHIC_ODDS,
   legendaire: 0.02,
+  epique: 0,
   obsidienne: 0,
 };
 
@@ -105,6 +109,7 @@ const HEMO_ODDS_BASE = {
   intelligent: 0.005,
   interdit: 0.03,
   legendaire: 0.04,
+  epique: 0,
   or: 0,
   obsidienne: 0,
 };
@@ -121,8 +126,9 @@ const CHEST_ITEM_COUNT = {
   classique: [1, 1],
   urbain: [1, 1],
   ultime: [1, 1],
+  epique: [1, 1],
 };
-const SPECIAL_CHESTS = { intelligent: 1, interdit: 1, legendaire: 1, obsidienne: 1 };
+const SPECIAL_CHESTS = { intelligent: 1, interdit: 1, legendaire: 1, obsidienne: 1, epique: 1 };
 const SANGSUE_CHEST = { durMax: 600 };
 const HAMMER_SET_WEIGHT = 3;
 const HEMO_PITY = 8;
@@ -134,6 +140,7 @@ const CHEST_ODDS_PLUS = {
   gros: [90, 9.5, 0.5, 0],
   intelligent: [62, 31.5, 6, 0.5],
   legendaire: [0, 0, 0, 100],
+  epique: [0, 0, 100, 0],
   obsidienne: [0, 0, 0, 0],
 };
 
@@ -164,6 +171,7 @@ const CHEST_STYLES = {
   classique: ["#e9eef6", "#9aa9c0", "#d7263d", "#ffffff", "#5fa8ff"],
   urbain: ["#2f8f86", "#0f3a3a", "#f3b63f", "#e8fff9", "#17c9b2"],
   ultime: ["#2a1748", "#0d0720", "#b98cff", "#fff6c9", "#a35cff"],
+  epique: ["#23252d", "#0c0d12", "#b46bff", "#f0dcff", "#ff4fc3"],
 };
 
 const CHEST_LID_TIMES = {
@@ -181,6 +189,7 @@ const CHEST_LID_TIMES = {
   classique: 950,
   urbain: 1000,
   ultime: 850,
+  epique: 1100,
 };
 
 const CHEST_TAGLINES = {
@@ -198,4 +207,5 @@ const CHEST_TAGLINES = {
   classique: "Gants ou short",
   urbain: "Le style de la rue",
   ultime: "À pleine vitesse",
+  epique: "Un épique que tu n’as pas",
 };

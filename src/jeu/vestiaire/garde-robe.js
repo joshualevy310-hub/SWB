@@ -151,8 +151,9 @@ SWB.wardrobe.thumbsWardrobe = function () {
     if (!["store", "vest", "defi", "pass"].includes(shopTab)) return;
     element.width = 180;
     element.height = 160;
-    const item = ITEM_BY_ID[element.dataset.thumb];
     const pen = element.getContext("2d");
+    if (element.dataset.chest) return SWB.chests.drawChestArt(pen, element.dataset.chest, 90, 92, 124, { t: 1 });
+    const item = ITEM_BY_ID[element.dataset.thumb];
     if (SWB.ui.mysteryItem(item)) {
       const lookFrom = SWB.engine.lookFrom(DEFAULT_SAVE.equip);
       SWB.catalog.drawFighter(
@@ -181,8 +182,10 @@ SWB.wardrobe.thumbsWardrobe = function () {
       look.aura = ITEMS.find((item) => item.cat === "aura" && item.price)?.id;
     }
     const rig = { ox: 0, oy: 0, sc: 1, sq: 0, hit: 0, hitDir: 0, phys: newHairPhysics(), punchK: 0, stance: "center" };
+    rig.phys.t = 600;
     if (EMOTES[item.id]) {
-      rig.emo = { id: item.id, t0: game.vt - SWB.emotes.emoteLength(item.id) * 0.4, loop: true, go: true };
+      const moment = EMOTES[item.id].thumb || 0.4;
+      rig.emo = { id: item.id, t0: game.vt - SWB.emotes.emoteLength(item.id) * moment, loop: true, go: true };
     }
     const r = ["head", "hair", "hcolor", "mask", "face"].includes(item.cat);
     const d = item.cat === "gloves";
@@ -219,7 +222,7 @@ SWB.wardrobe.thumbsWardrobe = function () {
     canvas.setAttribute("aria-hidden", "true");
     element.prepend(canvas);
   }
-  for (const canvas of byId("items").querySelectorAll("canvas[data-thumb]")) {
+  for (const canvas of byId("items").querySelectorAll("canvas[data-thumb],canvas[data-chest]")) {
     if (thumbObserver) {
       thumbObserver.observe(canvas);
     } else {
@@ -272,7 +275,7 @@ const wardrobeIcon = (o, e = 24) =>
 const WARDROBE_ROW_MAX = 6;
 
 /* cadrage des vignettes : on voit la pièce, pas tout le boxeur */
-const THUMB_FRAMING = { outfit: [32, 30], top: [42, 38], extra: [30, 36], shorts: [42, -24], shoes: [70, -118] };
+const THUMB_FRAMING = { outfit: [32, 30], top: [42, 38], extra: [30, 36], shorts: [42, -24], shoes: [86, -206] };
 const SOURCE_NAMES = {
   chest: "Coffre",
   obs: "Coffre",
@@ -281,7 +284,7 @@ const SOURCE_NAMES = {
   week: "Boutique",
   exo: "Boutique",
   set: "Boutique",
-  pass: "Pass",
+  pass: "Pass bêta",
   defi: "Défi",
   aca: "Examen",
   troph: "Palmarès",
@@ -293,21 +296,23 @@ const SOURCE_NAMES = {
 };
 
 const sourceName = (entry) =>
-  entry.excl && !entry.prem
-    ? "Défi"
-    : SWB.ui.inShopToday(entry.id)
-      ? "En boutique aujourd’hui"
-      : entry.ecl
-        ? "Boutique, en vedette"
-        : isHammerPiece(entry)
-          ? "Coffre hémo"
-          : entry.hemo
-            ? "Coffre hémo ou vedette"
-            : entry.obs
-              ? "Coffre ou vedette"
-              : isChestItem(entry) && isShopItem(entry)
-                ? "Coffre ou boutique"
-                : SOURCE_NAMES[entry.src] || "Boutique";
+  entry.src === "pass"
+    ? SWB.progress.passSource(entry)
+    : entry.excl && !entry.prem
+      ? "Défi"
+      : SWB.ui.inShopToday(entry.id)
+        ? "En boutique aujourd’hui"
+        : entry.ecl
+          ? "Boutique, en vedette"
+          : isHammerPiece(entry)
+            ? "Coffre hémo"
+            : entry.hemo
+              ? "Coffre hémo ou vedette"
+              : entry.obs
+                ? "Coffre ou vedette"
+                : isChestItem(entry) && isShopItem(entry)
+                  ? "Coffre ou boutique"
+                  : SOURCE_NAMES[entry.src] || "Boutique";
 const CATEGORY_SINGULAR = {
   outfit: "Tenue",
   top: "Haut",

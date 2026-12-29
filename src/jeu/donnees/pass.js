@@ -1,16 +1,38 @@
-/* Le pass bêta : un seul pass, sans date de fin, jusqu'à la sortie officielle du jeu */
+/* Le pass bêta : « De la rue au ring ». Un seul pass, sans date de fin, jusqu'à la sortie officielle du jeu */
 
-/* Ses cosmétiques seront exclusifs : jamais en boutique, jamais dans un coffre.
-   `soon` : les récompenses ne sont pas encore choisies. L'XP compte déjà et sera gardée.
-   Pour ouvrir le pass : remplir `f` (gratuit) et `p` (Pass+) de chaque palier, puis retirer `soon`.
-   Une récompense : { item }, { coins }, { gems }, { keys }, { bon: 3 | 4 }, { cry }, { box } ou { xp }. */
+/* `free` : une seule ligne, gratuite pour tout le monde. Pas de Pass+ ni de palier à acheter pendant la bêta.
+   À la sortie officielle : un nouveau pass avec `free` (gratuit, `f`) et la ligne Pass+ (`p`), sans ce drapeau.
+   Ses cosmétiques sont exclusifs (donnees/articles/8-pass-beta.js) : jamais en boutique, jamais dans un coffre.
+   Une récompense : { item }, { coins }, { gems }, { keys }, { bon: 2 | 3 | 4 }, { cry }, { box } ou { xp }. */
 const PASS_BETA = {
   id: "beta",
   name: "Pass bêta",
-  soon: true,
-  step: 100,
+  theme: "De la rue au ring",
+  free: true,
+  step: 200,
   gems: ECO.passGems,
-  tiers: Array.from({ length: 50 }, () => ({ f: {}, p: {} })),
+  tiers: [
+    { item: "o-beta" },
+    { coins: 100 },
+    { keys: 1 },
+    { item: "g-beta-bandes" },
+    { bon: 2 },
+    { coins: 150 },
+    { item: "sh-beta" },
+    { item: "o-beta-bitume" },
+    { keys: 2 },
+    { item: "e-beta-capuche" },
+    { xp: 1 },
+    { item: "cape-beta" },
+    { bon: 3 },
+    { coins: 200 },
+    { box: "epique" },
+    { item: "f-beta-bandana" },
+    { gems: 15 },
+    { keys: 3 },
+    { item: "g-beta-neon" },
+    { item: "f-beta-enseigne" },
+  ].map((reward) => ({ f: reward, p: {} })),
   quests: [
     { id: "beta-first", ic: "★", name: "Premier gong", txt: "Jouer 3 parties", key: "games", goal: 3, xp: 150 },
     { id: "beta-move", ic: "★", name: "Jeu de jambes", txt: "Esquiver 50 coups", key: "dodges", goal: 50, xp: 200 },

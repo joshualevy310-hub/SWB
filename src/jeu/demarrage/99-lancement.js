@@ -28,7 +28,7 @@ if (location.hash === "#vestiaire") {
   SWB.progress.renderShop();
 } else if (save.tuto) {
   SWB.ui.show("menu");
-  SWB.stats.checkLogin();
+  SWB.engine.checkDay();
 } else {
   SWB.ui.show("welcome");
 }
@@ -61,10 +61,21 @@ setTimeout(() => {
 
 SWB.ui.expireLoan();
 SWB.account.accountBoot();
-addEventListener("online", () => SWB.engine.netRetry());
+
+/* l'heure du site : au lancement, au retour dans le jeu, puis tous les quarts d'heure */
+SWB.engine.syncClock();
+setInterval(() => {
+  if (!document.hidden) SWB.engine.syncClock();
+}, 15 * 60000);
+setInterval(() => SWB.engine.checkDay(), 20000);
+
+addEventListener("online", () => {
+  SWB.engine.netRetry();
+  SWB.engine.syncClock();
+});
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !net.db) {
-    SWB.engine.netRetry();
-  }
+  if (document.hidden) return;
+  SWB.engine.syncClock();
+  if (!net.db) SWB.engine.netRetry();
 });

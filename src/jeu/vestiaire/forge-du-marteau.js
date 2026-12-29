@@ -1,6 +1,6 @@
 /* Atelier du marteau de la sentence */
 
-SWB.wardrobe.hasDemonLoan = function (e = Date.now()) {
+SWB.wardrobe.hasDemonLoan = function (e = serverNow()) {
   const t = save.demon451;
   return !!t && !t.done && Number.isSafeInteger(t.start) && e >= t.start && e - t.start < 864e5;
 };

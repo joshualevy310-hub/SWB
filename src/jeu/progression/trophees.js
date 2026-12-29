@@ -69,7 +69,7 @@ SWB.progress.videoButtonReward = function (e, t, s = "") {
 
 SWB.progress.renderChallenges = function () {
   const list = TROPHIES.flatMap((event) =>
-    ITEMS.filter((item) => item.troph === event.id && !item.retired).map((item) => {
+    SWB.progress.trophyItems(event.id).map((item) => {
       const got = !!save.trophies[event.id];
       const goal = event.key ? event.goal : SWB.stats.requiredMatches(event.id);
       const c = got
@@ -262,8 +262,8 @@ SWB.progress.renderAchievements = function () {
       : "") +
     (list4
       .map((d) => {
-        const text = Object.values(ITEM_BY_ID)
-          .filter((value) => value.troph === d.l.id && !value.retired)
+        const text = SWB.progress
+          .trophyItems(d.l.id)
           .map((value) => value.name)
           .join(" · ");
         return `<li class="trophyRow ${due[d.l.id] ? "due" : d.got ? "got" : ""}" style="--tc:${e[d.g]}"><button type="button" class="pinButton" data-tp="${d.l.id}" aria-pressed="${d.pin}" aria-label="${d.pin ? "Retirer" : "Suivre"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>

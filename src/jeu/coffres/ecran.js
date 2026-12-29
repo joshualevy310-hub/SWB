@@ -96,7 +96,7 @@ SWB.chests.chestDetail = function (e) {
     : t.st === "open"
       ? `<button class="go" type="button" disabled>Ouverture en cours<small>encore ${formatDuration(chestDurationMs3)}</small></button>`
       : hasPassPlus()
-        ? `<button class="go" type="button" disabled>En attente<small>Départ automatique dans ${formatDuration(Math.max(0, t.start50 - Date.now()))}</small></button>`
+        ? `<button class="go" type="button" disabled>En attente<small>Départ automatique dans ${formatDuration(Math.max(0, t.start50 - serverNow()))}</small></button>`
         : `<button class="go" type="button" data-chs="${e}" ${l ? "disabled" : ""}>${l ? "Un autre coffre s’ouvre" : "Lancer l’ouverture"}<small>${l ? "un seul à la fois" : "prêt dans " + formatDuration(chestDurationMs2)}</small></button>`;
   const needed = SWB.chests.keysNeeded(t);
   const missing = hasFreeKeys() ? 0 : Math.max(0, needed - (save.keys || 0));
@@ -281,7 +281,7 @@ const hasFreeKeys = () => !labLocked && !!(save.probaAcc || (save.modAcc && modE
 
 const chestColor = (chestSlot) => (chestSlot.t === "rang" ? RANKS[chestSlot.rk || 0][2] : CHESTS[chestSlot.t][4]);
 
-const chestTimeLeft = (chestSlot) => (chestSlot.st === "open" ? Math.max(0, chestSlot.end - Date.now()) : 0);
+const chestTimeLeft = (chestSlot) => (chestSlot.st === "open" ? Math.max(0, chestSlot.end - serverNow()) : 0);
 
 const isChestReady = (chestSlot) =>
   chestSlot && (chestSlot.st === "ready" || (chestSlot.st === "open" && chestTimeLeft(chestSlot) <= 0));

@@ -5,7 +5,7 @@ SWB.duel.randEquip = function (e) {
     const items = ITEMS.filter(
       (item) =>
         item.cat === n &&
-        !item.retired &&
+        isOut(item) &&
         !item.ghost &&
         !item.prem &&
         !item.exo &&

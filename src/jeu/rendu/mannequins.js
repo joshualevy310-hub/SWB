@@ -164,7 +164,7 @@ SWB.render.drawPassHero = function (e) {
       pen,
       passHeroRig,
       { x: c, y: ground - p * 3.35, u: p, ground: ground },
-      SWB.engine.look(),
+      SWB.render.passHeroLook(f),
       e,
       true,
     );
@@ -176,6 +176,18 @@ SWB.render.drawPassHero = function (e) {
   gradient.addColorStop(1, "rgba(8,4,14,0.7)");
   pen.fillStyle = gradient;
   pen.fillRect(0, height * 0.7, width, height * 0.3);
+};
+
+/* le boxeur du bandeau porte les cosmétiques du pass, un style après l'autre */
+const PASS_HERO_LOOKS = [
+  { outfit: "o-beta", gloves: "g-beta-bandes", shoes: "sh-beta", face: "f-beta-bandana" },
+  { outfit: "o-beta-bitume", gloves: "g-beta-bandes", shoes: "sh-beta", extra: "cape-beta" },
+  { outfit: "o-aucune", gloves: "g-beta-neon", shoes: "sh-beta", face: "f-beta-enseigne", extra: "cape-beta" },
+];
+SWB.render.passHeroLook = function (now) {
+  const step = reducedMotion ? 1 : Math.floor(now / 3400) % PASS_HERO_LOOKS.length;
+  const bare = { head: "t-aucun", mask: "m-aucun", extra: "aucun", aura: "a-aucune", prem: "p-aucun" };
+  return SWB.engine.lookFrom({ ...save.equip, ...bare, ...PASS_HERO_LOOKS[step] });
 };
 
 /* le décor du pass bêta : une salle vide avant l'ouverture, un faisceau d'or qui attend le boxeur */

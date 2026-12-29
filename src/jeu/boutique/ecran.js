@@ -60,7 +60,7 @@ SWB.progress.renderShop = function () {
   byId("chestWrap").hidden = !store;
   byId("tabs").hidden = shopTab !== "vest";
   byId("resetLook").hidden = shopTab !== "vest" || wardrobeSection !== "presets";
-  const chestItems = ITEMS.filter((item) => isChestItem(item) || (item.obs && save.owned[item.id]));
+  const chestItems = ITEMS.filter((item) => isChestItem(item) || (item.obs && isOut(item) && save.owned[item.id]));
   const got = chestItems.filter((item) => save.owned[item.id]).length;
   byId("chestBtn").disabled = !save.probaAcc && !SWB.eco.canPay(CHEST_KEY_PRICE);
   byId("chestBtn").innerHTML = save.probaAcc ? "Gratuit" : SWB.eco.tag(CHEST_KEY_PRICE);
@@ -136,6 +136,7 @@ SWB.progress.renderShop = function () {
     list = ITEMS.filter(
       (item) =>
         !item.retired &&
+        (!item.aside || isOwned(item.id)) &&
         (item.src !== "atelier" || isOwned(item.id)) &&
         d(item) &&
         WARDROBE_FAMILIES.some((wardrobeFamily) => wardrobeFamily.cats.includes(wardrobeCategory(item))) &&

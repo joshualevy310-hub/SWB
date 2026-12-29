@@ -162,7 +162,7 @@ SWB.progress.loyaltyBar = function () {
 };
 
 SWB.progress.bonBanner = function () {
-  const list = [4, 3].filter(bonCount);
+  const list = [4, 3, 2].filter(bonCount);
   if (!list.length) return "";
   return list
     .map(
@@ -176,7 +176,9 @@ SWB.progress.bonBanner = function () {
         "</b><span>" +
         (tier === 4
           ? "Choisis un article rare, épique ou légendaire du jour."
-          : "Choisis un article rare ou épique du jour.") +
+          : tier === 3
+            ? "Choisis un article rare ou épique du jour."
+            : "Choisis un article rare du jour.") +
         "</span></div>",
     )
     .join("");

@@ -32,7 +32,7 @@ const ECO = {
     cut: 0.3,
     set: 0.25, // l'ensemble coûte 25 % de moins que ses pièces
     owned: 6, // au plus 6 offres déjà à toi
-    rest: 7, // jours avant qu'un article revienne
+    rest: 5, // jours avant qu'un article revienne
   },
   loyalty: { coins: 1000, gems: 5 }, // fidélité : gemmes offertes toutes les 1 000 pièces dépensées en cosmétiques
   chestCoins: {
@@ -54,6 +54,7 @@ const ECO = {
     intelligent: [40, 75],
     interdit: [100, 150],
     legendaire: [100, 150],
+    epique: [50, 90],
     obsidienne: [200, 300],
     mode: [
       [15, 35],

@@ -745,3 +745,236 @@
 .prIcon .bonMark.b4 {
   background: #ffb52e;
 }
+
+/* ===== pass bêta : une seule ligne, « De la rue au ring » ===== */
+.passRoadHead {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid rgba(255, 210, 63, 0.35);
+  border-radius: 20px;
+  background: linear-gradient(140deg, rgba(255, 196, 46, 0.16), #10172e 70%);
+}
+.passRoadHead > b {
+  font: 400 24px/1.05 var(--f-display);
+  color: #fff;
+}
+.passRoadHead p {
+  margin: 0;
+  font: 500 16px/1.35 var(--f-body);
+  color: #d5def4;
+}
+.passRoadHead small {
+  font: 600 14.5px/1.3 var(--f-body);
+  color: #b9c6e0;
+}
+.passRoadHead .passbar i {
+  background: linear-gradient(90deg, #ffd23f, #ffef9e);
+}
+.passRoad {
+  grid-column: 1/-1;
+  position: relative;
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.passRoad li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+/* le bitume, puis la bande jaune : pleine là où le joueur est déjà passé */
+.passRoad li::before,
+.passRoad li::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  bottom: 0;
+}
+.passRoad li::before {
+  left: 0;
+  width: 44px;
+  background: #1a1d27;
+  box-shadow:
+    inset 2px 0 0 rgba(255, 255, 255, 0.12),
+    inset -2px 0 0 rgba(255, 255, 255, 0.12);
+}
+.passRoad li:first-child::after {
+  top: 0;
+}
+.passRoad li:first-child::before {
+  top: 0;
+  border-radius: 14px 14px 0 0;
+}
+.passRoad li:last-child::before {
+  border-radius: 0 0 14px 14px;
+}
+.passRoad li::after {
+  left: 20px;
+  width: 4px;
+  background: repeating-linear-gradient(180deg, rgba(255, 210, 63, 0.4) 0 10px, transparent 10px 20px);
+}
+.passRoad li.got::after,
+.passRoad li.ready::after {
+  background: #ffd23f;
+}
+.stepNo {
+  z-index: 1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #3a4157;
+  border-radius: 50%;
+  background: #10172e;
+  font: 400 17px/1 var(--f-display);
+  font-style: normal;
+  color: #aab6d4;
+}
+.passRoad .got .stepNo,
+.passRoad .ready .stepNo {
+  border-color: #ffd23f;
+  background: #ffd23f;
+  color: #1c1606;
+}
+.passRoad .next .stepNo {
+  border-color: #ffd23f;
+  color: #ffd23f;
+}
+.stepCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px 8px 8px;
+  overflow: hidden;
+  border: 1px solid rgba(143, 160, 196, 0.24);
+  border-radius: 15px;
+  background: #141b33;
+}
+.passRoad .big .stepCard {
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  border-color: color-mix(in srgb, var(--rc) 62%, #1b2444);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--rc) 36%, #141b33), #141b33 68%);
+}
+.passRoad .big .prIcon {
+  width: 84px;
+  height: 78px;
+}
+#shop.v-pass .passRoad button.prIcon {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 46%, #141d3b), #10172e) !important;
+  box-shadow: none !important;
+}
+.passRoad .exo .stepCard {
+  background: linear-gradient(110deg, #0f5c63, #2b1550 60%, #5a1450);
+}
+.stepCard > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.stepCard > span b {
+  font: 700 17px/1.15 var(--f-body);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.passRoad .big .stepCard > span b {
+  font: 400 20px/1.08 var(--f-display);
+}
+.stepCard > span small {
+  font: 600 14.5px/1.2 var(--f-body);
+  color: color-mix(in srgb, var(--rc) 72%, #fff);
+}
+.stepWait {
+  font: 600 14.5px/1.15 var(--f-body);
+  font-style: normal;
+  color: #aab6d4;
+  text-align: right;
+  white-space: nowrap;
+}
+.passRoad .next .stepWait {
+  color: #ffd76a;
+}
+.stepGot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(125, 255, 106, 0.16);
+  font: 700 17px/1 var(--f-body);
+  font-style: normal;
+  color: #8dff7a;
+}
+.passRoad .got .stepCard {
+  opacity: 0.72;
+}
+/* un cosmétique à prendre : le bouton passe sous le nom, qui garde toute la largeur */
+.passRoad .big.ready .stepCard {
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px 12px;
+}
+.passRoad .big.ready .prIcon {
+  grid-row: 1 / 3;
+  height: 92px;
+}
+.passRoad .big.ready button[data-claim] {
+  justify-self: start;
+}
+#shop.v-pass .passRoad button[data-claim] {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #ffe58a, #ffc42e);
+  box-shadow: 0 4px 0 #a8740a;
+  font: 700 16px/1 var(--f-body);
+  color: #241a02;
+}
+#shop.v-pass .passRoad button[data-claim]:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #a8740a;
+}
+.prIcon .bonMark.b2 {
+  background: #4fa0ff;
+  color: #04162e;
+}
+@media (max-width: 370px) {
+  .passRoad li {
+    gap: 7px;
+  }
+  .passRoad .big .stepCard {
+    grid-template-columns: 66px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .passRoad .big.ready .stepCard,
+  .passRoad .big.next .stepCard {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+  .passRoad .big.next .prIcon {
+    grid-row: 1 / 3;
+  }
+  .passRoad .big.next .stepWait {
+    text-align: left;
+  }
+  .passRoad .big .prIcon {
+    width: 66px;
+    height: 66px;
+  }
+  #shop.v-pass .passRoad button[data-claim] {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+}

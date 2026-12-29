@@ -187,9 +187,6 @@ const playerNameOf = (oppId) => (oppId && net.names[oppId]) || "Joueur anonyme";
 
 const isBeginner = () => save.settings.diff === "debutant" && !game.tuto;
 
-const dayKey = (o = new Date()) =>
-  `${o.getFullYear()}-${String(o.getMonth() + 1).padStart(2, "0")}-${String(o.getDate()).padStart(2, "0")}`;
-
 const formatNumber = (o) => Math.round(o).toLocaleString("fr-FR");
 
 const escapeHtml = (o) =>

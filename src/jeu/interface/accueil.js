@@ -168,7 +168,7 @@ SWB.ui.renderModePlate = function (homeMode) {
   if (homeMode === "boss") {
     const eventState = SWB.combat.eventState();
     const count = EVENT_GOALS.filter((eventGoal) => eventState.done[eventGoal.id]).length;
-    const d = 7 - ((new Date().getDay() + 6) % 7);
+    const d = 7 - weekDay();
     return Object.assign(t, {
       t: SWB.catalog.translate(weeklyBoss().name),
       v: count + "/" + EVENT_GOALS.length + " " + SWB.catalog.translate("défis"),

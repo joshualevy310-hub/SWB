@@ -1604,6 +1604,55 @@ Bonus hémorragique {n} %.|Hemorrhagic bonus {n}%.|Bono hemorrágico {n} %.|Bôn
   TRANSLATIONS[french] = { en, es, pt };
 }
 
+/* Pass bêta « De la rue au ring » et coffre épique (6.8) */
+for (const part of `
+De la rue au ring|From the Street to the Ring|De la calle al ring|Da rua ao ringue
+Gratuit pour tout le monde. Ses cosmétiques sont exclusifs : jamais en boutique, jamais dans un coffre.|Free for everyone. Its cosmetics are exclusive: never in the shop, never in a chest.|Gratis para todos. Sus cosméticos son exclusivos: nunca en la tienda, nunca en un cofre.|Grátis para todos. Seus cosméticos são exclusivos: nunca na loja, nunca em um baú.
+Encore {n} XP|{n} XP to go|Faltan {n} XP|Faltam {n} XP
++{n} palier|+{n} tier|+{n} nivel|+{n} nível
++{n} paliers|+{n} tiers|+{n} niveles|+{n} níveis
+Pass bêta, palier {n}|Beta pass, tier {n}|Pase beta, nivel {n}|Passe beta, nível {n}
+Bon rare|Rare voucher|Vale raro|Vale raro
+{n} × Bon rare|{n} × Rare voucher|{n} × Vale raro|{n} × Vale raro
+Choisis un article rare du jour.|Pick one of today’s rare items.|Elige un artículo raro de hoy.|Escolha um item raro de hoje.
+Coffre épique|Epic chest|Cofre épico|Baú épico
+Coffre épique du pass|Pass epic chest|Cofre épico del pase|Baú épico do passe
+Coffre légendaire du pass|Pass legendary chest|Cofre legendario del pase|Baú lendário do passe
+ouvert tout de suite|opened right away|se abre al momento|aberto na hora
+Un épique que tu n’as pas|An epic you don’t have|Un épico que no tienes|Um épico que você não tem
+Pour un article, des clés ou des pièces|For an item, keys or coins|Para un artículo, llaves o monedas|Para um item, chaves ou moedas
+Survêt bêta|Beta Tracksuit|Chándal beta|Agasalho beta
+Le survêt gris de ceux qui étaient là au début. « BÊTA » taguée dans le dos.|The grey tracksuit of those who were there at the start. “BÊTA” tagged on the back.|El chándal gris de quienes estaban al principio. «BÊTA» pintado en la espalda.|O agasalho cinza de quem estava lá no começo. “BÊTA” pichado nas costas.
+Bandes de rue|Street Wraps|Vendas callejeras|Bandagens de rua
+Pas de gants, juste des bandes usées et la poussière du bitume.|No gloves, just worn wraps and street dust.|Sin guantes, solo vendas gastadas y polvo del asfalto.|Sem luvas, só bandagens gastas e poeira do asfalto.
+Chaussures usées|Worn Shoes|Zapatillas gastadas|Tênis gastos
+Des kilomètres de footing. Semelle jaunie, un lacet défait.|Miles of running. Yellowed sole, one lace undone.|Kilómetros de carrera. Suela amarillenta y un cordón suelto.|Quilômetros de corrida. Sola amarelada, um cadarço solto.
+Bitume|Asphalt|Asfalto|Asfalto
+Noir mat de la tête aux pieds. Sous la capuche, on ne voit que tes yeux.|Matte black from head to toe. Under the hood, only your eyes show.|Negro mate de pies a cabeza. Bajo la capucha solo se ven tus ojos.|Preto fosco da cabeça aos pés. Sob o capuz, só se veem seus olhos.
+Capuche|Hood Up|Capucha|Capuz
+Il relève sa capuche. Puis ses yeux s’allument.|He pulls up his hood. Then his eyes light up.|Se sube la capucha. Luego se le encienden los ojos.|Ele levanta o capuz. Depois seus olhos se acendem.
+Cape taguée|Tagged Cape|Capa grafiteada|Capa pichada
+Une cape noire déchirée, signée à la bombe en plein dos.|A torn black cape, spray-signed across the back.|Una capa negra rasgada, firmada con espray en plena espalda.|Uma capa preta rasgada, assinada com spray nas costas.
+Bandana|Bandana|Bandana|Bandana
+Le bas du visage caché. Le regard fait le reste.|The lower face hidden. The stare does the rest.|La parte baja de la cara oculta. La mirada hace el resto.|A parte de baixo do rosto escondida. O olhar faz o resto.
+Gants Néon|Neon Gloves|Guantes Neón|Luvas Néon
+Des tubes de néon sur du cuir noir. Ils flashent à chaque coup.|Neon tubes on black leather. They flash with every punch.|Tubos de neón sobre cuero negro. Destellan con cada golpe.|Tubos de néon sobre couro preto. Piscam a cada golpe.
+Enseigne|Neon Sign|Letrero|Letreiro
+Un visage en néon. Il sourit quand tu touches et vire au rouge quand tu vas perdre.|A neon face. It smiles when you land a hit and turns red when you’re about to lose.|Una cara de neón. Sonríe cuando aciertas y se pone roja cuando vas a perder.|Um rosto de néon. Sorri quando você acerta e fica vermelho quando você vai perder.
+Treillis camouflage|Camo Fatigues|Uniforme de camuflaje|Farda camuflada
+Gants camouflage|Camo Gloves|Guantes de camuflaje|Luvas camufladas
+`
+  .trim()
+  .split("\n")) {
+  const [french, en, es, pt] = part.split("|");
+  TRANSLATIONS[french] = { en, es, pt };
+}
+/* le lien « Voir … » d'un palier du pass, lu par les lecteurs d'écran */
+for (const { name } of ITEMS.filter((item) => item.src === "pass")) {
+  const known = TRANSLATIONS[name];
+  if (known) TRANSLATIONS[`Voir ${name}`] = { en: `See ${known.en}`, es: `Ver ${known.es}`, pt: `Ver ${known.pt}` };
+}
+
 /* textes dessinés sur le ring : traduits au moment du tracé (rien ne change en français) */
 {
   const prototype = CanvasRenderingContext2D.prototype;

@@ -168,7 +168,7 @@ SWB.combat.sangsueLose = function (fight) {
         dur: sangsueChestMinutes(n, s),
         off: false,
         st: "lock",
-        at: Date.now(),
+        at: serverNow(),
       });
       setTimeout(
         () => SWB.ui.toast("Coffre conservé", "Niv. " + s + " · livré dès qu’une place se libère", "Sangsue"),
@@ -181,7 +181,7 @@ SWB.combat.sangsueLose = function (fight) {
         dur: sangsueChestMinutes(n, s),
         off: false,
         st: "lock",
-        at: Date.now(),
+        at: serverNow(),
       });
       fight.chestWon = r;
       t.chest = r;

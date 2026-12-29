@@ -12,6 +12,9 @@ SWB.progress.passState = function () {
   return save.pass;
 };
 
+/* la ligne Pass+ est-elle ouverte pour ce joueur ? Jamais dans un pass d'une seule ligne gratuite */
+SWB.progress.plusOn = () => !activePass.free && !!(SWB.progress.passState().plus || net.dev);
+
 SWB.progress.passLevel = function () {
   return Math.min(activePass.tiers.length, Math.floor(SWB.progress.passState().xp / activePass.step));
 };
@@ -50,7 +53,7 @@ SWB.progress.passHtml = function () {
   const passState = SWB.progress.passState();
   const passLevel = SWB.progress.passLevel();
   const count = activePass.tiers.length;
-  const plus = passState.plus || net.dev;
+  const plus = SWB.progress.plusOn();
   const l = passLevel >= count ? activePass.step : passState.xp - passLevel * activePass.step;
   const f =
     activePass.quests.filter((quest) => !SWB.ui.seasonGoals().done[quest.id] && (!quest.plus || plus)).length +
@@ -58,12 +61,13 @@ SWB.progress.passHtml = function () {
   const html = `<div class="phero"><canvas id="passHero" aria-hidden="true"></canvas><div class="phtop"><span class="phtag">Sans date de fin</span><b class="phname">${activePass.name.replace(" ", "<br>")}</b></div><div class="phlv"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" stroke-dasharray="${((l / activePass.step) * 119.4).toFixed(1)} 200"/></svg><b>${passLevel}</b><small>palier</small></div></div><div class="ptabs"><button type="button" data-ptab="rw" aria-pressed="${passTab === "rw"}">Récompenses</button><button type="button" data-ptab="obj" aria-pressed="${passTab === "obj"}">Objectifs${f ? ` <i>${f}</i>` : ""}</button></div>`;
   if (passTab === "obj") return html + SWB.ui.passGoalsHtml();
   const progress = `<div class="passbar"><i style="width:${Math.round((l / activePass.step) * 100)}%"></i></div>
-    <small>${passLevel >= count ? "Pass terminé, bravo !" : `${l}/${activePass.step} XP vers le palier ${passLevel + 1} · 100 XP = 1 niveau`} · l'onglet Objectifs te dit comment en gagner</small>`;
+    <small>${passLevel >= count ? "Pass terminé, bravo !" : `${l}/${activePass.step} XP vers le palier ${passLevel + 1} `} · l'onglet Objectifs te dit comment en gagner</small>`;
   if (activePass.soon)
     return (
       html +
       `<section class="passSoon"><b>Le pass bêta arrive</b><p>Un seul pass, ouvert jusqu’à la sortie officielle du jeu.</p><ul><li>Ses cosmétiques ne seront jamais en boutique.</li><li>Ils ne tomberont jamais d’un coffre.</li><li>Ton XP compte déjà : tes paliers seront gardés.</li></ul>${progress}</section>`
     );
+  if (activePass.free) return html + SWB.progress.passRoad(passState, passLevel, progress);
   let text =
     html +
     `<div class="passhd"><b>${activePass.name}</b><span>Palier ${passLevel}/${count}</span>${progress}
@@ -97,6 +101,35 @@ SWB.progress.passHtml = function () {
     text += `<div class="prow ${A ? "ok" : ""} ${index === passLevel ? "cur" : ""} ${(index + 1) % 5 === 0 ? "mile" : ""}"><span class="pn">${index + 1}</span>${S(tier.f, index + "f", false)}${S(tier.p, index + "p", !plus)}${A ? "" : `<em class="pneed">${index === passLevel ? "▶ " : ""}Manque <b>${P.toLocaleString("fr-FR")} XP</b>${index > passLevel ? ` · ${index + 1 - passLevel} niveaux` : ""}</em>`}</div>`;
   });
   return text;
+};
+
+/* où se gagne un cosmétique du pass : « Pass bêta, palier 8 » */
+SWB.progress.passSource = function (item) {
+  const index = activePass.tiers.findIndex((tier) => tier.f.item === item.id || tier.p.item === item.id);
+  return index < 0 ? "Pass bêta" : `${activePass.name}, palier ${index + 1}`;
+};
+
+/* le pass d'une seule ligne : une route, un palier après l'autre */
+SWB.progress.passRoad = function (passState, passLevel, progress) {
+  const steps = activePass.tiers.map((tier, index) => {
+    const reward = tier.f;
+    const item = reward.item && ITEM_BY_ID[reward.item];
+    const reached = passLevel > index;
+    const got = passState.got[index + "f"];
+    const missing = (index + 1) * activePass.step - passState.xp;
+    const action = got
+      ? '<em class="stepGot" aria-label="Récupéré">✓</em>'
+      : reached
+        ? `<button type="button" data-claim="${index}f">Récupérer</button>`
+        : `<em class="stepWait">${index === passLevel ? "Encore " : ""}${missing.toLocaleString("fr-FR")} XP</em>`;
+    const [title, detail] = item
+      ? [item.name, `${CATEGORY_SINGULAR[item.cat]} · ${rarityOf(item)[0]}`]
+      : passRewardLabel(reward).split(" · ");
+    const name = `<b>${title}</b>${detail ? `<small>${detail}</small>` : ""}`;
+    const state = got ? "got" : reached ? "ready" : index === passLevel ? "next" : "";
+    return `<li class="${state} ${item ? "big" : ""} ${item?.exo ? "exo" : ""}" style="--rc:${item ? rarityOf(item)[1] : "#8fa0c4"}"><i class="stepNo">${index + 1}</i><div class="stepCard">${passRewardIcon(reward)}<span>${name}</span>${action}</div></li>`;
+  });
+  return `<section class="passRoadHead"><b>${activePass.theme}</b><p>Gratuit pour tout le monde. Ses cosmétiques sont exclusifs : jamais en boutique, jamais dans un coffre.</p>${progress}</section><ol class="passRoad">${steps.join("")}</ol>`;
 };
 
 /* ce que contient une ligne du pass, compté */
@@ -185,7 +218,7 @@ const passRewardLabel = (reward) =>
             : reward.coins
               ? `${reward.coins} pièces`
               : reward.xp
-                ? `Boost XP · +${reward.xp} niveau${reward.xp > 1 ? "x" : ""}`
+                ? `Boost XP · +${reward.xp} palier${reward.xp > 1 ? "s" : ""}`
                 : `${ITEM_BY_ID[reward.item].name} · ${CATEGORIES.find((category) => category.id === ITEM_BY_ID[reward.item].cat).name}`;
 
 const KEY_ICON =
@@ -201,6 +234,8 @@ const passRewardIcon = (reward) => {
       ? `<i class="prIcon">${canvas}</i>`
       : `<button type="button" class="prIcon" data-see-item="${item.id}" aria-label="Voir ${item.name}">${canvas}</button>`;
   }
+  if (reward.box)
+    return `<i class="prIcon"><canvas data-chest="${reward.box}" width="9" height="8" aria-hidden="true"></canvas></i>`;
   const symbol = reward.gems
     ? GEM_ICON
     : reward.coins

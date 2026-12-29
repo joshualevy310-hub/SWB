@@ -69,6 +69,7 @@ const DEFAULT_SAVE = {
 };
 
 let save = SWB.engine.load();
+SWB.engine.setClock(save.clock);
 ownedGhosts = save.owned;
 SWB.catalog.ghostOwned();
 
@@ -153,6 +154,14 @@ const HAMMER_SET = [
   "cape-abysses",
   "hemo-sauvagerie",
 ];
+
+/* il manque des pièces dans la réserve : le trophée de l'ensemble complet attend aussi */
+if (!HAMMER_SET.every((id) => isOut(ITEM_BY_ID[id]))) {
+  Object.assign(
+    TROPHIES.find((trophy) => trophy.id === "demon-all"),
+    { off: true, aside: true },
+  );
+}
 
 for (const o of HAMMER_SET) {
   const item = ITEMS.find((item) => item.id === o);

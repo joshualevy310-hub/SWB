@@ -17,7 +17,7 @@ SWB.ui.seasonGoals = function () {
 SWB.ui.seasonAdd = function (e, t = 1) {
   if (game.free || game.tuto) return;
   const seasonGoals = SWB.ui.seasonGoals();
-  const plus = SWB.progress.passState().plus || net.dev;
+  const plus = SWB.progress.plusOn();
   for (const quest of activePass.quests) {
     if (!(quest.key !== e || seasonGoals.done[quest.id] || (quest.plus && !plus))) {
       seasonGoals.prog[quest.id] = (seasonGoals.prog[quest.id] || 0) + t;
@@ -41,7 +41,7 @@ SWB.ui.weekAdd = function (e, t = 1) {
   }
   if (game.free || game.tuto) return;
   const weekGoals = SWB.ui.weekGoals();
-  const plus = SWB.progress.passState().plus || net.dev;
+  const plus = SWB.progress.plusOn();
   for (const weeklyGoal of WEEKLY_GOALS) {
     if (!(weeklyGoal.key !== e || weekGoals.done[weeklyGoal.id] || (weeklyGoal.plus && !plus))) {
       weekGoals.prog[weeklyGoal.id] = (weekGoals.prog[weeklyGoal.id] || 0) + t;
@@ -68,15 +68,13 @@ SWB.ui.passGoalsHtml = function () {
   const daily = SWB.progress.daily();
   const seasonGoals = SWB.ui.seasonGoals();
   const weekGoals = SWB.ui.weekGoals();
-  const plus = SWB.progress.passState().plus || net.dev;
+  const plus = SWB.progress.plusOn();
   const l = (g, b, y, v, A, S, P, x) => {
     const k = Math.min(1, v / A);
     return `<div class="pobj ${P ? "done" : ""} ${x ? "lock" : ""}"><span class="poi">${P ? "✓" : g}</span><div class="pot"><b>${b}</b><small>${y}</small><i><u style="width:${Math.round(k * 100)}%"></u></i></div><em>${P ? "Fait" : `${Math.min(v, A)}/${A}`}<br><strong>+${toPassPoints(S)} XP</strong></em></div>`;
   };
-  const date = new Date();
-  date.setHours(24, 0, 0, 0);
-  const d = Math.max(0, Math.floor((date - new Date()) / 3600000));
-  const f = Math.max(0, Math.floor((date - new Date()) / 60000) % 60);
+  const d = Math.floor(minutesToMidnight() / 60);
+  const f = minutesToMidnight() % 60;
   let html = '<div class="pobjs">';
   const quests = activePass.quests;
   const c = quests.filter((quest) => !quest.plus || plus).reduce((total, b) => total + toPassPoints(b.xp), 0);
@@ -104,18 +102,20 @@ SWB.ui.passGoalsHtml = function () {
     })
     .join("");
   html += '<div class="pohd"><b>\uE10B Défis de la semaine</b><span>Remis à zéro chaque lundi</span></div>';
-  html += WEEKLY_GOALS.map((weeklyGoal) =>
-    l(
-      weeklyGoal.plus ? "★" : "●",
-      weeklyGoal.txt,
-      weeklyGoal.plus ? (plus ? "Défi Pass+" : "Réservé au Pass+") : "Défi de la semaine",
-      weekGoals.prog[weeklyGoal.id] || 0,
-      weeklyGoal.goal,
-      weeklyGoal.xp,
-      !!weekGoals.done[weeklyGoal.id],
-      weeklyGoal.plus && !plus,
-    ),
-  ).join("");
+  html += WEEKLY_GOALS.filter((weeklyGoal) => !(weeklyGoal.plus && activePass.free))
+    .map((weeklyGoal) =>
+      l(
+        weeklyGoal.plus ? "★" : "●",
+        weeklyGoal.txt,
+        weeklyGoal.plus ? (plus ? "Défi Pass+" : "Réservé au Pass+") : "Défi de la semaine",
+        weekGoals.prog[weeklyGoal.id] || 0,
+        weeklyGoal.goal,
+        weeklyGoal.xp,
+        !!weekGoals.done[weeklyGoal.id],
+        weeklyGoal.plus && !plus,
+      ),
+    )
+    .join("");
   html += `<div class="pohd"><b>Sur le ring</b><span>${PASS_XP_PER_HOUR} XP par heure de combat, en plus des objectifs.</span></div></div>`;
   return html;
 };
@@ -124,7 +124,7 @@ SWB.ui.passClaimable = function () {
   if (activePass.soon) return 0;
   const passState = SWB.progress.passState();
   const passLevel = SWB.progress.passLevel();
-  const plus = passState.plus || net.dev;
+  const plus = SWB.progress.plusOn();
   let n = 0;
   for (let i = 0; i < passLevel; i++) {
     if (!passState.got[i + "f"]) {
@@ -138,10 +138,7 @@ SWB.ui.passClaimable = function () {
 };
 
 SWB.ui.untilMidnight = function () {
-  const date = new Date();
-  const date2 = new Date(date);
-  date2.setHours(24, 0, 0, 0);
-  const s = Math.ceil((date2 - date) / 60000);
+  const s = minutesToMidnight();
   return `${Math.floor(s / 60)} h ${String(s % 60).padStart(2, "0")}`;
 };
 
@@ -210,20 +207,22 @@ SWB.stats.loginState = function () {
   return (save.login = Object.assign({ last: null, streak: 0, sets: 0 }, save.login || {}));
 };
 
+/* le prochain ensemble offert au bout de 7 jours : le premier qu'il n'a pas encore */
+SWB.stats.nextLoginSet = () =>
+  CLOTHING_SETS.find(({ items }) => items.every((id) => isOut(ITEM_BY_ID[id])) && !items.every((id) => save.owned[id]));
+
 SWB.stats.checkLogin = function () {
   const loginState = SWB.stats.loginState();
   const dayKey2 = dayKey();
   if (loginState.last === dayKey2) return;
-  const date = new Date();
-  date.setDate(date.getDate() - 1);
-  loginState.streak = loginState.last === dayKey(date) ? loginState.streak + 1 : 1;
+  loginState.streak = loginState.last === shiftDay(dayKey2, -1) ? loginState.streak + 1 : 1;
   loginState.last = dayKey2;
   SWB.progress.recordTransaction(ECO.login, "Connexion", "coins", "login/" + dayKey2);
   SWB.progress.addFans(5, "login");
   let sub = `Jour ${loginState.streak}/7 · +${ECO.login} pièces`;
   if (loginState.streak >= 7) {
-    if (loginState.sets < CLOTHING_SETS.length) {
-      const clothingSet = CLOTHING_SETS[loginState.sets];
+    const clothingSet = SWB.stats.nextLoginSet();
+    if (clothingSet) {
       clothingSet.items.forEach((item) => (save.owned[item] = true));
       sub = `7 jours d'affilée : ${clothingSet.name} débloqué !`;
     } else {
@@ -270,7 +269,7 @@ SWB.ui.renderDaily = function () {
     element.textContent = i + 1;
     dLoginEl.appendChild(element);
   }
-  const clothingSet = CLOTHING_SETS[loginState.sets];
+  const clothingSet = SWB.stats.nextLoginSet();
   byId("dLoginTxt").textContent = clothingSet
     ? `Connecte-toi 7 jours d'affilée pour débloquer l'${clothingSet.name} (cheveux, gants et aura exclusifs). Un jour manqué remet la série à zéro.`
     : "Connecte-toi 7 jours d'affilée : " + ECO.login7 + " pièces à la clé. Un jour manqué remet la série à zéro.";

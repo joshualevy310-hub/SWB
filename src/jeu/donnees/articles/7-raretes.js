@@ -619,4 +619,5 @@ const SOURCE_LABELS = {
   defi: "Défi du palmarès",
   soon: "Bientôt",
   prem: "Premium",
+  pass: "Pass bêta",
 };

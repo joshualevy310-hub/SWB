@@ -3,6 +3,11 @@
 SWB.render.drawFace = function (pen, face, s, n, a, l, skinHead, d) {
   if (face === "f-obs-verre") return SWB.render.glassFace(pen, s, n, a, l, "base", d);
   if (face === "f-ecl") return SWB.render.eclFace(pen, s, n, a, l, "base", d);
+  if (face === "f-beta-enseigne") return SWB.render.signFace(pen, s, n, a, l, "base");
+  if (face === "f-beta-bandana") {
+    SWB.render.drawFace(pen, "f-neutre", s, n, a, l, skinHead, d);
+    return SWB.render.bandana(pen, s, n, a, l);
+  }
   if (d > 0.35 && FACES_WITH_ART.has(face)) {
     d = 0;
   }
@@ -2525,6 +2530,11 @@ SWB.render.expressionMood = function (rig, look, entry, n) {
 SWB.render.portraitFace = function (pen, face, x2, y2, a, l, skinHead, expressionMood) {
   if (face === "f-obs-verre") return SWB.render.glassFace(pen, x2, y2, a, l, expressionMood, 0);
   if (face === "f-ecl") return SWB.render.eclFace(pen, x2, y2, a, l, expressionMood, 0);
+  if (face === "f-beta-enseigne") return SWB.render.signFace(pen, x2, y2, a, l, expressionMood);
+  if (face === "f-beta-bandana") {
+    SWB.render.portraitFace(pen, "f-neutre", x2, y2, a, l, skinHead, expressionMood);
+    return SWB.render.bandana(pen, x2, y2, a, l);
+  }
   if (!face || face === "f-ko") {
     face = "f-neutre";
   }

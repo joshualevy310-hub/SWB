@@ -34,6 +34,7 @@ SWB.engine.warnSaveFailure = function (err, t = false) {
 
 SWB.engine.writeSave = function (save) {
   if (saveFailureReason) return false;
+  if (clock.at) save.clock = serverNow();
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     document.getElementById("storageV1")?.remove();
@@ -124,7 +125,7 @@ SWB.engine.topList = function (e) {
 /* un article ajouté à un trophée revient aussi à ceux qui avaient déjà pris leur récompense */
 SWB.engine.trophyGifts = function () {
   for (const item of ITEMS) {
-    if (item.troph && save.trophies && save.trophies[item.troph] && !save.trophyDue?.[item.troph]) {
+    if (item.troph && isOut(item) && save.trophies && save.trophies[item.troph] && !save.trophyDue?.[item.troph]) {
       if (!save.owned[item.id] && item.id.startsWith("o-rk-")) {
         setTimeout(() => SWB.ui.toast(item.name, "Nouvelle tenue de rang, déjà dans ton vestiaire", "Palmarès"), 4000);
       }

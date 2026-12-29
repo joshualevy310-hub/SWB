@@ -1775,7 +1775,7 @@ SWB.combat.updateUrban = function (e) {
 SWB.duel.urbanEvolve = function (streak) {
   if (game.foeEq) {
     if (streak >= 20) {
-      const items = ITEMS.filter((item) => item.cat === "aura" && item.price);
+      const items = ITEMS.filter((item) => item.cat === "aura" && item.price && isOut(item));
       if (items.length) {
         game.foeEq.aura = items[Math.floor(Math.random() * items.length)].id;
       }

@@ -372,7 +372,7 @@ byId("items").addEventListener("click", (event) => {
   }
   if (event.target.closest("[data-pbuylv]")) {
     const passState = SWB.progress.passState();
-    if (SWB.progress.passLevel() >= activePass.tiers.length) return;
+    if (activePass.free || SWB.progress.passLevel() >= activePass.tiers.length) return;
     SWB.eco.pay(
       SWB.eco.tierPrice(activePass),
       {
@@ -402,7 +402,7 @@ byId("items").addEventListener("click", (event) => {
       activePass.soon ||
       passState.got[claim] ||
       SWB.progress.passLevel() < parseInt(claim) + 1 ||
-      (claim.endsWith("p") && !(passState.plus || net.dev))
+      (claim.endsWith("p") && !SWB.progress.plusOn())
     )
       return;
     passState.got[claim] = Date.now();
@@ -419,7 +419,7 @@ byId("items").addEventListener("click", (event) => {
     if (reward.coins)
       SWB.progress.recordTransaction(
         reward.coins,
-        claim.endsWith("p") ? "Pass+" : "Pass gratuit",
+        claim.endsWith("p") ? "Pass+" : activePass.name,
         "coins",
         passState.id + "/" + claim,
       );
@@ -433,7 +433,7 @@ byId("items").addEventListener("click", (event) => {
       SWB.engine.persist();
       SWB.ui.hud();
       SWB.progress.renderShop();
-      SWB.chests.openChestNow({ t: reward.box, rk: rankIndexOf(displayElo()), off: false });
+      SWB.chests.openChestNow({ t: reward.box, rk: rankIndexOf(displayElo()), off: false, pass42: true });
       return;
     } else if (reward.cry) {
       save.obsCry = (save.obsCry || 0) + reward.cry;
@@ -457,11 +457,11 @@ byId("items").addEventListener("click", (event) => {
     } else if (reward.gems) {
       SWB.progress.recordTransaction(
         reward.gems,
-        claim.endsWith("p") ? "Pass+" : "Pass gratuit",
+        claim.endsWith("p") ? "Pass+" : activePass.name,
         "diamonds",
         passState.id + "/" + claim,
       );
-      sub = "Pour le Pass+, des pièces ou un article";
+      sub = "Pour un article, des clés ou des pièces";
     } else if (reward.bon) {
       SWB.eco.giveBon(reward.bon);
       sub = "Choisis ton article en boutique";
@@ -475,7 +475,7 @@ byId("items").addEventListener("click", (event) => {
   }
   if (event.target.closest("[data-passbuy]")) {
     const passState = SWB.progress.passState();
-    if (passState.plus || activePass.soon) return;
+    if (passState.plus || activePass.soon || activePass.free) return;
     SWB.eco.pay(
       0,
       {

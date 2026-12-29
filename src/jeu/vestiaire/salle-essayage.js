@@ -76,6 +76,7 @@ SWB.wardrobe.launchStudio = function (e = false) {
         (item) =>
           item.cat === F &&
           !item.retired &&
+          (!item.aside || isOwned(item.id)) &&
           (!labLocked || item.src !== "atelier" || isOwned(item.id)) &&
           !SWB.ui.mysteryItem(item) &&
           (!["entree", "emote"].includes(F) || EMOTES[item.id]),

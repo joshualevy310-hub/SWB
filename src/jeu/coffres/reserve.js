@@ -1,6 +1,6 @@
 /* Réserve et offres après un combat */
 
-SWB.combat.fillChestSlots = function (list, t = Date.now()) {
+SWB.combat.fillChestSlots = function (list, t = serverNow()) {
   const hasPassPlus2 = hasPassPlus();
   const n = save;
   let a = false;

@@ -1809,6 +1809,9 @@ SWB.render.drawCape = function (pen, t, phys, point, point2, l, r, d, f = false,
   pen.strokeStyle = COLORS.ink;
   pen.lineWidth = l * 0.06 * distance;
   pen.stroke();
+  if (t.tag && !u) {
+    SWB.render.capeTag(pen, F, l * distance);
+  }
   if (t.eclipse) {
     V();
     eclRim(pen, l * 0.05 * distance, 1);

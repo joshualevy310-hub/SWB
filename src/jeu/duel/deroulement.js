@@ -368,7 +368,12 @@ SWB.duel.fightEnd = function (e) {
     ) {
       const r = save.master49 || (save.master49 = { wins: 0, seen: {} });
       r.wins++;
-      if (r.wins >= 25 && Object.keys(r.seen).length >= 12 && !save.owned["e-imprevisibilite"]) {
+      if (
+        r.wins >= 25 &&
+        Object.keys(r.seen).length >= 12 &&
+        !save.owned["e-imprevisibilite"] &&
+        isOut(ITEM_BY_ID["e-imprevisibilite"])
+      ) {
         save.owned["e-imprevisibilite"] = true;
         SWB.ui.toast("Imprévisibilité", "Maîtrise du marteau", "Hémorragique");
       }

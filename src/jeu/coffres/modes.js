@@ -18,7 +18,7 @@ SWB.chests.modeChest = (t, lv) => ({
   dur: MODE_CHEST_MINUTES[lv - 1],
   off: false,
   st: "lock",
-  at: Date.now(),
+  at: serverNow(),
 });
 
 /* pendant la partie : on annonce le coffre dès qu'il est acquis */

@@ -328,11 +328,7 @@ SWB.combat.drawAthlete = function (pen, point, point2, n, a, l, color) {
   return path2;
 };
 
-SWB.combat.weekIndex = function () {
-  const date = new Date();
-  const date2 = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
-  return Math.round(date2.getTime() / (7 * 864e5));
-};
+SWB.combat.weekIndex = () => Math.round(Date.parse(SWB.emotes.weekKey()) / (7 * DAY_MS));
 
 SWB.combat.eventState = function () {
   const weekIndex = SWB.combat.weekIndex();
@@ -380,7 +376,7 @@ SWB.combat.bossEnd = function (e) {
     save.bossBeat = save.bossBeat || {};
     save.bossBeat[t.id] = 1;
     {
-      const item = ITEMS.find((item) => item.bossAura === t.id);
+      const item = ITEMS.find((item) => item.bossAura === t.id && isOut(item));
       if (item && !save.owned[item.id]) {
         save.owned[item.id] = true;
         setTimeout(() => SWB.ui.toast(item.name, "Aura de boss débloquée", "Boss"), 1400);
@@ -622,8 +618,7 @@ SWB.ui.renderBoss = function () {
     element.querySelector(".cp").textContent = d ? "Réussi" : `${goal}/${eventGoal.goal}`;
     bListEl.appendChild(element);
   }
-  const date = new Date();
-  const a = 7 - ((date.getDay() + 6) % 7);
+  const a = 7 - weekDay();
   byId("bTime").textContent = `Nouveau boss dans ${a} jour${a > 1 ? "s" : ""}.`;
 };
 

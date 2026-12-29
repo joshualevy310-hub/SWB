@@ -4,7 +4,7 @@
 const CHEST_FINDS = [
   "a-etoiles a-nebuleuse a-orage e-dodo toxique cape-damier meche plaquees m-loup",
   "g-chrome g-acier h-cuisine h-pompons h-crabe s-zebre j-marine j-cargo",
-  "o-foot o-travail o-pyjama o-docteur",
+  "o-foot o-travail o-pyjama o-docteur e-tomate o-dragon en-salto",
   "waves h-s2-neige m-doc-polaire f-s4-tetine sh-s4-bottes g-sucre-orge",
   "m-h-clown e-boule-neige g-h-griffes f-s4-gregorious a-s3-printemps chap-sorciere",
   "m-h-demon e-h-bonbons o-casse-noisette g-s4-gregorious a-h-fantomatique en-cadeau",
@@ -20,7 +20,7 @@ for (const item of ITEMS) {
 }
 
 const onSaleOrInChest = (item) =>
-  item?.price > 0 && !item.retired && !item.ghost && !item.excl && !item.prem && !item.exo;
+  item?.price > 0 && isOut(item) && !item.ghost && !item.excl && !item.prem && !item.exo;
 
 /* peut passer en boutique un jour ou l'autre : rare, épique ou légendaire */
 const isShopItem = (item) =>

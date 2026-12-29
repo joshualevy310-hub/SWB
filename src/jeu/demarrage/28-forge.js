@@ -9,7 +9,7 @@ byId("forgeWear").onclick = () => {
     if (!save.demon451 && !Object.values(HAMMER_OUTFIT).every((value) => save.owned[value])) {
       if (!SWB.ui.hasLabAccess()) return;
       save.demon451 = {
-        start: Date.now(),
+        start: serverNow(),
         before: Object.fromEntries(Object.keys(HAMMER_OUTFIT).map((key) => [key, save.equip[key]])),
       };
     }

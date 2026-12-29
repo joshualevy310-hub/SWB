@@ -58,6 +58,11 @@ SWB.render.outfitSide = function (pen, path, J, body) {
   pen.lineCap = "round";
   pen.lineJoin = "round";
 
+  if (J.street) {
+    SWB.render.streetTop(pen, id, { at, line, shape, dot, text }, u, front);
+    pen.restore();
+    return;
+  }
   if (front) {
     if (J.num) {
       if (J.tank) {

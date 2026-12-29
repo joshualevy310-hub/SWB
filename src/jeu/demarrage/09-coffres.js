@@ -68,7 +68,7 @@ byId("chPop").addEventListener("click", (event) => {
         const chestSlots = SWB.chests.chestSlots();
         const l = +(byId("mcRk") ? byId("mcRk").value : 3);
         const off = byId("mcOff") ? byId("mcOff").checked : false;
-        chestSlots[+s] = { t: n, rk: l, off: off, st: "ready", at: Date.now() };
+        chestSlots[+s] = { t: n, rk: l, off: off, st: "ready", at: serverNow() };
         if (step) {
           Object.assign(chestSlots[+s], SWB.chests.modeChest(n, +step), { st: "ready" });
         }

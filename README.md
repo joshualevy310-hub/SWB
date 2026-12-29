@@ -68,7 +68,10 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | la rareté Éclipse | `donnees/articles/6-eclipse.js` (dessin : `rendu/eclipse.js`) |
 | l'aspect des cartes Obsidienne, Hémorragique et Éclipse | `src/styles/29-raretes-vivantes.css` |
 | les ensembles de la boutique | `donnees/ensembles.js` |
-| le pass bêta : paliers, récompenses, objectifs (`soon: true` tant qu'il n'est pas ouvert) | `donnees/pass.js` |
+| le pass bêta : 20 paliers, récompenses, objectifs (`free: true` : une seule ligne gratuite, sans Pass+) | `donnees/pass.js` |
+| les cosmétiques du pass bêta | `donnees/articles/8-pass-beta.js` (dessin : `rendu/pass-beta.js`) |
+| les cosmétiques mis de côté pendant la bêta (`back: true` ressort un groupe) | `donnees/reserve.js` |
+| la date du jeu : heure du serveur du site, changement de jour à minuit à Paris | `moteur/heure.js` |
 | ce qu'on voit sur le dos des tenues | `rendu/face-et-dos.js` |
 | les chances et la durée des coffres | `donnees/coffres.js` |
 | les coffres Classique, Urbain et Ultime : paliers, chances, contenu | `donnees/coffres.js`, `MODE_CHESTS` et la suite (code : `coffres/modes.js`) |
@@ -87,7 +90,8 @@ node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/coffres.mjs                     → les coffres de mode : gagnés au bon palier, une fois par partie, avec le bon contenu
-node tests/boutique.mjs                    → boutique du jour sur 3 000 jours simulés, achats, bons, fidélité, clés, échange de gemmes, écran du pass bêta
+node tests/boutique.mjs                    → boutique du jour sur 3 000 jours simulés, achats, bons, fidélité, clés, échange de gemmes, les 20 paliers du pass bêta
+node tests/heure.mjs                       → changer la date du téléphone ne change rien à la boutique ni aux coffres
 node tests/fin.mjs                         → la fin d'un duel ne lance jamais le suivant toute seule
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)

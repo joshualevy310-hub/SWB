@@ -527,6 +527,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   const H = Math.min(I, body.ground - 2);
   const ae = f * 1.55 * (bodyScale > 1 ? 1.08 : 1);
   SWB.render.glassTick(rig, O, look);
+  SWB.render.streetTick(rig, O, look);
+  const hoodie = SWB.render.hoodie(look, d);
   soulGlow = rig === game.player && game.mode !== "menu" ? (game.souls || 0) / 12 : rig.__souls || 0;
   if (look.aura && SWB.render.auraIntensity() && save.settings.dfx !== "off") {
     pen.save();
@@ -569,7 +571,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.shadowColor = color;
       pen.shadowBlur = x * (1.2 + 0.3 * Math.sin(O / 120));
     }
-    Te = SWB.render.drawHair(pen, look.hair, color, S, P, x, phys, f, look.solar39);
+    Te = SWB.render.drawHair(pen, hoodie.up > 0.5 ? "rase" : look.hair, color, S, P, x, phys, f, look.solar39);
     if (hglow) {
       pen.restore();
     }
@@ -1186,7 +1188,15 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   if (J?.sol && !skirt) {
     SWB.render.solarCosmetic(look.solar39).shorts37(pen, pen2, it, pt, Mt, At);
   }
-  if (!c && !rig.rival && !li && Se?.pants && (!J?.fx || J.fx === "rank") && !(J && (J.dress || J.skirt || J.box))) {
+  if (
+    !c &&
+    !rig.rival &&
+    !li &&
+    Se?.pants &&
+    (!J?.fx || J.fx === "rank") &&
+    J?.hood !== "street" &&
+    !(J && (J.dress || J.skirt || J.box))
+  ) {
     if (l ? !J : !J?.belt) {
       SWB.render.trouserSide(pen, pen2, point2, f, l);
     }
@@ -2414,6 +2424,9 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     SWB.render.glassSkull(pen, S, P, x, O);
   } else if (look.face === "f-ecl") {
     SWB.render.eclSkull(pen, S, P, x);
+  } else if (look.face === "f-beta-enseigne") {
+    SWB.render.signSkull(pen, S, P, x);
+    if (!l) SWB.render.signBack(pen, S, P, x, O);
   }
   if (l) {
     const expressionMood = SWB.render.expressionMood(rig, look, r, d);
@@ -2455,7 +2468,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   } else {
     Ee();
     if (!c) {
-      const Y = !look.hair || look.hair === "rase" || look.hair === "aucun";
+      const Y = look.face !== "f-beta-enseigne" && (!look.hair || look.hair === "rase" || look.hair === "aucun");
       if (Y) {
         pen.save();
         SWB.engine.circle(pen, S, P, x * 0.94);
@@ -2539,7 +2552,19 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.stroke();
     }
   }
-  if (J && J.hood && !(look.mask && /^m-(dino|ninja)/.test(look.mask))) {
+  if (look.face === "f-beta-bandana" && !l && !(hoodie.up > 0.5)) {
+    SWB.render.bandanaKnot(pen, S, P, x, O, D);
+  }
+  if (hoodie.up > 0) {
+    SWB.render.streetHood(pen, S, P, x, {
+      ...hoodie,
+      front: l,
+      side: c,
+      mood: l ? SWB.render.expressionMood(rig, look, r, d) : "base",
+      now: O,
+    });
+  }
+  if (J && J.hood && J.hood !== "street" && !(look.mask && /^m-(dino|ninja)/.test(look.mask))) {
     pen.fillStyle = J.top;
     pen.strokeStyle = COLORS.ink;
     pen.lineWidth = Math.max(1.5, x * 0.1);
@@ -2911,7 +2936,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     !/^m-(dino|ninja)/.test(look.mask || "") &&
     look.head &&
     look.head !== "t-aucun" &&
-    !(J && (J.mask || J.hood || J.xhat || J.hhat))
+    !(J && (J.mask || J.hood || J.xhat || J.hhat)) &&
+    !(hoodie.up > 0.35)
   ) {
     SWB.render.drawHeadItem(pen, look.head, S, P, x, O, D, color, l && !c);
   }

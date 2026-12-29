@@ -3,7 +3,9 @@
 /* `chestSlot` : un coffre de mode ne pioche que dans ses rayons */
 const chestPool = (chestSlot) =>
   ITEMS.filter(
-    (item) => isChestItem(item) && (!isModeChest(chestSlot) || MODE_CHEST_THEMES[chestSlot.t].includes(item.cat)),
+    (item) =>
+      (isChestItem(item) || (chestSlot?.t === "epique" && isShopItem(item))) &&
+      (!isModeChest(chestSlot) || MODE_CHEST_THEMES[chestSlot.t].includes(item.cat)),
   );
 
 const gemsFor = (coins) => Math.ceil(coins / ECO.gem);
@@ -55,7 +57,7 @@ SWB.eco.tierMean = function (o, chestSlot) {
 
 /* objet garanti « inédit d'abord » (obsidienne, hémorragique) : plein prix tant qu'il en manque, sinon un doublon */
 SWB.eco.meanPrice = function (o) {
-  const items = ITEMS.filter(o);
+  const items = ITEMS.filter((item) => isOut(item) && o(item));
   const list = items.filter((item) => !save.owned[item.id]);
   const list2 = list.length ? list : items;
   return list2.length
@@ -149,7 +151,7 @@ SWB.eco.free = () => !!(net.dev || modFreeShop());
 SWB.eco.canPay = (o) => SWB.eco.free() || (save.coins || 0) + (save.diamonds || 0) * ECO.gem >= o;
 
 /* ----- bons et fidélité ----- */
-const BON_NAMES = { 3: "Bon épique", 4: "Bon légendaire" };
+const BON_NAMES = { 2: "Bon rare", 3: "Bon épique", 4: "Bon légendaire" };
 const bonCount = (tier) => Math.max(0, Math.trunc(+save.bons?.[tier]) || 0);
 
 SWB.eco.giveBon = function (tier) {
@@ -157,7 +159,8 @@ SWB.eco.giveBon = function (tier) {
 };
 
 /* le plus petit bon qui paie cet article (un bon ne se gâche pas sur un article commun) */
-SWB.eco.bonFor = (item) => [3, 4].find((tier) => rarityOf(item)[2] >= 2 && rarityOf(item)[2] <= tier && bonCount(tier));
+SWB.eco.bonFor = (item) =>
+  [2, 3, 4].find((tier) => rarityOf(item)[2] >= 2 && rarityOf(item)[2] <= tier && bonCount(tier));
 
 /* fidélité : seules les pièces dépensées en cosmétiques comptent */
 SWB.eco.loyalty = function (coins) {
@@ -331,13 +334,14 @@ SWB.eco.gemsHTML = function () {
   const row = (text, gems) => "<li><span>" + text + "</span><b>" + GEM_ICON + gems + "</b></li>";
   const free = activePass.tiers.reduce((total, tier) => total + (tier.f.gems || 0), 0);
   const open = !activePass.soon;
+  const plus = open && !activePass.free;
   return (
     '<div class="gemhd">' +
     GEM_ICON +
     "<b>" +
     formatNumber(save.diamonds || 0) +
     "</b><span>gemmes</span><p>Avec les gemmes : n’importe quel article, des clés ou des pièces.</p></div>" +
-    (open
+    (plus
       ? '<button type="button" class="passTeaser" data-open-pass><i>' +
         GEM_ICON.repeat(3) +
         "</i><span><b>Pass+</b><small>" +
@@ -361,10 +365,10 @@ SWB.eco.gemsHTML = function () {
       )
       .join("") +
     '</div><p class="todayhd"><b>En gagner en jouant</b></p><ul class="gemli">' +
-    (open ? row("Pass gratuit", free) : "") +
+    (open ? row(plus ? "Pass gratuit" : activePass.name, free) : "") +
     row("Fidélité, toutes les 1 000 pièces dépensées", ECO.loyalty.gems) +
     row("Tous les 25 niveaux de fans", 10) +
-    (open ? row("Paliers du Pass+", 1) + row("Tous les 5 paliers du Pass+", 5) : "") +
+    (plus ? row("Paliers du Pass+", 1) + row("Tous les 5 paliers du Pass+", 5) : "") +
     "</ul>"
   );
 };
@@ -410,7 +414,7 @@ SWB.eco.coinsHTML = function () {
     (activePass.soon
       ? ""
       : row(
-          "Pass gratuit",
+          activePass.free ? activePass.name : "Pass gratuit",
           activePass.tiers.reduce((total, tier) => total + (tier.f.coins || 0), 0),
         )) +
     "</ul>"

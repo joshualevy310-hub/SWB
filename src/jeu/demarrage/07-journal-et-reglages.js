@@ -241,7 +241,7 @@ byId("hammerLoan").querySelector("button").onclick = () => {
     }
     if (!save.loan45) {
       save.loan45 = {
-        start: Date.now(),
+        start: serverNow(),
         previous: SWB.wardrobe.hasDemonLoan() ? save.demon451.before.gloves : save.equip.gloves,
       };
     }

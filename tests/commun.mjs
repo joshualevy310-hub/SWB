@@ -29,7 +29,8 @@ export const PLAYER = {
   off: { elo: 1180, games: 24, wins: 14, losses: 10, peak: 1210 },
 };
 
-export async function openGame({ width = 390, height = 844, scale = 1 } = {}) {
+/* `phone` : décalage de l'heure du téléphone (ms) ; `offline` : le site ne donne pas l'heure ; `stored` : sauvegarde déjà là */
+export async function openGame({ width = 390, height = 844, scale = 1, phone = 0, offline = false, stored } = {}) {
   const browser = await playwright.chromium.launch();
   const context = await browser.newContext({
     viewport: { width, height },
@@ -40,6 +41,22 @@ export async function openGame({ width = 390, height = 844, scale = 1 } = {}) {
   });
   /* aucun appel vers l'extérieur pendant les tests */
   await context.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+  if (offline) await context.route(/heure=/, (route) => route.abort());
+  if (phone) {
+    await context.addInitScript((gap) => {
+      const Real = Date;
+      window.Date = class extends Real {
+        constructor(...args) {
+          super(...(args.length ? args : [Real.now() + gap]));
+        }
+        static now() {
+          return Real.now() + gap;
+        }
+      };
+    }, phone);
+  }
+  if (stored)
+    await context.addInitScript((save) => localStorage.setItem("stickman-esquive-v2", save), JSON.stringify(stored));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

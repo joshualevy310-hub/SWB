@@ -6,7 +6,7 @@ SWB.progress.dueTrophies = function () {
   return TROPHIES.filter((trophy) => due[trophy.id]);
 };
 
-SWB.progress.trophyItems = (id) => ITEMS.filter((item) => item.troph === id && !item.retired);
+SWB.progress.trophyItems = (id) => ITEMS.filter((item) => item.troph === id && isOut(item));
 
 /* verse la récompense d'un trophée, une seule fois ; renvoie les cosmétiques gagnés */
 SWB.progress.payTrophy = function (id) {
@@ -14,12 +14,12 @@ SWB.progress.payTrophy = function (id) {
   if (!trophy || !save.trophyDue?.[id]) return null;
   delete save.trophyDue[id];
   SWB.progress.recordTransaction(trophy.r, "Palmarès · " + trophy.name, "coins", "tro/" + id);
-  const items = ITEMS.filter((item) => item.troph === id);
+  const items = SWB.progress.trophyItems(id);
   for (const item of items) save.owned[item.id] = true;
   if (save.total >= 500 && id !== "riche") {
     SWB.ui.unlock("riche");
   }
-  return { coins: trophy.r, items: items.filter((item) => !item.retired) };
+  return { coins: trophy.r, items };
 };
 
 SWB.progress.claimTrophies = function (ids, source) {

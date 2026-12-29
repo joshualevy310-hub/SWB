@@ -11,6 +11,7 @@ SWB.ui.unlock = function (e) {
   const trophy = TROPHIES.find((trophy) => trophy.id === e);
   if (
     !trophy ||
+    trophy.aside ||
     ((e === "rankOr" || e === "rankDiam") &&
       (!game.rankWin49 ||
         game.rankWin49 !== game.runId ||
@@ -272,7 +273,10 @@ SWB.ui.menuAccess = function () {
   );
   const n = save.unlocked48 || {};
   const fans = s > 0 || !!(save.fans || fansLvMax || t || save.bestC || save.bestR || save.bestU || n.fans);
-  const pass = fansLvMax >= 3 || !!(save.pass?.plus || Object.keys(save.pass?.got || {}).length || n.pass);
+  const pass =
+    fansLvMax >= 3 ||
+    SWB.progress.passLevel() > 0 ||
+    !!(save.pass?.plus || Object.keys(save.pass?.got || {}).length || n.pass);
   const trophies = Object.values(save.trophies || {}).some(Boolean);
   return {
     fans: fans,
@@ -497,7 +501,7 @@ SWB.ui.homeMenu = function () {
   const homeMode2 = HOME_MODES[homeMode];
   const modePlate = SWB.ui.renderModePlate(homeMode);
   const hasLabAccess = SWB.ui.hasLabAccess();
-  const plus = SWB.progress.passState().plus || net.dev;
+  const plus = SWB.progress.plusOn();
   if (!menuEl.hidden) {
     SWB.ui.tabsMenu(byId("tabbar"));
   }

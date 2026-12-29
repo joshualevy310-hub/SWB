@@ -753,7 +753,13 @@ SWB.emotes.royalFake = function (emoteActive, look) {
   for (const d of ["outfit", "head", "gloves", "shorts", "hair", "hcolor", "skin", "face", "extra"]) {
     const items = ITEMS.filter(
       (item) =>
-        item.cat === d && !item.obs && !item.prem && !item.ghost && item.id !== equip[d] && item.price !== undefined,
+        item.cat === d &&
+        !item.obs &&
+        !item.prem &&
+        isOut(item) &&
+        !item.ghost &&
+        item.id !== equip[d] &&
+        item.price !== undefined,
     );
     if (items.length) {
       look2[d] = items[Math.floor(SWB.ui.shardRandom(r + d.length * 13 + d.charCodeAt(0)) * items.length)].id;

@@ -1,6 +1,6 @@
 /* Marteau prêté pour un essai */
 
-SWB.ui.activeLoan = function (e = Date.now()) {
+SWB.ui.activeLoan = function (e = serverNow()) {
   const t = save.loan45;
   return !!t && !t.done && Number.isSafeInteger(t.start) && e >= t.start && e - t.start < 14 * 864e5;
 };

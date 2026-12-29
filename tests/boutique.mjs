@@ -40,18 +40,48 @@ const places = await run(`(() => {
     earned: ids(shop.filter((item) => item.exo || item.excl || item.prem || item.troph)),
     eclipse: ids(alive.filter((item) => item.ecl && (isChestItem(item) || item.price !== 8000))),
     lost: ids(alive.filter((item) => rarityOf(item)[2] === 1 && ["day", "week", "set"].includes(item.src))),
-    seasons: ids(alive.filter((item) => item.pass || item.src === "pass")),
+    seasons: ids(alive.filter((item) => item.pass)),
+    pass: ids(alive.filter((item) => item.src === "pass")),
+    leak: ids(ITEMS.filter((item) => (item.src === "pass" || item.aside) && (isShopItem(item) || isSpecialItem(item) || isChestItem(item)))),
   };
 })()`);
 check(
   "assez d'articles",
-  places.shop > 250 && places.chest > 180,
+  places.shop > 110 && places.chest > 80,
   `${places.shop} en boutique, ${places.chest} en coffre`,
 );
 check("aucun commun en boutique", !places.commons.length && !places.lost.length, places.commons + places.lost);
 check("aucune récompense en boutique", !places.earned.length, places.earned.join());
 check("éclipse : 8 000 pièces, hors coffres", !places.eclipse.length, places.eclipse.join());
 check("plus aucun article de saison", !places.seasons.length, places.seasons.join());
+check("9 exclusivités du pass", places.pass.length === 9, places.pass.join());
+check("ni pass ni réserve en boutique ou en coffre", !places.leak.length, places.leak.join());
+
+/* le vestiaire, avec « ceux à débloquer » : rien de la réserve, sauf ce que le joueur a déjà */
+const locked = await run(`(() => {
+  const keep = save.owned;
+  save.owned = { "o-dino": true };
+  shopTab = "vest";
+  SWB.ui.show("shop");
+  Object.assign(wardrobeFilter, { text: "", cats: [], levels: [], worn: false });
+  showEverything = true;
+  const seen = [];
+  /* un rayon à la fois : une famille entière n'en montre que le début */
+  for (const cat of WARDROBE_FAMILIES.flatMap((family) => family.cats)) {
+    wardrobeFilter.cats = [cat];
+    SWB.progress.renderShop();
+    seen.push(...[...document.querySelectorAll("#items [data-id]")].map((card) => card.dataset.id));
+  }
+  const out = { shown: new Set(seen).size, aside: [...new Set(seen)].filter((id) => ITEM_BY_ID[id]?.aside) };
+  showEverything = false;
+  save.owned = keep;
+  return out;
+})()`);
+check(
+  "réserve cachée au vestiaire",
+  locked.shown > 200 && locked.aside.join() === "o-dino",
+  `${locked.shown} · ${locked.aside}`,
+);
 
 /* 30 comptes pendant 100 jours, avec une collection qui grandit */
 const days = await run(`(() => {
@@ -73,15 +103,16 @@ const days = await run(`(() => {
       out.days++;
       if (ids.length !== 12 || new Set(ids).size !== 12 || ids.includes(null)) note(date + " : " + ids.length + " offres");
       for (const id of deal.items) if (!isShopItem(ITEM_BY_ID[id])) note(id + " ne se vend pas");
-      const left = all.filter((item) => !save.owned[item.id] && !(i - (at[item.id] ?? -99) < 7));
+      const left = all.filter((item) => !save.owned[item.id] && !(i - (at[item.id] ?? -99) < ECO.shop.rest));
       if (save.owned[deal.star] && left.length) note("vedette déjà possédée " + deal.star);
       if (deal.cut && isSpecialItem(star)) note("promo interdite sur " + deal.star);
       const set = ITEM_SETS.find((entry) => entry.id === deal.set);
       const owned = [deal.star, ...deal.items].filter((id) => save.owned[id]).length + set.items.every((id) => save.owned[id]);
-      /* sous 80 % de collection, la règle des 6 doit toujours tenir */
-      if (all.filter((item) => save.owned[item.id]).length < all.length * 0.8) out.maxOwned = Math.max(out.maxOwned, owned);
+      /* sous 60 % de collection, la règle des 6 et le repos des articles doivent toujours tenir */
+      const young = all.filter((item) => save.owned[item.id]).length < all.length * 0.6;
+      if (young) out.maxOwned = Math.max(out.maxOwned, owned);
       for (const id of ids) {
-        if (i - (at[id] ?? -99) < 7) note(id + " revient après " + (i - at[id]) + " jours");
+        if (young && i - (at[id] ?? -99) < ECO.shop.rest) note(id + " revient après " + (i - at[id]) + " jours");
         at[id] = i;
       }
       for (const key of ["ecl", "obs", "hemo"]) out[key] += +!!star[key];
@@ -137,14 +168,14 @@ check(
 
 /* éclipse : 800 gemmes, puis la révélation */
 await reset({ coins: 0, diamonds: 800, bons: { 4: 1 } });
-await stage("ecl-couronne", 0);
+await stage("o-ecl", 0);
 await open("store");
 await click(".starCard .priceButton");
 check("pas de bon pour une éclipse", !(await page.locator('#paySheet [data-way="bon"]').count()));
 await click('#paySheet [data-way="gems"]');
 await wait(400);
 now = await state();
-check("couronne achetée 800 gemmes", now.owned["ecl-couronne"] && now.diamonds === 0);
+check("éclipse achetée 800 gemmes", now.owned["o-ecl"] && now.diamonds === 0);
 check("révélation jouée", await page.locator("#oba").isVisible());
 await run("SWB.render.obsidianRevealEnd()");
 
@@ -215,17 +246,45 @@ await click('[data-exchange="0"]');
 check("échange refusé sans gemmes", await page.locator('#paySheet [data-way="gems"]').isDisabled());
 await page.locator("#paySheet [value=x]").click();
 
-/* pass bêta : annoncé, pas encore ouvert */
-await reset({ diamonds: 5000 });
-await run("SWB.progress.passState().xp = 1000");
+/* pass bêta : une seule ligne gratuite, 20 paliers à récupérer */
+await reset({ diamonds: 0, coins: 0, pass: null });
+await run("SWB.progress.passState().xp = 200 * 3 + 50");
 await open("pass");
-check("pass bêta annoncé", await page.locator(".passSoon").isVisible());
-check(
-  "rien à acheter ni à récupérer",
-  !(await page.locator("[data-passbuy], [data-claim], [data-pbuylv]").count()) &&
-    !(await run("SWB.ui.passClaimable()")),
+check("3 paliers atteints", (await run("SWB.progress.passLevel()")) === 3);
+check("20 paliers affichés", (await page.locator(".passRoad li").count()) === 20);
+check("3 récompenses à prendre", (await page.locator(".passRoad [data-claim]").count()) === 3);
+check("rien à acheter", !(await page.locator("[data-passbuy], [data-pbuylv]").count()));
+check("aucune mention du Pass+", !/Pass\+/.test(await page.locator("#items").innerText()));
+/* le palier 11 donne un niveau : 19 paliers d'XP suffisent */
+await run("SWB.progress.passState().xp = 200 * 19");
+await open("pass");
+const epics = await run(
+  "ITEMS.filter((item) => save.owned[item.id] && rarityOf(item)[2] === 3 && item.src !== 'pass').length",
 );
-check("paliers gardés", (await run("SWB.progress.passLevel()")) === 10);
+for (let step = 0; step < 20; step++) {
+  await click(`.passRoad [data-claim="${step}f"]`);
+  await wait(120);
+  if (await page.locator("#chx").isVisible()) await run("SWB.chests.showEnd()");
+}
+now = await run(`({
+  got: Object.keys(SWB.progress.passState().got).length,
+  items: ITEMS.filter((item) => item.src === "pass" && save.owned[item.id]).length,
+  epics: ITEMS.filter((item) => save.owned[item.id] && rarityOf(item)[2] === 3 && item.src !== "pass").length,
+  coins: save.coins, gems: save.diamonds, keys: save.keys, bons: save.bons, left: SWB.ui.passClaimable(),
+})`);
+check(
+  "20 paliers récupérés",
+  now.got === 20 && now.items === 9 && now.epics === epics + 1 && now.keys === 6 && now.gems === 15 && !now.left,
+  JSON.stringify(now),
+);
+check("450 pièces, plus celles du coffre", now.coins >= 500 && now.coins <= 540, now.coins);
+check("un bon rare, un bon épique", now.bons[2] === 1 && now.bons[3] === 1);
+const rareBon = await run(`(() => {
+  const pick = (tier) => ITEMS.find((item) => isShopItem(item) && rarityOf(item)[2] === tier);
+  save.bons = { 2: 1 };
+  return [SWB.eco.bonFor(pick(2)) || 0, SWB.eco.bonFor(pick(3)) || 0];
+})()`);
+check("un bon rare ne paie qu'un rare", rareBon.join() === "2,0", rareBon.join());
 
 /* clés sur la fiche d'un coffre : −45 min, puis achat de celles qui manquent */
 const chest = (minutes) =>

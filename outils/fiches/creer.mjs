@@ -1390,6 +1390,7 @@ const argent = [
         `Au plus ${eco.shop.owned} offres sur 12 sont déjà à toi, tant qu’il te reste assez de nouveautés.`,
         `Un article ne revient pas avant ${eco.shop.rest} jours.`,
         `<strong>${C.boutique.articles} articles</strong> et ${C.boutique.ensembles} ensembles peuvent y passer. Quelques-uns tombent aussi des coffres.`,
+        "Pendant la bêta, la moitié des cosmétiques de chaque rareté est gardée de côté pour plus tard.",
         "N’y passent jamais : les exotiques, les récompenses (rangs, boss, défis) et les articles du pass.",
       ]),
     { cls: "dense" },
@@ -1427,20 +1428,31 @@ const argent = [
       ) +
       points([
         "Ces trois raretés ne sont jamais en promo.",
-        "Bon épique : un article rare ou épique du jour offert. Bon légendaire : aussi un légendaire.",
+        "Bon rare : un article rare du jour offert. Bon épique : rare ou épique. Bon légendaire : aussi un légendaire.",
         `Le coffre mystère coûte ${eco.chest} pièces.`,
       ]),
     { cls: "dense" },
   ),
   page(
     "Le pass bêta",
-    "<p>Un seul pass, <strong>sans date de fin</strong>, ouvert jusqu’à la sortie officielle du jeu. Ses récompenses ne sont pas encore choisies.</p>" +
+    `<p>« ${C.pass.theme} » : 20 paliers, <strong>gratuit pour tout le monde</strong>, sans date de fin. Un palier tous les ${C.pass.palierXp} XP, soit environ ${Math.round((60 * C.pass.palierXp) / C.passXp)} min de combat.</p>` +
+      table(
+        ["", "Paliers 1 à 10", "", "Paliers 11 à 20"],
+        Array.from({ length: 10 }, (_, i) =>
+          [i, i + 10].flatMap((n) => {
+            const [nom, sorte, rarete] = C.pass.paliers[n];
+            const texte = rarete ? `<strong>${nom}</strong><br>${sorte} · ${rarete}` : nom === "Boost XP" ? sorte : nom;
+            return [n + 1, texte];
+          }),
+        ),
+      ) +
       points([
-        `Ton XP compte déjà : ${C.passXp} XP par heure de combat, un palier tous les ${C.pass.palierXp} XP. Tes paliers seront gardés à l’ouverture.`,
-        "Ses cosmétiques seront exclusifs : jamais en boutique, jamais dans un coffre.",
-        "Les cosmétiques des anciennes saisons sont maintenant en boutique, dans les coffres et dans les défis.",
+        `Les objectifs du pass donnent ${C.pass.objectifs} XP en plus.`,
+        "Ses cosmétiques sont exclusifs : ni boutique, ni coffre.",
+        "Le coffre épique donne un épique que tu n’as pas.",
+        "Pas de Pass+ avant la sortie officielle.",
       ]),
-    { image: photo("rang-7"), haut: 70, place: "50% 25%" },
+    { cls: "dense" },
   ),
 ];
 

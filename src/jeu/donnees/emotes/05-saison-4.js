@@ -1,6 +1,7 @@
 /* Emotes et entrées de la saison 4 */
 
 const PREMIUM_SHOES = {
+  "sh-beta": { kind: "worn", col: "#1f2127" },
   "sh-pulse483": { kind: "ring", col: "#143a48", acc: "#55ffcd", pulse: true },
   "sh-club482": { kind: "ring", col: "#f7f0dd", acc: "#da342c" },
   "sh-night482": { kind: "ring", col: "#31415d", acc: "#f2be54" },

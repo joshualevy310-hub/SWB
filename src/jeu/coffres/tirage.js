@@ -26,7 +26,7 @@ SWB.chests.chestCount = function (chestSlot) {
 SWB.chests.chestSlots = function () {
   for (const s of save.chSlots || []) {
     if (s?.st === "open" && !s.fast49) {
-      s.end = Math.min(s.end, Date.now() + Math.max(0, s.end - Date.now()) / 2);
+      s.end = Math.min(s.end, serverNow() + Math.max(0, s.end - serverNow()) / 2);
       s.fast49 = true;
     }
   }
@@ -43,7 +43,7 @@ SWB.chests.chestSlots = function () {
       dur: sangsueChestMinutes("hemo", 23),
       off: false,
       st: "lock",
-      at: Date.now(),
+      at: serverNow(),
       gift: true,
     };
     save.chGift--;
@@ -91,7 +91,7 @@ SWB.chests.dropChest = function (fight) {
         rk: SWB.chests.slotRank(fight.online),
         off: !fight.online,
         st: "lock",
-        at: Date.now(),
+        at: serverNow(),
       };
     }
     return null;
@@ -102,7 +102,7 @@ SWB.chests.dropChest = function (fight) {
   }
   statisticsBook.received[a] = (statisticsBook.received[a] || 0) + 1;
   const r = !!(fight && fight.online);
-  chestSlots[index] = { t: a, rk: SWB.chests.slotRank(r), off: !r, st: "lock", at: Date.now() };
+  chestSlots[index] = { t: a, rk: SWB.chests.slotRank(r), off: !r, st: "lock", at: serverNow() };
   SWB.combat.fillChestSlots(chestSlots);
   SWB.engine.persist();
   return chestSlots[index];
@@ -272,7 +272,7 @@ SWB.chests.spendKeys = function (e, count) {
   }
   chestSlot.keys = (chestSlot.keys || 0) + spent;
   if (spent === needed) {
-    Object.assign(chestSlot, { st: "ready", end: Date.now() });
+    Object.assign(chestSlot, { st: "ready", end: serverNow() });
     SWB.chests.openChest(e);
     return;
   }
@@ -289,7 +289,7 @@ SWB.chests.openChestNow = function (chestSlot) {
   byId("chPop").hidden = true;
   const openings = (l = SWB.stats.statisticsBook()).openings ?? (l.openings = []);
   const n = {
-    at: Date.now(),
+    at: serverNow(),
     type: chestSlot.t,
     rank: chestSlot.rk,
     table: chestSlot.lv,
@@ -354,7 +354,11 @@ SWB.chests.startChest = function (e) {
   if (count >= n) {
     SWB.ui.toast(
       n > 1 ? "Deux coffres s’ouvrent déjà" : "Un coffre s’ouvre déjà",
-      n > 1 ? "Pass+ : deux déverrouillages à la fois" : "Un seul déverrouillage à la fois (deux avec le Pass+)",
+      n > 1
+        ? "Pass+ : deux déverrouillages à la fois"
+        : activePass.free
+          ? "Un seul déverrouillage à la fois"
+          : "Un seul déverrouillage à la fois (deux avec le Pass+)",
       "Coffres",
     );
     return;
@@ -363,7 +367,7 @@ SWB.chests.startChest = function (e) {
   if (!(!chestSlot || chestSlot.st !== "lock")) {
     chestSlot.st = "open";
     chestSlot.fast49 = true;
-    chestSlot.start50 = Date.now();
+    chestSlot.start50 = serverNow();
     chestSlot.end = chestSlot.start50 + chestDurationMs(chestSlot);
     SWB.engine.persist();
     byId("chPop").hidden = true;
@@ -375,7 +379,8 @@ const chestRankIndex = (o) => clamp(Math.trunc(o.rk || 0), 0, RANK_CHEST_ODDS.le
 
 const drawHemoItem = (o = 99) => {
   const items = ITEMS.filter(
-    (item) => item.hemo && !item.noDrop && (item.hemoLv || 0) <= o && (!isHammerPiece(item) || carmoBeaten()),
+    (item) =>
+      item.hemo && isOut(item) && !item.noDrop && (item.hemoLv || 0) <= o && (!isHammerPiece(item) || carmoBeaten()),
   );
   const list = items.filter((item) => !save.owned[item.id]);
   const list2 = list.length ? list : items;
@@ -389,7 +394,7 @@ const drawHemoItem = (o = 99) => {
     }
     return list2[list2.length - 1];
   }
-  const items2 = ITEMS.filter((item) => item.hemo && !item.noDrop && !item.hemoLv);
+  const items2 = ITEMS.filter((item) => item.hemo && isOut(item) && !item.noDrop && !item.hemoLv);
   const list3 = items2.filter((r) => !save.owned[r.id]);
   const l = list3.length ? list3 : items2;
   return l.length ? l[Math.floor(Math.random() * l.length)] : null;
@@ -398,7 +403,7 @@ const drawHemoItem = (o = 99) => {
 const chestCoins = (chestSlot) => ECO.chestCoins.or;
 
 const drawObsidianItem = () => {
-  const items = ITEMS.filter((item) => item.obs);
+  const items = ITEMS.filter((item) => item.obs && isOut(item));
   const list = items.filter((item) => !save.owned[item.id]);
   const t = list.length ? list : items;
   return t.length ? t[Math.floor(Math.random() * t.length)] : null;

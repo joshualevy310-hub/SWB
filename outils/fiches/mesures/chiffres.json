@@ -1989,7 +1989,7 @@
    "cut": 0.3,
    "set": 0.25,
    "owned": 6,
-   "rest": 7
+   "rest": 5
   },
   "loyalty": {
    "coins": 1000,
@@ -2061,6 +2061,10 @@
    "legendaire": [
     100,
     150
+   ],
+   "epique": [
+    50,
+    90
    ],
    "obsidienne": [
     200,
@@ -2209,6 +2213,13 @@
    0,
    80,
    "#a35cff"
+  ],
+  "epique": [
+   "epique",
+   "Coffre épique",
+   0,
+   600,
+   "#b46bff"
   ]
  },
  "coffresMode": {
@@ -2360,6 +2371,12 @@
    0,
    100
   ],
+  "epique": [
+   0,
+   0,
+   100,
+   0
+  ],
   "obsidienne": [
    0,
    0,
@@ -2411,6 +2428,10 @@
   "ultime": [
    1,
    1
+  ],
+  "epique": [
+   1,
+   1
   ]
  },
  "hemo": {
@@ -2426,6 +2447,7 @@
   "intelligent": 0.005,
   "interdit": 0.03,
   "legendaire": 0.04,
+  "epique": 0,
   "or": 0,
   "obsidienne": 0
  },
@@ -2484,14 +2506,14 @@
   ]
  ],
  "boutique": {
-  "articles": 261,
-  "coffres": 203,
-  "ensembles": 20,
-  "communs": 133,
+  "articles": 109,
+  "coffres": 95,
+  "ensembles": 10,
+  "communs": 65,
   "speciaux": [
-   6,
-   20,
-   6
+   3,
+   10,
+   3
   ],
   "rangees": [
    [
@@ -2514,8 +2536,91 @@
  },
  "pass": {
   "nom": "Pass bêta",
-  "bientot": true,
-  "palierXp": 100
+  "theme": "De la rue au ring",
+  "palierXp": 200,
+  "objectifs": 440,
+  "paliers": [
+   [
+    "Survêt bêta",
+    "Tenue",
+    "Rare"
+   ],
+   [
+    "100 pièces"
+   ],
+   [
+    "1 clé de coffre"
+   ],
+   [
+    "Bandes de rue",
+    "Gants",
+    "Rare"
+   ],
+   [
+    "Bon rare"
+   ],
+   [
+    "150 pièces"
+   ],
+   [
+    "Chaussures usées",
+    "Chaussures",
+    "Rare"
+   ],
+   [
+    "Bitume",
+    "Tenue",
+    "Rare"
+   ],
+   [
+    "2 clés de coffre"
+   ],
+   [
+    "Capuche",
+    "Emote",
+    "Épique"
+   ],
+   [
+    "Boost XP",
+    "+1 palier"
+   ],
+   [
+    "Cape taguée",
+    "Dos",
+    "Épique"
+   ],
+   [
+    "Bon épique"
+   ],
+   [
+    "200 pièces"
+   ],
+   [
+    "Coffre épique",
+    "ouvert tout de suite"
+   ],
+   [
+    "Bandana",
+    "Visage",
+    "Épique"
+   ],
+   [
+    "15 gemmes"
+   ],
+   [
+    "3 clés de coffre"
+   ],
+   [
+    "Gants Néon",
+    "Gants",
+    "Légendaire"
+   ],
+   [
+    "Enseigne",
+    "Visage",
+    "Exotique"
+   ]
+  ]
  },
  "passXp": 150,
  "coffresHorsLigne": {
@@ -2554,6 +2659,12 @@
    0,
    0,
    100
+  ],
+  "epique": [
+   0,
+   0,
+   100,
+   0
   ],
   "obsidienne": [
    0,

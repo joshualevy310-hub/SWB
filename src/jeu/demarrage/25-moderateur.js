@@ -55,7 +55,7 @@ byId("modEco").addEventListener("click", (event) => {
   } else if (text === "fill") {
     const chestSlots = SWB.chests.chestSlots();
     const n = ["interdit", "luxe", "gros", "intelligent"];
-    for (let i = 0; i < 4; i++) chestSlots[i] = { t: n[i], rk: 3, off: false, st: "ready", at: Date.now() };
+    for (let i = 0; i < 4; i++) chestSlots[i] = { t: n[i], rk: 3, off: false, st: "ready", at: serverNow() };
     SWB.chests.renderChests();
   } else if (text === "sim") {
     const value = byId("meT").value;

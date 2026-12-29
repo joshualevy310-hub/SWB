@@ -1,10 +1,7 @@
 /* La boutique du jour */
 
-SWB.emotes.weekKey = function () {
-  const date = new Date();
-  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-  return dayKey(date);
-};
+/* le lundi de la semaine en cours */
+SWB.emotes.weekKey = () => shiftDay(dayKey(), -weekDay());
 
 SWB.ui.checkShop = function () {
   const count = Object.keys(save.owned).filter(
@@ -48,7 +45,7 @@ SWB.ui.chestTier = function () {
 };
 
 SWB.ui.obsidianRoll = function (e) {
-  const items = ITEMS.filter((item) => item.obs && (e || !save.owned[item.id]));
+  const items = ITEMS.filter((item) => item.obs && isOut(item) && (e || !save.owned[item.id]));
   return items.length && Math.random() < MYTHIC_ODDS ? items[Math.floor(Math.random() * items.length)] : null;
 };
 
@@ -57,7 +54,9 @@ SWB.ui.passChest = function (chest) {
     const obsidianRoll = SWB.ui.obsidianRoll();
     if (obsidianRoll) return obsidianRoll;
   }
-  const items = ITEMS.filter((item) => isChestItem(item) && !save.owned[item.id] && rarityOf(item)[2] >= 3);
+  const items = ITEMS.filter(
+    (item) => (isShopItem(item) || isChestItem(item)) && !save.owned[item.id] && rarityOf(item)[2] >= 3,
+  );
   if (!items.length) return null;
   const list = items.filter((item) => rarityOf(item)[2] === 4);
   const list2 = items.filter((item) => rarityOf(item)[2] === 3);

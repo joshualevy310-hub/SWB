@@ -13,6 +13,10 @@ SWB.emotes.drawShoes = function (pen, look, s, n, a, l) {
     const p = limb.fx;
     const c = limb.fy;
     const h = side * 0.05 * n;
+    if (premiumShoe.kind === "worn") {
+      SWB.render.wornShoe(pen, limb, side, n, a, l);
+      continue;
+    }
     if (premiumShoe.kind === "ring") {
       SWB.render.shoeFace(pen, limb, side, n, a, premiumShoe, l);
       continue;
