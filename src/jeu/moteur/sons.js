@@ -245,6 +245,10 @@ SWB.engine.soundPlay = function (e, sound = {}) {
     SWB.engine.riffleSound(sound.gain == null ? 1 : sound.gain);
     return true;
   }
+  if (e === "rip") {
+    SWB.engine.ripSound(sound.gain == null ? 1 : sound.gain);
+    return true;
+  }
   if (/^laugh\d$/.test(e)) {
     SWB.engine.laughSound(+e.slice(5) / 6, sound.gain == null ? 1 : sound.gain);
     return true;
@@ -279,6 +283,38 @@ SWB.engine.alarmSound = function (e) {
     } catch (err) {
       SWB.engine.reportIncident("engine.alarmSound.1", err);
     }
+};
+
+/* un tissu qu'on déchire : des centaines de petits claquements, de plus en plus aigus */
+SWB.engine.ripSound = function (loud) {
+  if (!audioCtx || !soundOn || audioCtx.state === "closed") return;
+  try {
+    const now = audioCtx.currentTime;
+    const rate = audioCtx.sampleRate;
+    const count = Math.round(rate * 0.42);
+    const buffer = audioCtx.createBuffer(1, count, rate);
+    const samples = buffer.getChannelData(0);
+    let snap = 0;
+    for (let i = 0; i < count; i++) {
+      const at = i / count;
+      if (Math.random() < 0.006 + 0.03 * at) snap = 0.5 + Math.random() * 0.5;
+      snap *= 0.992;
+      samples[i] = (Math.random() * 2 - 1) * (0.22 + snap) * Math.min(1, at * 12) * (1 - at) ** 0.7;
+    }
+    const source = audioCtx.createBufferSource();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    source.buffer = buffer;
+    filter.type = "bandpass";
+    filter.Q.value = 0.8;
+    filter.frequency.setValueAtTime(1300, now);
+    filter.frequency.linearRampToValueAtTime(3600, now + 0.4);
+    gain.gain.value = 0.5 * loud;
+    source.connect(filter).connect(gain).connect(SWB.engine.soundOutput());
+    source.start(now);
+  } catch (err) {
+    SWB.engine.reportIncident("engine.ripSound.1", err);
+  }
 };
 
 SWB.engine.riffleSound = function (e) {

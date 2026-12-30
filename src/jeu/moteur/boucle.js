@@ -1092,6 +1092,10 @@ SWB.engine.paintFrame = function (e) {
           ctx.fillRect(0, 0, viewW, viewH);
           ctx.restore();
         }
+      } else if (SWB.emotes.stripOnStage()) {
+        /* il est devant le perdant : les tomates passent derrière lui */
+        SWB.render.drawTomatoes();
+        SWB.emotes.drawStripStage(player, body, look, t);
       } else if (SWB.chests.verdictActive())
         try {
           SWB.chests.drawVerdictPlayer(playerGeometry, player, body, look, t);
@@ -1259,7 +1263,7 @@ SWB.engine.paintFrame = function (e) {
   }
   ctx.restore();
   try {
-    SWB.render.drawTomatoes();
+    if (!SWB.emotes.stripOnStage()) SWB.render.drawTomatoes();
   } catch (err) {
     SWB.engine.reportIncident("engine.frame.18", err);
   }
@@ -1352,14 +1356,17 @@ SWB.engine.paintFrame = function (e) {
     ctx.translate(viewW / 2, viewH * 0.38);
     ctx.scale(g, g);
     ctx.rotate(-0.06);
-    const y = game.dko.n >= 3 ? "TRIPLE K.O. !" : "DOUBLE K.O. !";
-    const v = Math.min(64, viewW * 0.13);
+    const y = SWB.catalog.translate(MULTI_KO[game.dko.n] || game.dko.n + " K.O. D’UN COUP !");
+    /* un titre plus long (quadruple) rétrécit pour tenir dans l'écran */
+    let v = Math.min(64, viewW * 0.13);
+    ctx.font = `400 ${v}px "Anton", Impact, sans-serif`;
+    v *= Math.min(1, (viewW * 0.86) / ctx.measureText(y).width);
     ctx.font = `400 ${v}px "Anton", Impact, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = v * 0.16;
     ctx.strokeStyle = "#06121f";
-    ctx.strokeText(SWB.catalog.translate(y), 0, 0);
+    ctx.strokeText(y, 0, 0);
     const gradient = ctx.createLinearGradient(0, -v / 2, 0, v / 2);
     gradient.addColorStop(0, "#ffffff");
     gradient.addColorStop(0.5, "#7fe9ff");
@@ -1367,7 +1374,7 @@ SWB.engine.paintFrame = function (e) {
     ctx.fillStyle = gradient;
     ctx.shadowColor = "#7fe9ff";
     ctx.shadowBlur = 24;
-    ctx.fillText(SWB.catalog.translate(y), 0, 0);
+    ctx.fillText(y, 0, 0);
     ctx.shadowBlur = 0;
     ctx.font = `700 ${Math.round(v * 0.32)}px "Barlow Condensed", sans-serif`;
     ctx.fillStyle = "#ffd23f";

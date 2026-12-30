@@ -79,7 +79,15 @@ SWB.progress.renderChallenges = function () {
           : save.proofs49?.[event.id] || 0;
       return { t: event, it: item, got: got, goal: goal, n: c, ratio: c / goal };
     }),
-  ).sort((d, f) => f.ratio - d.ratio || d.t.r - f.t.r);
+  )
+    .concat(
+      ITEMS.filter((item) => item.rue).map((item) => {
+        const n = Math.min(SWB.progress.streetRuns(), item.runs);
+        const t = { id: item.id, name: item.name, desc: item.excl, r: item.runs };
+        return { t, it: item, got: !!save.owned[item.id], goal: item.runs, n, ratio: n / item.runs };
+      }),
+    )
+    .sort((d, f) => f.ratio - d.ratio || d.t.r - f.t.r);
   const count = list.length;
   const count2 = list.filter((d) => d.got).length;
   const n = count === count2 ? "done" : count2 ? challengeFilter : "todo";

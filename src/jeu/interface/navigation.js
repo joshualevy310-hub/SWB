@@ -52,7 +52,8 @@ SWB.ui.showScreen = function (e) {
   }
   if (e !== "over") {
     byId("over").classList.remove("resultScreen");
-    byId("endCanvas").hidden = byId("endTip").hidden = byId("modeChest").hidden = true;
+    byId("endCanvas").hidden = byId("endTip").hidden = true;
+    byId("modeChest").hidden = byId("streetGoal").hidden = true;
   }
   if (e !== "over") {
     byId("cornerAdvice").hidden = true;

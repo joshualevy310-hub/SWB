@@ -620,4 +620,5 @@ const SOURCE_LABELS = {
   soon: "Bientôt",
   prem: "Premium",
   pass: "Pass bêta",
+  rue: "Parties d’Urbain",
 };

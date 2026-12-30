@@ -286,6 +286,7 @@ const SOURCE_NAMES = {
   soon: "Bientôt",
   event: "Événement",
   mastery: "Maîtrise",
+  rue: "Urbain",
   atelier: "Fans",
 };
 
@@ -543,7 +544,8 @@ const wardrobeCardHtml = function (entry, n) {
     '"><span class="nm">' +
     entry.name +
     '</span><span class="rr">' +
-    (n || (rarityOf2[2] ? rarityOf2[0] : "Commun")) +
+    /* une pièce de l'Urbain pas encore gagnée montre où on en est */
+    (n || (entry.rue && !itemState2.own ? SWB.progress.streetCount(entry) : rarityOf2[2] ? rarityOf2[0] : "Commun")) +
     '</span><i class="wornTag">' +
     itemState2.tag +
     '</i><i class="newTag">Nouveau</i>' +
@@ -771,7 +773,7 @@ SWB.wardrobe.openBodySheet = function () {
 const isTopOnly = (item) => {
   if (item.cat !== "outfit") return false;
   const outfit = OUTFITS[item.id] || {};
-  return !(outfit.pants || outfit.dress || outfit.skirt || outfit.diaper);
+  return !(outfit.pants || outfit.dress || outfit.skirt || outfit.diaper || outfit.rue);
 };
 
 const wardrobeFilter = { cats: [], levels: [], text: "" };

@@ -62,6 +62,9 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | la vitesse des coups | `duel/intelligence-bots.js`, `TRAINING_STRIKES` et `strikeWind` |
 | les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
 | les huit types de l'Urbain : PV, vitesse, combos, feintes, vague où ils arrivent | `donnees/combat-de-rue.js`, `ENEMY_TYPES`, `SPECIAL_TYPES`, `WAVES` (code : `modes/urbain.js`) |
+| les looks de l'Urbain à gagner : combien de parties finies pour chacun | `donnees/articles/9-urbain.js`, `STREET_REWARDS` (déblocage : `progression/recompenses-de-rue.js`, dessin : `rendu/tenues-de-rue.js`) |
+| l'annonce des K.O. groupés (double, triple, quadruple…) | `donnees/combat-de-rue.js`, `MULTI_KO` |
+| l'emote de fin « Même sans gants » : le moment de chaque geste | `donnees/emotes/11-sans-gants.js`, `STRIP` (dessin : `emotes/sans-gants.js`) |
 | les tenues et les visages de l'Urbain | `rendu/gens-de-la-rue.js` |
 | les rangs et leur Elo | `donnees/classement.js` |
 | les prix, les gains, les gemmes, l'échange gemmes → pièces, les clés, les promos et les chances des vedettes rares | `donnees/economie.js` |
@@ -97,6 +100,7 @@ npm run essai                              → fabrique essai/ (le jeu, ouvert a
 node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
 node tests/urbain.mjs                      → les huit types de l'Urbain : qui enchaîne, qui feinte, qui se cache, trente vagues sans blocage, boss inchangés
+node tests/looks-urbains.mjs                 → les looks de l'Urbain se gagnent seulement en y jouant, l'emote « Même sans gants » avec toutes les tenues, l'annonce des K.O. groupés
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/bots.mjs                        → les bots : prénoms, looks et emotes ne se répètent pas, rien ne sort de la réserve
 node tests/vestiaire.mjs                   → la caméra du vestiaire : chaque onglet cadre la bonne partie du corps, les mains restent dans l'image avec toutes les gardes, les boutons répondent

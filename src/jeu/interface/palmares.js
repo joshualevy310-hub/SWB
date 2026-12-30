@@ -1,6 +1,7 @@
 /* Palmarès et carte de boxeur */
 
-SWB.ui.challengeText = (o) => (typeof o.excl == "string" ? o.excl : "Défi");
+SWB.ui.challengeText = (o) =>
+  typeof o.excl != "string" ? "Défi" : o.rue ? o.excl + " · " + SWB.progress.streetCount(o) : o.excl;
 
 /* Palmarès : trophées et cosmétiques de défi, côte à côte */
 SWB.ui.renderTrophyTabs = function (o) {

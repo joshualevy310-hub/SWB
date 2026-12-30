@@ -414,6 +414,7 @@ SWB.render.drawFoe = function (body, t, s) {
       pen.lineWidth = 0.105 * n;
       SWB.engine.line(pen, lerp(point2.x, brush.x, 0.62), lerp(point2.y, brush.y, 0.62), brush.x, brush.y);
     }
+    if (outfit?.rue) SWB.render.drawStreetSleeve(pen, STREET_STYLES[outfit.rue], side, point, point2, brush, n);
     if (outfit?.sleeve && outfit.sleeve !== "none") {
       const L = outfit.sleeve === "short" ? 0.55 : outfit.sleeve === "puff" ? 0.4 : 1;
       const lineWidth = n * (outfit.puffer ? 0.42 : outfit.sleeve === "puff" ? 0.36 : 0.3);

@@ -204,8 +204,10 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
       emoteActive.go = true;
     }
   }
-  const ms0 = game.vt - emoteActive.t0;
-  const emoteFrame = SWB.emotes.emoteFrame(emoteActive.id, ms0);
+  /* « Même sans gants » : le corps change en cours de route (emotes/sans-gants.js) */
+  const strip = SWB.emotes.stripScene(emoteActive, rig, look);
+  const ms0 = strip ? strip.ms : game.vt - emoteActive.t0;
+  const emoteFrame = strip ? strip.frame : SWB.emotes.emoteFrame(emoteActive.id, ms0);
   const u = body.u * (rig.sc || 1);
   if (
     emoteFrame &&
@@ -221,7 +223,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
   }
   if (!rig.__echo)
     try {
-      SWB.engine.emoteSound(pen, emoteActive, ms0, rig.phys || rig);
+      SWB.engine.emoteSound(pen, strip ? strip.sound : emoteActive, ms0, rig.phys || rig);
     } catch (err) {
       SWB.engine.reportIncident("render.drawFighterWithEffects.2", err);
     }
@@ -308,13 +310,40 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
     }
     pen.restore();
   }
+  const place = strip && { x: h, y: body.y + (rig.oy || 0), u, ground: ground + 0.4 * u };
+  if (strip) {
+    merged.dbg = strip.dbg;
+    if (ms0 >= STRIP.rip && strip.looks.top && !strip.state.cloth) {
+      /* le haut est peint à part, une seule fois, pour être coupé en deux */
+      const { a: sharp } = pen.getTransform();
+      const scale = clamp(Math.abs(sharp) || 1, 1, 2);
+      const cut = (ink, x, y) => {
+        ink.scale(scale, scale);
+        const at = {
+          x: x / scale,
+          y: y / scale - 0.55 * u,
+          u: body.u,
+          ground: y / scale - 0.55 * u + body.ground - body.y,
+        };
+        /* sa propre physique : sinon la cape et les cheveux sautent d'un endroit à l'autre */
+        const still = Object.assign(Object.create(rig), { ox: 0, oy: 0, dbg: null, phys: newHairPhysics() });
+        SWB.render.drawFighterRaw(ink, still, at, strip.looks.dressed, 0, l, emoteActive, { ...emoteFrame, cut: true });
+      };
+      strip.state.cloth = SWB.emotes.cutCloth(cut, u * scale);
+    }
+    SWB.emotes.drawStrip(pen, strip, place, look, "back");
+  }
   laughClock = emoteActive.id === "e-obs-rictus" ? ms0 : -1;
   if (!(emoteActive.id === "en-obs-royal" && ms0 >= ROYAL_SHATTER_END && ms0 < ROYAL_BUILD_END)) {
     SWB.render.drawFighterRaw(
       pen,
       merged,
       body,
-      emoteActive.id === "en-obs-royal" && ms0 < ROYAL_SHATTER_END ? SWB.emotes.royalFake(emoteActive, look) : look,
+      emoteActive.id === "en-obs-royal" && ms0 < ROYAL_SHATTER_END
+        ? SWB.emotes.royalFake(emoteActive, look)
+        : strip
+          ? strip.look
+          : look,
       a,
       l,
       emoteActive,
@@ -322,6 +351,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
     );
   }
   laughClock = -1;
+  if (strip) SWB.emotes.drawStrip(pen, strip, place, look, "front");
   if (emoteFrame.fx === "reapIn") {
     pen.restore();
   }
@@ -365,7 +395,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
     if (emoteFrame.fx === "blabla" || emoteFrame.fx === "tomato") {
       SWB.emotes.drawEmoteFxExtra(pen, emoteFrame, b, y, u, ground);
     } else {
-      if (emoteFrame.fx) {
+      if (emoteFrame.fx && !strip) {
         SWB.emotes.drawEmoteFx(
           pen,
           emoteFrame,
@@ -508,9 +538,12 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   const plates = c || r || d || rig.trip || rig.dbg ? null : SWB.render.plateSet(rig, look);
   const $ = look.body === "b-athlete" || !!(OUTFITS[look.outfit] && OUTFITS[look.outfit].ath);
   const G = look.body === "b-muscle" || $;
-  const F = look.body === "b-fin" ? 0.7 : $ ? 1.18 : look.body === "b-muscle" ? 1.3 : 1;
+  /* muscles contractés : tout s'élargit un peu */
+  const flex = 1 + 0.19 * (d?.flex || 0);
+  const F = (look.body === "b-fin" ? 0.7 : $ ? 1.18 : look.body === "b-muscle" ? 1.3 : 1) * flex;
   const V =
     (look.body === "b-fin" ? 0.52 : $ ? 0.62 : look.body === "b-muscle" ? 0.74 : 0.62) *
+    flex *
     (1 - 0.82 * h) *
     (transfer?.width ?? 1);
   pen.lineCap = "round";
@@ -584,13 +617,15 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   };
   const bodyCol = look.bodyCol || ($ ? look.skinHead || DEFAULT_SKIN : COLORS.ink);
   const Ue = bodyCol !== COLORS.ink;
+  /* torse nu d'une emote : les jambes gardent leur couleur */
+  let limbCol = look.legCol || bodyCol;
   const $e = (lineWidth, ..._) => {
-    if (Ue) {
+    if (limbCol !== COLORS.ink) {
       pen.strokeStyle = COLORS.ink;
       pen.lineWidth = lineWidth + Math.max(2, f * 0.07);
       SWB.engine.line(pen, ..._);
     }
-    pen.strokeStyle = bodyCol;
+    pen.strokeStyle = limbCol;
     pen.lineWidth = lineWidth;
     SWB.engine.line(pen, ..._);
     pen.strokeStyle = COLORS.ink;
@@ -698,11 +733,12 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   }
   $e(f * 0.2 * F, point2.x, point2.y, Le[-1].kx, Le[-1].ky, Le[-1].fx, Le[-1].fy);
   $e(f * 0.2 * F, point2.x, point2.y, Le[1].kx, Le[1].ky, Le[1].fx, Le[1].fy);
+  limbCol = bodyCol;
   const J =
     tt && look.outfit === "o-solstice"
       ? { ...OUTFITS[look.outfit], sleeveCol: look.solar39 === "obs" ? "#6924b2" : "#ab0016" }
       : OUTFITS[look.outfit];
-  const Se = J?.sol ? null : J && J.pants ? J : look.jog ? look.jog : null;
+  const Se = J?.sol || J?.rue ? null : J && J.pants ? J : look.jog ? look.jog : null;
   if (!J?.top && !Se && !G) {
     pen.save();
     pen.lineCap = "round";
@@ -870,6 +906,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       }
     pen.strokeStyle = COLORS.ink;
   }
+  if (J?.rue) SWB.render.wornStreetLegs(pen, J.rue, Le, point2, f, l || !!c, !!PREMIUM_SHOES[look.shoes]);
   if (J && J.socks) {
     for (const side of [-1, 1]) {
       const point = { x: Le[side].kx, y: Le[side].ky };
@@ -974,7 +1011,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   const Mt = Math.max(...list.map((Y) => Y[0])) - it;
   const At = Math.max(...list.map((Y) => Y[1])) - pt;
   const li = (!J?.sol && look.spat === "couche") || !!(J && J.diaper);
-  const skirt = !!rig.rival || li || (!J?.sol && !!look.jog) || (J && (J.pants || J.dress || J.skirt));
+  const skirt = !!rig.rival || li || (!J?.sol && !!look.jog) || (J && (J.pants || J.dress || J.skirt || J.rue));
   if (li && !(J && (J.pants || J.dress)))
     try {
       SWB.emotes.drawDiaper(pen, point2, f, l, h, O);
@@ -1233,7 +1270,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.render.trouserSide(pen, pen2, point2, f, l);
     }
   }
-  if (!rig.rival && !li && !["verre", "eclipse"].includes(J?.fx) && !(J && (J.dress || J.skirt))) {
+  if (!rig.rival && !li && !["verre", "eclipse"].includes(J?.fx) && !(J && (J.dress || J.skirt || J.rue))) {
     pen.strokeStyle = COLORS.ink;
     pen.lineWidth = f * 0.05;
     pen.stroke(pen2);
@@ -1252,8 +1289,12 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   let pen3 = null;
   /* le buste et sa tenue */
   const paintTrunk = () => {
+    if (J?.rue && !J.topless) {
+      torsoPath = pen3 = SWB.render.wornStreetTop(pen, look, point, point2, f, l || !!c, 1 - 0.5 * h, bodyCol);
+      return { skin: null, top: pen3 };
+    }
     if ($) {
-      A0 = SWB.combat.drawAthlete(pen, point, point2, f, h, l, bodyCol);
+      A0 = SWB.combat.drawAthlete(pen, point, point2, f * flex, h, l, bodyCol);
       pen.strokeStyle = COLORS.ink;
     } else if (G) {
       pen.fillStyle = bodyCol;
@@ -1291,6 +1332,38 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       }
     }
 
+    if (J?.legsOf) {
+      /* torse nu : le décor du pantalon, sans celui du haut */
+      const line = point2.y - 0.06 * f;
+      pen.save();
+      pen.beginPath();
+      pen.rect(point.x - 9 * f, line, 18 * f, 9 * f);
+      pen.clip();
+      /* le dessin du haut se découpe sur le tracé en cours : vide, il ne laisse rien */
+      pen.beginPath();
+      try {
+        SWB.render.drawOutfitFx(pen, OUTFITS[J.legsOf], {
+          neck: point,
+          hip: point2,
+          cbx: point2.x,
+          bot: point2.y + 0.04 * f,
+          hw: 0.34 * f * (1 - 0.5 * h),
+          sw2: (V + 0.06) * f,
+          u: f,
+          t: O,
+          front: l,
+          SV: c,
+          YAW: h,
+          LEGP: Le,
+          st: rig,
+          lk: look,
+        });
+      } catch (err) {
+        SWB.engine.reportIncident("render.drawFighterRaw.4", err);
+      }
+      pen.restore();
+      pen.strokeStyle = COLORS.ink;
+    }
     torsoPath = null;
     if (J && J.top) {
       const Y = (V + (J.puffer || J.puffy ? 0.22 : J.tank ? -0.12 : 0.06)) * f;
@@ -2459,12 +2532,29 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     drawHead();
     return { hair: Te };
   };
+  /* une tête de l'Urbain vient entière : ni cheveux, ni chapeau, et la capuche de la tenue reste baissée */
+  const streetHead = SWB.render.streetHeadOf(look);
+  const drawStreetHead = () => {
+    const mood = SWB.render.expressionMood(rig, look, r, d);
+    SWB.render.wornStreetHead(pen, streetHead, S, P, x, l || !!c, look.skinHead || DEFAULT_SKIN, mood);
+    if (rig.hit > 0) {
+      pen.fillStyle = `rgba(214,50,42,${rig.hit * 0.5})`;
+      SWB.engine.circle(pen, S, P, x);
+      pen.fill();
+    }
+    if (look.mask && look.mask !== "m-aucun") SWB.render.drawMask(pen, look.mask, S, P, x, O, l);
+  };
   const drawHead = () => {
     if (angle) {
       pen.save();
       pen.translate(point.x, point.y);
       pen.rotate(angle);
       pen.translate(-point.x, -point.y);
+    }
+    if (streetHead) {
+      drawStreetHead();
+      if (angle) pen.restore();
+      return;
     }
     pen.fillStyle = look.skinHead || DEFAULT_SKIN;
     pen.strokeStyle = COLORS.ink;
@@ -3024,12 +3114,39 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   const paintBody = () => {
     if (trunk) SWB.render.putPlate(pen, trunk, trunkPose);
     else paintTrunk();
+    if (d?.flex) SWB.emotes.drawTraps(pen, point, f, bodyCol, V);
+    if (d?.tear && l) SWB.emotes.drawTear(pen, point, point2, f, d.tear, look.bodyCol || look.skinHead || DEFAULT_SKIN);
     paintOver();
     if (face) SWB.render.putPlate(pen, face, headPose);
     else paintHead();
+    if (streetHead && f > 16) SWB.render.streetAlive(pen, streetHead, S, P, f, O);
   };
   /* de dos, les bras passent derrière le corps : avec les planches, il suffit de poser le corps après eux */
   const bodyLast = !!(trunk && face && !l && !rig.torsoOnly2);
+  if (d?.cut) {
+    /* seulement le haut et le début de ses manches, pour l'emote qui le déchire */
+    pen.clearRect(point.x - 9 * f, point.y - 9 * f, 18 * f, 18 * f);
+    const sleeve = J?.rue
+      ? STREET_STYLES[J.rue].sleeve?.color
+      : J?.sleeve && J.sleeve !== "none"
+        ? J.sleeveCol || J.top
+        : null;
+    if (sleeve)
+      for (const [color, lineWidth] of [
+        [COLORS.ink, 0.42],
+        [sleeve, 0.33],
+      ])
+        for (const side of [-1, 1]) {
+          pen.strokeStyle = color;
+          pen.lineWidth = lineWidth * f;
+          const x = point.x + side * (V - 0.06) * f;
+          SWB.engine.line(pen, x, point.y + 0.2 * f, x + side * 0.26 * f, point.y + 0.42 * f);
+        }
+    paintTrunk();
+    /* seul le haut se déchire : le pantalon reste sur lui */
+    if (J?.pants && !J.dress && !J.skirt) pen.clearRect(point.x - 9 * f, point2.y + 0.2 * f, 18 * f, 9 * f);
+    return;
+  }
   if (trunk) {
     /* les contours gardés avec la planche suivent le boxeur, comme elle */
     const follow = (path, plate, pose) => {
@@ -3126,7 +3243,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     }
     const S0 = r && (r.id === "en-sentence" || r.id === "e-hemo-verdict" || r.id === "e-hemo-switch") ? r.id : null;
     const di = S0 ? game.vt - r.t0 : 0;
-    const hammerPose = look.gfx === "hammer" && !c ? SWB.render.hammerPose(rig.hamA, game.t) : null;
+    const hammerPose = look.gfx === "hammer" && !c && d?.bare == null ? SWB.render.hammerPose(rig.hamA, game.t) : null;
     const Ga = l ? -1 : 1;
     const Aa = {};
     let Po = null;
@@ -3477,6 +3594,11 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         } catch (err) {
           SWB.engine.reportIncident("render.drawFighterRaw.11", err);
         }
+      if (J?.rue && !J.topless) {
+        SWB.render.drawStreetSleeve(pen, STREET_STYLES[J.rue], l || c ? Y : -Y, point3, point4, point5, f);
+        pen.strokeStyle = COLORS.ink;
+        pen.lineWidth = f * 0.17 * F;
+      }
       if (J && J.sleeve && J.sleeve !== "none") {
         const Re = f * (J.puffer ? 0.42 : J.sleeve === "puff" ? 0.36 : 0.3) * Math.max(1, F * 0.9);
         const Oe =
@@ -3586,6 +3708,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         pen.arc(point3.x, point3.y, f * 0.17, 0, Math.PI * 2);
         pen.fill();
       }
+      if (d?.flex) SWB.emotes.drawPump(pen, point3, point4, de, f, bodyCol, d.flex, Y);
       if (
         se &&
         (SWB.render.drawPortal(pen, se.pA, se.dirA, f, se.open, O, 0),
@@ -3707,11 +3830,13 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
             SWB.engine.reportIncident("render.drawFighterRaw.13", err);
           }
       }
+      /* une main qui vient de quitter son gant */
+      const worn = d?.bare?.includes(Y > 0 ? "R" : "L") ? d.bareLook : look;
       if (
         !SWB.render.gloveGestureStudio(
           pen,
           rig,
-          look,
+          worn,
           Y,
           pose,
           de,
@@ -3730,21 +3855,21 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
             de,
             angle + ue,
             ce,
-            look,
+            worn,
             pose === "L" && W > 0.5 ? (l ? 1 : -1) : l ? -Y : Y,
             pose,
-            ["bare", "wrap", "knuckle", "mitten", "daily", "potele"].includes(look.gtype) ||
-              !/^#/.test(look.gloves || "")
+            ["bare", "wrap", "knuckle", "mitten", "daily", "potele"].includes(worn.gtype) ||
+              !/^#/.test(worn.gloves || "")
               ? null
-              : look.gloves,
+              : worn.gloves,
           );
-        } else if (Pe && ["bare", "wrap", "knuckle", "mitten", "daily", "potele"].includes(look.gtype)) {
+        } else if (Pe && ["bare", "wrap", "knuckle", "mitten", "daily", "potele"].includes(worn.gtype)) {
           SWB.render.drawEmoHand(
             pen,
             point5,
             ue ? { x: de.x - Math.cos(angle + ue) * ce, y: de.y - Math.sin(angle + ue) * ce } : point4,
             ce,
-            look,
+            worn,
             O,
             l ? -Y : Y,
             "fist",
@@ -3752,16 +3877,16 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         } else {
           const strong = game.game === "vs" && (rig.twin || rig) === game.player && Y === stanceSign(save.hand, l);
           if (plates) {
-            const put = () => SWB.render.gloveOn(pen, rig, "glove", ...at, look, Y, turn, { strong });
+            const put = () => SWB.render.gloveOn(pen, rig, "glove", ...at, worn, Y, turn, { strong });
             const at = [point5.x, point5.y, ce];
             const turn = angle;
             put();
             if (bodyLast) gloves.push(put);
           } else {
             if (strong) SWB.combat.drawHandGlow(pen, point5.x, point5.y, ce);
-            SWB.render.drawPlayerGlove(pen, point5.x, point5.y, ce * (Pe ? 0.95 : 1), look, O, Y, angle + ue);
+            SWB.render.drawPlayerGlove(pen, point5.x, point5.y, ce * (Pe ? 0.95 : 1), worn, O, Y, angle + ue);
           }
-          if (look.gid === "g-reflex") {
+          if (worn.gid === "g-reflex") {
             SWB.render.drawReflexGlove(pen, point5, ce, rig, Y, O, f);
           }
         }
@@ -3774,7 +3899,10 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       paintBody();
       /* une grosse coiffure, un chapeau ou une capuche passe derrière les gants, jamais devant */
       const bare =
-        look.hair === "rase" && look.head === "t-aucun" && look.mask === "m-aucun" && !(hoodie.up > 0 || J?.hhat || ht);
+        look.hair === "rase" &&
+        look.head === "t-aucun" &&
+        look.mask === "m-aucun" &&
+        !(hoodie.up > 0 || J?.hhat || ht || streetHead);
       if (gloves.length && !bare) {
         pen.save();
         zu();

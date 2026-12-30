@@ -29,6 +29,7 @@ SWB.ui.toast = function (name, sub, label = "Trophée débloqué") {
         "Défi XP de la semaine",
         "Fans",
         "Coffres",
+        "Look de l’Urbain",
       ].includes(label),
   });
   SWB.ui.nextToast();

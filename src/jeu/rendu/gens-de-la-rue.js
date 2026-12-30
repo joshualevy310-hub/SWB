@@ -381,8 +381,12 @@ const STREET_TOPS = {
 
 /* ---------- La tête ---------- */
 
+/* la peau et l'encre du visage : celles de l'Urbain, ou celles du joueur quand il porte cette tête (tenues-de-rue.js) */
+let faceSkin = SKIN;
+let faceInk;
+
 /* les yeux quand le coup est arrivé : plissés, ou en croix une fois K.O. */
-const hurtEyes = (pen, mood, color = COLORS.ink) => {
+const hurtEyes = (pen, mood, color = faceInk) => {
   pen.strokeStyle = color;
   pen.lineWidth = 0.07;
   for (const side of [-1, 1]) {
@@ -401,7 +405,7 @@ const hurtEyes = (pen, mood, color = COLORS.ink) => {
   }
 };
 
-const skull = (pen, color = SKIN) => {
+const skull = (pen, color = faceSkin) => {
   pen.beginPath();
   pen.arc(0, 0, 0.5, 0, Math.PI * 2);
   pen.fillStyle = color;
@@ -423,19 +427,14 @@ const STREET_HEADS = {
     skull(pen);
     if (mood) hurtEyes(pen, mood);
     else {
-      spot(pen, -0.18, -0.02, 0.055, COLORS.ink);
-      spot(pen, 0.18, -0.02, 0.055, COLORS.ink);
-      thread(pen, "M-.28 -.13 L-.1 -.11 M.1 -.15 L.28 -.18", COLORS.ink, 0.05);
+      spot(pen, -0.18, -0.02, 0.055, faceInk);
+      spot(pen, 0.18, -0.02, 0.055, faceInk);
+      thread(pen, "M-.28 -.13 L-.1 -.11 M.1 -.15 L.28 -.18", faceInk, 0.05);
     }
-    thread(
-      pen,
-      mood ? "M-.12 .27 Q0 .2 .12 .27" : "M-.17 .2 Q0 .33 .19 .16 M.17 .11 Q.23 .14 .22 .2",
-      COLORS.ink,
-      0.05,
-    );
+    thread(pen, mood ? "M-.12 .27 Q0 .2 .12 .27" : "M-.17 .2 Q0 .33 .19 .16 M.17 .11 Q.23 .14 .22 .2", faceInk, 0.05);
     /* la visière dépasse derrière, la languette laisse voir le front */
     patch(pen, "M-.54 -.16 Q-.6 -.7 0 -.72 Q.6 -.7 .54 -.16 Q.3 -.3 0 -.3 Q-.3 -.3 -.54 -.16Z", style.tone, 0.06);
-    patch(pen, "M-.17 -.29 Q-.15 -.5 0 -.5 Q.15 -.5 .17 -.29 Q0 -.31 -.17 -.29Z", SKIN, 0.04);
+    patch(pen, "M-.17 -.29 Q-.15 -.5 0 -.5 Q.15 -.5 .17 -.29 Q0 -.31 -.17 -.29Z", faceSkin, 0.04);
     thread(pen, "M-.55 -.18 Q-.3 -.31 0 -.31 Q.3 -.31 .55 -.18", SWB.engine.shade(style.tone, 0.68), 0.085);
     for (const x of [-0.09, 0, 0.09]) spot(pen, x, -0.31, 0.02, "#fff");
     thread(pen, "M-.3 -.36 Q-.28 -.62 0 -.7 M.3 -.36 Q.28 -.62 0 -.7", "rgba(0,0,0,.28)", 0.025);
@@ -447,7 +446,7 @@ const STREET_HEADS = {
     skull(pen);
     if (mood) hurtEyes(pen, mood);
     else {
-      spot(pen, -0.18, 0, 0.055, COLORS.ink);
+      spot(pen, -0.18, 0, 0.055, faceInk);
       pen.fillStyle = "#dfe6ee";
       pen.strokeStyle = COLORS.ink;
       pen.lineWidth = 0.035;
@@ -455,12 +454,12 @@ const STREET_HEADS = {
       pen.ellipse(0.19, 0, 0.08, 0.055, 0, 0, Math.PI * 2);
       pen.fill();
       pen.stroke();
-      thread(pen, "M-.31 -.15 L-.09 -.07 M.09 -.07 L.31 -.15", COLORS.ink, 0.06);
+      thread(pen, "M-.31 -.15 L-.09 -.07 M.09 -.07 L.31 -.15", faceInk, 0.06);
     }
     thread(pen, "M.12 -.2 Q.24 0 .2 .3", "#8f2f2a", 0.062);
     thread(pen, "M.12 -.2 Q.24 0 .2 .3", "#e58a7c", 0.024);
     thread(pen, "M.1 -.09 L.25 -.13 M.15 .13 L.29 .1 M.13 .23 L.27 .22", "#8f2f2a", 0.028);
-    thread(pen, "M-.17 .27 L.12 .25 L.16 .29", COLORS.ink, 0.05);
+    thread(pen, "M-.17 .27 L.12 .25 L.16 .29", faceInk, 0.05);
     patch(pen, "M.44 -.22 L.86 -.38 L.76 -.2 L.9 -.02 L.48 -.12Z", SWB.engine.shade(style.tone, 0.8), 0.045);
     const cloth = patch(
       pen,
@@ -501,7 +500,7 @@ const STREET_HEADS = {
         thread(pen, `M${x} -.6 Q${x * 1.35} 0 ${x} .6`, "rgba(255,255,255,.075)", 0.022);
     });
     for (const side of [-1, 1]) {
-      pen.fillStyle = SKIN;
+      pen.fillStyle = faceSkin;
       pen.strokeStyle = "#0a0b0e";
       pen.lineWidth = 0.05;
       pen.beginPath();
@@ -509,7 +508,7 @@ const STREET_HEADS = {
       pen.fill();
       pen.stroke();
       if (!mood) {
-        spot(pen, side * 0.17, -0.04, 0.05, COLORS.ink);
+        spot(pen, side * 0.17, -0.04, 0.05, faceInk);
         patch(pen, `M${side * 0.03} -.06 L${side * 0.33} -.2 L${side * 0.33} -.1 L${side * 0.06} -.01Z`, wool, 0);
       }
     }
@@ -542,7 +541,7 @@ const STREET_HEADS = {
       "#fff",
       0.032,
     );
-    if (!mood) thread(pen, "M-.33 -.17 L-.13 -.24 M.33 -.17 L.13 -.24", COLORS.ink, 0.045);
+    if (!mood) thread(pen, "M-.33 -.17 L-.13 -.24 M.33 -.17 L.13 -.24", faceInk, 0.045);
     const wool = "#56779c";
     patch(pen, "M-.52 -.2 Q-.56 -.8 0 -.82 Q.56 -.8 .52 -.2Z", wool, 0.06);
     thread(
@@ -575,7 +574,7 @@ const STREET_HEADS = {
     skull(pen);
     if (mood) {
       hurtEyes(pen, mood);
-      thread(pen, "M-.13 .27 Q0 .18 .13 .27", COLORS.ink, 0.05);
+      thread(pen, "M-.13 .27 Q0 .18 .13 .27", faceInk, 0.05);
     } else {
       for (const side of [-1, 1])
         patch(
@@ -610,7 +609,7 @@ const STREET_HEADS = {
       "#1a1216",
       0.03,
     );
-    if (mood) hurtEyes(pen, mood);
+    if (mood) hurtEyes(pen, mood, COLORS.ink);
     else {
       for (const side of [-1, 1]) {
         patch(
@@ -630,7 +629,7 @@ const STREET_HEADS = {
 
   /* visage vide : ni yeux ni bouche, rien à lire ; casque audio sur les oreilles */
   indecis(pen, style, mood) {
-    skull(pen, "#f7f5ef");
+    skull(pen, faceSkin === SKIN ? "#f7f5ef" : faceSkin);
     thread(pen, "M-.5 -.06 Q-.52 -.66 0 -.66 Q.52 -.66 .5 -.06", COLORS.ink, 0.15);
     thread(pen, "M-.5 -.06 Q-.52 -.66 0 -.66", style.tone, 0.085);
     thread(pen, "M0 -.66 Q.52 -.66 .5 -.06", style.other, 0.085);
@@ -649,13 +648,15 @@ const STREET_HEADS = {
 
 /* ---------- Le bas ---------- */
 
-/* `legs` : genou (kx, ky) et pied (fx, fy) de chaque jambe, dans le repère du boxeur */
-const drawStreetLegs = function (pen, style, legs) {
+/* `legs` : genou (kx, ky) et pied (fx, fy) de chaque jambe, dans le repère du boxeur.
+   De dos, ce qui n'est que d'un côté change de côté ; `shod` : il porte ses propres chaussures */
+const drawStreetLegs = function (pen, style, legs, { front = true, shod = false } = {}) {
   const { pants } = style;
   for (const side of [-1, 1]) {
     const { kx, ky, fx, fy } = legs[side];
-    const color = (side > 0 && pants.other) || pants.color;
-    const rolled = pants.rolled === side;
+    const own = front ? side : -side;
+    const color = (own > 0 && pants.other) || pants.color;
+    const rolled = pants.rolled === own;
     const end = rolled ? 0.1 : 0.86;
     const ex = lerp(kx, fx, end);
     const ey = lerp(ky, fy, end);
@@ -701,8 +702,9 @@ const drawStreetLegs = function (pen, style, legs) {
       pen.lineWidth = 0.1;
       SWB.engine.line(pen, ex - half, ey + dy, ex + half, ey + dy);
     }
+    if (shod) continue;
     /* basket */
-    pen.fillStyle = (side > 0 && pants.otherShoe) || pants.shoe;
+    pen.fillStyle = (own > 0 && pants.otherShoe) || pants.shoe;
     pen.strokeStyle = COLORS.ink;
     pen.lineWidth = 0.05;
     pen.beginPath();
@@ -736,8 +738,11 @@ SWB.render.drawStreetPart = function (pen, body, type, variant, part, mood) {
   pen.scale(body.u, body.u);
   pen.lineJoin = "round";
   pen.lineCap = "round";
-  if (part === "mask") STREET_HEADS[type](pen, style, mood);
-  else if (part === "vest") STREET_TOPS[type](pen, style);
+  if (part === "mask") {
+    faceSkin = SKIN;
+    faceInk = COLORS.ink;
+    STREET_HEADS[type](pen, style, mood);
+  } else if (part === "vest") STREET_TOPS[type](pen, style);
   else if (part === "body") {
     drawStreetLegs(pen, style, STREET_STANCE);
     /* le torse, visible par l'encolure et les emmanchures */

@@ -656,6 +656,34 @@
   }
 }
 
+/* écran de fin de l'Urbain : le prochain look de rue, une ligne et sa jauge */
+.streetGoal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0 4px 7px;
+  background:
+    linear-gradient(#f08a34, #f08a34) 0 100% / var(--p) 4px no-repeat,
+    linear-gradient(#ffffff1a, #ffffff1a) 0 100% / 100% 4px no-repeat;
+}
+.streetGoal[hidden] {
+  display: none;
+}
+.streetGoal b {
+  font: 400 18px/1.1 var(--f-display);
+  color: #fff;
+}
+.streetGoal span {
+  font: 700 14px/1.2 var(--f-body);
+  color: #b9c6de;
+}
+.streetGoal.won b,
+.streetGoal.won span {
+  color: #ffc58a;
+}
+
 /* petit téléphone : les gains restent visibles au-dessus des boutons */
 @media (max-height: 700px) {
   #over.resultScreen #modeChest:not([hidden]) {

@@ -117,10 +117,17 @@ const outfitTones = (outfit) => {
 /* ----- composer un look ----- */
 
 const botShelf = {};
-/* tout ce qu'un bot peut porter dans une catégorie, sans les cases vides */
+/* tout ce qu'un bot peut porter dans une catégorie, sans les cases vides ; les looks de l'Urbain restent aux joueurs */
 SWB.duel.botShelf = function (cat) {
   return (botShelf[cat] ??= ITEMS.filter(
-    (item) => item.cat === cat && item.price && isOut(item) && !item.ghost && !item.prem && !BOT_SKIPS.has(item.id),
+    (item) =>
+      item.cat === cat &&
+      item.price &&
+      isOut(item) &&
+      !item.ghost &&
+      !item.prem &&
+      !item.rue &&
+      !BOT_SKIPS.has(item.id),
   ));
 };
 

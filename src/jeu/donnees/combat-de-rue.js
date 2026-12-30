@@ -57,4 +57,8 @@ const specialsInWave = (wave) => (wave >= 15 ? 3 : 2);
 
 const WAVE_POSITIONS = { 1: [0.5], 2: [0.3, 0.7], 3: [0.2, 0.5, 0.8], 4: [0.13, 0.38, 0.62, 0.87] };
 for (let i = 5; i <= 7; i++) WAVE_POSITIONS[i] = Array.from({ length: i }, (e, t) => 0.08 + (t * 0.84) / (i - 1));
+
+/* plusieurs K.O. dans la même fraction de seconde : au-delà de quatre, on écrit le nombre */
+const MULTI_KO = { 2: "DOUBLE K.O. !", 3: "TRIPLE K.O. !", 4: "QUADRUPLE K.O. !" };
+
 const FREE_SPEEDS = { lent: 1.25, normal: 1, rapide: 0.75, fou: 0.55 };

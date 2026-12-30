@@ -35,6 +35,9 @@ if (location.hash === "#vestiaire") {
 
 requestAnimationFrame(SWB.engine.frame);
 
+/* les parties d'Urbain jouées avant la 6.13 comptent aussi */
+SWB.progress.streetRewards();
+
 if (lang !== "fr") {
   SWB.catalog.applyLang();
 }

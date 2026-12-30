@@ -1719,6 +1719,59 @@ Rapprocher|Zoom in|Acercar|Aproximar
   TRANSLATIONS[french] = { en, es, pt };
 }
 
+/* Looks de l'Urbain et emote de fin (6.13) */
+for (const part of `
+Tenue de Malfrat|Thug Outfit|Atuendo de Maleante|Roupa de Malandro
+Tête de Malfrat|Thug Head|Cabeza de Maleante|Cabeça de Malandro
+Tenue de Bandit|Bandit Outfit|Atuendo de Bandido|Roupa de Bandido
+Tête de Bandit|Bandit Head|Cabeza de Bandido|Cabeça de Bandido
+Tenue de Voleur|Thief Outfit|Atuendo de Ladrón|Roupa de Ladrão
+Tête de Voleur|Thief Head|Cabeza de Ladrón|Cabeça de Ladrão
+Tenue de Brute|Brute Outfit|Atuendo de Bruto|Roupa de Brutamontes
+Tête de Brute|Brute Head|Cabeza de Bruto|Cabeça de Brutamontes
+Tenue d’Impulsif|Hothead Outfit|Atuendo de Impulsivo|Roupa de Impulsivo
+Tête d’Impulsif|Hothead Head|Cabeza de Impulsivo|Cabeça de Impulsivo
+Tenue de Peureux|Coward Outfit|Atuendo de Cobarde|Roupa de Medroso
+Tête de Peureux|Coward Head|Cabeza de Cobarde|Cabeça de Medroso
+Tenue d’Indécis|Waverer Outfit|Atuendo de Indeciso|Roupa de Indeciso
+Tête d’Indécis|Waverer Head|Cabeza de Indeciso|Cabeça de Indeciso
+Tenue de Profiteur|Opportunist Outfit|Atuendo de Oportunista|Roupa de Oportunista
+Tête de Profiteur|Opportunist Head|Cabeza de Oportunista|Cabeça de Oportunista
+Débardeur, chaîne et une seule jambe retroussée.|Tank top, chain and just one leg rolled up.|Camiseta de tirantes, cadena y una sola pierna remangada.|Regata, corrente e uma perna só dobrada.
+Casquette à l’envers. Le début des ennuis.|Cap on backwards. That’s how trouble starts.|Gorra al revés. Así empiezan los problemas.|Boné para trás. É aí que começa a confusão.
+Chemise à carreaux ouverte, pantalon large à poches.|Open plaid shirt, baggy cargo pants.|Camisa de cuadros abierta, pantalón ancho con bolsillos.|Camisa xadrez aberta, calça larga com bolsos.
+Un bandana, une balafre, aucune explication.|A bandana, a scar, no explanation.|Un pañuelo, una cicatriz, ninguna explicación.|Uma bandana, uma cicatriz, nenhuma explicação.
+Tout noir, sacoche en travers. Tu ne l’as pas vu partir.|All black, bag across the chest. You didn’t see him leave.|Todo de negro, bandolera cruzada. No lo viste irse.|Todo de preto, bolsa atravessada. Você nem viu ele sair.
+Une capuche, deux yeux. C’est tout ce que tu sauras.|A hood, two eyes. That’s all you’ll ever know.|Una capucha, dos ojos. Es todo lo que sabrás.|Um capuz, dois olhos. É tudo o que você vai saber.
+Long manteau, col en fourrure. Il fait froid, pas lui.|Long coat, fur collar. It’s cold out. Not for him.|Abrigo largo, cuello de piel. Hace frío, él no lo nota.|Casaco longo, gola de pele. Está frio, ele nem sente.
+Une cagoule de laine. Pas besoin de se présenter.|A wool balaclava. No introduction needed.|Un pasamontañas de lana. No hacen falta presentaciones.|Uma balaclava de lã. Dispensa apresentações.
+Teddy rose vif, RAGE écrit en grand dans le dos.|Hot pink varsity jacket, RAGE in big letters on the back.|Chaqueta universitaria rosa vivo, RAGE en grande en la espalda.|Jaqueta college rosa vivo, RAGE em letras grandes nas costas.
+Rouge de colère. La fumée sort des oreilles.|Red with anger. Smoke coming out of the ears.|Rojo de ira. Le sale humo por las orejas.|Vermelho de raiva. Sai fumaça das orelhas.
+Sweat trop grand. On lui a collé une cible dans le dos.|Oversized hoodie. Someone stuck a target on the back.|Sudadera enorme. Alguien le pegó una diana en la espalda.|Moletom enorme. Alguém colou um alvo nas costas.
+Bonnet à pompon, grands yeux, bouche qui tremble.|Pom-pom beanie, big eyes, trembling mouth.|Gorro con pompón, ojos enormes, boca temblorosa.|Gorro com pompom, olhos enormes, boca tremendo.
+Moitié bleu, moitié blanc. Un « ? » devant, un « ! » derrière.|Half blue, half white. A “?” on the front, a “!” on the back.|Mitad azul, mitad blanco. Un «?» delante, un «!» detrás.|Metade azul, metade branco. Um “?” na frente, um “!” atrás.
+Aucun visage. Ton adversaire n’a rien à lire.|No face. Your opponent has nothing to read.|Sin cara. Tu rival no tiene nada que leer.|Sem rosto. O adversário não tem nada para ler.
+Survêtement satiné, grosse chaîne, couronne dans le dos.|Satin tracksuit, thick chain, crown on the back.|Chándal satinado, cadena gruesa, corona en la espalda.|Agasalho acetinado, corrente grossa, coroa nas costas.
+Bob, lunettes fumées, dent en or.|Bucket hat, tinted shades, gold tooth.|Gorro de pescador, gafas ahumadas, diente de oro.|Chapéu bucket, óculos escuros, dente de ouro.
+Jouer {n} parties d’Urbain|Play {n} Street games|Juega {n} partidas de Urbano|Jogue {n} partidas de Urbano
+Parties d’Urbain|Street games|Partidas de Urbano|Partidas de Urbano
+{n}/{n} parties|{n}/{n} games|{n}/{n} partidas|{n}/{n} partidas
+Débloquée, avec sa tête|Unlocked, head included|Desbloqueado, con su cabeza|Desbloqueada, com a cabeça
+Débloquée avec sa tête|Unlocked with its head|Desbloqueado con su cabeza|Desbloqueada com a cabeça
+à essayer au vestiaire|try it on in the locker room|pruébatelo en el vestuario|experimente no vestiário
+{n} looks de l’Urbain débloqués|{n} Street looks unlocked|{n} looks de Urbano desbloqueados|{n} looks do Urbano desbloqueados
+Tenues et têtes à essayer au vestiaire|Outfits and heads to try on in the locker room|Atuendos y cabezas para probar en el vestuario|Roupas e cabeças para experimentar no vestiário
+Look de l’Urbain|Street look|Look de Urbano|Look do Urbano
+Même sans gants|Even Without Gloves|Incluso sin guantes|Mesmo sem luvas
+Même sans gants.|Even without gloves.|Incluso sin guantes.|Mesmo sem luvas.
+Emote de fin : il jette ses gants, déchire son haut, contracte tout… et son aura éclate.|Finishing emote: he tosses his gloves, rips his top off, flexes everything… and his aura erupts.|Emote final: tira los guantes, se arranca la camiseta, saca músculo… y su aura estalla.|Emote final: ele joga as luvas, rasga a camisa, contrai tudo… e a aura explode.
+`
+  .trim()
+  .split("\n")) {
+  const [french, en, es, pt] = part.split("|");
+  TRANSLATIONS[french] = { en, es, pt };
+}
+
 /* textes dessinés sur le ring : traduits au moment du tracé (rien ne change en français) */
 {
   const prototype = CanvasRenderingContext2D.prototype;

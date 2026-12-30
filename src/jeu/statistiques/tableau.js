@@ -114,6 +114,7 @@ SWB.stats.statsRun = function (mode, t) {
     statsMode.q++;
   }
   SWB.ui.unlocksMenu();
+  if (mode === "urbain" && t !== "quit") [game.streetWon] = SWB.progress.streetRewards().slice(-1);
   if (secs > statsMode.bs) {
     statsMode.bs = secs;
   }

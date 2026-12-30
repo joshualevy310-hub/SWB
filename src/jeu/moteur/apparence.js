@@ -57,6 +57,8 @@ SWB.engine.lookFrom = function (look) {
   const a = t("gloves");
   const l = t("shorts");
   const r = t("trail");
+  /* une tête de l'Urbain vient avec sa coiffe : pas de cheveux ni de chapeau par-dessus */
+  if (look.face?.startsWith("f-rue-")) Object.assign(look, { hair: "rase", head: "t-aucun" });
   return {
     solar39: look.solar39,
     tierOut39: rarityOf(ITEM_BY_ID[look.outfit])[2],
