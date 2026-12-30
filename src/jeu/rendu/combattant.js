@@ -3158,6 +3158,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
           point5 = { x: S + Y * (0.66 + Oe * 0.35) * f, y: P + (0.215 + Oe + 0.045 * Y) * f };
         }
       }
+      /* au vestiaire, les bras glissent d'une pose à l'autre */
+      if (rig.softArms && !r) SWB.render.easeArms(rig.softArms, Y, point3, point5, point4, f, a);
       if (transfer && !hammerPose && !rig.stun) {
         point5.y += transfer.limp * f;
         point4.y += transfer.limp * f;
@@ -3905,6 +3907,22 @@ SWB.render.clearsStrike = function (player, attack) {
       return a > l + r;
     default:
       return false;
+  }
+};
+
+SWB.render.easeArms = function (arms, side, shoulder, glove, elbow, unit, elapsed) {
+  const speed = reducedMotion ? 1 : 1 - Math.exp(-(elapsed || 16) / 60);
+  for (const [name, point] of [
+    ["glove" + side, glove],
+    ["elbow" + side, elbow],
+  ]) {
+    const x = (point.x - shoulder.x) / unit;
+    const y = (point.y - shoulder.y) / unit;
+    const kept = (arms[name] ||= { x, y });
+    kept.x = lerp(kept.x, x, speed);
+    kept.y = lerp(kept.y, y, speed);
+    point.x = shoulder.x + kept.x * unit;
+    point.y = shoulder.y + kept.y * unit;
   }
 };
 

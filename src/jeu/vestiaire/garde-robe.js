@@ -139,12 +139,6 @@ SWB.wardrobe.pairWardrobe = function (pen, t, look) {
   }
 };
 
-SWB.wardrobe.toggleWardrobe = function () {
-  byId("previewPair").setAttribute("aria-pressed", wardrobeFilter.pair);
-  byId("pvLbl").hidden = wardrobeFilter.pair || !previewRotation;
-  for (const element of byId("pvRot").querySelectorAll("[data-rot]")) element.hidden = wardrobeFilter.pair;
-};
-
 SWB.wardrobe.thumbsWardrobe = function () {
   thumbObserver?.disconnect();
   const e = (element) => {
@@ -675,14 +669,15 @@ SWB.wardrobe.drawBackdrop = function () {
   gradient.addColorStop(0.72, "#1a2657");
   gradient.addColorStop(0.73, "#141d45");
   gradient.addColorStop(1, "#0d1431");
+  /* le décor déborde de la scène : la caméra peut s'approcher d'un bord */
   pen.fillStyle = gradient;
-  pen.fillRect(0, 0, e, t);
+  pen.fillRect(-e, -t, 3 * e, 3 * t);
   const gradient2 = pen.createRadialGradient(e / 2, t * 0.42, 0, e / 2, t * 0.42, Math.max(t * 0.62, e * 0.3));
   gradient2.addColorStop(0, n[1] + "8c");
   gradient2.addColorStop(0.55, n[1] + "2e");
   gradient2.addColorStop(1, n[1] + "00");
   pen.fillStyle = gradient2;
-  pen.fillRect(0, 0, e, t);
+  pen.fillRect(-e, -t, 3 * e, 3 * t);
   pen.fillStyle = "rgba(255,255,255,0.05)";
   for (const side of [-1, 1]) {
     pen.beginPath();
@@ -763,9 +758,13 @@ SWB.wardrobe.openBodySheet = function () {
       element.innerHTML = s();
     }
   };
-  element.onclose = () => element.remove();
+  element.onclose = () => {
+    element.remove();
+    SWB.wardrobe.syncCamera();
+  };
   byId("shop").scrollTop = 0;
   element.showModal();
+  SWB.wardrobe.syncCamera();
   element.focus();
 };
 
@@ -775,7 +774,7 @@ const isTopOnly = (item) => {
   return !(outfit.pants || outfit.dress || outfit.skirt || outfit.diaper);
 };
 
-const wardrobeFilter = { cats: [], levels: [], text: "", pair: false };
+const wardrobeFilter = { cats: [], levels: [], text: "" };
 
 const rarityRank = (item) => rarityOf(item)[2] || 1;
 

@@ -257,20 +257,29 @@ SWB.render.drawPreviewScene = function (e) {
     previewRig.next = game.vt + (PREVIEW_MOVES[previewRig.seq] === "center" ? 380 : 620);
   }
   const t = Math.min(previewH * 0.152, previewW * 0.16);
-  const s = shopTab === "vest" && wardrobeSection === "entree" && !previewEmote && save.equip.entree !== "en-aucune";
-  const n = (shopTab === "vest" && wardrobeSection === "emote") || !!previewEmote || s;
+  const vest = shopTab === "vest";
+  const pose = vest ? SWB.wardrobe.previewPose() : "";
+  const s = pose === "entree" && !previewEmote && save.equip.entree !== "en-aucune";
+  const n = pose === "emote" || !!previewEmote || s;
+  const full = !vest || SWB.wardrobe.cameraFrame() === "full";
+  /* de près, l'aura cacherait l'article et coûterait presque autant que tout le reste */
+  const look = SWB.engine.lookFrom({ ...save.equip, ...tryOn, ...(full ? {} : { aura: "a-aucune" }) });
+  if (pose === "relax" || (vest && !n && pose !== "guard")) look.guard = "gd-relachee";
+  const camera = vest ? SWB.wardrobe.stepCamera(e, t, look) : null;
   SWB.render.stepStance(
     previewRig,
-    reducedMotion ||
-      shopTab === "store" ||
-      (shopTab === "vest" && wardrobeFilter.pair) ||
-      n ||
-      (previewRotation && !byId("pvRot").hidden)
+    reducedMotion || shopTab === "store" || n || (vest && (previewRotation || pose !== "guard" || !full))
       ? "center"
       : PREVIEW_MOVES[previewRig.seq],
     t,
     e,
   );
+  previewCtx.save();
+  if (camera) {
+    previewCtx.translate(previewW / 2, camera.centerY);
+    previewCtx.scale(camera.zoom, camera.zoom);
+    previewCtx.translate(-previewW / 2, -camera.focusY);
+  }
   const gradient = previewCtx.createLinearGradient(0, 0, 0, previewH);
   if (PREVIEW_TABS.includes(shopTab)) SWB.wardrobe.drawBackdrop(e);
   else {
@@ -284,7 +293,7 @@ SWB.render.drawPreviewScene = function (e) {
     previewCtx.fill();
   }
   {
-    const entree = previewEmote || (s ? save.equip.entree : save.equip.emote);
+    const entree = vest ? SWB.wardrobe.previewClip() : previewEmote || save.equip.emote;
     const r = String(entree).startsWith("en-") ? entranceVariant(entree, save.equip.guard) : entree;
     const d = String(r).startsWith("en-");
     const f = EMOTES[r]
@@ -299,16 +308,16 @@ SWB.render.drawPreviewScene = function (e) {
   previewRig.__souls =
     (tryOn ? tryOn.aura : save.equip.aura) === "a-h-fauchement" ? Math.min(1, (game.vt % 10000) / 8000) : 0;
   /* en boutique : de face et de dos, comme on le verra en combat */
-  if ((shopTab === "vest" && wardrobeFilter.pair) || (shopTab === "store" && !n))
-    SWB.wardrobe.pairWardrobe(
-      previewCtx,
-      e,
-      tryOn ? SWB.engine.lookFrom({ ...save.equip, ...tryOn }) : SWB.engine.look(),
-    );
+  if (shopTab === "store" && !n) SWB.wardrobe.pairWardrobe(previewCtx, e, look);
   else {
-    const l = !n && !byId("pvRot").hidden ? previewRotation : 0;
+    const l = camera ? previewCamera.side : 0;
     if (l) {
       previewRig.ox = previewRig.oy = previewRig.sq = 0;
+    }
+    if (camera && camera.turn < 1) {
+      previewCtx.translate(previewW / 2, 0);
+      previewCtx.scale(camera.turn, 1);
+      previewCtx.translate(-previewW / 2, 0);
     }
     mirrorPass = l === 1 ? 1 : l === 3 ? -1 : 0;
     try {
@@ -316,12 +325,13 @@ SWB.render.drawPreviewScene = function (e) {
         previewCtx,
         previewRig,
         { x: previewW / 2, y: previewH * 0.325, u: t, ground: previewH * 0.898 },
-        tryOn ? SWB.engine.lookFrom(Object.assign({}, save.equip, tryOn)) : SWB.engine.look(),
+        look,
         e,
         l !== 2,
       );
     } finally {
       mirrorPass = 0;
+      previewCtx.restore();
     }
   }
   if (tryOn && !PREVIEW_TABS.includes(shopTab)) {
@@ -338,12 +348,20 @@ SWB.render.drawPreviewScene = function (e) {
 
 SWB.wardrobe.sizePreview = function () {
   const box = previewCanvas.getBoundingClientRect();
-  const devicePixelRatio = Math.min(2, window.devicePixelRatio || 1);
-  previewW = Math.max(1, box.width);
-  previewH = Math.max(1, box.height);
-  previewCanvas.width = previewW * devicePixelRatio;
-  previewCanvas.height = previewH * devicePixelRatio;
-  previewCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  /* de près, tout est dessiné bien plus grand : moins de points suffisent, et l'image reste fluide */
+  const near = shopTab === "vest" && SWB.wardrobe.cameraFrame() !== "full";
+  const sharpness = Math.min(2, window.devicePixelRatio || 1) * (near ? 0.75 : 1);
+  const width = Math.max(1, box.width);
+  const height = Math.max(1, box.height);
+  if (previewCanvas._sharpness === sharpness && previewW === width && previewH === height) return;
+  previewCanvas._sharpness = sharpness;
+  previewW = width;
+  previewH = height;
+  previewCanvas.width = width * sharpness;
+  previewCanvas.height = height * sharpness;
+  previewCtx.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+  /* changer la taille efface l'image : on la redessine tout de suite, sans éclair vide */
+  if (box.width) SWB.render.drawPreview(0);
 };
 
 SWB.wardrobe.drawHero = function (e) {
@@ -382,16 +400,6 @@ SWB.wardrobe.drawPrepPreview = function (e) {
   pen.fillRect(0, 0, width, a);
   previewRig.emo = null;
   SWB.catalog.drawFighter(pen, previewRig, { x: width / 2, y: a * 0.33, u: l, ground: a }, SWB.engine.look(), e, true);
-};
-
-SWB.wardrobe.turnPreview = function (e) {
-  if (wardrobeFilter.pair) {
-    wardrobeFilter.pair = false;
-    SWB.wardrobe.toggleWardrobe();
-  }
-  previewRotation = (previewRotation + e + 4) % 4;
-  byId("pvLbl").textContent = SWB.catalog.translate(ROTATION_LABELS[previewRotation]);
-  byId("pvLbl").hidden = !previewRotation;
 };
 
 SWB.render.drawPreview = function (e) {

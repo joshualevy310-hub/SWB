@@ -97,9 +97,6 @@
   cursor: pointer;
 }
 @media (max-width: 350px) {
-  #previewZoom {
-    display: none !important;
-  }
   .shareCard {
     padding: 0 10px;
   }

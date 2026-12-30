@@ -13,25 +13,48 @@ const previewRig = {
   phys: newHairPhysics(),
   seq: 0,
   next: 0,
+  softArms: {},
 };
 
-byId("pvRot").addEventListener("click", (event) => {
-  const target = event.target.closest("[data-rot]");
-  if (target) {
-    SWB.wardrobe.turnPreview(+target.dataset.rot);
-  }
-});
+byId("previewFrame").onclick = () => {
+  SWB.engine.audio();
+  SWB.wardrobe.toggleFrame();
+};
 
+byId("previewBack").onclick = () => {
+  SWB.engine.audio();
+  SWB.wardrobe.turnPreview(previewRotation === 2 ? 2 : 2 - previewRotation);
+};
+
+byId("poseTabs").onclick = (event) => {
+  const target = event.target.closest("[data-pose]");
+  if (target) {
+    SWB.engine.audio();
+    SWB.wardrobe.setPose(target.dataset.pose);
+  }
+};
+
+/* sur le mannequin : glisser le fait tourner, toucher rapproche ou recule la caméra */
 {
-  let o = null;
+  let start = null;
   previewCanvas.addEventListener("pointerdown", (event) => {
-    o = event.clientX;
+    start = { x: event.clientX, y: event.clientY };
+  });
+  previewCanvas.addEventListener("pointercancel", () => {
+    start = null;
   });
   previewCanvas.addEventListener("pointerup", (event) => {
-    if (o !== null && Math.abs(event.clientX - o) > 28 && !byId("pvRot").hidden) {
-      SWB.wardrobe.turnPreview(event.clientX > o ? -1 : 1);
+    if (start && shopTab === "vest" && !byId("pvRot").hidden) {
+      const dx = event.clientX - start.x;
+      if (Math.abs(dx) > 28) SWB.wardrobe.turnPreview(dx > 0 ? -1 : 1);
+      else if (
+        Math.hypot(dx, event.clientY - start.y) < 10 &&
+        !byId("previewScene").classList.contains("compact") &&
+        !byId("previewFrame").disabled
+      )
+        SWB.wardrobe.toggleFrame();
     }
-    o = null;
+    start = null;
   });
 }
 
@@ -330,10 +353,3 @@ byId("tabs").addEventListener("click", (event) => {
 });
 
 const comparisonRig = { ...previewRig, phys: newHairPhysics() };
-
-byId("previewPair").onclick = () => {
-  wardrobeFilter.pair = !wardrobeFilter.pair;
-  SWB.wardrobe.toggleWardrobe();
-};
-
-SWB.wardrobe.toggleWardrobe();

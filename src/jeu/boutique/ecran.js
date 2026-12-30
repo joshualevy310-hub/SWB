@@ -40,6 +40,7 @@ SWB.progress.renderShop = function () {
   byId("shop").classList.toggle("stickyPreview", PREVIEW_TABS.includes(shopTab));
   byId("preview").hidden = ["arena", "gems", "coins", "pass"].includes(shopTab);
   byId("pvRot").hidden = byId("preview").hidden || shopTab !== "vest";
+  SWB.wardrobe.syncCamera();
   SWB.ui.syncTabs("shop");
   {
     const shopEl = byId("shop");
@@ -105,6 +106,7 @@ SWB.progress.renderShop = function () {
     return;
   }
   if (shopTab === "vest" && wardrobeSection === "presets") {
+    SWB.wardrobe.renderTryOn();
     byId("tabs").innerHTML = SWB.wardrobe.vestBars();
     byId("tabs").classList.add("vb");
     const presets = save.presets || [];

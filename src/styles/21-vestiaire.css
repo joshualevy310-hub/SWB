@@ -2,7 +2,7 @@
 
 /* ===== 6.1 : vestiaire ===== */
 #shop {
-  --scene-height: clamp(190px, 31vh, 330px);
+  --scene-height: clamp(210px, 36vh, 400px);
   --scene-margin: 112px;
   --scene-toolbar: 64px;
 }
@@ -53,25 +53,34 @@
 }
 #shop.v-vest #pvRot {
   position: absolute;
-  inset: auto 10px 10px;
+  inset: 10px;
   width: auto;
   max-width: none;
   margin: 0;
   padding: 0;
   border: 0 !important;
   background: none !important;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: block;
   opacity: var(--scene-opacity);
   pointer-events: none;
 }
 #shop.v-vest #pvRot[hidden] {
   display: none;
 }
-#pvRot div {
-  display: flex;
+.previewSide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
   gap: 7px;
+}
+.previewLow {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
 }
 #shop.v-vest #pvRot button {
   pointer-events: auto;
@@ -84,7 +93,7 @@
   padding: 0;
   border-radius: 13px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(9, 12, 28, 0.62);
+  background: rgba(9, 12, 28, 0.8);
   color: #e9efff !important;
   font: 700 15px/1 var(--f-body) !important;
   cursor: pointer;
@@ -93,24 +102,74 @@
   width: auto;
   padding: 0 13px;
 }
+#shop.v-vest #openBody span {
+  min-width: 0;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
 #shop.v-vest #pvRot button[aria-pressed="true"] {
   background: #fff;
   color: #10172e !important;
 }
-#shop.v-vest #pvRot [hidden] {
-  display: none !important;
+#shop.v-vest #pvRot button:disabled {
+  opacity: 0.4;
+}
+#previewFrame:not(.far) .plus {
+  display: none;
+}
+/* la pose : un seul bloc, trois choix */
+.poseTabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 12, 28, 0.8);
+}
+#shop.v-vest #pvRot .poseTabs button {
+  width: auto;
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+}
+#shop.v-vest #pvRot .poseTabs button[aria-pressed="true"] {
+  background: #fff;
 }
 #shop.v-vest #pvLbl {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
+  right: 0;
+  bottom: 50px;
+  max-width: 60%;
   min-width: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(9, 12, 28, 0.8);
   font: 600 13px/1 var(--f-body);
   letter-spacing: 0;
   text-transform: none;
-  color: #c9d4f3;
-  opacity: 0.8;
+  color: #e9efff;
+}
+#shop.v-vest #pvLbl[hidden] {
+  display: none;
+}
+/* petits écrans : la colonne de droite s'arrête au-dessus de la rangée du bas */
+@media (max-height: 640px) {
+  .previewSide {
+    gap: 4px;
+  }
+  #shop.v-vest #pvRot .previewSide button {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 350px) {
+  #openBody span {
+    display: none;
+  }
 }
 .compact #pvRot button {
   pointer-events: none !important;
@@ -127,6 +186,12 @@
   border-left: 3px solid var(--rc);
   text-align: left;
   pointer-events: none;
+}
+/* au vestiaire, le haut reste libre : la caméra y montre souvent le visage */
+#shop.v-vest #tryOnNote {
+  top: auto;
+  bottom: 60px;
+  max-width: 40%;
 }
 #tryOnNote[hidden] {
   display: none;

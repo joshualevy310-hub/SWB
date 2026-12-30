@@ -1708,6 +1708,10 @@ Le seul qui enchaîne : jusqu’à trois coups d’affilée. Contre-le après le
 Il se cache derrière les autres et esquive tout. Fais-le tomber en dernier.|He hides behind the others and dodges everything. Take him down last.|Se esconde detrás de los demás y lo esquiva todo. Túmbalo el último.|Ele se esconde atrás dos outros e esquiva tudo. Derrube-o por último.
 Le seul qui feinte. Ne pars pas au premier mouvement.|The only one who feints. Don’t react to the first move.|El único que hace fintas. No reacciones al primer movimiento.|O único que finge. Não reaja ao primeiro movimento.
 Son bras traîne, puis part d’un coup, souvent juste après ton esquive. Attends l’accélération.|His arm lingers, then snaps, often right after you dodge. Wait for the burst.|Su brazo se demora y sale de golpe, a menudo justo tras tu esquiva. Espera la aceleración.|O braço demora e sai de repente, muitas vezes logo após sua esquiva. Espere a aceleração.
+Relâché|Relaxed|Relajado|Relaxado
+Pose|Pose|Pose|Pose
+Corps entier|Full body|Cuerpo entero|Corpo inteiro
+Rapprocher|Zoom in|Acercar|Aproximar
 `
   .trim()
   .split("\n")) {
