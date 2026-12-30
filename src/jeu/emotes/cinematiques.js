@@ -1,7 +1,7 @@
 /* Mise en scène des emotes filmées */
 
 SWB.emotes.isFilmCinematic = function (emoteId) {
-  return emoteId === "e-ragebait" || emoteId === "e-imprevisibilite";
+  return emoteId === "e-ragebait" || emoteId === "e-imprevisibilite" || emoteId === "e-defaite";
 };
 
 SWB.emotes.castCinematic = function () {
@@ -13,10 +13,11 @@ SWB.emotes.actorCinematic = function () {
 };
 
 SWB.emotes.beginCinematic = function (fight, emoteId) {
+  /* la cuisine n'a pas besoin d'un adversaire au tapis : elle sert à toutes les victoires */
+  const anyWin = emoteId === COOK.id && !!fight && !fight.quit;
   if (
     !SWB.emotes.isFilmCinematic(emoteId) ||
-    fight?.end44 !== "ko" ||
-    fight.botHp > 0 ||
+    (!anyWin && (fight?.end44 !== "ko" || fight.botHp > 0)) ||
     game.hp <= 0 ||
     (emoteId === UNPREDICTABLE && (!fight.hammer452 || !emoteAllowed(emoteId) || !isOwned(HAMMER_GLOVES)))
   )
@@ -162,6 +163,7 @@ SWB.emotes.finderCinematic = function (pen, width, height, n) {
 };
 
 SWB.emotes.sceneCinematic = function (pen, t, width, height, a) {
+  if (t.id === COOK.id) return SWB.emotes.cookScene(pen, t, width, height, a);
   const l = t.id === RAGEBAIT;
   const r = Math.min(a, EMOTES[t.id].len - 1);
   const d = (y, v) => SWB.render.smoothPose((r - y) / (v - y));

@@ -333,6 +333,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
     }
     SWB.emotes.drawStrip(pen, strip, place, look, "back");
   }
+  if (emoteFrame.fx === "coeur") emoteFrame.marks = {};
   laughClock = emoteActive.id === "e-obs-rictus" ? ms0 : -1;
   if (!(emoteActive.id === "en-obs-royal" && ms0 >= ROYAL_SHATTER_END && ms0 < ROYAL_BUILD_END)) {
     SWB.render.drawFighterRaw(
@@ -390,6 +391,12 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
       pen.restore();
     } catch (err) {
       SWB.engine.reportIncident("render.drawFighterWithEffects.10", err);
+    }
+  else if (emoteFrame.fx === "coeur")
+    try {
+      SWB.emotes.drawHeartFx(pen, emoteFrame, look, u, emoteFrame.bx * u * c, emoteFrame.dy * u, ground);
+    } catch (err) {
+      SWB.engine.reportIncident("render.drawFighterWithEffects.11", err);
     }
   else {
     if (emoteFrame.fx === "blabla" || emoteFrame.fx === "tomato") {
@@ -3117,8 +3124,10 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     if (d?.flex) SWB.emotes.drawTraps(pen, point, f, bodyCol, V);
     if (d?.tear && l) SWB.emotes.drawTear(pen, point, point2, f, d.tear, look.bodyCol || look.skinHead || DEFAULT_SKIN);
     paintOver();
+    if (d?.chef && l) SWB.emotes.drawApron(pen, point, point2, f, V, d.chef);
     if (face) SWB.render.putPlate(pen, face, headPose);
     else paintHead();
+    if (d?.chef) SWB.emotes.drawToque(pen, S, P, x, d.chef);
     if (streetHead && f > 16) SWB.render.streetAlive(pen, streetHead, S, P, f, O);
   };
   /* de dos, les bras passent derrière le corps : avec les planches, il suffit de poser le corps après eux */
@@ -3749,6 +3758,9 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
           shape: st || "poing",
         };
       }
+      /* une emote peut demander où sont les mains, ou glisser un objet sous le gant */
+      if (d?.marks) Object.assign(d.marks, { hip: point2, neck: point, [Y]: { x: point5.x, y: point5.y, r: ce } });
+      if (d?.grip) d.grip(pen, Y, point5, angle + ue, ce);
       const Dt = Pe && d && (Y > 0 ? d.pR : d.pL);
       const pose = st && st !== "poing" ? st : "glove";
       if (Dt === "phone") {

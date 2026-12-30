@@ -447,7 +447,7 @@ SWB.engine.paintFrame = function (e) {
           ];
           const fe = re(body2.x, body2.hy);
           if (
-            over &&
+            (over || fight.botHp > 0) &&
             fight.film452 &&
             (!fight.film452.origin || performance.now() - fight.film452.start <= FILM_FADE_MS)
           ) {
@@ -582,7 +582,9 @@ SWB.engine.paintFrame = function (e) {
           ctx.restore();
         }
         if (emoteActive) {
-          SWB.emotes.drawEmoteText(ctx, emoteActive.id, body2.x, body2.hy - body2.u * 1.1, body2.u);
+          const { say } = SWB.emotes.emoteFrame(emoteActive.id, game.vt - emoteActive.t0) || {};
+          SWB.emotes.drawEmoteText(ctx, emoteActive.id, body2.x, body2.hy - body2.u * 1.1, body2.u, 999, say);
+          if (emoteActive.id === HEART.id && !over) SWB.emotes.foeHeart(ctx, body2, fight.look, emoteActive);
         }
         fight.koBody = null;
         if (over && S >= 1150) {

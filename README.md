@@ -65,6 +65,9 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | les looks de l'Urbain à gagner : combien de parties finies pour chacun | `donnees/articles/9-urbain.js`, `STREET_REWARDS` (déblocage : `progression/recompenses-de-rue.js`, dessin : `rendu/tenues-de-rue.js`) |
 | l'annonce des K.O. groupés (double, triple, quadruple…) | `donnees/combat-de-rue.js`, `MULTI_KO` |
 | l'emote de fin « Même sans gants » : le moment de chaque geste | `donnees/emotes/11-sans-gants.js`, `STRIP` (dessin : `emotes/sans-gants.js`) |
+| l'emote de fin « Prépare ta défaite » : le moment de chaque étape, la jonglerie avec le moule | `donnees/emotes/13-cuisine.js`, `COOK` et `COOK_JUGGLE` (mise en scène : `emotes/cuisine.js`, décor : `emotes/cuisine-decor.js`) |
+| l'emote « Cœur » : le moment de chaque geste | `donnees/emotes/12-coeur.js`, `HEART` (dessin : `emotes/coeur.js`) |
+| les bruits fabriqués par le jeu (œuf, fouet, sonnerie…) | `moteur/bruits.js`, `TOON_SOUNDS` |
 | les tenues et les visages de l'Urbain | `rendu/gens-de-la-rue.js` |
 | les rangs et leur Elo | `donnees/classement.js` |
 | les prix, les gains, les gemmes, l'échange gemmes → pièces, les clés, les promos et les chances des vedettes rares | `donnees/economie.js` |
@@ -101,6 +104,7 @@ node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
 node tests/urbain.mjs                      → les huit types de l'Urbain : qui enchaîne, qui feinte, qui se cache, trente vagues sans blocage, boss inchangés
 node tests/looks-urbains.mjs                 → les looks de l'Urbain se gagnent seulement en y jouant, l'emote « Même sans gants » avec toutes les tenues, l'annonce des K.O. groupés
+node tests/cuisine-et-coeur.mjs              → l'emote « Prépare ta défaite » en vraie victoire et avec tous les looks, l'emote « Cœur » donnée et reçue
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/bots.mjs                        → les bots : prénoms, looks et emotes ne se répètent pas, rien ne sort de la réserve
 node tests/vestiaire.mjs                   → la caméra du vestiaire : chaque onglet cadre la bonne partie du corps, les mains restent dans l'image avec toutes les gardes, les boutons répondent

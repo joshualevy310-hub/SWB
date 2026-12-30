@@ -168,6 +168,15 @@ SWB.wardrobe.thumbsWardrobe = function () {
       pen.fillText("?", 90, 89);
       return;
     }
+    /* une emote qui a son propre décor : la carte montre une image de la scène */
+    if (EMOTES[item.id]?.poster) {
+      pen.beginPath();
+      pen.roundRect(4, 4, 172, 152, 18);
+      pen.clip();
+      const scene = { ...SWB.emotes.castCinematic(), id: item.id, me: SWB.engine.lookFrom({}) };
+      scene.them = SWB.engine.lookFrom({ gloves: "g-rouge" });
+      return SWB.emotes.sceneCinematic(pen, scene, 180, 160, EMOTES[item.id].poster);
+    }
     const look = { ...DEFAULT_SAVE.equip, [item.cat]: item.id };
     if (item.cat === "hcolor") {
       look.hair = "longs";

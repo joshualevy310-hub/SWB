@@ -356,6 +356,7 @@ SWB.render.drawFoe = function (body, t, s) {
           : guardPose
             ? { x: 2 * x - guardPose.gl.x, y: guardPose.gl.y + 0.15 * n, r: 0.26 * n }
             : SWB.engine.guardPos(body, side);
+    if (emotePose && side === -1) body.emoteHand = brush;
     if (body.trip && !v) {
       brush.y += n * body.trip.drop * 0.78;
       brush.x += side * n * body.trip.drop * 0.17;

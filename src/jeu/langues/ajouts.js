@@ -1765,6 +1765,25 @@ Look de l’Urbain|Street look|Look de Urbano|Look do Urbano
 Même sans gants|Even Without Gloves|Incluso sin guantes|Mesmo sem luvas
 Même sans gants.|Even without gloves.|Incluso sin guantes.|Mesmo sem luvas.
 Emote de fin : il jette ses gants, déchire son haut, contracte tout… et son aura éclate.|Finishing emote: he tosses his gloves, rips his top off, flexes everything… and his aura erupts.|Emote final: tira los guantes, se arranca la camiseta, saca músculo… y su aura estalla.|Emote final: ele joga as luvas, rasga a camisa, contrai tudo… e a aura explode.
+Prépare ta défaite|Cooking Your Defeat|Cocinando tu derrota|A Cozinhar a Tua Derrota
+Emote de fin : une cuisine tombe sur le ring, et le gâteau finit sur la caméra.|Finisher emote: a kitchen drops onto the ring, and the cake ends up on the camera.|Gesto final: una cocina cae sobre el ring y el pastel acaba en la cámara.|Emote final: uma cozinha cai no ringue e o bolo acaba na câmara.
+Cœur|Heart|Corazón|Coração
+Il fouille sa poche, retrouve son cœur… et te le donne.|He digs through his pocket, finds his heart… and gives it to you.|Rebusca en su bolsillo, encuentra su corazón… y te lo da.|Remexe no bolso, encontra o coração… e dá-to.
+Attends…|Wait…|Espera…|Espera…
+PLAT DU JOUR|TODAY’S SPECIAL|PLATO DEL DÍA|PRATO DO DIA
+TA DÉFAITE|YOUR DEFEAT|TU DERROTA|A TUA DERROTA
+FARINE|FLOUR|HARINA|FARINHA
+LARMES|TEARS|LÁGRIMAS|LÁGRIMAS
+SAUCE K.O.|K.O. SAUCE|SALSA K.O.|MOLHO K.O.
+SEL|SALT|SAL|SAL
+CLAC !|SNAP!|¡CLAC!|CLAC!
+BAM !|BAM!|¡PAM!|PAM!
+DRIIING !|DIIING!|¡RIIIN!|TRIIIM!
+AÏE !|OUCH!|¡AY!|AI!
+CHAUD !|HOT!|¡QUEMA!|QUENTE!
+OUÏE !|OWW!|¡UY!|UI!
+AÏE AÏE AÏE !|OW OW OW!|¡AY AY AY!|AI AI AI!
+DÉFAITE SERVIE !|DEFEAT SERVED!|¡DERROTA SERVIDA!|DERROTA SERVIDA!
 `
   .trim()
   .split("\n")) {

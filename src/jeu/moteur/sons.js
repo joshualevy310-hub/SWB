@@ -249,6 +249,7 @@ SWB.engine.soundPlay = function (e, sound = {}) {
     SWB.engine.ripSound(sound.gain == null ? 1 : sound.gain);
     return true;
   }
+  if (SWB.engine.toonSound(e, sound.gain)) return true;
   if (/^laugh\d$/.test(e)) {
     SWB.engine.laughSound(+e.slice(5) / 6, sound.gain == null ? 1 : sound.gain);
     return true;

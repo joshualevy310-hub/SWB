@@ -29,11 +29,11 @@ const BOT_GUARDS = [
 /* ses provocations selon le moment ; seules celles qui sont sorties servent */
 const BOT_TAUNTS = {
   /* il enchaîne les touches */
-  streak: "e-viens e-rire e-dab e-flex e-moonwalk e-danse e-salut e-facile e-chut",
+  streak: "e-viens e-rire e-dab e-flex e-moonwalk e-danse e-salut e-facile e-chut e-coeur",
   /* tu viens de mordre à sa feinte */
   trap: "e-rire e-tomate e-ouin e-dab e-violon e-danse e-pet e-bravo",
   /* il mène largement */
-  lead: "e-ignore e-tomate e-sieste e-danse e-scuba e-moonwalk e-salut e-radar e-dodo",
+  lead: "e-ignore e-tomate e-sieste e-danse e-scuba e-moonwalk e-salut e-radar e-dodo e-coeur",
   /* tu répètes toujours le même coup */
   spam: "e-ignore e-violon e-sieste e-ouin e-rire e-viens e-scuba e-blabla e-regarde",
 };

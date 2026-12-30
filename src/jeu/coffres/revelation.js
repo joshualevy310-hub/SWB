@@ -793,7 +793,7 @@ SWB.chests.showThumb = function (item) {
         },
         156,
         194,
-        SWB.emotes.emoteLength(item.id) * 0.55,
+        EMOTES[item.id].poster || SWB.emotes.emoteLength(item.id) * 0.55,
       );
     } else {
       const rig = newRig();
