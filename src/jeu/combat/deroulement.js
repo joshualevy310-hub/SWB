@@ -349,10 +349,13 @@ SWB.combat.start = function (e) {
       1100,
     );
     if (!game.tuto) {
-      game.foeEq = SWB.duel.randEquip(game.game === "ultimate");
+      /* le Classique accueille tous les niveaux, l'Ultime les plus grands */
+      const rank = Math.floor(Math.random() * 5) + (game.game === "ultimate" ? 4 : 0);
+      game.foeEq = SWB.duel.botLook(RANKS[rank][0]);
       game.foeLook = SWB.engine.lookFrom(game.foeEq);
-      const entranceVariant2 = entranceVariant(SWB.duel.pickEntree(game.foeEq.entree), game.foeEq.guard);
+      const entranceVariant2 = entranceVariant(SWB.duel.botEntrance(rank), game.foeEq.guard);
       game.foeEmo = EMOTES[entranceVariant2] ? { id: entranceVariant2, t0: game.vt } : null;
+      SWB.duel.keepSeen();
       game.player.emo = SWB.duel.myEntree();
       game.bot.dur = Math.max(
         2900,

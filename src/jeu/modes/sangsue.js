@@ -32,7 +32,7 @@ SWB.combat.sangsueOpponent = function () {
   return {
     id: null,
     name: name,
-    equip: SWB.render.styleOutfit(850 + 110 * e),
+    equip: SWB.duel.botLook(850 + 110 * e, Math.random, false),
     d: Object.assign(SWB.combat.sangsueDifficulty(e), { name: name }),
   };
 };

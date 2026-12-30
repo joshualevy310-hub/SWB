@@ -23,20 +23,3 @@ const ATTACK_PAD_LABELS = {
 };
 const ENERGY = { atk: { max: 4, regen: 550, full: 0 }, def: { max: 5, regen: 600, full: 0 }, idle: 450 };
 let TICK_MS = 16;
-
-const BOT_VICTORY_EMOTES = {
-  facile: ["e-poing", "e-salut", "e-flex", "e-bravo", "e-danse"],
-  normal: ["e-facile", "e-danse", "e-dab", "e-moonwalk", "e-ouin", "e-scuba", "e-regarde", "e-ignore"],
-  difficile: [
-    "e-tomate",
-    "e-viens",
-    "e-blabla",
-    "e-phone",
-    "e-dodo",
-    "e-coincoin",
-    "e-etirement",
-    "e-sieste",
-    "e-facile",
-  ],
-  legende: ["e-showtime", "e-choree", "e-provoc", "e-orange", "e-shadow", "e-coincoin", "e-tomate"],
-};

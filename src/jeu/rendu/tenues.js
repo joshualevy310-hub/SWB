@@ -2694,30 +2694,6 @@ SWB.render.emblemCosmetic = function (pen, t, distance) {
   pen.restore();
 };
 
-SWB.render.dressOutfit = function (foeOutfit, t = true) {
-  const [, outfit, gloves, aura, shoes, hair] = foeOutfit;
-  return {
-    outfit: outfit,
-    gloves: gloves,
-    ...(t ? { aura: aura } : {}),
-    ...(shoes ? { shoes: shoes } : {}),
-    ...(hair ? { hair: hair } : {}),
-  };
-};
-
-SWB.render.styleOutfit = function (e, t = Math.random) {
-  const s = t();
-  const n = e >= 2000;
-  const a = e >= 1400;
-  if (s < (n ? 0.12 : a ? 0.19 : 0.33)) return t() < 0.5 ? {} : { gloves: "g-rouge" };
-  const l = s < (n ? 0.35 : a ? 0.63 : 0.9) ? "club" : s < (n ? 0.57 : a ? 0.91 : 1) ? "star" : "luxe";
-  const foeOutfits = FOE_OUTFITS.filter((foeOutfit) => foeOutfit[0] === l);
-  return SWB.render.dressOutfit(
-    foeOutfits[Math.floor(t() * foeOutfits.length)],
-    l === "luxe" || t() < (n ? 0.9 : a ? 0.67 : 0.36),
-  );
-};
-
 SWB.render.syncOutfit = function () {
   for (const element of document.querySelectorAll("[data-power]")) {
     element.value = SWB.render.auraSetting();
@@ -3456,29 +3432,6 @@ SWB.render.shoulderLuxe = function (pen, e, point, point2, point3, a, scaleX, r)
 };
 
 const RANK_NAMES = ["Rookie", "Bronze", "Argent", "Or", "Platine", "Diamant", "Champion", "Légendaire", "Royale"];
-
-const FOE_OUTFITS = [
-  ["club", "o-tee", "g-rouge", "a-rouge", "sh-club482", "queue"],
-  ["club", "o-debardeur", "g-bleu", "a-bleu", "sh-night482", "afro"],
-  ["club", "o-survet-blanc", "g-chrome", "a-glace", "sh-club482", "tresses"],
-  ["club", "o-kimono-noir", "g-dore", "a-or", "sh-night482", "longs"],
-  ["club", "o-survet-bord", "g-bordeaux", "a-sang", "sh-club482", "queue"],
-  ["club", "o-saison1", "g-vert", "a-saison1", "sh-pulse483", "afro"],
-  ["club", "o-spatial", "g-elec", "a-plasma", "sh-pulse483"],
-  ["club", "o-jogging", "g-noir", "a-ombre", "sh-night482", "tresses"],
-  ["star", "o-champion", "g-elite", "a-maitre", "sh-night482"],
-  ["star", "o-cyber", "g-cyber", "a-bleuflamme", "sh-pulse483"],
-  ["star", "o-reflex", "g-reflex", "a-reflex", "sh-pulse483", "queue"],
-  ["star", "o-solstice", "g-solstice", "a-aube", null, "longs"],
-  ["star", "o-exo", "g-exo", "a-exo", "sh-pulse483"],
-  ["luxe", "o-obs-verre", "g-obs-verre", "a-obs", "sh-obs-panyta"],
-  ["luxe", "o-obs-carteman", "g-obs-carte", "a-obs", "sh-obs-panyta"],
-  ["luxe", "o-obs-illu", "g-obs-farceur", "a-obs-panyta", "sh-obs-panyta"],
-  ["luxe", "o-obs-panyta", "g-obs-carte", "a-obs-panyta", "sh-obs-panyta"],
-  ["luxe", "o-ecl", "g-ecl"],
-  ["luxe", "o-hemo-mort", "g-hemo-farceur", "a-hemo-rage"],
-  ["luxe", "o-hemo-panyta", "g-hemo-farceur", "a-hemo-panyta"],
-];
 
 const reflexState = new WeakMap();
 const capeState = new WeakMap();

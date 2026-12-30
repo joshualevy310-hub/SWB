@@ -777,7 +777,7 @@ SWB.duel.fightInit = function () {
       vsKey === "clone"
         ? { ...save.equip }
         : Object.hasOwn(DIFFICULTY_LABELS, vsKey)
-          ? SWB.render.styleOutfit(BOT_ELO[vsKey] || 1000)
+          ? SWB.duel.botLook(BOT_ELO[vsKey] || 1000)
           : { gloves: "g-rouge" };
     game.vs.look = SWB.engine.lookFrom(game.vs.oppEq);
   }
@@ -826,7 +826,7 @@ SWB.duel.fightInit = function () {
     }
   }
   if (game.vs.train?.type === "duel" && !game.vs.aca) {
-    game.vs.oppEq = SWB.render.styleOutfit(BOT_ELO[game.vs.train.lvl] || 2100);
+    game.vs.oppEq = SWB.duel.botLook(BOT_ELO[game.vs.train.lvl] || 2100);
     game.vs.look = SWB.engine.lookFrom(game.vs.oppEq);
   }
   SWB.duel.setupCompetitor(game.vs);
@@ -915,20 +915,20 @@ SWB.duel.fightInit = function () {
       !(ITEM_BY_ID[entranceVariant2] && ITEM_BY_ID[entranceVariant2].needHam && save.equip.gloves !== "g-hemo-sentence")
         ? { id: entranceVariant2, t0: game.vt, entry: true }
         : null;
-    const botEntrances = BOT_ENTRANCES.filter((botEntrance) => botEntrance !== "en-aucune");
     const fight = game.vs;
     const look = fight.look && fight.look.entree;
     const entree =
       pvp || (look && look !== "en-aucune")
         ? look
         : Math.random() < 0.8
-          ? botEntrances[Math.floor(Math.random() * botEntrances.length)]
+          ? SWB.duel.botEntrance(SWB.duel.botRank(fight))
           : null;
     const entranceVariant3 = entranceVariant(entree, fight.look && fight.look.guard);
     fight.foeEmo =
       entranceVariant3 && entranceVariant3 !== "en-aucune" && EMOTES[entranceVariant3]
         ? { id: entranceVariant3, t0: game.vt, entry: true }
         : null;
+    SWB.duel.keepSeen();
     SWB.duel.introStart(fight);
     if (pvp) {
       fight.clock47 = performance.now();

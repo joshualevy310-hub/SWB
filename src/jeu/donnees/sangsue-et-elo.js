@@ -24,7 +24,6 @@ const SANGSUE_RULES = { run: 60, cont: 50, contHp: 50 };
 const sangsueChestSprite = { lv: -1, cv: null };
 const BOT_ELO = { facile: 750, normal: 1000, difficile: 1300, expert: 1650, legende: 2050, clone: 1100 };
 const BOT_ENTRANCES = [
-  "en-aucune",
   "en-gants",
   "en-echauffe",
   "en-cote",
@@ -32,6 +31,9 @@ const BOT_ENTRANCES = [
   "en-salto",
   "en-teleport",
   "en-aura",
+  "en-salut",
+  "en-hero",
+  "en-obs-royal",
 ];
 const strikeInk = [];
 const BOT_OPENING_MS = 650;

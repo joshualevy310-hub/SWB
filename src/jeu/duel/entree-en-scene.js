@@ -1,36 +1,5 @@
 /* Face-à-face puis décompte avant le combat */
 
-SWB.duel.randEquip = function (e) {
-  const t = (n, a) => {
-    const items = ITEMS.filter(
-      (item) =>
-        item.cat === n &&
-        isOut(item) &&
-        !item.ghost &&
-        !item.prem &&
-        !item.exo &&
-        item.id !== "e-studio" &&
-        (!a || item.price),
-    );
-    return items.length ? items[Math.floor(Math.random() * items.length)].id : DEFAULT_SAVE.equip[n];
-  };
-  const s = {};
-  for (const n of ["outfit", "gloves", "shorts", "hair", "hcolor", "face", "skin", "head", "guard", "size"])
-    s[n] = t(n, e && Math.random() < 0.75);
-  if (Math.random() < (e ? 0.45 : 0.3)) {
-    s.mask = t("mask", true);
-  }
-  if (e) {
-    s.entree = t("entree", true);
-  }
-  return s;
-};
-
-SWB.duel.pickEntree = function (entree) {
-  const botEntrances = BOT_ENTRANCES.filter((botEntrance) => botEntrance !== "en-aucune");
-  return entree && entree !== "en-aucune" ? entree : botEntrances[Math.floor(Math.random() * botEntrances.length)];
-};
-
 SWB.duel.myEntree = function () {
   const entranceVariant2 = entranceVariant(save.equip.entree, save.equip.guard);
   return entranceVariant2 &&

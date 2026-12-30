@@ -412,16 +412,10 @@ SWB.duel.stiaEmote = function (fight, bot, s) {
     }
     return;
   }
-  const d = {
-    streak: ["e-facile", "e-viens", "e-rire"],
-    trap: ["e-rire", "e-tomate"],
-    lead: ["e-radar", "e-ignore", "e-tomate", "e-facile"],
-    spam: ["e-blabla", "e-ignore"],
-  }[r];
   a.emoAt = game.t;
   a.botStreak = 0;
   fight.justTrapped = false;
-  fight.foeEmo = { id: d[Math.floor(Math.random() * d.length)], t0: game.vt };
+  fight.foeEmo = { id: SWB.duel.botTaunt(r), t0: game.vt };
   bot.dur = s + 1700;
   fight.botOpen = game.t + 1600;
   fight.botOpenMul = 1.25;

@@ -83,6 +83,8 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | le mode Sangsue | `donnees/sangsue-et-elo.js` |
 | les boss de la semaine | `donnees/boss.js` |
 | un article du vestiaire | `donnees/articles/` |
+| les prénoms des bots | `donnees/prenoms-des-bots.js` |
+| les looks, auras et emotes des bots selon leur rang | `duel/garde-robe-des-bots.js`, `BOT_WARDROBE` et `BOT_TAUNTS` |
 | la caméra du vestiaire : ce que chaque onglet cadre, sa pose et son côté | `vestiaire/camera.js`, `CAMERA_FRAMES` et `CAMERA_SHOTS` |
 | le décor d'un rang | `salles/` |
 
@@ -96,6 +98,7 @@ node outils/servir.mjs essai 8101 &
 node tests/modes.mjs                       → joue tous les modes jusqu'à l'écran de fin
 node tests/urbain.mjs                      → les huit types de l'Urbain : qui enchaîne, qui feinte, qui se cache, trente vagues sans blocage, boss inchangés
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
+node tests/bots.mjs                        → les bots : prénoms, looks et emotes ne se répètent pas, rien ne sort de la réserve
 node tests/vestiaire.mjs                   → la caméra du vestiaire : chaque onglet cadre la bonne partie du corps, les mains restent dans l'image avec toutes les gardes, les boutons répondent
 node tests/coffres.mjs                     → les coffres de mode : gagnés au bon palier, une fois par partie, avec le bon contenu
 node tests/boutique.mjs                    → boutique du jour sur 3 000 jours simulés, achats, bons, fidélité, clés, échange de gemmes, les 20 paliers du pass bêta

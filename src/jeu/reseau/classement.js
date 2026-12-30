@@ -41,12 +41,12 @@ SWB.network.fallbackDifficulty = function (elo) {
 const smurfChance = (run) => (run >= 5 ? 0.28 : run === 4 ? 0.2 : run === 3 ? 0.14 : run === 2 ? 0.08 : 0.03);
 
 SWB.network.rankedOpponent = function () {
-  const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
   if (SWB.network.scouting()) {
     /* reconnaissance : le niveau du rival suit les combats déjà joués, et reste caché */
     const level = SWB.network.scoutRival();
     const opp = SCOUT_RIVAL_ELO[level];
-    return { elo: opp, level, name, equip: SWB.render.styleOutfit(opp), d: SWB.duel.competitiveRules(level) };
+    const equip = SWB.duel.botLook(opp);
+    return { elo: opp, level, name: SWB.duel.botName(equip), equip, d: SWB.duel.competitiveRules(level) };
   }
   const offlineStats = SWB.network.offlineStats();
   const elo = offlineStats.elo;
@@ -57,12 +57,12 @@ SWB.network.rankedOpponent = function () {
   const level = smurf
     ? Math.min(rankIndexOf2 === 8 ? 9 : 8, rankIndexOf2 + 1 + +(Math.random() < 0.4))
     : rankIndexOf(elo2);
-  const styleOutfit = SWB.render.styleOutfit(elo2);
+  const equip = SWB.duel.botLook(elo2);
   return {
     elo: elo2,
     smurf: smurf,
-    name: `${name} · ${elo2}`,
-    equip: styleOutfit,
+    name: `${SWB.duel.botName(equip)} · ${elo2}`,
+    equip,
     d: SWB.duel.competitiveRules(level),
   };
 };
@@ -300,7 +300,7 @@ SWB.network.stiaOpponent = function () {
       ],
     });
   }
-  return { name: `STIA · ${SWB.network.rankOf(elo).name}`, equip: SWB.render.styleOutfit(elo), d: merged };
+  return { name: `STIA · ${SWB.network.rankOf(elo).name}`, equip: SWB.duel.botLook(elo), d: merged };
 };
 
 /* ===== INTERFACE 5.9 : accueil en un écran, duel en premier ===== */

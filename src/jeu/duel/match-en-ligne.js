@@ -576,9 +576,9 @@ SWB.combat.leaveMatch = function (match) {
 };
 
 SWB.combat.botWinEmo = function (fight) {
-  const t = BOT_VICTORY_EMOTES[fight.key] ? fight.key : fight.ranked || fight.career ? "difficile" : "normal";
-  const botVictoryEmote = BOT_VICTORY_EMOTES[t].filter((n) => EMOTES[n]);
-  return botVictoryEmote.length ? botVictoryEmote[Math.floor(Math.random() * botVictoryEmote.length)] : "e-poing";
+  const id = SWB.duel.botVictory(SWB.duel.botRank(fight));
+  SWB.duel.keepSeen();
+  return id || "e-poing";
 };
 
 SWB.combat.ghostEmote = function (fight) {

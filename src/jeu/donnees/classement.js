@@ -1,4 +1,4 @@
-/* Les 9 rangs, leur Elo et le nom des bots */
+/* Les 9 rangs, leur Elo et leurs salles */
 
 const RANKS = [
   [0, "Rookie", "#8e9db8"],
@@ -10,25 +10,6 @@ const RANKS = [
   [2000, "Champion", "#ff6a5f"],
   [2500, "Légendaire", "#c77dff"],
   [3000, "Royale", "#ffd34d"],
-];
-
-const BOT_NAMES = [
-  "Kenzo",
-  "Inès",
-  "Rayan",
-  "Lina",
-  "Moussa",
-  "Yanis",
-  "Sofia",
-  "Nolan",
-  "Aya",
-  "Ilyes",
-  "Jade",
-  "Adam",
-  "Naël",
-  "Maëlys",
-  "Sami",
-  "Chloé",
 ];
 
 const HALL_NAMES = [

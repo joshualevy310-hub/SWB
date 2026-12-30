@@ -448,7 +448,7 @@ const homeSceneFoe = function (mode, round) {
           ? 1650
           : 700;
   const random = SWB.combat.mulberry32(round * 97 + Math.round(e));
-  const merged = Object.assign({ gloves: "g-rouge" }, SWB.render.styleOutfit(e, random));
+  const merged = SWB.duel.botLook(e, random);
   /* pas d'aura sur l'adversaire de l'accueil : la vedette, c'est ton boxeur */
   delete merged.aura;
   return { k: 1, look: SWB.engine.lookFrom(merged) };

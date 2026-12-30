@@ -19,7 +19,7 @@ await Promise.all(
         window.__T.ev(`(() => {
           const [kind, value] = "${scene}".split("-");
           const n = +value || 0;
-          const look = SWB.render.styleOutfit(kind === "rang" ? Math.max(700, ${elo}) : 1900);
+          const look = SWB.duel.botLook(kind === "rang" ? Math.max(700, ${elo}) : 1900);
           if (!(kind === "rang" && n === 0)) Object.assign(save.equip, look);
           let mode = { rang: "vs", sangsue: "vs", classique: "classic", ultime: "ultimate", urbain: "urban", boss: "boss" }[kind];
           if (kind === "rang") { save.off = { elo: ${elo}, games: 24, wins: 14, losses: 10, draws: 0, peak: ${elo}, hist: [] }; game.vsKey = "ranked"; }
