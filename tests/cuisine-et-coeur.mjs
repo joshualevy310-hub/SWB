@@ -1,26 +1,9 @@
 /* L'emote de fin « Prépare ta défaite » (la cuisine) et l'emote « Cœur ». */
-import { openGame, check, done } from "./commun.mjs";
+import { openGame, check, done, watch, winFight } from "./commun.mjs";
 
 const { page, errors } = await openGame();
 const run = (fn, arg) => page.evaluate(fn, arg);
-await run(() => {
-  const { SWB, ev } = window.__T;
-  window.incidents = [];
-  const report = SWB.engine.reportIncident;
-  SWB.engine.reportIncident = (place, err) => {
-    window.incidents.push(place + " : " + err?.message);
-    report(place, err);
-  };
-  /* le jeu n'avance que quand le test le demande */
-  window.requestAnimationFrame = () => 0;
-  window.heard = [];
-  const toon = SWB.engine.toonSound;
-  SWB.engine.toonSound = (name, loud) => {
-    window.heard.push(name);
-    return toon(name, loud);
-  };
-  for (const id of ["e-defaite", "e-coeur"]) ev("save").owned[id] = true;
-});
+await watch(page, ["e-defaite", "e-coeur"]);
 
 /* ---- les deux articles ---- */
 const items = await run(() => {
@@ -63,50 +46,7 @@ check("tout tient en 13 s", recipe.length <= 13000, recipe.length + " ms");
 check("le moule passe partout avant de tomber", recipe.juggle && recipe.hands === 4);
 
 /* ---- une vraie victoire, image par image ---- */
-const win = (how, key = "ranked") =>
-  run(
-    ([how, key]) => {
-      const { SWB, ev } = window.__T;
-      const game = ev("game");
-      const save = ev("save");
-      save.equip.emote = "e-defaite";
-      SWB.ui.show("menu");
-      game.vsKey = key;
-      SWB.combat.start.picked = true;
-      SWB.combat.start("vs");
-      const real = performance.now;
-      let now = real.call(performance) + 1e5;
-      performance.now = () => now;
-      const step = () => SWB.engine.frame((now += 16.7));
-      for (let i = 0; i < 430; i++) {
-        game.hp = 100;
-        if (game.vs) game.vs.botHp = 100;
-        step();
-      }
-      game.vs.botHp = how === "ko" ? 0 : 40;
-      window.heard.length = 0;
-      SWB.duel.fightEnd(how);
-      let made = 0;
-      const create = document.createElement;
-      document.createElement = function (name, ...rest) {
-        if (name === "canvas") made++;
-        return create.call(document, name, ...rest);
-      };
-      step();
-      const film = game.vs.film452;
-      let late = 0;
-      for (let i = 0; i < 800; i++) {
-        const before = made;
-        step();
-        if (i > 150) late += made - before;
-      }
-      document.createElement = create;
-      performance.now = real;
-      return { film: film?.id, late, heard: [...window.heard], over: game.vs.over };
-    },
-    [how, key],
-  );
-const ko = await win("ko");
+const ko = await winFight(page, "e-defaite", "ko");
 check("un K.O. lance la cuisine", ko.film === "e-defaite");
 check(
   "les bruits sonnent dans l'ordre",
@@ -116,7 +56,7 @@ check(
   [...new Set(ko.heard)].join(" "),
 );
 check("le décor n'est peint qu'une fois", ko.late <= 1, ko.late + " canvas en cours de film");
-const points = await win("time");
+const points = await winFight(page, "e-defaite", "time");
 check("une victoire sans K.O. aussi", points.film === "e-defaite");
 
 /* ---- toutes les tenues, coiffures et masques ---- */

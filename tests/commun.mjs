@@ -71,6 +71,71 @@ export async function openGame({ width = 390, height = 844, scale = 1, phone = 0
   return { browser, page, errors };
 }
 
+/* pour les emotes : possède `owned`, note les incidents et les bruits ; le jeu n'avance plus que quand le test le demande */
+export const watch = (page, owned) =>
+  page.evaluate((owned) => {
+    const { SWB, ev } = window.__T;
+    window.incidents = [];
+    const report = SWB.engine.reportIncident;
+    SWB.engine.reportIncident = (place, err) => {
+      window.incidents.push(place + " : " + err?.message);
+      report(place, err);
+    };
+    window.requestAnimationFrame = () => 0;
+    window.heard = [];
+    const toon = SWB.engine.toonSound;
+    SWB.engine.toonSound = (name, loud) => {
+      window.heard.push(name);
+      return toon(name, loud);
+    };
+    for (const id of owned) ev("save").owned[id] = true;
+  }, owned);
+
+/* gagne un vrai duel avec cette emote de fin, image par image. `how` : "ko" ou "time" */
+export const winFight = (page, emote, how) =>
+  page.evaluate(
+    ([emote, how]) => {
+      const { SWB, ev } = window.__T;
+      const game = ev("game");
+      ev("save").equip.emote = emote;
+      SWB.ui.show("menu");
+      game.vsKey = "ranked";
+      SWB.combat.start.picked = true;
+      SWB.combat.start("vs");
+      const real = performance.now;
+      let now = real.call(performance) + 1e5;
+      performance.now = () => now;
+      const step = () => SWB.engine.frame((now += 16.7));
+      for (let i = 0; i < 430; i++) {
+        game.hp = 100;
+        if (game.vs) game.vs.botHp = 100;
+        step();
+      }
+      game.vs.botHp = how === "ko" ? 0 : 40;
+      window.heard.length = 0;
+      SWB.duel.fightEnd(how);
+      let made = 0;
+      const create = document.createElement;
+      document.createElement = function (name, ...rest) {
+        if (name === "canvas") made++;
+        return create.call(document, name, ...rest);
+      };
+      step();
+      const film = game.vs.film452;
+      /* les canvas créés une fois la scène lancée : autant d'à-coups possibles */
+      let late = 0;
+      for (let i = 0; i < 800; i++) {
+        const before = made;
+        step();
+        if (i > 150) late += made - before;
+      }
+      document.createElement = create;
+      performance.now = real;
+      return { film: film?.id, late, heard: [...window.heard], over: game.vs.over };
+    },
+    [emote, how],
+  );
+
 /* une ligne par vérification, et un code de sortie à la fin */
 let failed = 0;
 export function check(label, ok, detail = "") {

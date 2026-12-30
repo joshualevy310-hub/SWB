@@ -343,34 +343,46 @@ SWB.render.eclFace = function (pen, x, y, s, now, expressionMood, hurt) {
   pen.restore();
 };
 
-/* bras et jambes : le contour s'allume, l'intérieur reste noir */
-const eclLimb = (pen, points, w) => {
-  const path = () => {
-    pen.beginPath();
-    points.forEach((point, index) => (index ? pen.lineTo(point.x, point.y) : pen.moveTo(point.x, point.y)));
-  };
+/* bras et jambes : le contour s'allume, l'intérieur reste noir. Plusieurs membres d'un coup n'ont qu'un seul contour. */
+const eclLimb = (pen, limbs, w) => {
+  const path = new Path2D();
+  for (const points of limbs)
+    points.forEach((point, index) => (index ? path.lineTo(point.x, point.y) : path.moveTo(point.x, point.y)));
   pen.save();
   pen.lineCap = "round";
   pen.lineJoin = "round";
-  for (const [color, width, alpha] of [
+  const alpha = pen.globalAlpha;
+  for (const [color, width, power] of [
     ["#ff8a00", 1.62, 0.2],
     [ECL_GOLD, 1.3, 1],
     [ECL_LIGHT, 1.14, 1],
     [ECL_BLACK, 1.04, 1],
+    /* reflet discret, pour garder du volume */
+    ["#ffffff", 0.3, 0.09],
   ]) {
-    path();
-    pen.save();
-    pen.globalAlpha *= alpha;
+    pen.globalAlpha = alpha * power;
     pen.strokeStyle = color;
     pen.lineWidth = w * width;
-    pen.stroke();
-    pen.restore();
+    pen.stroke(path);
   }
-  /* reflet discret, pour garder du volume */
-  path();
-  pen.strokeStyle = "rgba(255,255,255,.09)";
-  pen.lineWidth = w * 0.3;
-  pen.stroke();
+  pen.restore();
+};
+
+/* le même contour autour du buste, pour que l'or fasse tout le tour du corps */
+const eclContour = (pen, path, u) => {
+  pen.save();
+  pen.lineJoin = "round";
+  const alpha = pen.globalAlpha;
+  for (const [color, width, power] of [
+    ["#ff8a00", 0.223, 0.2],
+    [ECL_GOLD, 0.108, 1],
+    [ECL_LIGHT, 0.05, 1],
+  ]) {
+    pen.globalAlpha = alpha * power;
+    pen.strokeStyle = color;
+    pen.lineWidth = u * width;
+    pen.stroke(path);
+  }
   pen.restore();
 };
 
@@ -387,12 +399,18 @@ const eclRing = (pen, from, to, at, w, u) => {
 SWB.render.eclOutfit = function (pen, e, t, at, legs) {
   const { u, t: now, front } = t;
   const hip = t.hip || { x: t.cbx, y: t.bot };
+  let left;
   legs((limb, side) => {
-    const knee = { x: limb.kx, y: limb.ky };
-    const foot = { x: limb.fx, y: limb.fy };
-    eclLimb(pen, [{ x: hip.x + side * 0.12 * u, y: hip.y + 0.1 * u }, knee, foot], u * 0.36);
-    eclRing(pen, knee, foot, 0.72, u * 0.2, u);
+    const leg = [
+      { x: hip.x + side * 0.12 * u, y: hip.y + 0.1 * u },
+      { x: limb.kx, y: limb.ky },
+      { x: limb.fx, y: limb.fy },
+    ];
+    if (side < 0) return void (left = leg);
+    eclLimb(pen, [left, leg], u * 0.36);
+    for (const [, knee, foot] of [left, leg]) eclRing(pen, knee, foot, 0.72, u * 0.2, u);
   });
+  if (torsoPath) eclContour(pen, torsoPath, u);
   pen.save();
   clipTorso(pen);
   const top = at(0, 0);
@@ -443,7 +461,7 @@ SWB.render.eclOutfit = function (pen, e, t, at, legs) {
 SWB.render.eclArm = function (pen, shoulder, elbow, hand, size) {
   const u = size / 0.3;
   const wrist = { x: lerp(elbow.x, hand.x, 0.82), y: lerp(elbow.y, hand.y, 0.82) };
-  eclLimb(pen, [shoulder, elbow, wrist], u * 0.29);
+  eclLimb(pen, [[shoulder, elbow, wrist]], u * 0.29);
   eclRing(pen, elbow, wrist, 0.86, u * 0.17, u);
 };
 

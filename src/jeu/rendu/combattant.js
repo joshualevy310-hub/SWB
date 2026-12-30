@@ -663,13 +663,15 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   }
   const headPose = { x: S, y: P, unit: x };
   const headMood = plates ? [l, rig.hit > 0.32 ? 2 : rig.hit > 0.04 ? 1 : 0, rig.out482, rig.mood482].join() : "";
+  let onInk = false; /* vrai pendant qu'une planche se peint */
   const onPlate = (paint) => (ink) => {
     const live = [pen, O];
-    [pen, O] = [ink, PLATE_TIME];
+    [pen, O, onInk] = [ink, PLATE_TIME, true];
     try {
       return paint();
     } finally {
       [pen, O] = live;
+      onInk = false;
     }
   };
   if (l) {
@@ -1026,7 +1028,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.engine.reportIncident("render.drawFighterRaw.3", err);
     }
   if (skirt && Se && Se.pants) {
-    if (!["verre", "eclipse"].includes(J?.fx)) {
+    if (!["verre", "eclipse", "carte"].includes(J?.fx)) {
       pen.fillStyle = Se.pants;
       pen.fill(pen2);
     }
@@ -1277,7 +1279,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.render.trouserSide(pen, pen2, point2, f, l);
     }
   }
-  if (!rig.rival && !li && !["verre", "eclipse"].includes(J?.fx) && !(J && (J.dress || J.skirt || J.rue))) {
+  if (!rig.rival && !li && !["verre", "eclipse", "carte"].includes(J?.fx) && !(J && (J.dress || J.skirt || J.rue))) {
     pen.strokeStyle = COLORS.ink;
     pen.lineWidth = f * 0.05;
     pen.stroke(pen2);
@@ -1295,6 +1297,24 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   let A0 = null;
   let pen3 = null;
   /* le buste et sa tenue */
+  /* ce que le décor d'une tenue doit savoir du corps ; sur une planche, il se peint sans les jambes */
+  const outfitFrame = (own) => ({
+    neck: point,
+    hip: point2,
+    cbx: point2.x,
+    bot: point2.y + 0.04 * f,
+    hw: 0.34 * f * (1 - 0.5 * h),
+    sw2: (V + 0.06) * f,
+    u: f,
+    t: O,
+    front: l,
+    SV: c,
+    YAW: h,
+    LEGP: onInk ? null : Le,
+    st: rig,
+    lk: look,
+    ...own,
+  });
   const paintTrunk = () => {
     if (J?.rue && !J.topless) {
       torsoPath = pen3 = SWB.render.wornStreetTop(pen, look, point, point2, f, l || !!c, 1 - 0.5 * h, bodyCol);
@@ -1349,22 +1369,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       /* le dessin du haut se découpe sur le tracé en cours : vide, il ne laisse rien */
       pen.beginPath();
       try {
-        SWB.render.drawOutfitFx(pen, OUTFITS[J.legsOf], {
-          neck: point,
-          hip: point2,
-          cbx: point2.x,
-          bot: point2.y + 0.04 * f,
-          hw: 0.34 * f * (1 - 0.5 * h),
-          sw2: (V + 0.06) * f,
-          u: f,
-          t: O,
-          front: l,
-          SV: c,
-          YAW: h,
-          LEGP: Le,
-          st: rig,
-          lk: look,
-        });
+        SWB.render.drawOutfitFx(pen, OUTFITS[J.legsOf], outfitFrame());
       } catch (err) {
         SWB.engine.reportIncident("render.drawFighterRaw.4", err);
       }
@@ -1513,22 +1518,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       if (J.fx) {
         try {
           pen.save();
-          SWB.render.drawOutfitFx(pen, J, {
-            neck: point,
-            hip: point2,
-            cbx: Fe,
-            bot: ne,
-            hw: _,
-            sw2: Y,
-            u: f,
-            t: O,
-            front: l,
-            SV: c,
-            YAW: h,
-            LEGP: Le,
-            st: rig,
-            lk: look,
-          });
+          SWB.render.drawOutfitFx(pen, J, outfitFrame({ cbx: Fe, bot: ne, hw: _, sw2: Y }));
         } catch (err) {
           SWB.engine.reportIncident("render.drawFighterRaw.4", err);
         }
@@ -3114,13 +3104,22 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.render.solarCosmetic(look.solar39).diadem37(pen, S, P, x, l);
     }
   };
-  const trunkPose = { x: point.x, y: point.y, unit: f, hip: { x: point2.x - point.x, y: point2.y - point.y }, wide: V };
+  const trunkPose = {
+    x: point.x,
+    y: point.y,
+    unit: f,
+    hip: { x: point2.x - point.x, y: point2.y - point.y },
+    wide: V * f,
+  };
   const trunk = plates && SWB.render.plate(pen, plates, "trunk", PLATE_BOXES.trunk, trunkPose, "", onPlate(paintTrunk));
   const face =
     plates && SWB.render.plate(pen, plates, "head", PLATE_BOXES.head, headPose, headMood, onPlate(paintHead));
   const paintBody = () => {
-    if (trunk) SWB.render.putPlate(pen, trunk, trunkPose);
-    else paintTrunk();
+    if (trunk) {
+      const legsOutfit = J?.legsOf ? OUTFITS[J.legsOf] : J;
+      if (legsOutfit?.fx) SWB.render.putOutfitLegs(pen, plates, legsOutfit, outfitFrame());
+      SWB.render.putTrunk(pen, trunk, trunkPose);
+    } else paintTrunk();
     if (d?.flex) SWB.emotes.drawTraps(pen, point, f, bodyCol, V);
     if (d?.tear && l) SWB.emotes.drawTear(pen, point, point2, f, d.tear, look.bodyCol || look.skinHead || DEFAULT_SKIN);
     paintOver();

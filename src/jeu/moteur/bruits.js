@@ -51,6 +51,27 @@ const TOON_SOUNDS = {
   hot: (loud) => SWB.engine.noise(0.17, 0.17 * loud, 4600, 0.8),
   yelp: (loud) => SWB.engine.tone(520 + Math.random() * 180, 0.14, "triangle", 0.12 * loud, 1000 + Math.random() * 300),
   whistle: (loud) => SWB.engine.tone(1500, 0.42, "sine", 0.09 * loud, 280),
+  /* l'appareil photo : le déclencheur, puis le petit moteur qui sort la photo */
+  shutter: (loud) => {
+    SWB.engine.noise(0.035, 0.5 * loud, 3600, 1.3);
+    SWB.engine.tone(1500, 0.03, "square", 0.07 * loud, 600);
+    SWB.engine.tone(980, 0.04, "square", 0.07 * loud, 420, 0.075);
+  },
+  motor: (loud) => {
+    for (let i = 0; i < 9; i++) SWB.engine.tone(118 + i * 5, 0.045, "sawtooth", 0.05 * loud, 100, i * 0.038);
+    SWB.engine.noise(0.34, 0.09 * loud, 1900, 0.9);
+  },
+  paper: (loud) => SWB.engine.noise(0.07, 0.2 * loud, 1500 + Math.random() * 900, 0.8),
+  /* le feutre qui couine */
+  squeak: (loud) => {
+    const note = 1350 + Math.random() * 700;
+    SWB.engine.tone(note, 0.07, "sine", 0.045 * loud, note * 1.45);
+    SWB.engine.noise(0.05, 0.05 * loud, 4200, 1);
+  },
+  slap: (loud) => {
+    SWB.engine.noise(0.09, 0.6 * loud, 1250, 0.7);
+    SWB.engine.tone(240, 0.1, "sine", 0.3 * loud, 80);
+  },
   splat: (loud) => {
     SWB.engine.noise(0.32, 0.6 * loud, 480, 0.5);
     SWB.engine.tone(170, 0.26, "sine", 0.4 * loud, 48);

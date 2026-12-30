@@ -70,6 +70,15 @@ const ITEMS = [
     note: "Emote de fin : une cuisine tombe sur le ring, et le gâteau finit sur la caméra.",
   },
   {
+    id: "e-autographe",
+    cat: "emote",
+    name: "Autographe",
+    price: 3500,
+    rar: 4,
+    fin: true,
+    note: "Emote de fin : il prend l’adversaire en photo, la signe… et la lui jette à la figure. De rien !",
+  },
+  {
     id: "e-coeur",
     cat: "emote",
     name: "Cœur",

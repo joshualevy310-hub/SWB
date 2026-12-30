@@ -137,6 +137,89 @@ SWB.render.putPlate = function (pen, plate, pose) {
   pen.restore();
 };
 
+/* la tenue se pose en deux morceaux : le haut suit l'axe cou-hanches, et ce qui dépasse sous la taille (jupe, queue,
+   pans de veste) tombe droit depuis les hanches au lieu de partir de travers */
+SWB.render.putTrunk = function (pen, plate, pose) {
+  const { cv, sharp, left, top, pose: from } = plate;
+  const wide = pose.wide / from.wide;
+  const size = pose.unit / from.unit;
+  const waist = Math.round((from.hip.y - top) * sharp);
+  const width = cv.width / sharp;
+  pen.save();
+  pen.transform(wide, 0, 0, size, pose.x + pose.hip.x, pose.y + pose.hip.y);
+  pen.drawImage(
+    cv,
+    0,
+    waist,
+    cv.width,
+    cv.height - waist,
+    left - from.hip.x,
+    waist / sharp + top - from.hip.y,
+    width,
+    (cv.height - waist) / sharp,
+  );
+  pen.restore();
+  const { a, b, c, d, e, f } = SWB.render.plateMatrix(plate, pose);
+  /* un point de recouvrement, pour ne pas voir la couture */
+  const upper = waist + 1;
+  pen.save();
+  pen.transform(a, b, c, d, e, f);
+  pen.drawImage(cv, 0, 0, cv.width, upper, from.x + left, from.y + top, width, upper / sharp);
+  pen.restore();
+};
+
+/* Les jambes d'une tenue (armure, bottes, contour) plient avec les genoux : elles ne vont pas sur la planche du buste.
+   La tenue est lue une seule fois pour garder ses coups de crayon de jambes, rejoués ensuite sur les vrais genoux.
+   Une silhouette d'esquive s'en passe : son pantalon suffit. */
+SWB.render.putOutfitLegs = function (pen, set, outfit, frame) {
+  if (set.twin) return;
+  const { hip, neck, u, LEGP } = frame;
+  let legs = set.own.legs;
+  if (legs?.key !== set.sign || legs.pen !== pen) {
+    legs = set.own.legs = { key: set.sign, pen, unit: u, strokes: [] };
+    const now = game.vt;
+    game.vt = PLATE_TIME;
+    pen.save();
+    try {
+      pen.beginPath();
+      pen.rect(-1e5, -1e5, 1, 1);
+      pen.clip();
+      pen.beginPath();
+      SWB.render.drawOutfitFx(pen, outfit, {
+        ...frame,
+        neck: { x: neck.x - hip.x, y: neck.y - hip.y },
+        hip: { x: 0, y: 0 },
+        cbx: frame.cbx - hip.x,
+        bot: frame.bot - hip.y,
+        t: PLATE_TIME,
+        keepLegs: (stroke) => legs.strokes.push(stroke),
+      });
+    } finally {
+      pen.restore();
+      game.vt = now;
+    }
+  }
+  if (!legs.strokes.length) return;
+  const size = u / legs.unit;
+  pen.save();
+  pen.translate(hip.x, hip.y);
+  pen.scale(size, size);
+  for (const stroke of legs.strokes)
+    for (const side of [-1, 1]) {
+      const { kx, ky, fx, fy } = LEGP[side];
+      stroke(
+        {
+          kx: (kx - hip.x) / size,
+          ky: (ky - hip.y) / size,
+          fx: (fx - hip.x) / size,
+          fy: (fy - hip.y) / size,
+        },
+        side,
+      );
+    }
+  pen.restore();
+};
+
 /* un gant : même dessin que drawPlayerGlove, par planche quand c'est possible. `strong` : la main forte, cerclée d'or */
 SWB.render.gloveOn = function (pen, rig, name, x, y, r, look, side, angle, { front = false, strong = false } = {}) {
   const paint = (ink) => {

@@ -57,11 +57,9 @@ SWB.render.cardChain = function (pen, point, point2, n, a, l, r, d) {
 SWB.render.drawCarteOutfit = function (pen, t, s, n, a, l) {
   const { neck: point, hip: point2, u: f, t: u, front: p, SV: c } = s;
   const h = p && !c;
-  let g = 0;
-  a((limb) => {
-    g++;
-    const v = Math.sign(limb.kx - point2.x) || (g === 1 ? -1 : 1);
-    const point = { x: point2.x + v * 0.16 * f, y: point2.y };
+  a((limb, side) => {
+    const g = side < 0 ? 1 : 2;
+    const point = { x: point2.x + side * 0.16 * f, y: point2.y };
     SWB.render.cardChain(pen, point, { x: limb.kx, y: limb.ky }, 3, f * 0.3, u, 40 + g * 11, h);
     SWB.render.cardChain(pen, { x: limb.kx, y: limb.ky }, { x: limb.fx, y: limb.fy }, 3, f * 0.28, u, 70 + g * 11, h);
   });
@@ -374,6 +372,7 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
   const v = !p && !c;
   const A = (P, x) => ({ x: lerp(point.x, a, P) + x * lerp(d, r, P), y: lerp(point.y, l, P) });
   const S = (P) => {
+    if (s.keepLegs) return s.keepLegs(P);
     if (g)
       for (const side of [-1, 1]) {
         const k = g[side];

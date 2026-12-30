@@ -1784,6 +1784,13 @@ CHAUD !|HOT!|¡QUEMA!|QUENTE!
 OUÏE !|OWW!|¡UY!|UI!
 AÏE AÏE AÏE !|OW OW OW!|¡AY AY AY!|AI AI AI!
 DÉFAITE SERVIE !|DEFEAT SERVED!|¡DERROTA SERVIDA!|DERROTA SERVIDA!
+Autographe|Autograph|Autógrafo|Autógrafo
+Emote de fin : il prend l’adversaire en photo, la signe… et la lui jette à la figure. De rien !|Finisher emote: he snaps his opponent’s picture, signs it… and throws it in his face. You’re welcome!|Gesto final: le saca una foto al rival, la firma… y se la tira a la cara. ¡De nada!|Emote final: tira uma foto ao adversário, assina-a… e atira-lha à cara. De nada!
+OUISTITI !|SAY CHEESE!|¡PATATA!|OLHA O PASSARINHO!
+CLIC !|CLICK!|¡CLIC!|CLIC!
+PAF !|SMACK!|¡PLAF!|PAF!
+À MON FAN N°1|TO MY NO. 1 FAN|PARA MI FAN N.º 1|PARA O MEU FÃ N.º 1
+DE RIEN !|YOU’RE WELCOME!|¡DE NADA!|DE NADA!
 `
   .trim()
   .split("\n")) {
