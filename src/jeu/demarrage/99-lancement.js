@@ -2,6 +2,7 @@
 
 let lastFrameAt = performance.now();
 SWB.ui.applySettings();
+SWB.engine.betaGate(); /* bêta fermée ? écran de fin tout de suite (date gravée + dernière heure connue) */
 const isReturningPlayer =
   save.total > 0 ||
   save.bestC ||
