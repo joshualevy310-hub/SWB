@@ -14,8 +14,8 @@ const BOT_WARDROBE = {
   badge: 0.09,
 };
 
-/* trop lourd à dessiner pour un adversaire, ou réservé au joueur */
-const BOT_SKIPS = new Set(["a-exo", "g-perso", "h-perso", "e-studio"]);
+/* trop lourd à dessiner pour un adversaire, ou réservé au joueur ; Mecca-2099 se porte seul, ses porteurs seraient tous pareils */
+const BOT_SKIPS = new Set(["a-exo", "g-perso", "h-perso", "e-studio", "o-mecca"]);
 
 const GOWNS = new Set(["o-robe", "o-robe-soiree", "o-pompom"]);
 

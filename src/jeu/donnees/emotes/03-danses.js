@@ -78,9 +78,10 @@
       pose(1700, { R: r, L: r, rot: -1.45, bx: 2, dy: -0.3, LR: leg(0.25, 0.5, 0.2, 1), LL: leg(0.25, 0.5, 0.2, 1) }),
     ],
   };
-  const d = arm(-0.28, -0.42, 0.42, 0.1);
-  const f = arm(-0.42, 0.02, 0.45, 0.4);
-  const u = arm(-0.12, 0.06, 0.55, 0.42);
+  /* la main gauche tient le manche, la droite pousse et tire l'archet */
+  const d = arm(0.64, -0.2, 0.42, 0.4);
+  const f = arm(-0.99, 0.24, 0.2, 0.62);
+  const u = arm(-0.52, 0.62, 0.4, 0.58);
   EMOTES["e-violon"] = {
     loop: 0,
     fx: "notes",
@@ -5135,15 +5136,15 @@
       const arm5 = arm(-0.42, 0.28, 0.48, 0.4);
       const X = arm(-0.2, 0.3, 0.5, 0.42);
       G("en-gants", 2800, [
-        pose(250, { R: O, L: arm2, hR: $, hL: $, face: "f-zen", hdy: 0.08, ht: 0.1 }),
-        pose(500, { R: arm3, L: arm2, top: "R", hR: "griffe", hL: $, face: "f-zen", hdy: 0.1, ht: 0.1 }),
-        pose(720, { R: arm4, L: arm2, top: "R", hR: "griffe", hL: "poing", face: "f-zen", hdy: 0.1 }),
-        pose(900, { R: arm3, L: arm2, top: "R", hR: "griffe", hL: "poing", face: "f-zen", hdy: 0.1 }),
-        pose(1080, { R: arm4, L: arm2, top: "R", hR: "griffe", hL: "poing", face: "f-zen", hdy: 0.1 }),
-        pose(1300, { R: arm2, L: arm3, top: "L", hR: $, hL: "poing", face: "f-zen", hdy: 0.1, ht: -0.1 }),
-        pose(1520, { R: arm2, L: arm4, top: "L", hR: "poing", hL: "poing", face: "f-zen", hdy: 0.1, ht: -0.1 }),
-        pose(1700, { R: arm2, L: arm3, top: "L", hR: "poing", hL: "poing", face: "f-zen", hdy: 0.1, ht: -0.1 }),
-        pose(1880, { R: arm2, L: arm4, top: "L", hR: "poing", hL: "poing", face: "f-zen", hdy: 0.1 }),
+        pose(250, { R: O, L: arm2, face: "f-zen", hdy: 0.08, ht: 0.1 }),
+        pose(500, { R: arm3, L: arm2, top: "R", face: "f-zen", hdy: 0.1, ht: 0.1 }),
+        pose(720, { R: arm4, L: arm2, top: "R", face: "f-zen", hdy: 0.1 }),
+        pose(900, { R: arm3, L: arm2, top: "R", face: "f-zen", hdy: 0.1 }),
+        pose(1080, { R: arm4, L: arm2, top: "R", face: "f-zen", hdy: 0.1 }),
+        pose(1300, { R: arm2, L: arm3, top: "L", face: "f-zen", hdy: 0.1, ht: -0.1 }),
+        pose(1520, { R: arm2, L: arm4, top: "L", face: "f-zen", hdy: 0.1, ht: -0.1 }),
+        pose(1700, { R: arm2, L: arm3, top: "L", face: "f-zen", hdy: 0.1, ht: -0.1 }),
+        pose(1880, { R: arm2, L: arm4, top: "L", face: "f-zen", hdy: 0.1 }),
         pose(2050, { R: X, L: X, face: "f-sur", ease: "in" }),
         pose(2150, { R: arm5, L: arm5, face: "f-sur", fx: "clac", ease: "snap" }),
         pose(2350, { R: X, L: X, face: "f-sur" }),

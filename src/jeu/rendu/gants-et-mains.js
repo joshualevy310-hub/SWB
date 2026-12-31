@@ -22,6 +22,7 @@ SWB.render.drawGlove = function (pen, t, s, n, glove, l = 0, alpha = 1) {
 
 SWB.render.drawHandShape = function (pen, point, angle, n, look, l, pose, gloves) {
   const skinHead = look.skinHead || DEFAULT_SKIN;
+  const ink = look.handInk || COLORS.ink;
   const u = n / 0.44;
   const p = Math.cos(angle);
   const c = Math.sin(angle);
@@ -32,7 +33,7 @@ SWB.render.drawHandShape = function (pen, point, angle, n, look, l, pose, gloves
   pen.lineCap = "round";
   pen.lineJoin = "round";
   if (gloves) {
-    pen.strokeStyle = COLORS.ink;
+    pen.strokeStyle = ink;
     pen.lineWidth = 0.2 * u + 2;
     const point = b(-0.12, 0);
     const point2 = b(0.04, 0);
@@ -45,7 +46,7 @@ SWB.render.drawHandShape = function (pen, point, angle, n, look, l, pose, gloves
     const point = b(0.3, R);
     const point2 = I > 0.25 ? b(0.3 + I * 0.55, R + E * 0.4) : b(0.3 + I * 0.6, R);
     const point3 = I > 0.25 ? b(0.3 + I * (E ? 0.75 : 1), R + E) : b(0.3 + I, R);
-    pen.strokeStyle = COLORS.ink;
+    pen.strokeStyle = ink;
     pen.lineWidth = D * u * 2 + 2.2;
     SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, point3.x, point3.y);
     pen.strokeStyle = skinHead;
@@ -67,7 +68,7 @@ SWB.render.drawHandShape = function (pen, point, angle, n, look, l, pose, gloves
   const P = [0.13, 0.045, -0.045, -0.13].map((R, index) => R * (A / 0.055) * (index < 2 && pose === "v", 1));
   for (let i = 3; i >= 0; i--) y(P[i], v[i], S);
   pen.fillStyle = gloves && isPlainGlove(look) ? gloves : skinHead;
-  pen.strokeStyle = COLORS.ink;
+  pen.strokeStyle = ink;
   pen.lineWidth = Math.max(1.5, 0.05 * u);
   const point2 = b(0.17, 0);
   pen.beginPath();
@@ -80,7 +81,7 @@ SWB.render.drawHandShape = function (pen, point, angle, n, look, l, pose, gloves
   {
     const point = b(0.1, 0.12);
     const point2 = { x: point.x + (p * (1 - L) + h * L) * k * u, y: point.y + (c * (1 - L) + g * L) * k * u };
-    pen.strokeStyle = COLORS.ink;
+    pen.strokeStyle = ink;
     pen.lineWidth = 0.17 * u + 2.2;
     SWB.engine.line(pen, point.x, point.y, point2.x, point2.y);
     pen.strokeStyle = skinHead;
@@ -88,7 +89,7 @@ SWB.render.drawHandShape = function (pen, point, angle, n, look, l, pose, gloves
     SWB.engine.line(pen, point.x, point.y, point2.x, point2.y);
   }
   if (pose === "poing" || pose === "index" || pose === "v" || pose === "pouce" || pose === "L") {
-    pen.strokeStyle = "rgba(0,0,0,0.35)";
+    pen.strokeStyle = look.handInk || "rgba(0,0,0,0.35)";
     pen.lineWidth = Math.max(1, 0.03 * u);
     for (const R of [0.09, 0, -0.09]) {
       const point = b(0.3, R - 0.04);
@@ -1362,6 +1363,7 @@ SWB.render.drawMitt = function (pen, x, y, n, look, l, r, angle) {
 
 SWB.render.drawPlayerGlove = function (pen, t, s, n, look, l, r, angle = -Math.PI / 2, f = false) {
   if (look.gid === "g-solstice") return SWB.render.solarCosmetic(look.solar39).boxing37(pen, t, s, n, angle, r || 1);
+  if (look.gfx === "mecca") return SWB.render.mecGlove(pen, t, s, n, angle, r, f);
   if (look.gtype) {
     if (look.gwrist) {
       const x = t - Math.cos(angle) * n * 0.95;
@@ -1553,57 +1555,53 @@ SWB.render.drawReflexGlove = function (pen, point, s, rig, a, l, r) {
   pen.restore();
 };
 
-SWB.render.gloveGestureStudio = function (pen, rig, look, n, pose, point, point2, point3, f, angle2, p, time, punchK) {
+/* une emote qui demande des doigts : le gant s'enlève pour de vrai et reste accroché à la ceinture jusqu'à la fin de
+   l'emote. `place` : les hanches et l'unité du corps ; `busy` : le bras joue encore l'emote */
+SWB.render.gloveGestureStudio = function (pen, rig, look, side, pose, wrist, glove, size, angle, thumb, punchK, place) {
+  if (look.mec) return SWB.render.mecHand(pen, rig, look, side, pose, wrist, size, angle, thumb);
   const phys = rig.phys || rig;
-  const b = pose !== "glove";
-  let y = gestureState.get(phys);
-  if (!y && !b) return false;
-  if (!y) {
-    y = {};
-    gestureState.set(phys, y);
+  const { hip, u, busy } = place;
+  let hands = gestureState.get(phys);
+  if (!hands) {
+    if (pose === "glove") return false;
+    gestureState.set(phys, (hands = {}));
   }
-  const v = y[n] || (y[n] = { v: 0, time: time - 16 });
-  if (!b && !v.v) return false;
+  const time = game.vt;
+  const hand = (hands[side] ||= { v: 0, time: time - 16, pose: null });
+  if (pose !== "glove") hand.pose = pose;
+  else if (!busy) hand.pose = null;
+  else if (hand.pose) hand.pose = "poing";
+  const off = !!hand.pose;
+  if (!off && !hand.v) return false;
   if (look.gtype || punchK > 0.04) {
-    v.v = 0;
+    hand.v = 0;
     return false;
   }
-  if (b) {
-    v.pose = pose;
-  }
-  const A = clamp(time - v.time, 0, 45);
-  v.time = time;
-  v.v = reducedMotion ? +b : clamp(v.v + (b ? A / 185 : -A / 160), 0, 1);
-  if (v.v === 0 && !b) return false;
-  const smoothPose = SWB.render.smoothPose(v.v);
-  const angle = Math.atan2(point.y - point3.y, point.x - point3.x);
-  const x =
-    lerp(point2.x, lerp(point.x, point3.x, 0.59), smoothPose) -
-    Math.sin(angle) * p * f * Math.sin(smoothPose * 2.35) * 0.66;
-  const k =
-    lerp(point2.y, lerp(point.y, point3.y, 0.59), smoothPose) +
-    Math.cos(angle) * p * f * Math.sin(smoothPose * 2.35) * 0.66;
+  const elapsed = clamp(time - hand.time, 0, 45);
+  hand.time = time;
+  hand.v = reducedMotion ? +off : clamp(hand.v + (off ? elapsed / 185 : -elapsed / 160), 0, 1);
+  if (!hand.v && !off) return false;
+  const away = SWB.render.smoothPose(hand.v);
+  /* accroché par sa manchette, il pend et se balance un peu */
+  const sway = reducedMotion ? 0 : 0.07 * Math.sin(time / 260 + side);
+  const belt = { x: hip.x + side * 0.47 * u, y: hip.y + 0.16 * u };
+  const arc = Math.sin(away * Math.PI) * 0.35 * u;
   pen.save();
-  if (smoothPose > 0.01) {
-    pen.strokeStyle = GESTURE_INK;
-    pen.lineWidth = 0.25 * f;
-    SWB.engine.line(pen, point.x, point.y, x, k);
-    pen.strokeStyle = look.gcuff || look.gloves || GESTURE_CUFF;
-    pen.lineWidth = 0.12 * f;
-    SWB.engine.line(pen, point.x, point.y, x, k);
-    const L = 0.44 + 0.56 * SWB.render.smoothPose(smoothPose / 0.66);
-    SWB.render.drawHandShape(pen, point, angle2, f * L, look, p, v.pose, look.gloves);
-  }
   SWB.render.drawPlayerGlove(
     pen,
-    x,
-    k,
-    f * (0.95 - 0.34 * smoothPose),
-    look,
+    lerp(glove.x, belt.x, away) + side * arc,
+    lerp(glove.y, belt.y, away),
+    lerp(0.95 * size, 0.27 * u, away),
+    away > 0.3 ? SWB.emotes.emptyGloves(look) : look,
     time,
-    n,
-    lerpAngle(angle2, angle + p * 2.52, smoothPose),
+    side,
+    lerpAngle(angle, Math.PI / 2 - side * 0.12 + sway, away),
   );
+  if (away > 0.01) {
+    wrap(pen, wrist, angle, u, look);
+    const grown = size * (0.44 + 0.56 * SWB.render.smoothPose(away / 0.66));
+    SWB.render.drawHandShape(pen, wrist, angle, grown, SWB.emotes.handLook(look), thumb, hand.pose || "poing", null);
+  }
   pen.restore();
   return true;
 };
@@ -1865,5 +1863,4 @@ const OPEN_HANDS = new Set(["plate", "ouverte", "index", "v", "pouce", "L", "gri
 const obsidianOrHemo = (o, e) => (hemoGlovePass ? e : o);
 
 const isPlainGlove = (look) => !!look && !look.gtype && !look.gfx && !look.gpat && !look.box;
-const GESTURE_INK = "#120f1c";
 const gestureState = new WeakMap();

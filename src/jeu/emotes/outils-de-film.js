@@ -42,17 +42,31 @@ const filmKit = (() => {
     }
     pen.fill();
   };
+  /* un cri reste entier à l'écran, quelle que soit la langue : il rétrécit s'il est trop long, puis se décale */
+  const insideScreen = (pen, text, x, size) => {
+    const { a: unit, e: left } = pen.getTransform();
+    const width = pen.canvas.width / unit;
+    pen.save();
+    pen.font = "100px " + COOK_FONT;
+    /* 1,3 : le rebond d'arrivée et le contour */
+    const half = (pen.measureText(SWB.catalog.translate(text)).width * size * 1.3) / 200;
+    pen.restore();
+    const scale = Math.min(1, (0.48 * width) / half);
+    const from = -left / unit + half * scale;
+    return { scale, shift: clamp(x, from, from + width - 2 * half * scale) - x };
+  };
   /* un cri écrit en gros, qui surgit puis s'en va */
   const shout = (pen, t, from, long, text, x, y, size, color, tilt = 0) => {
     const k = (t - from) / long;
     if (k <= 0 || k >= 1) return;
     const pop = k < 0.2 ? 1.25 - 0.25 * (k / 0.2) : 1;
+    const fit = insideScreen(pen, text, x, size);
     pen.save();
     pen.globalAlpha *= 1 - smooth(k, 0.75, 1);
-    pen.translate(x, y - 0.25 * k);
+    pen.translate(x + fit.shift, y - 0.25 * k);
     pen.rotate(tilt);
     pen.scale(pop * Math.min(1, k * 12), pop * Math.min(1, k * 12));
-    kitchen.word(pen, text, 0, 0, size, color, 99, 0.2);
+    kitchen.word(pen, text, 0, 0, size * fit.scale, color, 99, 0.2);
     pen.restore();
   };
   /* les bruits de la scène : [nom unique, moment, bruit, force] */

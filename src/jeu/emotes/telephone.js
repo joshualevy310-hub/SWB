@@ -57,7 +57,6 @@ SWB.emotes.phoneUnderArm = function (pen, { look, tuckR, tuckL }, shoulder, u, o
 SWB.emotes.phoneHand = function (pen, frame, hand, { wrist, at, angle, size, u, out }) {
   const { phone, bare, bareLook } = frame;
   if (!bare.includes(hand)) return false;
-  const skin = bareLook.skinHead || DEFAULT_SKIN;
   if (hand === "R" && phone.carried) {
     const turn = 0.12;
     drawTucked(pen, phone.look, -1, at.x - out * 0.27 * u, at.y + 0.03 * u, u, out, turn);
@@ -65,9 +64,9 @@ SWB.emotes.phoneHand = function (pen, frame, hand, { wrist, at, angle, size, u, 
   pen.save();
   pen.lineCap = "round";
   pen.lineJoin = "round";
-  if (hand === "R" && phone.held) SWB.emotes.drawHeldPhone(pen, phone, wrist, angle, u, out, skin);
+  if (hand === "R" && phone.held) SWB.emotes.drawHeldPhone(pen, phone, wrist, angle, u, out, bareLook);
   else {
-    wrap(pen, wrist, angle, u);
+    wrap(pen, wrist, angle, u, bareLook);
     const pose = hand === "R" ? frame.hR : frame.hL;
     /* le pouce reste côté corps, ou vers le haut */
     const thumb = Math.sin(angle) * out - 0.9 * Math.cos(angle) < 0 ? -1 : 1;
@@ -78,7 +77,8 @@ SWB.emotes.phoneHand = function (pen, frame, hand, { wrist, at, angle, size, u, 
 };
 
 /* deux tours de bande au poignet */
-const wrap = function (pen, wrist, angle, u) {
+const wrap = function (pen, wrist, angle, u, look) {
+  if (look.mec) return mecCuff(pen, wrist, angle, 0.44 * u);
   const dx = Math.cos(angle) * u;
   const dy = Math.sin(angle) * u;
   pen.save();
@@ -100,12 +100,14 @@ const wrap = function (pen, wrist, angle, u) {
 };
 
 /* le téléphone dans la main. De face, on en voit le dos et les doigts qui le tiennent ; de dos, l'écran et le pouce */
-SWB.emotes.drawHeldPhone = function (pen, { ms, front }, wrist, angle, u, out, skin) {
+SWB.emotes.drawHeldPhone = function (pen, { ms, front }, wrist, angle, u, out, look) {
+  const skin = look.skinHead || DEFAULT_SKIN;
+  const ink = look.handInk || COLORS.ink;
   /* le pouce fait défiler l'écran par petits coups */
   const beat = reducedMotion ? 0 : ms / 430;
   const flick = beat % 1 < 0.45 ? Math.sin(((beat % 1) / 0.45) * Math.PI) : 0;
   const finger = (width, ...points) => {
-    pen.strokeStyle = COLORS.ink;
+    pen.strokeStyle = ink;
     pen.lineWidth = width + 0.06;
     SWB.engine.line(pen, ...points);
     pen.strokeStyle = skin;
@@ -114,7 +116,7 @@ SWB.emotes.drawHeldPhone = function (pen, { ms, front }, wrist, angle, u, out, s
   };
   const palm = (x, y, rx, ry) => {
     pen.fillStyle = skin;
-    pen.strokeStyle = COLORS.ink;
+    pen.strokeStyle = ink;
     pen.lineWidth = 0.045;
     pen.beginPath();
     pen.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
@@ -125,7 +127,7 @@ SWB.emotes.drawHeldPhone = function (pen, { ms, front }, wrist, angle, u, out, s
     pen.beginPath();
     pen.roundRect(x, y, width, height, radius);
   };
-  wrap(pen, wrist, angle, u);
+  wrap(pen, wrist, angle, u, look);
   pen.save();
   /* la paume prolonge le poignet */
   pen.translate(wrist.x + Math.cos(angle) * 0.12 * u, wrist.y + Math.sin(angle) * 0.12 * u);
@@ -156,7 +158,7 @@ SWB.emotes.drawHeldPhone = function (pen, { ms, front }, wrist, angle, u, out, s
     for (let i = 3; i >= 0; i--) {
       const y = 0.03 + i * 0.112;
       finger(0.098, 0.15, y + 0.035, 0.0, y, -0.185, y + 0.012);
-      pen.strokeStyle = "rgba(60,34,24,.3)";
+      pen.strokeStyle = look.handInk || "rgba(60,34,24,.3)";
       pen.lineWidth = 0.02;
       SWB.engine.line(pen, 0.035, y - 0.03, 0.035, y + 0.035);
       SWB.engine.line(pen, -0.09, y - 0.03, -0.09, y + 0.038);

@@ -72,6 +72,7 @@ let save = SWB.engine.load();
 SWB.engine.setClock(save.clock);
 ownedGhosts = save.owned;
 SWB.catalog.ghostOwned();
+SWB.wardrobe.settleWhole();
 
 if (save.equip && save.equip.guard === "gd-levitation") {
   save.equip.guard = "gd-classique";

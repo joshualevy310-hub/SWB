@@ -132,6 +132,21 @@ SWB.engine.attackGlove = function (playerGeometry, body, bot) {
     };
   }
   const g = lerp(0.26 * body.u, 0.46 * playerGeometry.pu, Math.min(1, p)) * (p > 1 ? 1 + (p - 1) * 0.6 : 1);
+  if (((game.game === "vs" && game.vs?.look) || game.foeLook)?.mec) {
+    /* Mecca-2099 : le poing suit la même course, tout seul ; le bras reste chez lui (rendu/mecca-poings.js) */
+    const mec = {
+      from: windPos,
+      bend: point22,
+      to: point,
+      p: Math.min(1, p),
+      done: bot.phase === "follow",
+      miss: bot.phase === "follow" && !!bot.dodged,
+      near: 0.26 * body.u,
+      far: 0.46 * playerGeometry.pu,
+      unit: playerGeometry.pu,
+    };
+    return { type: att, x: point2.x, y: point2.y, r: g, glow: 0, front: true, side: side, mec: mec };
+  }
   {
     const look = game.game === "vs" && game.vs ? game.vs.look : null;
     if (look && look.gfx === "farceur" && !bot.feint) {

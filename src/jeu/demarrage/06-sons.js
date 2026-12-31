@@ -47,6 +47,30 @@ const EMOTE_SOUNDS = {
   ],
 };
 
+/* Mecca-2099 : ce que font ses poings et son bouclier */
+const MEC_SOUNDS = {
+  launch(gain) {
+    SWB.engine.sweep(0.24, 0.3 * gain, 500, 3200, 1.1);
+    SWB.engine.tone(190, 0.2, "sawtooth", 0.05 * gain, 60);
+  },
+  slam(gain) {
+    SWB.engine.soundPlay("crater", { gain: 0.32 * gain, rate: 1.25 });
+    SWB.engine.tone(82, 0.2, "sine", 0.28 * gain, 38);
+  },
+  dock(gain) {
+    SWB.engine.tone(1500, 0.035, "square", 0.035 * gain, 620);
+    SWB.engine.tone(420, 0.07, "triangle", 0.13 * gain, 210, 0.03);
+    SWB.engine.noise(0.04, 0.12 * gain, 3200, 1.4);
+  },
+  shield(gain) {
+    SWB.engine.sweep(0.18, 0.16 * gain, 900, 4200, 2.2);
+    SWB.engine.tone(330, 0.16, "triangle", 0.09 * gain, 660, 0.04);
+  },
+};
+SWB.engine.mecSound = function (name, gain = 1) {
+  if (soundOn && audioCtx) MEC_SOUNDS[name](gain);
+};
+
 const SFX = {
   whoosh: () =>
     whooshBuffer

@@ -481,7 +481,6 @@ SWB.engine.paintFrame = function (e) {
         ) {
           fight.hpLog.push([SWB.training.activeFightTime(fight), Math.max(0, game.hp), Math.max(0, fight.botHp)]);
         }
-        const alpha = 0;
         const emo = game.player.emo;
         const F = over && emo && emo.id === "e-hemo-trou";
         const V = over && emo && (emo.id === "e-obs-tourbillon" || F);
@@ -531,61 +530,17 @@ SWB.engine.paintFrame = function (e) {
         } catch (err) {
           SWB.engine.reportIncident("engine.frame.7", err);
         }
-        if (X < 1 && alpha < 1) {
-          SWB.duel.foeEntree(
-            ctx,
-            body2,
-            emoteActive,
-            () =>
-              SWB.render.drawFoe(body2, emoteActive ? null : attackGlove, {
-                alpha: 1 - alpha,
-                glove: fight.look && fight.look.gloves && fight.look.gloves[0] === "#" ? fight.look.gloves : COLORS.red,
-                flash: game.t < fight.foeFlash,
-                open: game.t < fight.botOpen,
-                later: later,
-                rot: P + (over ? 0 : fight.fst.rot || 0),
-                look: fight.look || (fight.key === "clone" ? (fight.ownLook ??= SWB.engine.look()) : null),
-                emo: emoteActive,
-                ko: over && S >= 1130 ? Math.max(0.01, clamp((S - 1130) / 350, 0, 1)) : 0,
-              }),
-            fight.look,
-          );
-        }
-        if (alpha > 0) {
-          const koSt =
-            fight.koSt ||
-            (fight.koSt = {
-              ox: 0,
-              oy: 0,
-              sc: 1,
-              sq: 0,
-              hit: 0,
-              hitDir: 0,
-              stun: false,
-              phys: newHairPhysics(),
-              emo: null,
-            });
-          koSt.emo = emoteActive;
-          const ae = (body2.fy - body2.hy) / 3.6;
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          SWB.catalog.drawFighter(
-            ctx,
-            koSt,
-            { x: body2.x, y: body2.hy, u: ae, ground: body2.fy },
-            fight.look ||
-              fight.koLook ||
-              (fight.koLook = SWB.engine.lookFrom({ gloves: "g-rouge", shorts: "s-rouge", face: "f-enerve" })),
-            t,
-            true,
-          );
-          ctx.restore();
-        }
-        if (emoteActive) {
-          const { say } = SWB.emotes.emoteFrame(emoteActive.id, game.vt - emoteActive.t0) || {};
-          SWB.emotes.drawEmoteText(ctx, emoteActive.id, body2.x, body2.hy - body2.u * 1.1, body2.u, 999, say);
-          if (emoteActive.id === HEART.id && !over) SWB.emotes.foeHeart(ctx, body2, fight.look, emoteActive);
-        }
+        if (X < 1)
+          SWB.render.drawFoe(body2, emoteActive ? null : attackGlove, {
+            glove: fight.look && fight.look.gloves && fight.look.gloves[0] === "#" ? fight.look.gloves : COLORS.red,
+            flash: game.t < fight.foeFlash,
+            open: game.t < fight.botOpen,
+            later: later,
+            rot: P + (over ? 0 : fight.fst.rot || 0),
+            look: fight.look || (fight.key === "clone" ? (fight.ownLook ??= SWB.engine.look()) : null),
+            emo: emoteActive,
+            ko: over && S >= 1130 ? Math.max(0.01, clamp((S - 1130) / 350, 0, 1)) : 0,
+          });
         fight.koBody = null;
         if (over && S >= 1150) {
           const H = body2.fy - body2.hy;
@@ -726,23 +681,12 @@ SWB.engine.paintFrame = function (e) {
             });
             ctx.restore();
           }
-          SWB.duel.foeEntree(
-            ctx,
-            body,
-            emoteActive,
-            () =>
-              SWB.render.drawFoe(
-                body,
-                emoteActive || (urbanEventFrame && urbanEventFrame.twinAtk) ? null : attackGlove,
-                {
-                  glove: glove,
-                  look: foeLook,
-                  emo: emoteActive,
-                  flash: game.game === "ultimate" && game.t < (game.uBotFlash || 0),
-                },
-              ),
-            foeLook,
-          );
+          SWB.render.drawFoe(body, emoteActive || (urbanEventFrame && urbanEventFrame.twinAtk) ? null : attackGlove, {
+            glove: glove,
+            look: foeLook,
+            emo: emoteActive,
+            flash: game.game === "ultimate" && game.t < (game.uBotFlash || 0),
+          });
           if (game.game === "ultimate" && game.mode !== "menu") {
             try {
               SWB.combat.drawUrbanEventLabel(botFrame);
@@ -808,6 +752,8 @@ SWB.engine.paintFrame = function (e) {
     player.hit = game.t < player.hitUntil ? (player.hitUntil - game.t) / 420 : 0;
     player.stun = game.mode === "play" && game.t < player.stunUntil;
     player.fake31 = false;
+    player.punchMiss = false;
+    player.punchWind = 0;
     player.punchReturn = false;
     player.punchK = 0;
     player.punchType = null;
@@ -856,6 +802,8 @@ SWB.engine.paintFrame = function (e) {
       player.punchR = botFrame.u * 0.5;
       const v = g.w || BOT_STRIKE.wind;
       player.fake31 = !!g.feint;
+      player.punchMiss = !!g.missed;
+      player.punchWind = 0.12;
       player.punchReturn = b >= v + BOT_STRIKE.strike;
       if (!player.hamA || player.hamA.m !== g || player.hamA.feint !== !!g.feint) {
         player.hamA = {
@@ -1141,7 +1089,7 @@ SWB.engine.paintFrame = function (e) {
       SWB.render.drawPremiumSignature(ctx, body.x + player.ox, body.y + player.oy + body.u * 0.6, body.u);
     }
     for (let g of list)
-      if (!g.hide31) {
+      if (!g.hide31 && !g.mec) {
         if (g.tp) {
           hemoGlovePass = g.tp.hemo;
           try {
@@ -1218,6 +1166,15 @@ SWB.engine.paintFrame = function (e) {
           }
         }
       }
+    {
+      const foeLook = (game.game === "vs" && game.vs?.look) || game.foeLook;
+      if (foeLook?.mec && !s)
+        try {
+          SWB.render.mecFoeFists(ctx, foeLook, SWB.engine.botFrame(playerGeometry).u);
+        } catch (err) {
+          SWB.engine.reportIncident("render.mecFoeFists", err);
+        }
+    }
     if (game.game === "vs" && game.vs?.flying451) {
       const { a: hamA, hands: b, u: y } = game.vs.flying451;
       game.vs.flying451 = null;

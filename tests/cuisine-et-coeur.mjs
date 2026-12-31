@@ -111,11 +111,11 @@ const heart = await run(() => {
     back: give(false, HEART.land - 60),
     gone: give(true, HEART.land + 100),
   };
-  /* celui de l'adversaire, sur son corps allégé */
+  /* celui de l'adversaire, en duel */
   seen.length = 0;
   game.vt = start + HEART.out + 400;
-  const body = { x: 95, u: 34, fy: 361, emoteHand: { x: 80, y: 270 } };
-  SWB.emotes.foeHeart(pen, body, SWB.engine.lookFrom({}), { id: HEART.id, t0: start });
+  const body = { x: 95, u: 34, hy: 235, neck: 254, hip: 302, fy: 361 };
+  SWB.render.drawFoe(body, null, { alpha: 1, look: SWB.engine.lookFrom({}), emo: { id: HEART.id, t0: start } });
   result.foe = seen[0];
   SWB.emotes.drawBigHeart = big;
   game.vt = start;

@@ -41,6 +41,7 @@ SWB.emotes.handLook = function (look) {
   if (!bare) {
     bare = { ...look, gtype: "bare", gid: "g-mains", gloves: null, gfx: null, gpat: null, gwrist: null };
     Object.assign(bare, { ghemo: false, gglow: false, grain: false, tierGlove39: 0 });
+    if (look.mec) Object.assign(bare, MEC_BARE);
     bareLooks.set(look, bare);
   }
   return bare;
@@ -58,8 +59,9 @@ SWB.emotes.stripLooks = function (look) {
   let looks = stripLooks.get(look);
   if (looks) return looks;
   const outfit = OUTFITS[look.outfit];
-  const covered = !!(outfit?.top || outfit?.rue);
-  const nude = look.body === "b-athlete" || !!outfit?.ath || !!look.bodyCol;
+  /* un robot n'a pas de haut à déchirer */
+  const covered = !!(outfit?.top || outfit?.rue) && !look.mec;
+  const nude = look.mec || look.body === "b-athlete" || !!outfit?.ath || !!look.bodyCol;
   OUTFITS[BLACK_TEE] ??= { top: "#1b1e29", sleeve: "short" };
   looks = {
     gloves: !BARE_HANDS.has(look.gtype),
@@ -67,14 +69,16 @@ SWB.emotes.stripLooks = function (look) {
     /* sans tenue, le corps noir se déchire comme un t-shirt noir */
     dressed: covered ? look : { ...look, outfit: BLACK_TEE },
     calm: { ...look, aura: null },
-    bare: {
-      ...look,
-      aura: null,
-      body: "b-athlete",
-      legCol: look.bodyCol || (nude ? null : COLORS.ink),
-      outfit: topless(look.outfit),
-      tierOut39: 0,
-    },
+    bare: look.mec
+      ? { ...look, aura: null }
+      : {
+          ...look,
+          aura: null,
+          body: "b-athlete",
+          legCol: look.bodyCol || (nude ? null : COLORS.ink),
+          outfit: topless(look.outfit),
+          tierOut39: 0,
+        },
     hand: SWB.emotes.handLook(look),
   };
   looks.shining = { ...looks.bare, aura: look.aura };

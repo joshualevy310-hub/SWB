@@ -246,7 +246,7 @@ SWB.render.drawPreviewScene = function (e) {
     previewRig.emo = null;
     previewRig.ox = previewRig.oy = previewRig.sq = 0;
     previewRig.sc = 1;
-    SWB.wardrobe.pairWardrobe(previewCtx, e, SWB.engine.lookFrom({ ...save.equip, ...tryOn }));
+    SWB.wardrobe.pairWardrobe(previewCtx, e, SWB.engine.lookFrom(SWB.wardrobe.wornWith(tryOn)));
     return;
   }
   if (shopTab === "vest" && SWB.emotes.isFilmCinematic(previewEmote))
@@ -263,17 +263,20 @@ SWB.render.drawPreviewScene = function (e) {
   const n = pose === "emote" || !!previewEmote || s;
   const full = !vest || SWB.wardrobe.cameraFrame() === "full";
   /* de près, l'aura cacherait l'article et coûterait presque autant que tout le reste */
-  const look = SWB.engine.lookFrom({ ...save.equip, ...tryOn, ...(full ? {} : { aura: "a-aucune" }) });
+  const look = SWB.engine.lookFrom({ ...SWB.wardrobe.wornWith(tryOn), ...(full ? {} : { aura: "a-aucune" }) });
   if (pose === "relax" || (vest && !n && pose !== "guard")) look.guard = "gd-relachee";
+  const demo = vest && pose === "guard" && look.mec;
   const camera = vest ? SWB.wardrobe.stepCamera(e, t, look) : null;
   SWB.render.stepStance(
     previewRig,
-    reducedMotion || shopTab === "store" || n || (vest && (previewRotation || pose !== "guard" || !full))
+    reducedMotion || shopTab === "store" || n || demo || (vest && (previewRotation || pose !== "guard" || !full))
       ? "center"
       : PREVIEW_MOVES[previewRig.seq],
     t,
     e,
   );
+  /* Mecca-2099 en garde : il montre son bouclier, puis ses quatre poings-fusées */
+  SWB.render.mecDemo(previewRig, demo && full, { x: previewW / 2, y: previewH * 0.325, u: t }, previewRotation === 2);
   previewCtx.save();
   if (camera) {
     previewCtx.translate(previewW / 2, camera.centerY);

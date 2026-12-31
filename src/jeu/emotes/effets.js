@@ -1043,97 +1043,16 @@ SWB.emotes.drawEmoteFx = function (pen, emoteFrame, s, n, a, ground) {
   pen.restore();
 };
 
-SWB.emotes.drawEmoteFxExtra = function (pen, emoteFrame, s, n, a, ground) {
-  const r = emoteFrame.ms;
-  const d = 1;
+/* « bla bla » qui s'envole */
+SWB.emotes.drawBlabla = function (pen, ms, x, y, u) {
   pen.save();
-  pen.lineCap = "round";
-  if (emoteFrame.fx === "blabla") {
-    pen.font = `700 ${Math.round(a * 0.3)}px "Barlow Condensed", sans-serif`;
-    pen.textAlign = "center";
-    for (let i = 0; i < 3; i++) {
-      const u = (r / 700 + i / 3) % 1;
-      pen.globalAlpha = 1 - u;
-      pen.fillStyle = i % 2 ? "#ffd23f" : "#ffffff";
-      pen.fillText(["bla", "bla", "bla…"][i], s + d * a * (1.1 + u * 0.9), n - a * 0.15 - u * a * 0.7 + i * a * 0.05);
-    }
-  } else if (emoteFrame.fx === "tomato") {
-    const f = (x, y, h) => {
-      pen.fillStyle = "#e8301c";
-      pen.strokeStyle = COLORS.ink;
-      pen.lineWidth = Math.max(1, a * 0.04 * h);
-      pen.beginPath();
-      pen.arc(x, y, a * 0.2 * h, 0, Math.PI * 2);
-      pen.fill();
-      pen.stroke();
-      pen.fillStyle = "#3fae3a";
-      for (let i = 0; i < 5; i++) {
-        const angle = -Math.PI / 2 + (i - 2) * 0.5;
-        pen.beginPath();
-        pen.ellipse(
-          x + Math.cos(angle) * a * 0.08 * h,
-          y - a * 0.17 * h + Math.sin(angle) * a * 0.03 * h,
-          a * 0.06 * h,
-          a * 0.025 * h,
-          angle,
-          0,
-          Math.PI * 2,
-        );
-        pen.fill();
-      }
-      pen.fillStyle = "rgba(255,255,255,0.55)";
-      pen.beginPath();
-      pen.arc(x - a * 0.07 * h, y - a * 0.06 * h, a * 0.05 * h, 0, Math.PI * 2);
-      pen.fill();
-    };
-    const u = (p) =>
-      emoteFrame.front
-        ? [s + d * a * 0.6 * (1 - p), n - a * 0.8 + p * a * 5.2 - Math.sin(p * Math.PI) * a * 1.2, 1 + p * 3.6]
-        : [s + d * a * 0.6 * (1 - p), n - a * 0.9 - p * a * 3.4 - Math.sin(p * Math.PI) * a * 0.9, 1 - 0.6 * p];
-    if (r < 480) f(s + d * a * 0.75, n - a * 0.85 + (r > 380 ? (-(r - 380) / 100) * a * 0.2 : 0), 1);
-    else if (r < 920) {
-      const [p, c, h] = u((r - 480) / 440);
-      f(p, c, h);
-    } else {
-      const p = (r - 920) / 780;
-      const [x, y, g] = u(1);
-      const b = g * 1.25 * (1 + p * 0.15);
-      const random = SWB.combat.mulberry32(7);
-      pen.globalAlpha = Math.max(0, 1 - p * p);
-      pen.fillStyle = "#d8261a";
-      pen.beginPath();
-      pen.arc(x, y, a * 0.22 * b, 0, Math.PI * 2);
-      pen.fill();
-      for (let i = 0; i < 9; i++) {
-        const A = (i / 9) * Math.PI * 2 + random();
-        const S = a * b * (0.22 + random() * 0.2);
-        pen.beginPath();
-        pen.arc(x + Math.cos(A) * S, y + Math.sin(A) * S, a * b * (0.05 + random() * 0.07), 0, Math.PI * 2);
-        pen.fill();
-      }
-      for (let i = 0; i < 3; i++) {
-        const A = (random() - 0.5) * a * b * 0.35;
-        const S = a * b * (0.15 + random() * 0.25) * Math.min(1, p * 3);
-        pen.fillRect(x + A - a * b * 0.03, y, a * b * 0.06, a * b * 0.15 + S);
-        pen.beginPath();
-        pen.arc(x + A, y + a * b * 0.15 + S, a * b * 0.04, 0, Math.PI * 2);
-        pen.fill();
-      }
-      pen.fillStyle = "#ffd23f";
-      for (let i = 0; i < 6; i++) {
-        pen.beginPath();
-        pen.ellipse(
-          x + (random() - 0.5) * a * b * 0.3,
-          y + (random() - 0.5) * a * b * 0.3,
-          a * b * 0.025,
-          a * b * 0.015,
-          random() * 3,
-          0,
-          Math.PI * 2,
-        );
-        pen.fill();
-      }
-    }
+  pen.font = `700 ${Math.round(u * 0.3)}px "Barlow Condensed", sans-serif`;
+  pen.textAlign = "center";
+  for (let i = 0; i < 3; i++) {
+    const way = (ms / 700 + i / 3) % 1;
+    pen.globalAlpha = 1 - way;
+    pen.fillStyle = i % 2 ? "#ffd23f" : "#ffffff";
+    pen.fillText(["bla", "bla", "bla…"][i], x + u * (1.1 + way * 0.9), y - u * (0.15 + way * 0.7 - i * 0.05));
   }
   pen.restore();
 };

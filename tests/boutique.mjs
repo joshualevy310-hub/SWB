@@ -213,13 +213,18 @@ check(
   `${set.full} → ${set.price}`,
 );
 
+/* attend que l'achat soit passé, même si la machine est chargée */
+const settled = async (code) => {
+  for (let i = 0; i < 40 && !(await run(code)); i++) await wait(50);
+};
+
 /* clés */
 for (const [index, count, price] of await run("ECO.key.packs.map((pack, index) => [index, ...pack])")) {
   await reset({ keys: 0 });
   await open("store");
   await click(`[data-key-pack="${index}"]`);
   await click('#paySheet [data-way="coins"]');
-  await wait(100);
+  await settled("save.keys > 0");
   now = await run("({ keys: save.keys, coins: save.coins })");
   check(`${count} clé(s) à ${price} pièces`, now.keys === count && now.coins === 20000 - price);
 }
@@ -236,7 +241,7 @@ for (const [index, gems, coins] of await run("ECO.exchange.map((pack, index) => 
   await open("coins");
   await click(`[data-exchange="${index}"]`);
   await click('#paySheet [data-way="gems"]');
-  await wait(100);
+  await settled("save.coins > 0");
   now = await state();
   check(`${gems} gemmes → ${coins} pièces`, now.coins === coins && now.diamonds === 0);
 }

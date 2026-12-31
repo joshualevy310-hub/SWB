@@ -58,7 +58,9 @@ const gaps = await page.evaluate(() => {
     Object.assign(game.player, between(stance, "rig", way), { hit: 0, hitDir: 0, emo: null, punchK: 0 });
     const plateSet = SWB.render.plateSet;
     if (whole) SWB.render.plateSet = () => null;
-    game.vt = whole ? 900 : (clock += wait);
+    /* au même instant des deux côtés : certaines tenues s'animent */
+    if (!whole) clock += wait;
+    game.vt = clock;
     try {
       raw(pen, game.player, between(stance, "body", way), look, 0, false);
     } finally {
@@ -93,7 +95,7 @@ for (const [stance, all] of Object.entries(gaps)) {
   const worst = Object.entries(all).sort((a, b) => b[1] - a[1]);
   /* les jupes et les longs voiles bougent un peu avec le tissu : ils ont droit à plus d'écart */
   check(`${worst.length} tenues tiennent ${NAMES[stance]}`, worst[0][1] < 18, worst.slice(0, 3).join(" · "));
-  const strict = ["o-obs-verre", "o-obs-carteman", "o-ecl", "o-hero", "o-hemo-mort", "o-pere-noel"];
+  const strict = ["o-obs-verre", "o-obs-carteman", "o-ecl", "o-mecca", "o-hero", "o-hemo-mort", "o-pere-noel"];
   const off = strict.filter((id) => all[id] > 5);
   check(`les armures et l'Éclipse suivent les genoux ${NAMES[stance]}`, !off.length, off.join(" "));
 }

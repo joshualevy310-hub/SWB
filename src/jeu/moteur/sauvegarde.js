@@ -140,6 +140,7 @@ let saveLate = 0;
 const SAVE_WAIT_MS = 30000;
 
 SWB.engine.persist = function () {
+  SWB.wardrobe.settleWhole();
   if (game.mode !== "play" || game.paused || document.hidden) SWB.engine.persistNow();
   else saveLate ||= performance.now();
 };

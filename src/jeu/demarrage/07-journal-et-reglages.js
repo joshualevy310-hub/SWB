@@ -113,7 +113,7 @@ document.addEventListener("click", (event) => {
   if (!item) return;
   const element = document.createElement("dialog");
   element.className = "tryDialog";
-  element.innerHTML = `<b>${escapeHtml(item.name)}</b><img alt="Aperçu" src="${SWB.ui.lookThumb({ ...save.equip, [item.cat]: item.id })}"><form method="dialog"><button class="sec">Fermer</button></form>`;
+  element.innerHTML = `<b>${escapeHtml(item.name)}</b><img alt="Aperçu" src="${SWB.ui.lookThumb(SWB.wardrobe.wornWith({ [item.cat]: item.id }))}"><form method="dialog"><button class="sec">Fermer</button></form>`;
   document.body.append(element);
   element.onclose = () => element.remove();
   element.showModal();

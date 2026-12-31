@@ -762,7 +762,7 @@ const newRig = () => ({
 });
 
 const revealLook = function (item) {
-  const merged = Object.assign({}, save.equip, { prem: BARE_ITEMS.prem });
+  const merged = Object.assign({}, SWB.wardrobe.wornWith({ [item.cat]: item.id }), { prem: BARE_ITEMS.prem });
   for (const t of HIDDEN_BY_CATEGORY[item.cat] || []) merged[t] = BARE_ITEMS[t];
   if (item.cat === "hcolor") {
     merged.hair = save.equip.hair === "rase" ? "longs" : save.equip.hair;

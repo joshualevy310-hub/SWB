@@ -229,7 +229,7 @@ SWB.duel.fightCard = function (e) {
       if (element5) {
         element5.onclick = () => {
           p = false;
-          c = c === visual ? SWB.engine.lookFrom({ ...save.equip, [item.cat]: x }) : visual;
+          c = c === visual ? SWB.engine.lookFrom(SWB.wardrobe.wornWith({ [item.cat]: x })) : visual;
           element5.textContent = c === visual ? "Essayer sur moi" : "Voir l’adversaire";
           y(performance.now());
         };

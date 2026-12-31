@@ -22,6 +22,16 @@ ITEMS.push(
     note: "Un corps d’ombre que seule la lumière dessine. Une éclipse brûle au cœur, une autre dans le dos.",
   },
   {
+    id: "o-mecca",
+    cat: "outfit",
+    name: "Mecca-2099",
+    price: 8000,
+    ecl: true,
+    src: "ecl",
+    color: "#8b45ff",
+    note: "Un robot né pendant une éclipse. Ses poings partent en fusée et reviennent, son gant droit devient bouclier. Il se porte seul.",
+  },
+  {
     id: "g-ecl",
     cat: "gloves",
     name: "Poings de l’Éclipse",

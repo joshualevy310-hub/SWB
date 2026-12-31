@@ -68,8 +68,8 @@ const SIGN = {
       pose(SIGN.toss + 260, { ...work, ht: -0.16, hdx: -0.05, face: "f-heureux" }),
       pose(SIGN.hit, { ...work, ht: -0.22, hdx: -0.08, hdy: 0.05, face: "f-heureux" }),
       pose(SIGN.hit + 160, { ...work, ht: -0.18, hdy: -0.06, face: "f-rire", ease: "out" }),
-      pose(SIGN.text, { ...work, ht: 0.06, face: "f-clin", hR: "pouce" }),
-      pose(SIGN.end, { ...work, ht: 0.1, face: "f-clin", hR: "pouce" }),
+      pose(SIGN.text, { ...work, ht: 0.06, face: "f-clin" }),
+      pose(SIGN.end, { ...work, ht: 0.1, face: "f-clin" }),
     ],
   };
 }

@@ -1801,6 +1801,65 @@ DE RIEN !|YOU’RE WELCOME!|¡DE NADA!|DE NADA!
   TRANSLATIONS[french] = { en, es, pt };
 }
 
+/* Les bulles des emotes (6.17). Le test des emotes vérifie qu'il n'en manque aucune. */
+for (const part of `
+Ah, c'est à moi ?|Oh, my turn?|Ah, ¿me toca?|Ah, é a minha vez?
+HAHAHA|HAHAHA|JAJAJA|HAHAHA
+Trop lent.|Too slow.|Muy lento.|Lento demais.
+Raté !|Missed!|¡Fallaste!|Errou!
+Encore raté.|Missed again.|Otra vez no.|Errou de novo.
+Ton niveau :|Your level:|Tu nivel:|Seu nível:
+ça.|this.|esto.|isto.
+Tu me cherches ?|You want some?|¿Me buscas?|Tá me procurando?
+Bravo…|Bravo…|Bravo…|Bravo…
+Nul.|Weak.|Malo.|Fraco.
+Nul. Nul. Nul.|Weak. Weak. Weak.|Malo. Malo. Malo.|Fraco. Fraco. Fraco.
+Même pas transpiré.|Didn’t even sweat.|Ni he sudado.|Nem suei.
+Suivant.|Next.|Siguiente.|Próximo.
+COIN !|QUACK!|¡CUAC!|QUÁ!
+Coin coin…|Quack quack…|Cuac cuac…|Quá quá…
+Hmmm…|Hmmm…|Hmmm…|Hmmm…
+Hmmmm…|Hmmmm…|Hmmmm…|Hmmmm…
+HAAAAAAA !|HAAAAAAA!|¡HAAAAAAA!|HAAAAAAA!
+Tadaa.|Ta-da.|Tachán.|Tchã-rã.
+Regarde bien|Watch closely|Mira bien|Olha bem
+SHOWTIME !|SHOWTIME!|¡SHOWTIME!|SHOWTIME!
+Aaah…|Aaah…|Aaah…|Aaah…
+Aaah !|Aaah!|¡Aaah!|Aaah!
+Prêt.|Ready.|Listo.|Pronto.
+BONNE ANNÉE !|HAPPY NEW YEAR!|¡FELIZ AÑO!|FELIZ ANO NOVO!
+Joyeuses Pâques !|Happy Easter!|¡Felices Pascuas!|Feliz Páscoa!
+Jingle bells !|Jingle bells!|¡Jingle bells!|Jingle bells!
+B-boy !|B-boy!|¡B-boy!|B-boy!
+Ouaaah…|Yaaawn…|Uaaah…|Uaaah…
+Areuh !|Goo goo!|¡Agú!|Gugu!
+Bye maman !|Bye mommy!|¡Adiós, mami!|Tchau, mamãe!
+Sois sage, mon bébé !|Be good, baby!|¡Pórtate bien, bebé!|Comporte-se, bebê!
+Garde à vous !|Attention!|¡Firmes!|Sentido!
+Sergent !|Sergeant!|¡Sargento!|Sargento!
+Rétractation !|Fall back!|¡Retirada!|Recuar!
+Au sol.|Get down.|Al suelo.|No chão.
+Le spectacle…|The show…|El espectáculo…|O espetáculo…
+Même pas peur.|Not even scared.|Ni miedo.|Nem medo.
+Euh…|Uh…|Eh…|Hã…
+Heuuu… quelqu’un ?|Uhhh… anyone?|Ehhh… ¿alguien?|Hããã… alguém?
+Je contrôle plus rien !|I’ve lost control!|¡No controlo nada!|Perdi o controle!
+Oups…|Oops…|Uy…|Ops…
+Même pas touché !|Didn’t touch me!|¡Ni me tocó!|Nem encostou!
+Grrraaah…|Grrraaah…|Grrraaah…|Grrraaah…
+HA HA HA !|HA HA HA!|¡JA JA JA!|HA HA HA!
+HA HA HA HA !|HA HA HA HA!|¡JA JA JA JA!|HA HA HA HA!
+La mort a sonné.|Death has tolled.|La muerte ha llamado.|A morte chegou.
+Un robot né pendant une éclipse. Ses poings partent en fusée et reviennent, son gant droit devient bouclier. Il se porte seul.|A robot born during an eclipse. Its fists launch like rockets and come back, its right glove becomes a shield. Worn on its own.|Un robot nacido durante un eclipse. Sus puños salen como cohetes y vuelven, su guante derecho se vuelve escudo. Se lleva solo.|Um robô nascido durante um eclipse. Seus punhos saem como foguetes e voltam, sua luva direita vira escudo. Usa-se sozinho.
+Un robot né pendant l’éclipse : poings-fusées, bouclier au gant droit. Il se porte seul.|A robot born during the eclipse: rocket fists, a shield in the right glove. Worn on its own.|Un robot nacido durante el eclipse: puños cohete, escudo en el guante derecho. Se lleva solo.|Um robô nascido durante o eclipse: punhos-foguete, escudo na luva direita. Usa-se sozinho.
+Il se porte seul : ton look d’avant est revenu|Worn on its own: your previous look is back|Se lleva solo: tu look anterior ha vuelto|Usa-se sozinho: seu look anterior voltou
+`
+  .trim()
+  .split("\n")) {
+  const [french, en, es, pt] = part.split("|");
+  TRANSLATIONS[french] = { en, es, pt };
+}
+
 /* textes dessinés sur le ring : traduits au moment du tracé (rien ne change en français) */
 {
   const prototype = CanvasRenderingContext2D.prototype;

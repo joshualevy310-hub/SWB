@@ -277,7 +277,25 @@ SWB.combat.drawBotGuard = function (pen) {
     SWB.emotes.drawRageShield(pen, p, c, botFrame.u * 1.35, guardLevel(fight, "b"), ratio, botFrame.u);
     return;
   }
+  const label = () => {
+    pen.font = `700 ${Math.round(Math.max(12, botFrame.u * 0.36))}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    pen.textAlign = "center";
+    pen.fillStyle = fight.look?.mec ? "#d3b8ff" : "#7fd6ff";
+    pen.lineWidth = Math.max(2.5, botFrame.u * 0.09);
+    pen.lineJoin = "round";
+    pen.strokeStyle = "rgba(8,14,28,.8)";
+    pen.strokeText(SWB.catalog.translate("GARDE"), x, botFrame.hy + fight.fst.oy - botFrame.u * 1.55);
+    pen.fillText(SWB.catalog.translate("GARDE"), x, botFrame.hy + fight.fst.oy - botFrame.u * 1.55);
+  };
   const x = botFrame.x + fight.fst.ox;
+  if (fight.look?.mec) {
+    /* son bouclier est dessiné avec lui (mecca-poings.js) */
+    pen.save();
+    pen.globalAlpha = 0.85 * ratio;
+    label();
+    pen.restore();
+    return;
+  }
   const y = botFrame.hy + fight.fst.oy + botFrame.u * 1.3;
   const radiusX = botFrame.u * 1.35 * (0.85 + 0.15 * ratio);
   const f = 0.75 + 0.25 * Math.sin(game.t / 120);
@@ -298,14 +316,7 @@ SWB.combat.drawBotGuard = function (pen) {
   pen.ellipse(x, y, radiusX, radiusX * 1.15, 0, Math.PI * 0.05, Math.PI * 0.95);
   pen.stroke();
   pen.shadowBlur = 0;
-  pen.font = `700 ${Math.round(Math.max(12, botFrame.u * 0.36))}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-  pen.textAlign = "center";
-  pen.fillStyle = "#7fd6ff";
-  pen.lineWidth = Math.max(2.5, botFrame.u * 0.09);
-  pen.lineJoin = "round";
-  pen.strokeStyle = "rgba(8,14,28,.8)";
-  pen.strokeText(SWB.catalog.translate("GARDE"), x, botFrame.hy + fight.fst.oy - botFrame.u * 1.55);
-  pen.fillText(SWB.catalog.translate("GARDE"), x, botFrame.hy + fight.fst.oy - botFrame.u * 1.55);
+  label();
   pen.restore();
 };
 
@@ -317,6 +328,16 @@ SWB.combat.drawGuard = function (pen, body, player) {
   const x = body.x + player.ox;
   const y = body.y + player.oy + body.u * 0.25;
   const radius = body.u * 1.25 * (0.85 + 0.15 * ratio);
+  if (OUTFITS[save.equip.outfit]?.whole) {
+    /* son bouclier est dessiné avec lui (mecca-poings.js) */
+    pen.save();
+    pen.font = `700 ${Math.round(Math.max(11, body.u * 0.32))}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    pen.textAlign = "center";
+    pen.fillStyle = guardLevel2 > 0.5 ? "#d3b8ff" : guardLevel2 > 0.3 ? "#ffd23f" : "#ff6a5f";
+    pen.fillText(`GARDE ${Math.round(guardLevel2 * 100)} %`, x, y - radius - 6);
+    pen.restore();
+    return;
+  }
   if (hasRageAura(SWB.engine.look())) {
     SWB.emotes.drawRageShield(pen, x, y, radius, guardLevel2, ratio, body.u);
     pen.save();

@@ -100,6 +100,7 @@ byId("resetLook").addEventListener("click", () => {
   delete resetLookEl.dataset.sure;
   resetLookEl.textContent = "Réinitialiser le stickman";
   save.equip = Object.assign({}, DEFAULT_SAVE.equip);
+  save.whole = null;
   SWB.engine.persist();
   SWB.progress.renderShop();
 });

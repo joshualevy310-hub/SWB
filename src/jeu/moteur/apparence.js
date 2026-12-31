@@ -46,6 +46,12 @@ SWB.engine.cleanEquipment = function (equip) {
 
 SWB.engine.lookFrom = function (look) {
   look = Object.assign({}, DEFAULT_SAVE.equip, SWB.engine.cleanEquipment(look));
+  /* un ensemble complet se porte seul : rien d'autre que lui, ses emotes et son entrée */
+  const whole = OUTFITS[look.outfit]?.whole;
+  if (whole) {
+    const { outfit, size, emote, entree } = look;
+    look = { ...DEFAULT_SAVE.equip, outfit, size, emote, entree, face: whole.face };
+  }
   for (const key in look) {
     if (isHiddenGhost(look[key]) && DEFAULT_SAVE.equip[key]) {
       look[key] = DEFAULT_SAVE.equip[key];
@@ -120,6 +126,7 @@ SWB.engine.lookFrom = function (look) {
         ? { style: r.style || "line", col: r.rainbow ? "rainbow" : r.color }
         : null,
     ...SWB.engine.premiumLook(look.prem),
+    ...whole?.look,
   };
 };
 

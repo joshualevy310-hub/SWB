@@ -226,6 +226,19 @@ SWB.render.foeRig = function (look) {
   return foeRigs.get(look);
 };
 
+/* pendant une emote, l'adversaire se dessine en entier, comme au vestiaire : tête, jambes, et tout ce qu'il a en main */
+SWB.render.drawFoeEmote = function (pen, body, look, { emo, flash }) {
+  const foeRig = SWB.render.foeRig(look);
+  const stance = body.stance;
+  const oy = stance?.oy ?? 0;
+  const rig = (foeRig.whole ??= { ...foeRig, torsoOnly2: false, frontDodge: false, transfer: null });
+  Object.assign(rig, { emo, hit: flash ? 0.38 : 0, ox: stance?.ox ?? 0, oy, sq: stance?.sq ?? 0 });
+  /* les entrées des deux boxeurs se jouent ensemble : on n'entend que la sienne */
+  rig.quiet = !!emo.entry;
+  const place = { x: body.baseX ?? body.x, y: body.hy - oy, u: body.u, ground: body.fy - 0.4 * body.u };
+  SWB.render.drawFighterWithEffects(pen, rig, place, look, 16, true);
+};
+
 SWB.render.drawFoe = function (body, t, s) {
   const n = body.u;
   const x = body.x;
@@ -253,6 +266,11 @@ SWB.render.drawFoe = function (body, t, s) {
     const v = fight.fLev == null ? y : fight.fLev;
     fight.fLev = y < v ? Math.max(y, v - 0.25) : Math.min(y, v + 0.04);
     pen.translate(0, -fight.fLev * n);
+  }
+  if (s.emo && !t && !s.ko && !s.rival) {
+    SWB.render.drawFoeEmote(pen, body, look, s);
+    pen.restore();
+    return;
   }
   const transfer =
     !reducedMotion &&
@@ -323,16 +341,13 @@ SWB.render.drawFoe = function (body, t, s) {
     pen.restore();
   }
   pen.lineWidth = n * 0.15;
-  /* en plein duel, l'adversaire aussi enlève ses gants pour prendre son téléphone (emotes/telephone.js) */
-  const phoneFrame = !s.ko && !t && !street ? SWB.emotes.phoneScene(s.emo, look, true) : null;
-  if (phoneFrame) {
-    SWB.emotes.phoneHammer(pen, look, x, n, body.fy);
-    SWB.engine.emoteSound(pen, phoneFrame.phone.sound, phoneFrame.ms, s.emo);
-  }
   const foeHammerPose =
-    look && look.gfx === "hammer" && game.game === "vs" && game.vs && look === game.vs.look && !s.ko && !phoneFrame
+    look && look.gfx === "hammer" && game.game === "vs" && game.vs && look === game.vs.look && !s.ko
       ? SWB.render.foeHammerPose(game.vs)
       : null;
+  /* Mecca-2099 : ses poings partent, son gant droit se fait bouclier (mecca-poings.js) */
+  const mecRig = look.mec && !s.ko && !s.rival ? SWB.render.foeRig(look) : null;
+  const mec = mecRig && SWB.render.mecFoe(mecRig, look, t);
   const h = {};
   const g =
     foeHammerPose && foeHammerPose.two && t && t.side === 1 ? { sh: { x: r - 0.5 * n, y: neck + 0.15 * n } } : null;
@@ -343,11 +358,7 @@ SWB.render.drawFoe = function (body, t, s) {
     };
     if (g && side === -1) continue;
     const v = t && t.side === side;
-    const emotePose = phoneFrame
-      ? phoneFrame[side < 0 ? "R" : "L"]
-      : !v && s.emo
-        ? SWB.emotes.emotePose(s.emo.id, game.vt - s.emo.t0, -side)
-        : null;
+    const emotePose = !v && s.emo ? SWB.emotes.emotePose(s.emo.id, game.vt - s.emo.t0, -side) : null;
     const guardPose =
       !s.ko && !emotePose && !v && s.look && s.look.guard && s.look.guard !== "gd-classique"
         ? SWB.render.guardPose(s.look.guard, -side, x, body.hy, { x: x, y: body.neck }, 0.5, n, game.vt)
@@ -366,7 +377,8 @@ SWB.render.drawFoe = function (body, t, s) {
           : guardPose
             ? { x: 2 * x - guardPose.gl.x, y: guardPose.gl.y + 0.15 * n, r: 0.26 * n }
             : SWB.engine.guardPos(body, side);
-    if (emotePose && side === -1) body.emoteHand = brush;
+    const reach = mec && SWB.render.mecFoeReach(mecRig, side, SWB.engine.guardPos(body, side));
+    if (reach) Object.assign(brush, reach);
     if (body.trip && !v) {
       brush.y += n * body.trip.drop * 0.78;
       brush.x += side * n * body.trip.drop * 0.17;
@@ -414,7 +426,6 @@ SWB.render.drawFoe = function (body, t, s) {
     pen.save();
     pen.globalAlpha *= v && t.alpha !== undefined ? Math.max(0.15, t.alpha) : 1;
     pen.lineWidth = (s.rival ? 0.17 : 0.15) * n;
-    if (phoneFrame && side > 0) SWB.emotes.phoneUnderArm(pen, phoneFrame.phone, point, 0.85 * n, side);
     pen.strokeStyle = look?.bodyCol || (look?.body === "b-athlete" ? look.skinHead : COLORS.ink);
     if (!street?.sleeve) SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, brush.x, brush.y);
     if (street) SWB.render.drawStreetSleeve(pen, street, side, point, point2, brush, n);
@@ -427,6 +438,7 @@ SWB.render.drawFoe = function (body, t, s) {
       SWB.engine.line(pen, lerp(point2.x, brush.x, 0.62), lerp(point2.y, brush.y, 0.62), brush.x, brush.y);
     }
     if (outfit?.rue) SWB.render.drawStreetSleeve(pen, STREET_STYLES[outfit.rue], side, point, point2, brush, n);
+    if (look.mec) SWB.render.mecArm(pen, { shoulder: point, elbow: point2, hand: brush, u: n, side, away: !!reach });
     if (outfit?.sleeve && outfit.sleeve !== "none") {
       const L = outfit.sleeve === "short" ? 0.55 : outfit.sleeve === "puff" ? 0.4 : 1;
       const lineWidth = n * (outfit.puffer ? 0.42 : outfit.sleeve === "puff" ? 0.36 : 0.3);
@@ -513,7 +525,12 @@ SWB.render.drawFoe = function (body, t, s) {
           }
       }
     }
-    if (!(v && t.front && !t.hide31)) {
+    if (mec) {
+      const angle = Math.atan2(brush.y - point2.y, brush.x - point2.x);
+      SWB.render.mecSocket(mecRig, side, { x: brush.x, y: brush.y, r: 0.247 * n, angle });
+    }
+    const shielded = side < 0 && mec?.shield > 0.5;
+    if (!(v && t.front && !t.hide31) && !reach && !shielded) {
       if (street) {
         const tone = SWB.render.streetTone(street, side);
         const angle = Math.atan2(brush.y - point2.y, brush.x - point2.x);
@@ -544,14 +561,12 @@ SWB.render.drawFoe = function (body, t, s) {
         const gloveLook = s.look || { gloves: s.glove, box: true };
         const angle = Math.atan2(brush.y - point2.y, brush.x - point2.x);
         const rig = SWB.render.foeRig(look);
-        const wrist = { x: brush.x - Math.cos(angle) * 0.2 * n, y: brush.y - Math.sin(angle) * 0.2 * n };
-        const place = phoneFrame && { wrist, at: brush, angle, size: 0.28 * n, u: 0.85 * n, out: side };
-        if (!(place && SWB.emotes.phoneHand(pen, phoneFrame, side < 0 ? "R" : "L", place)))
-          SWB.render.gloveOn(pen, rig, "glove", brush.x, brush.y, brush.r * 0.95, gloveLook, side, angle, { strong });
+        SWB.render.gloveOn(pen, rig, "glove", brush.x, brush.y, brush.r * 0.95, gloveLook, side, angle, { strong });
         pen.restore();
       }
     }
   }
+  if (mec?.shield) SWB.render.mecShield(pen, mecRig, x - 0.22 * n, body.hy + 1.02 * n, 1.2 * n, n);
   if (g && !g.front && g.g)
     try {
       const brush = g.g;

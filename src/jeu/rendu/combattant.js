@@ -223,7 +223,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
     emoteFrame.LL = { k: [0.36, 0.5], f: [0.3, 0.95] };
     emoteFrame.dy = 0;
   }
-  if (!rig.__echo)
+  if (!rig.__echo && !rig.quiet)
     try {
       SWB.engine.emoteSound(pen, strip?.sound || phoneFrame?.phone.sound || emoteActive, ms0, rig.phys || rig);
     } catch (err) {
@@ -337,6 +337,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
   }
   if (phoneFrame) SWB.emotes.phoneHammer(pen, look, h, u, ground + 0.4 * u);
   if (emoteFrame.fx === "coeur") emoteFrame.marks = {};
+  SWB.emotes.holdProp(emoteActive, emoteFrame, u);
   laughClock = emoteActive.id === "e-obs-rictus" ? ms0 : -1;
   if (!(emoteActive.id === "en-obs-royal" && ms0 >= ROYAL_SHATTER_END && ms0 < ROYAL_BUILD_END)) {
     SWB.render.drawFighterRaw(
@@ -402,8 +403,10 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
       SWB.engine.reportIncident("render.drawFighterWithEffects.11", err);
     }
   else {
-    if (emoteFrame.fx === "blabla" || emoteFrame.fx === "tomato") {
-      SWB.emotes.drawEmoteFxExtra(pen, emoteFrame, b, y, u, ground);
+    if (emoteFrame.fx === "blabla") {
+      SWB.emotes.drawBlabla(pen, emoteFrame.ms, b, y, u);
+    } else if (emoteFrame.fx === "tomato") {
+      SWB.emotes.drawTomatoFx(pen, emoteFrame, b, y, u, emoteActive.held);
     } else {
       if (emoteFrame.fx && !strip) {
         SWB.emotes.drawEmoteFx(
@@ -743,14 +746,17 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   if ((outfit?.tail || look.outfit === "o-dino") && (l || c)) {
     SWB.render.animalTail(pen, outfit, look, point2, f, O, D, true);
   }
-  $e(f * 0.2 * F, point2.x, point2.y, Le[-1].kx, Le[-1].ky, Le[-1].fx, Le[-1].fy);
-  $e(f * 0.2 * F, point2.x, point2.y, Le[1].kx, Le[1].ky, Le[1].fx, Le[1].fy);
+  /* les jambes de Mecca-2099 sont dessinées avec sa carrosserie */
+  if (!look.mec) {
+    $e(f * 0.2 * F, point2.x, point2.y, Le[-1].kx, Le[-1].ky, Le[-1].fx, Le[-1].fy);
+    $e(f * 0.2 * F, point2.x, point2.y, Le[1].kx, Le[1].ky, Le[1].fx, Le[1].fy);
+  }
   limbCol = bodyCol;
   const J =
     tt && look.outfit === "o-solstice"
       ? { ...OUTFITS[look.outfit], sleeveCol: look.solar39 === "obs" ? "#6924b2" : "#ab0016" }
       : OUTFITS[look.outfit];
-  const Se = J?.sol || J?.rue ? null : J && J.pants ? J : look.jog ? look.jog : null;
+  const Se = J?.sol || J?.rue || look.mec ? null : J && J.pants ? J : look.jog ? look.jog : null;
   if (!J?.top && !Se && !G) {
     pen.save();
     pen.lineCap = "round";
@@ -1031,7 +1037,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.engine.reportIncident("render.drawFighterRaw.3", err);
     }
   if (skirt && Se && Se.pants) {
-    if (!["verre", "eclipse", "carte"].includes(J?.fx)) {
+    if (!["verre", "eclipse", "carte", "mecca"].includes(J?.fx)) {
       pen.fillStyle = Se.pants;
       pen.fill(pen2);
     }
@@ -1282,7 +1288,12 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       SWB.render.trouserSide(pen, pen2, point2, f, l);
     }
   }
-  if (!rig.rival && !li && !["verre", "eclipse", "carte"].includes(J?.fx) && !(J && (J.dress || J.skirt || J.rue))) {
+  if (
+    !rig.rival &&
+    !li &&
+    !["verre", "eclipse", "carte", "mecca"].includes(J?.fx) &&
+    !(J && (J.dress || J.skirt || J.rue))
+  ) {
     pen.strokeStyle = COLORS.ink;
     pen.lineWidth = f * 0.05;
     pen.stroke(pen2);
@@ -1528,7 +1539,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         pen.restore();
         pen.strokeStyle = COLORS.ink;
       }
-      if (!l && !c && !J.tank) {
+      if (!l && !c && !J.tank && !look.mec) {
         pen.save();
         pen.clip(pen3);
         pen.lineCap = "round";
@@ -2434,7 +2445,8 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       }
       pen.strokeStyle = COLORS.ink;
     }
-    if (pen3 && f > 16) {
+    /* les ombres de tissu : pas sur une coque de robot */
+    if (pen3 && f > 16 && !look.mec) {
       pen.save();
       pen.clip(pen3);
       const gradient = pen.createLinearGradient(point.x - 0.66 * f, point.y, point.x + 0.61 * f, point.y + 0.17 * f);
@@ -2454,7 +2466,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     if (!l && !c && (J?.tail || look.outfit === "o-dino")) {
       SWB.render.animalTail(pen, J, look, point2, f, O, D, false);
     }
-    if (J && pen3 && !c) {
+    if (J && pen3 && !c && !look.mec) {
       SWB.render.tailorOutfit(pen, pen3, look, point, point2, f, l, h, J);
     }
     if (J && !J.sol && pen3 && !c) {
@@ -2551,8 +2563,9 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.rotate(angle);
       pen.translate(-point.x, -point.y);
     }
-    if (streetHead) {
-      drawStreetHead();
+    if (streetHead || look.mec) {
+      if (look.mec) SWB.render.mecHead(pen, S, P, x, l, c);
+      else drawStreetHead();
       if (angle) pen.restore();
       return;
     }
@@ -3117,18 +3130,39 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
   const trunk = plates && SWB.render.plate(pen, plates, "trunk", PLATE_BOXES.trunk, trunkPose, "", onPlate(paintTrunk));
   const face =
     plates && SWB.render.plate(pen, plates, "head", PLATE_BOXES.head, headPose, headMood, onPlate(paintHead));
+  /* Mecca-2099 : ce qui bouge dans sa carrosserie, posé sur les planches */
+  const mecBody = { neck: point, hip: point2, u: f, front: l, side: c, wide: (V + 0.06) * f };
+  const mecFace = () => {
+    pen.save();
+    if (angle) {
+      pen.translate(point.x, point.y);
+      pen.rotate(angle);
+      pen.translate(-point.x, -point.y);
+    }
+    SWB.render.mecAliveHead(pen, S, P, x, {
+      front: l,
+      side: c,
+      mood: SWB.render.expressionMood(rig, look, r, d),
+      talking: !!(d?.say && l),
+      shift: p ? clamp(g * h * 0.42, -0.07, 0.07) : 0,
+      hurt: rig.hit || 0,
+    });
+    pen.restore();
+  };
   const paintBody = () => {
     if (trunk) {
       const legsOutfit = J?.legsOf ? OUTFITS[J.legsOf] : J;
       if (legsOutfit?.fx) SWB.render.putOutfitLegs(pen, plates, legsOutfit, outfitFrame());
       SWB.render.putTrunk(pen, trunk, trunkPose);
     } else paintTrunk();
-    if (d?.flex) SWB.emotes.drawTraps(pen, point, f, bodyCol, V);
+    if (look.mec) SWB.render.mecAliveTrunk(pen, { ...mecBody, path: pen3 });
+    else if (d?.flex) SWB.emotes.drawTraps(pen, point, f, bodyCol, V);
     if (d?.tear && l) SWB.emotes.drawTear(pen, point, point2, f, d.tear, look.bodyCol || look.skinHead || DEFAULT_SKIN);
     paintOver();
     if (d?.chef && l) SWB.emotes.drawApron(pen, point, point2, f, V, d.chef);
     if (face) SWB.render.putPlate(pen, face, headPose);
     else paintHead();
+    if (look.mec) mecFace();
     if (d?.chef) SWB.emotes.drawToque(pen, S, P, x, d.chef);
     if (streetHead && f > 16) SWB.render.streetAlive(pen, streetHead, S, P, f, O);
   };
@@ -3208,6 +3242,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       const pen2 = new Path2D();
       pen2.arc(S, P, brush.r, 0, 2 * Math.PI);
       Y(pen2);
+      if (look.mec) for (const part of SWB.render.mecHeadPaths(S, P, x)) Y(part);
       const pen4 = new Path2D();
       const oe = (G ? 0.36 : 0.135) * f * F;
       pen4.moveTo(point.x - oe, point.y - 0.12 * f);
@@ -3256,6 +3291,14 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     const di = S0 ? game.vt - r.t0 : 0;
     const hammerPose = look.gfx === "hammer" && !c && d?.bare == null ? SWB.render.hammerPose(rig.hamA, game.t) : null;
     const Ga = l ? -1 : 1;
+    /* Mecca-2099 : ses poings et son bouclier avancent une fois par image */
+    const mec = look.mec && !c && !rig.torsoOnly2 ? SWB.render.mecStep(rig, SWB.render.mecGuarding(rig, r)) : null;
+    /* de dos, il tient son bouclier de côté : on le voit dépasser */
+    const mecShield = () =>
+      l
+        ? SWB.render.mecShield(pen, rig, S + Ga * 0.3 * f, P + 0.98 * f, 1.18 * f, f)
+        : SWB.render.mecShield(pen, rig, S + Ga * 0.78 * f, P + 0.66 * f, 1.3 * f, f);
+    if (mec?.shield && !l) mecShield();
     const Aa = {};
     let Po = null;
     const Qu =
@@ -3305,6 +3348,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
             : d.L
           : null;
       const we = { x: point5.x, y: point5.y };
+      const mecRest = mec && !Pe && { hand: we, elbow: { x: point4.x, y: point4.y } };
       if (Pe) {
         point5 = { x: point3.x + Y * Pe.h[0] * f, y: point3.y + Pe.h[1] * f };
         point4 = Pe.e
@@ -3571,6 +3615,14 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         }
         attack.arm = { glove: point5, elbow: point4, size: ce };
       }
+      if (mecRest) {
+        const arm = SWB.render.mecArmPose(rig, Y, mecRest, f, Y === Ga ? mec.shield : 0);
+        if (arm) {
+          [point5, point4] = [arm.hand, arm.elbow];
+          ce = 0.34 * f;
+        }
+      }
+      const mecGone = !!mecRest && SWB.render.mecAway(rig, Y);
       let angle = Math.atan2(point5.y - point4.y, point5.x - point4.x);
       let ue = Pe && Pe.w ? Pe.w * Y : 0;
       let de = { x: point5.x - Math.cos(angle) * ce * 0.72, y: point5.y - Math.sin(angle) * ce * 0.72 };
@@ -3593,6 +3645,10 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       }
       if (d?.phone && Y < 0) SWB.emotes.phoneUnderArm(pen, d.phone, point3, f, Y);
       $e(f * 0.17 * F, point3.x, point3.y, point4.x, point4.y, de.x, de.y);
+      if (look.mec) {
+        const arm = { shoulder: point3, elbow: point4, hand: point5, wrist: de, u: f, side: Y, away: mecGone };
+        SWB.render.mecArm(pen, arm);
+      }
       if (!J?.top && !G && !c) {
         pen.save();
         pen.strokeStyle = "#a0bde52e";
@@ -3720,7 +3776,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
         pen.arc(point3.x, point3.y, f * 0.17, 0, Math.PI * 2);
         pen.fill();
       }
-      if (d?.flex) SWB.emotes.drawPump(pen, point3, point4, de, f, bodyCol, d.flex, Y);
+      if (d?.flex && !look.mec) SWB.emotes.drawPump(pen, point3, point4, de, f, bodyCol, d.flex, Y);
       if (
         se &&
         (SWB.render.drawPortal(pen, se.pA, se.dirA, f, se.open, O, 0),
@@ -3846,7 +3902,11 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       /* une main qui vient de quitter son gant */
       const worn = d?.bare?.includes(Y > 0 ? "R" : "L") ? d.bareLook : look;
       const place = d?.phone && { wrist: de, at: point5, angle: angle + ue, size: ce, u: f, out: Y };
-      if (
+      if (mecGone) {
+        const floor = rig === game.player && game.mode !== "menu" ? null : I;
+        if (!rig.twin) SWB.render.mecThrow(pen, rig, Y, point5, angle, f, ce, floor);
+      } else if (
+        !(mec && Y === Ga && mec.shield > 0.5) &&
         !(place && SWB.emotes.phoneHand(pen, d, Y > 0 ? "R" : "L", place)) &&
         !SWB.render.gloveGestureStudio(
           pen,
@@ -3856,12 +3916,11 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
           pose,
           de,
           point5,
-          point4,
           ce,
           angle + ue,
           pose === "L" && W > 0.5 ? (l ? 1 : -1) : l ? -Y : Y,
-          O,
           punchK,
+          { hip: point2, u: f, busy: !!Pe },
         )
       ) {
         if (pose !== "glove") {
@@ -3909,6 +3968,11 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.restore();
       pen.strokeStyle = COLORS.ink;
       pen.lineWidth = f * 0.17 * F;
+    }
+    if (mec?.shield && l) mecShield();
+    /* de dos, sans planche, ses épaules passaient sur le bord de la coque */
+    if (look.mec && Vd && pen3 && !bodyLast) {
+      SWB.render.mecEdge(pen, pen3, f);
     }
     if (bodyLast) {
       paintBody();

@@ -12,12 +12,15 @@ const FIGHTS = [
   ["Urbain", "urban", "", "low", 230],
   ["Classique", "classic", "", "low", 175],
   ["Duel en Normale", "vs", "normal", "standard", 330],
+  /* le robot des deux côtés : ses poings volent, son bouclier s'ouvre */
+  ["Mecca contre Mecca", "vs", "normal", "low", 175, "o-mecca"],
+  ["Mecca en Normale", "vs", "normal", "standard", 330, "o-mecca"],
 ];
 
 /* joue `seconds` secondes et compte tout ce qui coûte */
-const play = (mode, foe, quality, seconds) =>
+const play = (mode, foe, quality, seconds, whole) =>
   page.evaluate(
-    ([mode, foe, quality, seconds, heavy]) => {
+    ([mode, foe, quality, seconds, heavy, whole]) => {
       const { SWB, ev } = window.__T;
       const count = { ops: 0, plates: 0, canvas: 0, saves: 0, ring: 0, bars: 0, most: 0 };
       const undo = [];
@@ -33,8 +36,10 @@ const play = (mode, foe, quality, seconds) =>
       let seed = 11;
       Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       ev(`(SWB.engine.pickQuality("${quality}"), Object.assign(save.equip, ${JSON.stringify(heavy)}), 0)`);
+      if (whole) ev(`(save.equip = { ...DEFAULT_SAVE.equip, outfit: "${whole}" }, 0)`);
       ev(`(game.sg = "${foe}" === "sangsue" ? { n: 1, hp: 100, coins: 0, healed: 0, t0: 0 } : null,
         game.vsKey = "${foe}", SWB.combat.start.picked = true, SWB.combat.start("${mode}"), 0)`);
+      if (whole) ev("game").vs.look = SWB.engine.lookFrom({ outfit: whole });
       const keys = ["ArrowLeft", "j", "ArrowRight", "l", " ", "i", "ArrowDown", "k", "ArrowUp"];
       let now = (window.__now ||= performance.now() + 1e5);
       const run = (frames) => {
@@ -77,11 +82,11 @@ const play = (mode, foe, quality, seconds) =>
       for (const back of undo) back();
       return count;
     },
-    [mode, foe, quality, seconds, HEAVY],
+    [mode, foe, quality, seconds, HEAVY, whole],
   );
 
-for (const [name, mode, foe, quality, limit] of FIGHTS) {
-  const seen = await play(mode, foe, quality, 20);
+for (const [name, mode, foe, quality, limit, whole] of FIGHTS) {
+  const seen = await play(mode, foe, quality, 20, whole);
   check(`${name} : toujours en combat`, seen.mode === "play", seen.mode);
   check(`${name} : au plus ${limit} coups de crayon par image`, seen.ops <= limit, `${seen.ops}, pire ${seen.most}`);
   check(`${name} : presque rien à peindre en route`, seen.plates <= 24, `${seen.plates} planches en 20 s`);

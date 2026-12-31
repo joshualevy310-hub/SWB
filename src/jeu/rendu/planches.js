@@ -222,6 +222,12 @@ SWB.render.putOutfitLegs = function (pen, set, outfit, frame) {
 
 /* un gant : même dessin que drawPlayerGlove, par planche quand c'est possible. `strong` : la main forte, cerclée d'or */
 SWB.render.gloveOn = function (pen, rig, name, x, y, r, look, side, angle, { front = false, strong = false } = {}) {
+  if (look.gfx === "mecca") {
+    /* déjà peint une fois pour toutes, et son ciel bouge */
+    if (strong) SWB.combat.drawHandGlow(pen, x, y, r);
+    SWB.render.mecGlove(pen, x, y, r, angle, side, front);
+    return;
+  }
   const paint = (ink) => {
     if (strong) SWB.combat.drawHandGlow(ink, x, y, r);
     SWB.render.drawPlayerGlove(ink, x, y, r, look, game.vt, side, angle, front);

@@ -28,6 +28,8 @@ SWB.ui.lookThumb = function (equip, t = false) {
 
 SWB.ui.wearPreset = function (equip) {
   save.equip.solar39 = equip.solar39 || "sun";
+  /* une tenue enregistrée remplace tout : l'ancien look n'a pas à revenir */
+  if (save.whole && !isWhole(equip)) save.whole = null;
   if (equip.gc) {
     save.equip.gc = equip.gc;
   }

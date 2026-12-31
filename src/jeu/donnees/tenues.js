@@ -238,6 +238,17 @@ const OUTFITS = {
   "o-beta": { top: "#8b929e", sleeve: "long", pants: "#7d8490", stripe: "#e8ebf0", cuffc: "#5c626d", street: true },
   "o-beta-bitume": { top: "#17181d", sleeve: "long", pants: "#17181d", cuffc: "#0c0d11", street: true, hood: "street" },
   "o-ecl": { top: "#050507", sleeve: "long", pants: "#050507", fx: "eclipse" },
+  "o-mecca": {
+    top: "#030206",
+    sleeve: "none",
+    pants: "#030206",
+    fx: "mecca",
+    /* il habille tout le corps : son visage, ses gants, et l'apparence qui va avec */
+    whole: {
+      face: "f-mecca",
+      look: { mec: true, gid: "g-mecca", gfx: "mecca", gloves: "#0b0813", skinHead: "#050308" },
+    },
+  },
   "o-obs-verre": { top: "#0b0716", sleeve: "long", pants: "#0b0716", fx: "verre" },
   "o-obs-carteman": { top: "#14052b", sleeve: "none", pants: "#14052b", fx: "carte", hhat: "carte" },
   "o-obs-illu": { top: "#0d0a14", sleeve: "long", pants: "#0b0810", fx: "obsi", hhat: "illu", cuffc: "#d4a84a" },

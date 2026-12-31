@@ -255,23 +255,3 @@ SWB.emotes.drawHeartFx = function (pen, frame, look, u, dx, dy, ground) {
   }
   pen.restore();
 };
-
-/* le même cœur quand c'est l'adversaire qui le donne en plein duel : son corps est allégé et ses bras sont en miroir */
-SWB.emotes.foeHeart = function (pen, body, look, emote) {
-  const frame = SWB.emotes.emoteFrame(emote.id, game.vt - emote.t0);
-  if (frame.fx !== "coeur" || !body.emoteHand) return;
-  frame.front = true;
-  frame.marks = {
-    1: { x: 2 * body.x - body.emoteHand.x, y: body.emoteHand.y },
-    hip: { x: body.x, y: body.fy - 1.6 * body.u },
-  };
-  SWB.engine.emoteSound(pen, emote, frame.ms0, emote);
-  pen.save();
-  try {
-    pen.translate(2 * body.x, 0);
-    pen.scale(-1, 1);
-    SWB.emotes.drawHeartFx(pen, frame, look, body.u, 0, 0, body.fy);
-  } finally {
-    pen.restore();
-  }
-};

@@ -601,6 +601,14 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
     }
     return;
   }
+  if (t.fx === "mecca") {
+    try {
+      SWB.render.mecOutfit(pen, t, s, A, S);
+    } catch (err) {
+      SWB.engine.reportIncident("render.mecOutfit", err);
+    }
+    return;
+  }
   if (t.fx === "eclipse") {
     try {
       SWB.render.eclOutfit(pen, t, s, A, S);
@@ -2924,6 +2932,7 @@ SWB.wardrobe.poseCosmetic = function (rig, value, s, look, a, l, r) {
   rig.punchSide = punchSide;
   rig.punchTarget = { x: a + punchSide * l * (h === "upper" ? 0.34 : 0.94), y: h === "upper" ? 172 : 161 };
   rig.punchR = 42;
+  rig.punchWind = 0.12;
   rig.punchReturn = d > 490;
   rig.punchK =
     d < 290
