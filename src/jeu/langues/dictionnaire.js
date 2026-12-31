@@ -4903,4 +4903,11 @@ const EXTRA_TRANSLATIONS = [
     "Los puños de Carteman: cartas apiladas atadas con oro, un as de picas en los nudillos, cartas que salen al golpear.",
     "Os punhos do Carteman: cartas empilhadas atadas a ouro, um ás de espadas nos nós dos dedos, cartas que saltam ao bater.",
   ],
+  ["Feu d’artifice 2027", "2027 Fireworks", "Fuegos artificiales 2027", "Fogos de artifício 2027"],
+  [
+    "Emote de fin : il lance des fusées, le ciel s’embrase et « 2027 » s’écrit en feux d’artifice. Bonne année !",
+    "Finisher: he launches rockets, the sky lights up and “2027” is spelled out in fireworks. Happy New Year!",
+    "Emote final: lanza cohetes, el cielo se ilumina y «2027» se escribe con fuegos artificiales. ¡Feliz Año Nuevo!",
+    "Emote final: ele lança foguetes, o céu se ilumina e «2027» aparece em fogos de artifício. Feliz Ano Novo!",
+  ],
 ];

@@ -724,6 +724,14 @@ SWB.emotes.drawEmoteFx = function (pen, emoteFrame, s, n, a, ground) {
     pen.restore();
     return;
   }
+  if (emoteFrame.fx === "feu2027") {
+    try {
+      SWB.emotes.drawNewYearFx(pen, emoteFrame, s, n, a, ground);
+    } catch (err) {
+      SWB.engine.reportIncident("emotes.drawEmoteFx.feu", err);
+    }
+    return;
+  }
   pen.save();
   pen.lineCap = "round";
   if (emoteFrame.fx === "tears") {

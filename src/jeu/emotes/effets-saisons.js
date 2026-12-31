@@ -1070,3 +1070,98 @@ const strollerX = (o) =>
         : o < STROLLER_GONE
           ? lerp(-2.6, -10, (o - STROLLER_PUSH_END) / (STROLLER_GONE - STROLLER_PUSH_END))
           : -10;
+
+/* « Feu d'artifice 2027 » : fusées qui montent, bouquets dans le ciel, « 2027 » doré et confettis.
+   Réutilise le feu d'artifice de la saison 3. (s, n) = tête du boxeur, a = unité, ground = sol. */
+SWB.emotes.drawNewYearFx = function (pen, emoteFrame, s, n, a, ground) {
+  const r = emoteFrame.ms;
+  const sky = n - a * 2;
+  pen.save();
+  pen.lineCap = "round";
+
+  /* 1) les fusées qui montent depuis les mains, juste avant chaque bouquet */
+  const rockets = [
+    [520, -0.35, -2.3, "#ffd23f"],
+    [1500, 0.45, -2.7, "#ff5fa2"],
+    [2050, -0.15, -3, "#7fb4ff"],
+  ];
+  pen.globalCompositeOperation = "lighter";
+  for (const [t0, dx, topY, col] of rockets) {
+    const f = (r - t0) / 560;
+    if (f < 0 || f > 1) continue;
+    const x = s + dx * a * (1 + f * 0.3);
+    const y = lerp(ground - a, n + topY * a, f);
+    pen.strokeStyle = col;
+    pen.globalAlpha = 0.9 * (1 - f * 0.3);
+    pen.lineWidth = Math.max(1.5, a * 0.05);
+    pen.beginPath();
+    pen.moveTo(x, y + a * 0.55 * (1 - f));
+    pen.lineTo(x, y);
+    pen.stroke();
+    pen.globalAlpha = 1;
+    pen.fillStyle = "#ffffff";
+    pen.beginPath();
+    pen.arc(x, y, Math.max(1.5, a * 0.06), 0, Math.PI * 2);
+    pen.fill();
+  }
+  pen.globalCompositeOperation = "source-over";
+
+  /* 2) les bouquets dans le ciel : une grande salve haute, une seconde plus basse et décalée */
+  if (r > 1050) {
+    try {
+      SWB.render.drawSeason3Fireworks(pen, s, n - a * 3.6, a * 2.6, r - 1050, 7, 1.35);
+      SWB.render.drawSeason3Fireworks(pen, s, n - a * 2.4, a * 1.9, r - 760, 4, 1.1);
+    } catch (err) {
+      SWB.engine.reportIncident("emotes.drawNewYearFx.1", err);
+    }
+  }
+
+  /* 3) « 2027 » qui s'allume en or au-dessus du boxeur */
+  const yearT = (r - 1900) / 420;
+  if (yearT > 0) {
+    const grow = yearT < 1 ? 1 - Math.pow(1 - yearT, 3) : 1;
+    const pulse = 1 + 0.03 * Math.sin(r / 180);
+    pen.save();
+    pen.translate(s, sky - a * 0.3);
+    pen.scale(grow * pulse, grow * pulse);
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.font = `900 ${Math.round(a * 1.5)}px system-ui, Arial, sans-serif`;
+    pen.lineJoin = "round";
+    pen.shadowColor = "#ffcf3f";
+    pen.shadowBlur = a * 0.9;
+    pen.fillStyle = "#ffe27a";
+    pen.fillText("2027", 0, 0);
+    pen.shadowBlur = 0;
+    pen.lineWidth = Math.max(1.5, a * 0.06);
+    pen.strokeStyle = "rgba(60,30,0,.55)";
+    pen.strokeText("2027", 0, 0);
+    pen.fillStyle = "#fff6d0";
+    pen.fillText("2027", 0, -a * 0.03);
+    pen.restore();
+  }
+
+  /* 4) confettis qui retombent sur la fin */
+  const confT = r - 1300;
+  if (confT > 0) {
+    const random = SWB.combat.mulberry32(2027);
+    const cols = ["#ffd23f", "#ff5fa2", "#5fe3c8", "#7fb4ff", "#c06bff", "#ffffff"];
+    for (let i = 0; i < 44; i++) {
+      const sp = 0.6 + random() * 0.8;
+      const u = ((r / 1000) * sp + random()) % 1.4;
+      if (u > 1.2) continue;
+      const x = s + (random() - 0.5) * a * 7;
+      const y = n - a * 3.2 + u * a * 5.2;
+      if (y > ground) continue;
+      pen.save();
+      pen.translate(x, y);
+      pen.rotate(r / 160 + i);
+      pen.globalAlpha = clamp(1.3 - u, 0, 1);
+      pen.fillStyle = cols[i % cols.length];
+      pen.fillRect(-a * 0.08, -a * 0.035, a * 0.16, a * 0.07);
+      pen.restore();
+    }
+  }
+  pen.globalAlpha = 1;
+  pen.restore();
+};
