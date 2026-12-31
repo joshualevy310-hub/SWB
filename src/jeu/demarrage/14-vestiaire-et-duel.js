@@ -31,11 +31,6 @@ byId("openBody").onclick = () => {
   return SWB.wardrobe.openBodySheet();
 };
 
-byId("previewZoom").onclick = () => {
-  SWB.engine.audio();
-  return SWB.wardrobe.launchStudio(true);
-};
-
 const duelSceneFoe = { cv: document.createElement("canvas"), rig: null, look: null };
 
 byId("duelTabs").onclick = (event) => {

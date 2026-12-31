@@ -155,11 +155,9 @@ SWB.emotes.pickEmote = function (item) {
 };
 
 SWB.emotes.updateEmoteButton = function () {
-  if (SWB.duel.endSceneEmote()) return;
   const fight = game.mode === "play" && game.game === "vs" && game.vs && !game.vs.over && !game.vs.career;
   const emoBtnEl = byId("emoBtn");
   if (emoBtnEl.hidden === !!fight) emoBtnEl.hidden = !fight;
-  if (emoBtnEl.classList.contains("call")) emoBtnEl.classList.remove("call");
   if (!fight && !byId("emoWheel").hidden) byId("emoWheel").hidden = true;
   const emoBarEl = byId("emoBar");
   const list = fight ? SWB.emotes.favoriteEmotes() : [];
@@ -177,12 +175,10 @@ SWB.emotes.updateEmoteButton = function () {
 };
 
 SWB.emotes.playEmote = function (emo) {
+  /* après le K.O., seule l'emote de fin choisie au vestiaire se joue */
+  if (game.mode === "over") return;
   if (!(!emo || !ITEM_BY_ID[emo] || !isOwned(emo) || (ITEM_BY_ID[emo].fin && game.mode === "play"))) {
-    if (SWB.duel.endSceneEmote()) {
-      playVictoryEmote(game.vs, null, emo);
-    } else {
-      game.player.emo = { id: emo, t0: game.vt };
-    }
+    game.player.emo = { id: emo, t0: game.vt };
     if (game.game === "vs" && game.vs && !game.vs.over && game.vs.started) {
       game.vs.emoN = (game.vs.emoN || 0) + 1;
     }
@@ -235,7 +231,7 @@ const closeEmoteFan = function (now) {
 
 const openEmoteFan = function () {
   const emoWheelEl = byId("emoWheel");
-  const ids = SWB.duel.endSceneEmote() ? SWB.duel.endSceneEmotes() : SWB.emotes.favoriteEmotes();
+  const ids = SWB.emotes.favoriteEmotes();
   const count = ids.length;
   if (!count) return;
   /* rayon et angles : du haut vers la gauche du bouton, sans que les bulles se touchent */
@@ -286,7 +282,7 @@ const openEmoteFan = function () {
   emoWheelEl.hidden = false;
   byId("emoBtn").setAttribute("aria-expanded", "true");
   SFX.ui("tab");
-  const f = (emoteFan = { k: 0, vs: game.vs, ko: !!game.vs?.over });
+  const f = (emoteFan = { k: 0, vs: game.vs });
   const paint = (e, d) => {
     e.c.clearRect(0, 0, 124, 124);
     try {
@@ -301,8 +297,8 @@ const openEmoteFan = function () {
   const go = (t) => {
     if (emoteFan !== f) return;
     if (emoWheelEl.hidden) return closeEmoteFan(true);
-    /* K.O., table suivante, pause ou résultat : on range ; il reste possible de rouvrir après le K.O. */
-    if (game.vs !== f.vs || !!game.vs?.over !== f.ko || game.paused || byId("emoBtn").hidden || !byId("over").hidden)
+    /* K.O., table suivante, pause ou résultat : on range */
+    if (game.vs !== f.vs || game.vs?.over || game.paused || byId("emoBtn").hidden || !byId("over").hidden)
       return closeEmoteFan();
     const e = list[f.k++ % count];
     paint(e, e.t ? Math.min(80, t - e.t) : 16);

@@ -21,6 +21,20 @@
     animation-delay: 0.19s;
   }
 }
+/* passage d'un onglet à l'autre : l'ancienne page reste affichée, figée, pendant qu'elle s'en va */
+:where(.overlay.arrived) > :where(.card) > :where(*) {
+  animation: none;
+}
+.overlay.leaving[hidden] {
+  display: flex !important;
+}
+.overlay.leaving,
+.overlay.leaving * {
+  animation-play-state: paused !important;
+}
+.overlay.twin * {
+  animation: none !important;
+}
 @keyframes riseIn {
   from {
     opacity: 0;
@@ -227,13 +241,6 @@
 }
 #settings .set .seg button {
   min-height: 42px;
-}
-#skipOffers {
-  width: 24px;
-  height: 24px;
-  accent-color: #ffc044;
-  vertical-align: -6px;
-  margin-right: 8px;
 }
 /* vestiaire : trois colonnes, un tap pour porter */
 
@@ -639,10 +646,6 @@
   opacity: 1;
   filter: none;
   animation: modeChestIn 0.6s 0.25s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-.modeChest .vault {
-  flex: 1;
-  margin: 0;
 }
 @keyframes modeChestIn {
   from {

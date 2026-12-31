@@ -5676,8 +5676,8 @@
     const G = LEG_REST;
     const arm4 = arm(-0.95, 0.36, 0.12, 0.55, 0.9);
     const arm5 = arm(-0.9, 0.52, 0.15, 0.64, 0.9);
-    const leg3 = leg(0.12, 0.5, -0.18, 1);
-    const leg4 = leg(0.12, 0.5, -0.18, 1);
+    const leg3 = leg(0.28, 0.5, 0.4, 1);
+    const leg4 = leg3;
     const leg5 = leg(0.45, 0.5, 0.65, 1);
     const H = arm(0.75, -1.25, 0.62, -0.55, -0.3);
     const ae = arm(0.42, 0.95, 0.3, 0.45);

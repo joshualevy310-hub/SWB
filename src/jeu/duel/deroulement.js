@@ -1785,8 +1785,8 @@ SWB.duel.fightResolve = function () {
   SWB.ui.hud();
 };
 
-const playVictoryEmote = (fight, e, chosen) => {
-  let victoryEmote2 = chosen || victoryEmote();
+const playVictoryEmote = (fight, e) => {
+  let victoryEmote2 = victoryEmote();
   if (SWB.emotes.isFilmCinematic(victoryEmote2)) {
     victoryEmote2 = SWB.emotes.beginCinematic(fight || game.vs, victoryEmote2);
   }

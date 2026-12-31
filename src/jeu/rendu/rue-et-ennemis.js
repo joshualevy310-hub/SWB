@@ -18,6 +18,10 @@ SWB.render.drawTomatoes = function () {
     return;
   const s = game.vt;
   if (s < tom.t0) return;
+  /* le perdant est aspiré par un trou ou un tourbillon : il n'y a plus personne à viser */
+  const emo = game.player.emo;
+  const pull = emo?.win && { "e-hemo-trou": blackHolePull, "e-obs-tourbillon": vortexPull }[emo.id];
+  if (pull && pull(s - emo.t0) > 0) return;
   const n =
     game.koCam > 0 && !tom.me && fight.koAnc
       ? (() => {

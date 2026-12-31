@@ -85,15 +85,6 @@ SWB.chests.dropChest = function (fight) {
   if (index < 0) {
     const statisticsBook = SWB.stats.statisticsBook();
     statisticsBook.full = (statisticsBook.full || 0) + 1;
-    if (fight && !save.skip50 && (save.reserve50 || []).length < 4) {
-      fight.offer50 = {
-        t: a,
-        rk: SWB.chests.slotRank(fight.online),
-        off: !fight.online,
-        st: "lock",
-        at: serverNow(),
-      };
-    }
     return null;
   }
   const statisticsBook = SWB.stats.statisticsBook();

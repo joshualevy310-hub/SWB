@@ -104,10 +104,15 @@ SWB.chests.chestDetail = function (e) {
   const L = needed
     ? `<button class="sec key" type="button" data-chk="${e}">${KEY_ICON}<span><b>Ouvrir maintenant · ${keyWord(needed)}</b><small>${missing ? `Il t’en manque ${missing} : ${SWB.eco.tag(SWB.eco.keysPrice(missing))}` : hasFreeKeys() ? "∞" : `Tu en as ${save.keys}`}</small></span></button>`
     : "";
+  const waiting = hasPassPlus() ? SWB.chests.chestSlots().filter((chestSlot) => chestSlot?.st === "lock") : [];
   const R =
     (t.st === "open" && needed > 1 && (hasFreeKeys() || save.keys > 0)
       ? `<button class="sec" type="button" data-chh="${e}">−${ECO.key.minutes} min · 1 clé</button>`
-      : "") + (save.modAcc ? `<button class="sec" type="button" data-chm="${e}">\uE114 Changer</button>` : "");
+      : "") +
+    (waiting.length > 1 && waiting[0] !== t && waiting.includes(t)
+      ? `<button class="sec" type="button" data-chq="${e}">Ouvrir avant les autres</button>`
+      : "") +
+    (save.modAcc ? `<button class="sec" type="button" data-chm="${e}">\uE114 Changer</button>` : "");
   const full = (html) => html.replace('class="sec', 'class="sec full');
   const chPopCardEl = byId("chPopCard");
   chPopCardEl.currentChest = t;
@@ -134,14 +139,14 @@ SWB.chests.renderChests = function () {
   const chSlotsEl = byId("chSlots");
   if (!chSlotsEl) return;
   const chestSlots = SWB.chests.chestSlots();
-  SWB.combat.renderReserve(chestSlots);
+  chSlotsEl.classList.toggle("fiveSlots", chestSlots.length === 5);
   byId("keyCnt").textContent =
     (hasFreeKeys() ? "\uE109 ∞ (testeur)" : save.keys > 0 ? `\uE109 ${save.keys}` : "") +
     (save.obsCry ? `  \uE108 ${save.obsCry}/4` : "");
   chSlotsEl.innerHTML = chestSlots
     .map((chestSlot, index) =>
       chestSlot
-        ? `<button type="button" class="slot full ${isChestReady(chestSlot) ? "ready" : ""}" data-slot="${index}" style="--cc:${chestColor(chestSlot)}"><canvas></canvas><b>${chestShortName(chestSlot)}</b><small>${isChestReady(chestSlot) ? "Prêt !" : chestSlot.st === "open" ? formatDuration(chestTimeLeft(chestSlot)) : formatDuration(chestDurationMs(chestSlot))}</small></button>`
+        ? `<button type="button" class="slot full ${isChestReady(chestSlot) ? "ready" : ""}" data-slot="${index}" style="--cc:${chestColor(chestSlot)}"><canvas></canvas><b>${chestShortName(chestSlot)}</b><small>${chestClock(chestSlot)}</small></button>`
         : save.modAcc
           ? `<button type="button" class="slot empty" data-slot="${index}"><b>＋</b><small>choisir</small></button>`
           : '<button type="button" class="slot empty" disabled aria-label="Vide"><b>+</b></button>',

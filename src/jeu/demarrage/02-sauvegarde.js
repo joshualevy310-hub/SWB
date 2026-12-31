@@ -9,7 +9,6 @@ const DEFAULT_SAVE = {
     txt: "n",
     hc: "off",
     motion: "full",
-    diff: "normal",
     blur: "on",
     joy: "on",
     rec: "on",
@@ -33,7 +32,6 @@ const DEFAULT_SAVE = {
     cGauge: "on",
     cFeint: "on",
     cTip: "on",
-    cSlow: "1",
   },
   diamonds: 0,
   coins: 0,
@@ -141,6 +139,11 @@ if (!save.ctr34) {
   save.settings = save.settings || {};
   save.settings.counter = "auto";
 }
+
+/* réglages retirés en 6.19 : difficulté, vitesse du combat, offres de trésorerie */
+delete save.settings?.diff;
+delete save.settings?.cSlow;
+delete save.skip50;
 
 SWB.engine.trophyGifts();
 

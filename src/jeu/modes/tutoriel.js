@@ -271,11 +271,8 @@ SWB.training.tutorialFinish = function (e) {
   delete save.tutoStep484;
   save.tuto = true;
   SWB.stats.recordEvent("step", { step: e ? "Intro passée" : "Tutoriel terminé" });
-  if (t) {
-    save.settings.diff = "debutant";
-    if (!e) {
-      SWB.progress.recordTransaction(ECO.tutorial, "Tutoriel", "coins", "intro");
-    }
+  if (t && !e) {
+    SWB.progress.recordTransaction(ECO.tutorial, "Tutoriel", "coins", "intro");
   }
   SWB.engine.persist();
   byId("tutoBox").hidden = true;
@@ -283,11 +280,7 @@ SWB.training.tutorialFinish = function (e) {
   SWB.ui.show("menu");
   SWB.ui.toast(
     e ? "Intro passée" : "Tutoriel terminé",
-    t
-      ? e
-        ? "Difficulté Débutant (modifiable dans Réglages) · tu peux refaire le tutoriel dans Réglages"
-        : "+" + ECO.tutorial + " pièces · difficulté Débutant (modifiable dans Réglages)"
-      : "Bon combat",
+    e ? "Tu peux refaire le tutoriel dans Réglages" : t ? "+" + ECO.tutorial + " pièces" : "Bon combat",
     e ? "Tutoriel" : "Bravo",
   );
   SWB.stats.checkLogin();

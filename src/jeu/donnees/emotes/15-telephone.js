@@ -23,7 +23,7 @@ const PHONE = {
 const phoneFilm = (front, gloves) => (front ? "" : ":dos") + (gloves ? "" : ":nues");
 for (const front of [true, false])
   for (const gloves of [true, false]) {
-    const stand = { LR: LEG_REST, LL: leg(0.12, 0.5, -0.16, 1) };
+    const stand = { LR: LEG_REST, LL: leg(0.28, 0.5, 0.4, 1) };
     const shift = { LR: leg(0.5, 0.45, 0.78, 0.94), LL: LEG_REST };
     /* le bras gauche garde le coude collé au corps : c'est lui qui tient les gants */
     const clamp = arm(0.14, 0.98, 0.25, 0.52);

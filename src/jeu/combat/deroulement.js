@@ -26,14 +26,7 @@ SWB.combat.mulberry32 = function (e) {
 };
 
 SWB.combat.params = function () {
-  if (game.tuto) return game.tuto.P;
-  const baseParams = SWB.combat.baseParams();
-  if (isBeginner() && game.game === "classic") {
-    baseParams.wind *= 1.35;
-    baseParams.idle *= 1.3;
-    baseParams.strike *= 1.12;
-  }
-  return baseParams;
+  return game.tuto ? game.tuto.P : SWB.combat.baseParams();
 };
 
 SWB.combat.baseParams = function () {
@@ -293,7 +286,7 @@ SWB.combat.start = function (e) {
   game.uShield = 0;
   game.uBreath = 0;
   game.chestStep = 0;
-  game.chestWon = game.offer50 = null;
+  game.chestWon = null;
   setTimeout(SWB.tools.recordStart, 0);
   byId("atkbar").hidden = true;
   if (!game.tuto) {

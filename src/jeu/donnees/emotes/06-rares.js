@@ -47,18 +47,6 @@ const BLACK_HOLE = {
 {
   const arm2 = arm(0.6, -1.05, 0.68, -0.4);
   const arm3 = arm(-0.35, -0.95, -0.2, -0.45);
-  const t = [
-    arm(-0.9, -0.6, -0.6, -1.1),
-    arm(0.95, 0.2, 1.1, 0.75),
-    arm(-0.4, -1.1, 0.3, -1.2),
-    arm(1, -0.35, 0.6, -0.95),
-  ];
-  const s = [
-    leg(0.35, 0.45, 0.75, 0.6),
-    leg(-0.2, 0.55, -0.6, 0.9),
-    leg(0.5, 0.2, 0.3, 0.85),
-    leg(-0.45, 0.3, -0.25, 1),
-  ];
   const list = [
     pose(0, { fx: "hemoHr", pv: 1.8 }),
     pose(350, { R: arm2, L: ARM_FOLDED, face: "f-glacial", hR: "index", fx: "hemoHr", pv: 1.8, ease: "out" }),
@@ -84,45 +72,44 @@ const BLACK_HOLE = {
       pv: 1.8,
     }),
   ];
-  let rot = 0;
-  for (let i = 0; i < 12; i++) {
-    const r = BLACK_HOLE.float + 600 + i * 560;
-    rot += i % 3 === 2 ? -0.55 : 0.85;
+  /* en apesanteur : tout ondule lentement et sans à-coup, chaque jambe reste de son côté.
+     Le tour complet dure exactement le temps de la boucle : la reprise ne se voit pas. */
+  const start = BLACK_HOLE.float + 600;
+  const span = BLACK_HOLE.len - start;
+  const steps = 40;
+  for (let i = 0; i <= steps; i++) {
+    const turn = (i / steps) * Math.PI * 2;
+    const wave = (count, late) => Math.sin(turn * count + late);
+    const reach = (late) =>
+      arm(1.02 + 0.12 * wave(3, late), -0.42 + 0.5 * wave(3, late + 0.9), 0.78, -0.02 + 0.3 * wave(3, late + 1.7));
+    const kick = (late) =>
+      leg(
+        0.33 + 0.08 * wave(2, late),
+        0.47 - 0.05 * wave(2, late),
+        0.46 + 0.14 * wave(2, late - 0.8),
+        0.93 + 0.05 * wave(2, late - 0.8),
+      );
     list.push(
-      pose(r, {
-        R: t[i % 4],
-        L: t[(i + 2) % 4],
-        LR: s[i % 4],
-        LL: s[(i + 1) % 4],
-        dy: -2.2 - Math.sin(i * 0.9) * 0.35,
-        bx: Math.sin(i * 1.3) * 0.5,
-        rot: rot,
+      pose(start + (span * i) / steps, {
+        R: reach(0),
+        L: reach(2.3),
+        LR: kick(0),
+        LL: kick(2.6),
+        dy: -2.2 - 0.35 * wave(1, 0),
+        bx: 0.5 * wave(2, 0.4),
+        rot: 0.35 + turn + 0.3 * wave(1, 0),
         pv: 1.8,
-        face: i % 4 === 1 ? "f-pleure" : "f-surpris",
-        say: i === 2 ? "Heuuu… quelqu’un ?" : i === 7 ? "Je contrôle plus rien !" : undefined,
+        face: i % 13 > 8 ? "f-pleure" : "f-surpris",
+        say: i >= 6 && i < 12 ? "Heuuu… quelqu’un ?" : i >= 23 && i < 30 ? "Je contrôle plus rien !" : undefined,
         hR: "ouverte",
         hL: "ouverte",
         fx: "hemoHr",
-        ease: "io",
+        ease: "lin",
       }),
     );
   }
-  list.push(
-    pose(BLACK_HOLE.len, {
-      R: t[0],
-      L: t[2],
-      LR: s[0],
-      LL: s[1],
-      dy: -2.2,
-      rot: rot + 0.6,
-      pv: 1.8,
-      face: "f-surpris",
-      hR: "ouverte",
-      hL: "ouverte",
-      fx: "hemoHr",
-    }),
-  );
-  EMOTES["e-hemo-trou"] = { loop: BLACK_HOLE.float + 600, len: BLACK_HOLE.len, f: list };
+  /* `inf` : il flotte jusqu'à ce qu'on passe, au lieu de se remettre debout dans le vide */
+  EMOTES["e-hemo-trou"] = { loop: start, inf: true, len: BLACK_HOLE.len, f: list };
 }
 
 const spaceBackdrop = { k: "", cv: null };

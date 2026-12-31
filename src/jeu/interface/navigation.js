@@ -40,9 +40,6 @@ SWB.ui.showScreen = function (e) {
   if (e === "train") {
     byId("train").classList.remove("onlyOnce");
   }
-  if (e === "settings") {
-    byId("skipOffers").checked = !!save.skip50;
-  }
   if (e === "train") {
     SWB.duel.renderProfilePicker();
   }
@@ -99,7 +96,9 @@ SWB.ui.showScreen = function (e) {
     game.lastScr = e;
   }
   if (e === "over") {
+    /* compté à partir du moment où l'écran est vraiment dessiné */
     game.overShownAt = performance.now();
+    requestAnimationFrame(() => requestAnimationFrame(() => (game.overShownAt = performance.now())));
   }
   if (e === "over")
     try {
@@ -107,7 +106,12 @@ SWB.ui.showScreen = function (e) {
     } catch (err) {
       SWB.engine.reportIncident("ui.show.3", err);
     }
-  SCREENS.forEach((screen) => (byId(screen).hidden = screen !== e));
+  for (const screen of SCREENS) {
+    const element = byId(screen);
+    element.hidden = screen !== e;
+    /* arrivée par le côté : la page garde sa place, sans l'effet d'apparition, jusqu'à son départ */
+    if (screen !== e && !element.classList.contains("leaving")) element.classList.remove("arrived");
+  }
   document.querySelector(".app").classList.toggle("inmenu", !!e);
   SWB.ui.syncTabs(e);
   if (e) {
@@ -455,7 +459,8 @@ let homeGoals = [];
 
 const paintHomeGoals = function (homeMode2) {
   const homeMode = HOME_MODES[homeMode2];
-  byId("homeGoalsTitle").textContent = "Objectifs · " + SWB.catalog.translate(homeMode.card || homeMode.n);
+  byId("homeGoalsTitle").textContent = byId("goalsSheetTitle").textContent =
+    SWB.catalog.translate("Objectifs") + " · " + SWB.catalog.translate(homeMode.card || homeMode.n);
   homeGoals = SWB.ui.renderHomeGoals(homeMode2);
   byId("homeGoals").innerHTML = homeGoals
     .map((homeGoal, index) => {
@@ -507,7 +512,7 @@ SWB.ui.homeMenu = function () {
     SWB.ui.tabsMenu(byId("tabbar"));
   }
   if (menuEl.hidden) {
-    byId("modeSheet").hidden = true;
+    for (const id of Object.keys(HOME_SHEETS)) byId(id).hidden = true;
   }
   menuEl.style.setProperty("--rk", modePlate.col);
   menuEl.style.setProperty("--mc", homeMode2.c);
@@ -553,6 +558,7 @@ SWB.ui.show = function (e) {
   SWB.ui.showScreen(e);
   if (e && e !== "over") {
     SWB.wardrobe.paintNewDot();
+    SWB.wardrobe.prepareThumbs();
   }
 };
 

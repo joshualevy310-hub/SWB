@@ -257,7 +257,7 @@ ITEMS.push(
     obs: true,
     src: "obs",
     color: "#2a0b55",
-    note: "Nonchalance totale : bras croisés, poids sur une jambe, l'autre détendue. Il attend.",
+    note: "Nonchalance totale : bras croisés, bien droit sur ses deux jambes. Il attend.",
   },
   {
     id: "gd-obs-dos",

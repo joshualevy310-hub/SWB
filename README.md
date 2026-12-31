@@ -57,7 +57,9 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | ce que l'IA fait de ce qu'elle lit chez le joueur | `duel/lecture-du-joueur.js`, tableaux `READER_…` |
 | la reconnaissance (5 premiers combats classés) | `reseau/reconnaissance.js` |
 | la chance de tomber sur un smurf | `reseau/classement.js`, fonction `smurfChance` |
-| le temps après un K.O. (avec ou sans emote de fin) | `duel/fin-de-combat.js`, `END_SCENE` |
+| le temps après un K.O. : on passe quand l'emote de fin se termine, au plus tard après 6 s | `duel/fin-de-combat.js`, `END_SCENE` |
+| le passage d'un onglet à l'autre : durée, ordre des onglets | `interface/onglets.js`, `TURN_MS` et `TAB_PAGES` (doigt : `demarrage/08-navigation.js`) |
+| les vignettes des cartes : combien on en garde, combien on en dessine par image | `vestiaire/garde-robe.js`, `THUMB_KEEP` et `THUMB_BUDGET` |
 | les dégâts, le souffle, la garde, la parade | `donnees/bots-et-duel.js` |
 | la vitesse des coups | `duel/intelligence-bots.js`, `TRAINING_STRIKES` et `strikeWind` |
 | les fenêtres d'esquive, les ennemis et les vagues du solo | `donnees/combat-de-rue.js` |
@@ -119,7 +121,8 @@ node tests/vestiaire.mjs                   → la caméra du vestiaire : chaque 
 node tests/coffres.mjs                     → les coffres de mode : gagnés au bon palier, une fois par partie, avec le bon contenu
 node tests/boutique.mjs                    → boutique du jour sur 3 000 jours simulés, achats, bons, fidélité, clés, échange de gemmes, les 20 paliers du pass bêta
 node tests/heure.mjs                       → changer la date du téléphone ne change rien à la boutique ni aux coffres
-node tests/fin.mjs                         → la fin d'un duel ne lance jamais le suivant toute seule
+node tests/fin.mjs                         → la fin d'un duel : seule l'emote de fin choisie se joue, on passe quand elle finit ou après 6 s, et le combat suivant ne se lance jamais tout seul
+node tests/onglets.mjs                     → d'un onglet à l'autre, au doigt et à l'appui : la vraie page suivante déjà remplie, retour en arrière propre ; caméra de la boutique, objectifs de l'accueil, coffres qui n'habillent personne
 node tests/doigts.mjs                      → un doigt mal levé ne bloque ni la garde ni les esquives
 node tests/delais.mjs                      → aucun bot ne réagit plus vite qu'un humain (voir, puis appuyer)
 node tests/traits.mjs                      → les traits humains des bots : temps variés, barres, mémoire, coup faible, double esquive, attente reconnue, séries arrêtées, attention

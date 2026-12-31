@@ -85,7 +85,7 @@ byId("chPop").addEventListener("click", (event) => {
       return;
     }
   }
-  const target2 = event.target.closest("[data-cho],[data-chs],[data-chk],[data-chx],[data-chh]");
+  const target2 = event.target.closest("[data-cho],[data-chs],[data-chk],[data-chx],[data-chh],[data-chq]");
   if (!target2) {
     if (event.target === byId("chPop")) {
       byId("chPop").hidden = true;
@@ -125,7 +125,10 @@ byId("chPop").addEventListener("click", (event) => {
     );
     return;
   }
-  if (target2.dataset.cho) {
+  if (target2.dataset.chq) {
+    SWB.combat.chestFirst(+target2.dataset.chq);
+    byId("chPop").hidden = true;
+  } else if (target2.dataset.cho) {
     SWB.chests.openChest(+target2.dataset.cho);
   } else if (target2.dataset.chs) {
     SWB.chests.startChest(+target2.dataset.chs);
@@ -187,17 +190,11 @@ setInterval(() => {
     if (!byId("menu").hidden) {
       const chestSlots = SWB.chests.chestSlots();
       const chSlotsEl = byId("chSlots");
-      SWB.combat.renderReserve(chestSlots);
       chestSlots.forEach((chestSlot, index) => {
         const element = chSlotsEl.children[index] && chSlotsEl.children[index].querySelector("small");
         if (chestSlot && element) {
-          const isChestReady2 = isChestReady(chestSlot);
-          element.textContent = isChestReady2
-            ? "Prêt !"
-            : chestSlot.st === "open"
-              ? formatDuration(chestTimeLeft(chestSlot))
-              : formatDuration(chestDurationMs(chestSlot));
-          chSlotsEl.children[index].classList.toggle("ready", isChestReady2);
+          element.textContent = chestClock(chestSlot);
+          chSlotsEl.children[index].classList.toggle("ready", isChestReady(chestSlot));
         }
       });
     }

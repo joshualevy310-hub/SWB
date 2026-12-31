@@ -185,8 +185,6 @@ const pushPresence = (o) => {
 
 const playerNameOf = (oppId) => (oppId && net.names[oppId]) || "Joueur anonyme";
 
-const isBeginner = () => save.settings.diff === "debutant" && !game.tuto;
-
 const formatNumber = (o) => Math.round(o).toLocaleString("fr-FR");
 
 const escapeHtml = (o) =>

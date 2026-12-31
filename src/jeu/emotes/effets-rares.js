@@ -500,7 +500,9 @@ SWB.emotes.drawBlackHoleBackdrop = function () {
   if (s < BLACK_HOLE.peel0) return;
   const ratio = clamp((s - BLACK_HOLE.peel0) / (BLACK_HOLE.peel1 - BLACK_HOLE.peel0), 0, 1);
   const d = ratio * ratio * (3 - 2 * ratio);
-  const f = Math.hypot(Math.max(a, viewW - a), Math.max(l, viewH - l)) * 1.45;
+  const f =
+    Math.hypot(Math.max(a, viewW - a), Math.max(l, viewH - l)) *
+    2.2; /* même le creux de la déchirure dépasse des coins */
   const u = Math.max(2, d * f);
   pen.save();
   pen.fillStyle = `rgba(30,0,6,${0.4 * Math.min(1, ratio * 2)})`;

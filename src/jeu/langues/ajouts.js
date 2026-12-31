@@ -214,15 +214,14 @@ Volumes, musique, mode silencieux|Volume, music, silent mode|Volumen, música, m
 Musique|Music|Música|Música
 Public (ring, stade)|Crowd (ring, stadium)|Público (ring, estadio)|Público (ringue, estádio)
 Commandes|Controls|Controles|Controlos
-Boutons, joystick, contre-attaque, difficulté|Buttons, joystick, counter-attack, difficulty|Botones, joystick, contraataque, dificultad|Botões, joystick, contra-ataque, dificuldade
+Boutons, joystick, contre-attaque|Buttons, joystick, counter-attack|Botones, joystick, contraataque|Botões, joystick, contra-ataque
 Affichage du combat|Fight display|Pantalla de combate|Ecrã de luta
 Textes, repères, effets|Texts, markers, effects|Textos, guías, efectos|Textos, marcadores, efeitos
 Cercles LCA|LCA rings|Círculos LCA|Círculos LCA
 Taille du texte, contraste, animations, qualité|Text size, contrast, animations, quality|Tamaño del texto, contraste, animaciones, calidad|Tamanho do texto, contraste, animações, qualidade
 Animations|Animations|Animaciones|Animações
 Qualité graphique|Graphics quality|Calidad gráfica|Qualidade gráfica
-Pays et offres|Country and offers|País y ofertas|País e ofertas
-Masquer les offres de trésorerie|Hide vault offers|Ocultar las ofertas de tesorería|Esconder as ofertas de tesouraria
+Ton pays|Your country|Tu país|O teu país
 Probabilités des coffres|Chest odds|Probabilidades de los cofres|Probabilidades dos baús
 Coffre de rang|Rank chest|Cofre de rango|Baú de rank
 Coffre d’or|Gold chest|Cofre de oro|Baú de ouro
@@ -313,7 +312,6 @@ Il prépare un coup|He’s winding up|Prepara un golpe|Prepara um golpe
 Il insiste|He keeps going|Insiste|Insiste
 Les séries et les coffres.|Streaks and chests.|Las rachas y los cofres.|As séries e os baús.
 Règles communes|Shared rules|Reglas comunes|Regras comuns
-Trésorerie|Vault|Tesorería|Tesouraria
 Bouclier|Shield|Escudo|Escudo
 Préparation|Wind-up|Preparación|Preparação
 Exercices|Drills|Ejercicios|Exercícios
@@ -453,7 +451,6 @@ Un article au hasard des boutiques|A random item from the shops|Un artículo al 
 Nouvelle soirée|New night|Nueva velada|Nova noite
 Ta soirée gratuite du jour est passée.|Your free night for today is used up.|Ya has usado tu velada gratuita de hoy.|Já usaste a tua noite grátis de hoje.
 Reprendre avec {n} PV|Resume with {n} HP|Continuar con {n} PV|Retomar com {n} PV
-Type révélé après achat|Type revealed after purchase|Tipo revelado tras la compra|Tipo revelado após a compra
 Encore {n} Elo avant Platine|{n} Elo to Platinum|{n} Elo para Platino|{n} Elo para Platina
 Visage de verre noir|Black Glass Face|Rostro de cristal negro|Rosto de vidro negro
 Poings de verre noir|Black Glass Fists|Puños de cristal negro|Punhos de vidro negro
@@ -475,7 +472,7 @@ Format actuel|Current format|Formato actual|Formato atual
 {n} jours joués sur {n}|{n} days played out of {n}|{n} días jugados de {n}|{n} dias jogados em {n}
 moyenne {n} pièces et {n} s de jeu par jour joué|average {n} coins and {n} s of play per day played|media de {n} monedas y {n} s de juego por día jugado|média de {n} moedas e {n} s de jogo por dia jogado
 Crochet G, crochet D, direct, uppercut au début du combat. Se coupe seule après {n} combats.|Left hook, right hook, straight, uppercut at the start of the fight. Turns off by itself after {n} fights.|Gancho I, gancho D, directo, uppercut al inicio del combate. Se apaga sola tras {n} combates.|Gancho E, gancho D, direto, uppercut no início da luta. Desliga-se sozinha após {n} lutas.
-Victoire éligible en duel avec une place libre · 100 %. Entraînement et amical · 0 %. Places pleines : tu peux garder le coffre en trésorerie, au prix de sa valeur moyenne. Contre un smurf, on garde le plus rare de deux tirages. Les taux ci-dessous sont ceux d’un tirage.|Eligible duel win with a free slot · 100%. Training and friendly · 0%. Slots full: you can keep the chest in the vault for its average value. Against a smurf, the rarer of two draws is kept. The rates below are for one draw.|Victoria válida en duelo con un espacio libre · 100 %. Entrenamiento y amistoso · 0 %. Espacios llenos: puedes guardar el cofre en tesorería por su valor medio. Contra un smurf, se guarda el más raro de dos sorteos. Las tasas de abajo son las de un sorteo.|Vitória válida em duelo com um espaço livre · 100 %. Treino e amigável · 0 %. Espaços cheios: podes guardar o baú na tesouraria pelo seu valor médio. Contra um smurf, fica o mais raro de dois sorteios. As taxas abaixo são as de um sorteio.
+Victoire éligible en duel avec une place libre · 100 %. Entraînement et amical · 0 %. Places pleines · pas de coffre. Contre un smurf, on garde le plus rare de deux tirages. Les taux ci-dessous sont ceux d’un tirage.|Eligible duel win with a free slot · 100%. Training and friendly · 0%. Slots full · no chest. Against a smurf, the rarer of two draws is kept. The rates below are for one draw.|Victoria válida en duelo con un espacio libre · 100 %. Entrenamiento y amistoso · 0 %. Espacios llenos · sin cofre. Contra un smurf, se guarda el más raro de dos sorteos. Las tasas de abajo son las de un sorteo.|Vitória válida em duelo com um espaço livre · 100 %. Treino e amigável · 0 %. Espaços cheios · sem baú. Contra um smurf, fica o mais raro de dois sorteios. As taxas abaixo são as de um sorteio.
 Sangsue · conversion en coffre hémorragique puis chance d’objet hémorragique par coffre converti, hors garantie.|Leech · conversion into a hemorrhagic chest, then chance of a hemorrhagic item per converted chest, guarantee aside.|Sanguijuela · conversión en cofre hemorrágico y luego probabilidad de objeto hemorrágico por cofre convertido, sin contar la garantía.|Sanguessuga · conversão em baú hemorrágico e depois probabilidade de objeto hemorrágico por baú convertido, sem contar a garantia.
 Facultatif, sur ce navigateur et ce compte. Combats, progression, économie, coffres et diagnostics techniques sont consultables avec ton profil sur 90 jours. Décoche pour arrêter les envois. La sauvegarde et ses contrôles restent actifs.|Optional, on this browser and this account. Fights, progress, economy, chests and technical diagnostics can be viewed with your profile for 90 days. Untick to stop sending. Saving and its checks stay active.|Opcional, en este navegador y esta cuenta. Combates, progreso, economía, cofres y diagnósticos técnicos se pueden consultar con tu perfil durante 90 días. Desmarca para detener los envíos. El guardado y sus controles siguen activos.|Facultativo, neste navegador e nesta conta. Lutas, progresso, economia, baús e diagnósticos técnicos podem ser consultados com o teu perfil durante 90 dias. Desmarca para parar os envios. A gravação e os seus controlos continuam ativos.
 Récompense : palmarès « Jusqu’où tu peux aller ? » + 2 coffres hémorragiques niv. 23, et l’ensemble démoniaque devient obtenable|Reward: “How far can you go?” honour + 2 lvl. 23 hemorrhagic chests, and the demonic set becomes obtainable|Recompensa: palmarés «¿Hasta dónde puedes llegar?» + 2 cofres hemorrágicos niv. 23, y el conjunto demoníaco pasa a ser obtenible|Recompensa: palmarés «Até onde consegues ir?» + 2 baús hemorrágicos nív. 23, e o conjunto demoníaco passa a poder ser obtido
@@ -490,7 +487,9 @@ Attends le dernier geste. Direct ↔ crochet gauche. Uppercut ↔ crochet droit.
 Dans les 40 dernières ms, esquive de justesse. De 41 à 110 ms, esquive parfaite. Pour couper la série, esquive de justesse au 1er coup, parfaitement ou de justesse au 2e. Au 3e, toute esquive suffit.|In the last 40 ms, last-second dodge. From 41 to 110 ms, perfect dodge. To break the streak, dodge last-second on the 1st punch, perfect or last-second on the 2nd. On the 3rd, any dodge will do.|En los últimos 40 ms, esquiva por los pelos. De 41 a 110 ms, esquiva perfecta. Para cortar la serie, esquiva por los pelos el 1.er golpe, perfecta o por los pelos el 2.º. En el 3.º basta cualquier esquiva.|Nos últimos 40 ms, esquiva à justa. De 41 a 110 ms, esquiva perfeita. Para cortar a série, esquiva à justa no 1.º golpe, perfeita ou à justa no 2.º. No 3.º, qualquer esquiva serve.
 Chaque combattant commence à 100 PV et 10 barres de souffle, même face à un smurf. Les sept profils partagent les mêmes gestes. Le rang joue sur leur timing, leur gestion de la garde et leur lecture de tes habitudes.|Each fighter starts with 100 HP and 10 stamina bars, even against a smurf. All seven profiles share the same moves. Rank affects their timing, guard management and how they read your habits.|Cada luchador empieza con 100 PV y 10 barras de aliento, incluso ante un smurf. Los siete perfiles comparten los mismos gestos. El rango influye en su ritmo, su gestión de la guardia y su lectura de tus hábitos.|Cada lutador começa com 100 PV e 10 barras de fôlego, mesmo contra um smurf. Os sete perfis partilham os mesmos gestos. O rank influencia o timing, a gestão da guarda e a leitura dos teus hábitos.
 Il peut arriver à tous les rangs, Royale compris. Chance de 3 % par duel, puis 8, 14, 20 et 28 % après 2, 3, 4 et 5 victoires de suite. Un ou deux rangs au-dessus, jamais deux fois de suite. Même barème Elo, série protégée et meilleur de deux tirages de coffre.|It can happen at every rank, Royale included. 3% chance per duel, then 8, 14, 20 and 28% after 2, 3, 4 and 5 wins in a row. One or two ranks above, never twice in a row. Same Elo scale, protected streak and the better of two chest draws.|Puede aparecer en todos los rangos, Royale incluido. 3 % de probabilidad por duelo, luego 8, 14, 20 y 28 % tras 2, 3, 4 y 5 victorias seguidas. Uno o dos rangos por encima, nunca dos veces seguidas. Misma escala Elo, racha protegida y el mejor de dos sorteos de cofre.|Pode surgir em todos os ranks, Royale incluído. 3 % de probabilidade por duelo, depois 8, 14, 20 e 28 % após 2, 3, 4 e 5 vitórias seguidas. Um ou dois ranks acima, nunca duas vezes seguidas. Mesma escala Elo, série protegida e o melhor de dois sorteios de baú.
-Si toutes les places sont occupées, garde un coffre mystère au prix de sa valeur moyenne ou refuse sans frais. Quatre places de réserve. Le coffre le plus ancien rejoint automatiquement la première place libre.|If every slot is taken, keep a mystery chest for its average value or decline for free. Four reserve slots. The oldest chest moves automatically to the first free slot.|Si todos los espacios están ocupados, guarda un cofre misterioso por su valor medio o recházalo sin coste. Cuatro espacios de reserva. El cofre más antiguo pasa automáticamente al primer espacio libre.|Se todos os espaços estiverem ocupados, guarda um baú mistério pelo seu valor médio ou recusa sem custos. Quatro espaços de reserva. O baú mais antigo passa automaticamente para o primeiro espaço livre.
+Si toutes les places sont occupées, la victoire ne donne pas de coffre. Ouvre-en un avant de lancer le combat suivant.|If every slot is taken, a win gives no chest. Open one before starting your next fight.|Si todos los espacios están ocupados, la victoria no da cofre. Abre uno antes de empezar el próximo combate.|Se todos os espaços estiverem ocupados, a vitória não dá baú. Abre um antes de começar o próximo combate.
+Ouvrir avant les autres|Open before the others|Abrir antes que los demás|Abrir antes dos outros
+Arrêter l'essai|Stop trying on|Dejar de probar|Parar de experimentar
 Deux minuteurs démarrent ensemble. Les suivants se lancent dès qu’un minuteur se termine, même si tu fermes le jeu. Récupère les récompenses en ouvrant tes coffres prêts.|Two timers start together. The next ones start as soon as a timer ends, even if you close the game. Claim the rewards by opening your ready chests.|Dos temporizadores empiezan juntos. Los siguientes arrancan en cuanto termina uno, aunque cierres el juego. Recoge las recompensas abriendo tus cofres listos.|Dois temporizadores começam juntos. Os seguintes arrancam assim que um termina, mesmo que feches o jogo. Recolhe as recompensas abrindo os baús prontos.
 Connecte-toi {n} jours d'affilée pour débloquer l'Ensemble Aube (cheveux, gants et aura exclusifs). Un jour manqué remet la série à zéro.|Log in {n} days in a row to unlock the Dawn Set (exclusive hair, gloves and aura). A missed day resets the streak.|Conéctate {n} días seguidos para desbloquear el Conjunto Alba (pelo, guantes y aura exclusivos). Un día perdido reinicia la racha.|Entra {n} dias seguidos para desbloquear o Conjunto Aurora (cabelo, luvas e aura exclusivos). Um dia falhado repõe a série a zero.
 Connecte-toi avec ton e-mail pour retrouver ta progression. Ton pseudo est visible en ligne.|Sign in with your email to get your progress back. Your nickname is visible online.|Inicia sesión con tu correo para recuperar tu progreso. Tu apodo es visible en línea.|Inicia sessão com o teu e-mail para recuperar o teu progresso. O teu nome é visível online.
@@ -774,8 +773,7 @@ Esquives d'affilée {n}/{n}|Dodges in a row {n}/{n}|Esquivas seguidas {n}/{n}|Es
 Tutoriel|Tutorial|Tutorial|Tutorial
 Intro passée|Intro skipped|Intro saltada|Intro saltada
 Tutoriel terminé|Tutorial complete|Tutorial terminado|Tutorial concluído
-Difficulté Débutant (modifiable dans Réglages)|Beginner difficulty (change it in Settings)|Dificultad Principiante (se cambia en Ajustes)|Dificuldade Iniciante (podes mudar nas Definições)
-tu peux refaire le tutoriel dans Réglages|you can replay the tutorial in Settings|puedes repetir el tutorial en Ajustes|podes repetir o tutorial nas Definições
+Tu peux refaire le tutoriel dans Réglages|You can replay the tutorial in Settings|Puedes repetir el tutorial en Ajustes|Podes repetir o tutorial nas Definições
 Bon combat|Good fight|Buen combate|Boa luta
 Bravo|Well done|Bravo|Bravo
 Réussi|Done|Superado|Concluído
@@ -798,10 +796,6 @@ Techniques du marteau|Hammer techniques|Técnicas del martillo|Técnicas do mart
 Partage activé sur cet appareil.|Sharing on for this device.|Compartir activado en este dispositivo.|Partilha ativada neste dispositivo.
 Partage désactivé.|Sharing off.|Compartir desactivado.|Partilha desativada.
 Statistiques en attente. Nouvelle tentative automatique.|Stats pending. Retrying automatically.|Estadísticas pendientes. Se reintentará solo.|Estatísticas pendentes. Nova tentativa automática.
-Offre refusée|Offer declined|Oferta rechazada|Oferta recusada
-Offre indisponible|Offer unavailable|Oferta no disponible|Oferta indisponível
-aucun débit|no charge|sin cargo|sem custo
-en réserve|in reserve|en reserva|em reserva
 Connecte-toi sur le site pour envoyer ton avis.|Sign in on the site to send your feedback.|Inicia sesión en el sitio para enviar tu opinión.|Inicia sessão no site para enviares a tua opinião.
 Merci, ton avis a été reçu.|Thanks, your feedback was received.|Gracias, hemos recibido tu opinión.|Obrigado, recebemos a tua opinião.
 Échec de l’envoi. Ton message reste ici.|Sending failed. Your message stays here.|Error al enviar. Tu mensaje sigue aquí.|Falha no envio. A tua mensagem fica aqui.
@@ -830,10 +824,6 @@ Sauvegarde importée|Save imported|Guardado importado|Gravação importada
 Se débloque au niveau {n} de fans|Unlocks at fan level {n}|Se desbloquea en el nivel {n} de fans|Desbloqueia no nível {n} de fãs
 Les sept adversaires repartent sans souvenir de tes duels.|All seven opponents forget your past duels.|Los siete rivales olvidan tus duelos.|Os sete adversários esquecem os teus duelos.
 Places pleines|Slots full|Espacios llenos|Espaços cheios
-type révélé après achat|type revealed after purchase|tipo revelado tras la compra|tipo revelado após a compra
-Type révélé après achat|Type revealed after purchase|Tipo revelado tras la compra|Tipo revelado após a compra
-{n} places de réserve|{n} reserve slots|{n} espacios de reserva|{n} espaços de reserva
-Trésorerie|Vault|Tesorería|Tesouraria
 coffre mystère|mystery chest|cofre misterioso|baú mistério
 Garder|Keep|Guardar|Guardar
 Refuser|Decline|Rechazar|Recusar
@@ -907,7 +897,6 @@ par victoire|per win|por victoria|por vitória
 choisir|choose|elegir|escolher
 Pass + · deux ouvertures automatiques|Pass + · two automatic openings|Pass + · dos aperturas automáticas|Pass + · duas aberturas automáticas
 Les coffres prêts restent à récupérer.|Ready chests still need to be claimed.|Los cofres listos quedan por recoger.|Os baús prontos ficam por recolher.
-Transfert automatique dès qu’une place se libère.|Moves automatically as soon as a slot is free.|Pasa solo en cuanto se libera un espacio.|Passa sozinho assim que um espaço fica livre.
 Heure de combat actif|Hour of active fighting|Hora de combate activo|Hora de luta ativa
 Objectifs de saison|Season objectives|Objetivos de temporada|Objetivos da temporada
 {n} XP par heure de combat, en plus des objectifs.|{n} XP per hour of fighting, on top of objectives.|{n} XP por hora de combate, además de los objetivos.|{n} XP por hora de luta, além dos objetivos.
@@ -952,7 +941,6 @@ Se baisser|Duck|Agacharse|Baixar
 Recul|Step back|Atrás|Recuar
 Esquive gauche|Dodge left|Esquiva izquierda|Esquiva esquerda
 Esquive droite|Dodge right|Esquiva derecha|Esquiva direita
-Mannequin|Mannequin|Maniquí|Manequim
 Collection exotique|Exotic collection|Colección exótica|Coleção exótica
 Seuls les coffres hémorragiques de table {n} et plus comptent après sa défaite.|Only hemorrhagic chests from table {n} up count after his defeat.|Solo cuentan los cofres hemorrágicos de mesa {n} o más tras su derrota.|Só contam os baús hemorrágicos da mesa {n} ou superior após a sua derrota.
 Niv.|Lvl.|Niv.|Nív.
@@ -1258,7 +1246,6 @@ En attente de l'adversaire…|Waiting for the opponent…|Esperando al rival…|
 Prêt|Ready|Listo|Pronto
 Prêt ✓|Ready ✓|Listo ✓|Pronto ✓
 Auras et effets|Auras and effects|Auras y efectos|Auras e efeitos
-File d’attente|Queue|En cola|Fila de espera
 Looks|Looks|Looks|Looks
 Mon corps|My body|Mi cuerpo|Meu corpo
 Corpulence|Build|Complexión|Constituição
@@ -1376,7 +1363,6 @@ Gagné|Won|Ganado|Ganho
 ouverture en|opens in|se abre en|abre em
 GAGNÉ !|WON!|¡GANADO!|GANHO!
 IL GROSSIT !|IT’S GROWING!|¡CRECE!|ESTÁ A CRESCER!
-Gardé en réserve|Kept in reserve|Guardado en reserva|Guardado na reserva
 Coffres de mode · un par partie, au meilleur palier atteint. Chances commun / rare / épique / légendaire.|Mode chests · one per game, at the best tier reached. Odds common / rare / epic / legendary.|Cofres de modo · uno por partida, al mejor nivel alcanzado. Probabilidades común / raro / épico / legendario.|Baús de modo · um por partida, ao melhor nível alcançado. Hipóteses comum / raro / épico / lendário.
 Atteins le round 5, 10 ou 15 : un coffre par partie, au meilleur palier. Dedans, toujours des gants ou un short.|Reach round 5, 10 or 15: one chest per game, at the best tier. Inside, always gloves or shorts.|Llega al asalto 5, 10 o 15: un cofre por partida, al mejor nivel. Dentro, siempre unos guantes o un pantalón.|Chega ao round 5, 10 ou 15: um baú por partida, ao melhor nível. Lá dentro, sempre luvas ou calções.
 Atteins la vague 5, 10 ou 15 : un coffre par partie, au meilleur palier. Dedans, une tenue ou de quoi changer de tête.|Reach wave 5, 10 or 15: one chest per game, at the best tier. Inside, an outfit or something to change your head.|Llega a la oleada 5, 10 o 15: un cofre por partida, al mejor nivel. Dentro, un traje o algo para cambiar de cabeza.|Chega à vaga 5, 10 ou 15: um baú por partida, ao melhor nível. Lá dentro, um traje ou algo para mudar de cabeça.

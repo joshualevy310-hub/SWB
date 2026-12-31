@@ -169,9 +169,9 @@ SWB.duel.richResult = function (fight, judge, draw) {
     <div class="ovstage ${judge ? "" : "lose"}"><canvas id="ovCv"></canvas><span class="ovtag">${R}</span></div>
     <div class="ovhp"><div class="side"><b>${escapeHtml(displayName() || "Toi")}</b><div class="bar"><u style="background:linear-gradient(90deg,#3fa9ff,#7fd6ff)" data-w="${b}"></u></div><small>${b} PV</small></div><span class="vs">VS</span><div class="side r"><b>${escapeHtml(c)}</b><div class="bar"><u style="background:linear-gradient(90deg,#ff5f5f,#ff8a7a)" data-w="${botHp}"></u></div><small>${botHp} PV</small></div></div>
     <div class="ovrw">${list.map((D, index) => D.replace("<div ", `<div style="animation-delay:${0.45 + index * 0.12}s" `)).join("")}</div>
-    ${!fight.offer50 && fight.ranked && !SWB.chests.chestSlots().includes(null) ? '<div style="font-size:14px;color:#ffd281;text-align:center">Coffres pleins · libère une place avant le prochain gain</div>' : ""}
+    ${fight.ranked && !SWB.chests.chestSlots().includes(null) ? '<div style="font-size:14px;color:#ffd281;text-align:center">Coffres pleins · libère une place avant le prochain gain</div>' : ""}
     ${fight.ranked && !game.cash49 && !fight.quit ? '<div style="font-size:14px;text-align:center">Prochaine pièce · ' + Math.floor((save.e43?.cash || 0) / 36000) + " %</div>" : ""}
-    ${SWB.combat.reserveOfferMarkup(fight)}<div class="fightRecap"><span><strong>${f ? Math.round((u / f) * 100) + " %" : "–"}</strong>Précision</span><span><strong>${p}</strong>Esquives</span><span><strong>${fight.best46 || (myStats.comboFull ? 3 : u ? 1 : 0)}/3</strong>Meilleure série</span></div>
+    <div class="fightRecap"><span><strong>${f ? Math.round((u / f) * 100) + " %" : "–"}</strong>Précision</span><span><strong>${p}</strong>Esquives</span><span><strong>${fight.best46 || (myStats.comboFull ? 3 : u ? 1 : 0)}/3</strong>Meilleure série</span></div>
     <p class="coachTip"><b>Au prochain combat</b> ${SWB.progress.coachStrategy(fight, f, u)}</p>${SWB.account.judgeRival(fight)}${fight.online ? '<p id="verdictBox">' + escapeHtml(fight.notice47 || "") + "</p>" : ""}${fight.rival47 ? SWB.account.cardRival(fight.rival47) : ""}`;
   requestAnimationFrame(() => {
     ovRichEl

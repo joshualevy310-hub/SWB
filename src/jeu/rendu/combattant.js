@@ -457,8 +457,8 @@ SWB.render.guardPose = function (guard, t, s, n, point, l, r, d) {
     case "gd-obs-croise": {
       const p = Math.sin(d / 900) * 0.025 * r;
       return f > 0
-        ? { gl: { x: point.x - (l - 0.02) * r, y: point.y + 0.8 * r + p }, el: u(0.12, 1.02) }
-        : { gl: { x: point.x + (l - 0.16) * r, y: point.y + 0.96 * r + p }, el: u(0.16, 1.12) };
+        ? { gl: { x: point.x - (l - 0.02) * r, y: point.y + 0.62 * r + p }, el: u(0.12, 0.84) }
+        : { gl: { x: point.x + (l - 0.16) * r, y: point.y + 0.78 * r + p }, el: u(0.16, 0.94) };
     }
     case "gd-obs-agitation": {
       const p = Math.sin(d / 140 + f) * 0.04 * r;
@@ -700,9 +700,13 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
           fy: lerp(point2.y, I, _.f[1]),
         }
       : look.guard === "gd-obs-croise" && !r && !rig.stun
-        ? side * y > 0
-          ? { kx: point2.x + side * 0.24 * f, ky: lerp(point2.y, I, 0.5), fx: b + side * 0.32 * f, fy: I }
-          : { kx: point2.x + side * 0.02 * f, ky: lerp(point2.y, I, 0.52), fx: b - side * 0.18 * f, fy: I - 0.06 * f }
+        ? /* debout, bien droit : chaque genou reste sur la ligne entre la hanche et le pied */
+          {
+            kx: (point2.x + b) / 2 + side * (0.25 + 0.4 * rig.sq) * f,
+            ky: lerp(point2.y, I, 0.5),
+            fx: b + side * 0.38 * f,
+            fy: I,
+          }
         : { kx: point2.x + side * na * f, ky: lerp(point2.y, I, 0.5), fx: b + side * 0.55 * f, fy: I };
     if ((p || c) && !_ && h > 0.02) {
       const oe = g;

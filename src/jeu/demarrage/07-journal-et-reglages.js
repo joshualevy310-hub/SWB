@@ -1,68 +1,6 @@
 /* Boutons des réglages et du journal */
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-vault]");
-  const fight = game.game === "vs" ? game.vs : game; /* coffre de duel, ou coffre de mode */
-  const offerEl = byId("vaultOffer");
-  if (!target || !offerEl || !offerEl.contains(target) || !fight?.offer50 || game.mode !== "over") return;
-  const n = fight.offer50;
-  if (target.dataset.vault !== "yes") {
-    delete fight.offer50;
-    offerEl.textContent = "Offre refusée · aucun débit";
-    return;
-  }
-  const chestSlots = SWB.chests.chestSlots();
-  const list = save.reserve50 || (save.reserve50 = []);
-  if (list.length >= 4 || chestSlots.includes(null)) {
-    delete fight.offer50;
-    offerEl.textContent = "Offre indisponible · aucun débit";
-    return;
-  }
-  SWB.eco.pay(
-    SWB.eco.reservePrice(n),
-    {
-      kind: "Trésorerie",
-      title: isModeChest(n) ? chestName(n) : "Coffre mystère",
-      note: isModeChest(n) ? "Gardé en réserve" : "Type révélé après achat",
-      label: "Trésorerie",
-    },
-    () => {
-      if (fight.offer50 !== n) return;
-      delete fight.offer50;
-      list.push(n);
-      const statisticsBook = SWB.stats.statisticsBook();
-      statisticsBook.saved50 = (statisticsBook.saved50 || 0) + 1;
-      if (!statisticsBook.received) {
-        statisticsBook.received = {};
-      }
-      statisticsBook.received[n.t] = (statisticsBook.received[n.t] || 0) + 1;
-      SWB.engine.persist();
-      offerEl.textContent = chestName(n) + " · en réserve";
-      SWB.ui.hud();
-    },
-  );
-});
-
-byId("vault").onclick = (event) => {
-  const target = event.target.closest("[data-vault-swap]");
-  if (!target || !hasPassPlus()) return;
-  const chestSlots = SWB.chests.chestSlots();
-  const s = +target.dataset.vaultSwap;
-  const n = chestSlots.slice(0, s).findLastIndex((a) => a?.st === "lock");
-  if (!(n < 0 || chestSlots[s]?.st !== "lock")) {
-    [chestSlots[s], chestSlots[n]] = [chestSlots[n], chestSlots[s]];
-    SWB.combat.fillChestSlots(chestSlots);
-    SWB.engine.persist();
-    SWB.chests.renderChests();
-  }
-};
-
-byId("skipOffers").onchange = (event) => {
-  save.skip50 = event.target.checked;
-  SWB.engine.persist();
-};
-
-document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-export],[data-fan-reward]");
   const dataset = target?.dataset;
   if (dataset?.export) {
@@ -75,7 +13,7 @@ document.addEventListener("click", (event) => {
 
 byId("settingsOdds").parentElement.addEventListener("toggle", () => {
   byId("settingsOdds").innerHTML =
-    "<p>Victoire éligible en duel avec une place libre · 100 %. Entraînement et amical · 0 %. Places pleines : tu peux garder le coffre en trésorerie, au prix de sa valeur moyenne. Contre un smurf, on garde le plus rare de deux tirages. Les taux ci-dessous sont ceux d’un tirage.</p>" +
+    "<p>Victoire éligible en duel avec une place libre · 100 %. Entraînement et amical · 0 %. Places pleines · pas de coffre. Contre un smurf, on garde le plus rare de deux tirages. Les taux ci-dessous sont ceux d’un tirage.</p>" +
     CHEST_ORDER.slice()
       .reverse()
       .map(

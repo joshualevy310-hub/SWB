@@ -708,7 +708,6 @@ SWB.stats.statisticsSnapshot = function () {
     modes: list,
     income: statisticsBook.income,
     expenses: statisticsBook.expenses,
-    treasurySaved: statisticsBook.saved50 || 0,
     chestsMissedFull: Math.max(0, (statisticsBook.full || 0) - (statisticsBook.saved50 || 0)),
     duelChestsReceived: statisticsBook.received || {},
     chests: statisticsBook.chests,

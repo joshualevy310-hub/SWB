@@ -34,6 +34,13 @@ byId("poseTabs").onclick = (event) => {
   }
 };
 
+/* boutique : la croix arrête l'essai, la vedette revient */
+byId("tryClose").onclick = () => {
+  SWB.engine.audio();
+  previewEmote = tryOn = armedPurchase = null;
+  SWB.progress.renderShop();
+};
+
 /* sur le mannequin : glisser le fait tourner, toucher rapproche ou recule la caméra */
 {
   let start = null;
@@ -59,11 +66,6 @@ byId("poseTabs").onclick = (event) => {
 }
 
 const solarCosmetics = [0, 1, 2].map(SWB.render.makeSolarCosmetic);
-byId("fittingOpen").addEventListener("click", () => SWB.wardrobe.launchStudio(false));
-
-if (!labLocked && location.hash === "#solstice") {
-  window.addEventListener("load", () => setTimeout(SWB.wardrobe.launchStudio, 90), { once: true });
-}
 
 (function () {
   const bookEl = byId("rulesBook");
@@ -209,8 +211,8 @@ if (!labLocked && location.hash === "#solstice") {
       "Il peut arriver à tous les rangs, Royale compris. Chance de 3 % par duel, puis 8, 14, 20 et 28 % après 2, 3, 4 et 5 victoires de suite. Un ou deux rangs au-dessus, jamais deux fois de suite. Même barème Elo, série protégée et meilleur de deux tirages de coffre.",
     ],
     [
-      "Trésorerie",
-      "Si toutes les places sont occupées, garde un coffre mystère au prix de sa valeur moyenne ou refuse sans frais. Quatre places de réserve. Le coffre le plus ancien rejoint automatiquement la première place libre.",
+      "Places pleines",
+      "Si toutes les places sont occupées, la victoire ne donne pas de coffre. Ouvre-en un avant de lancer le combat suivant.",
     ],
     [
       "Pass +",

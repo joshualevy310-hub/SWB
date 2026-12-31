@@ -249,7 +249,7 @@ SWB.render.drawPreviewScene = function (e) {
     SWB.wardrobe.pairWardrobe(previewCtx, e, SWB.engine.lookFrom(SWB.wardrobe.wornWith(tryOn)));
     return;
   }
-  if (shopTab === "vest" && SWB.emotes.isFilmCinematic(previewEmote))
+  if (PREVIEW_TABS.includes(shopTab) && SWB.emotes.isFilmCinematic(previewEmote))
     return SWB.emotes.previewFilmCinematic(previewEmote);
   filmPreview = null;
   if (game.vt > previewRig.next) {
@@ -311,8 +311,8 @@ SWB.render.drawPreviewScene = function (e) {
   previewRig.__souls =
     (tryOn ? tryOn.aura : save.equip.aura) === "a-h-fauchement" ? Math.min(1, (game.vt % 10000) / 8000) : 0;
   /* en boutique : de face et de dos, comme on le verra en combat */
-  if (shopTab === "store" && !n) SWB.wardrobe.pairWardrobe(previewCtx, e, look);
-  else {
+  try {
+    if (shopTab === "store" && !n) return SWB.wardrobe.pairWardrobe(previewCtx, e, look);
     const l = camera ? previewCamera.side : 0;
     if (l) {
       previewRig.ox = previewRig.oy = previewRig.sq = 0;
@@ -323,19 +323,18 @@ SWB.render.drawPreviewScene = function (e) {
       previewCtx.translate(-previewW / 2, 0);
     }
     mirrorPass = l === 1 ? 1 : l === 3 ? -1 : 0;
-    try {
-      SWB.catalog.drawFighter(
-        previewCtx,
-        previewRig,
-        { x: previewW / 2, y: previewH * 0.325, u: t, ground: previewH * 0.898 },
-        look,
-        e,
-        l !== 2,
-      );
-    } finally {
-      mirrorPass = 0;
-      previewCtx.restore();
-    }
+    SWB.catalog.drawFighter(
+      previewCtx,
+      previewRig,
+      { x: previewW / 2, y: previewH * 0.325, u: t, ground: previewH * 0.898 },
+      look,
+      e,
+      l !== 2,
+    );
+  } finally {
+    /* toujours refermer : un réglage oublié décale l'image suivante, puis toutes les autres */
+    mirrorPass = 0;
+    previewCtx.restore();
   }
   if (tryOn && !PREVIEW_TABS.includes(shopTab)) {
     previewCtx.font = "700 12px 'Barlow Condensed',sans-serif";
@@ -407,6 +406,8 @@ SWB.wardrobe.drawPrepPreview = function (e) {
 
 SWB.render.drawPreview = function (e) {
   if (!PREVIEW_TABS.includes(shopTab) || previewCanvas.hidden) return SWB.render.drawPreviewScene(e);
+  /* la caméra est sortie de l'écran : rien à dessiner, le défilement garde toute la puissance */
+  if (previewCanvas.getBoundingClientRect().bottom < 0) return;
   const t = previewH;
   const sceneSize = SWB.wardrobe.updateSceneSize();
   if (sceneSize >= t - 1) return SWB.render.drawPreviewScene(e);

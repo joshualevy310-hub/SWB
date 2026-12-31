@@ -91,10 +91,10 @@
           <button type="button" class="modesButton" id="openModes" aria-haspopup="dialog" aria-label="Choisir un mode"><svg class="glove60" viewBox="0 0 72 72" aria-hidden="true"><g class="gl"><g transform="rotate(10 36 40)"><path d="M22 47h30l4 19q-19 6-38 0z" fill="#f4f7fd" stroke="#1c0710" stroke-width="3" stroke-linejoin="round"/><path d="M19.8 57.500q17 4.5 34.3 0" fill="none" stroke="#ee2e3e" stroke-width="5"/><path d="M22 50C17 44 15 37 15 28 15 12 24 4 40 4c15 0 24 8 24 23 0 10-4 17-10 23q-16 4-32 0z" fill="#ee2e3e" stroke="#1c0710" stroke-width="3" stroke-linejoin="round"/><path d="M62.5 26c0 10-3.5 16-9.2 22.600q-15.3 3.6-30.3.1c-1.3-1.5-2.3-3-3.2-4.7 8 2 19 2 27-2 8.5-4.2 12-11 11-22-.3-4-1.5-7-3-9.5 5 3.5 7.7 8.5 7.7 15.5z" fill="#b3122b"/><path d="M42 21.5c6-1.5 11-1 15.5.8" fill="none" stroke="#8f0d23" stroke-width="2.6" stroke-linecap="round"/><path d="M26 13c4-3.4 9-4.6 14.5-4.4" fill="none" stroke="#ffc6bd" stroke-width="4.4" stroke-linecap="round"/><path d="M24 45C13 45 4.5 38 4.5 28.5 4.5 21 13 18.5 17 24.5c2.5 3.8 6 5 12 4.5 9-.8 14.5 2 14.5 7.5 0 6-8 8.5-19.5 8.5z" fill="#ff5059" stroke="#1c0710" stroke-width="3" stroke-linejoin="round"/><path d="M10 28.5c.3 3 2 5.5 4.5 7.2" fill="none" stroke="#ffd0c8" stroke-width="3" stroke-linecap="round"/></g></g></svg><b>Modes</b></button>
         </div>
         <section class="goalsButton" id="goalsButton">
-          <header><b id="homeGoalsTitle">Objectifs</b><button id="dailyBtn" type="button"><span>Défis du jour</span><em id="dSum">0/3</em></button></header>
-          <div id="homeGoals"></div>
+          <button type="button" id="openGoals" aria-haspopup="dialog"><b id="homeGoalsTitle">Objectifs</b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" id="dailyBtn"><span>Défis du jour</span><em id="dSum">0/3</em></button>
         </section>
-        <div class="slotbox home"><div class="sthd"><b>Coffres</b><span id="keyCnt"></span></div><div class="slots" id="chSlots"></div><section id="vault" class="vault" hidden></section></div>
+        <div class="slotbox home"><div class="sthd"><b>Coffres</b><span id="keyCnt"></span></div><div class="slots" id="chSlots"></div></div>
       </div>
     </section>
 
@@ -103,6 +103,11 @@
       <div class="modeList" id="modeList"></div>
       <h3>Progresser</h3>
       <nav class="moreLinks" aria-label="Progresser"><button class="homeTile train" type="button" data-go="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 2h6v3h1.5L18 20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7.5 5H9zm.3 6-.3 3h6l-.3-3z"/></svg><b>Entraînement</b><em>Sans enjeu</em></button><button class="homeTile aca" type="button" data-go="academy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9zm-7 9.2V16c0 2 3.1 4 7 4s7-2 7-4v-3.8l-7 3.8z"/></svg><b>Académie</b><em id="mAca"></em></button><button class="homeTile rul" type="button" data-go="rules"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2zm2 14v2h10v-2zM9 7v2h6V7z"/></svg><b>Règles</b><em>Comment jouer</em></button><button class="homeTile rkm" type="button" data-go="ranks" id="rankPathButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4h6v16H9zM2 10h6v10H2zm14 4h6v6h-6z"/></svg><b>Records</b><em>Classement</em></button><button class="homeTile sta" type="button" data-go="stats" id="statsBtn" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z"/></svg><b>Statistiques</b><em>Tes chiffres</em></button><button class="homeTile free" type="button" id="playRep" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7a5 5 0 0 1 5 5v5a5 5 0 0 1-3 4.6V21H7v-4a5 5 0 0 1-3-4.6V9a3 3 0 0 1 3-3zm0 5a1.3 1.3 0 0 0-1.3 1.3v2A1.7 1.7 0 0 0 7.4 13H13v-2H8.6V8zM8 18.5V20h7v-1.5z"/></svg><b>Replays</b><em id="mRep">0 replay</em></button><button class="homeTile free" type="button" id="playF" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h7a5 5 0 0 1 5 5v5a5 5 0 0 1-3 4.6V21H7v-4a5 5 0 0 1-3-4.6V9a3 3 0 0 1 3-3zm0 5a1.3 1.3 0 0 0-1.3 1.3v2A1.7 1.7 0 0 0 7.4 13H13v-2H8.6V8zM8 18.5V20h7v-1.5z"/></svg><b>Mode libre</b><em>Test</em></button><button class="homeTile car" type="button" id="playK" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.3 6.8.7-5 4.7 1.3 6.8L12 17.1l-6 3.4 1.3-6.8-5-4.7 6.8-.7z"/></svg><b>Carrière</b><em id="mCar"></em></button><button class="homeTile vs" type="button" id="playV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a8 8 0 0 0-8 8v12l3-2.2 2.5 2.2 2.5-2.2 2.5 2.2 2.5-2.2L20 22V10a8 8 0 0 0-8-8zM9 12.5A1.7 1.7 0 1 1 9 9a1.7 1.7 0 0 1 0 3.5zm6 0A1.7 1.7 0 1 1 15 9a1.7 1.7 0 0 1 0 3.5z"/></svg><b>Fantômes</b><em id="mVs"></em></button></nav>
+    </div></div>
+
+    <div class="modeSheet" id="goalsSheet" role="dialog" aria-modal="true" aria-labelledby="goalsSheetTitle" hidden><div class="modeSheetBody">
+      <header><h2 id="goalsSheetTitle">Objectifs</h2><button type="button" class="roundIcon" id="goalsSheetClose" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
+      <div id="homeGoals"></div>
     </div></div>
 
     <section class="overlay passPlusOwned" id="rules" hidden>
@@ -379,11 +384,7 @@
           <p class="small" id="mixNote" hidden>Ton téléphone ne sait pas mélanger les sons d'un site avec ta musique (iOS trop ancien). Mets à jour iOS, ou choisis « Aucun son » pour garder ta musique.</p>
         </div>
         </div></details>
-        <details class="foldPanel"><summary><b>Commandes</b><small>Boutons, joystick, contre-attaque, difficulté</small></summary><div>
-<div class="set">
-          <div><b>Difficulté</b><span>Débutant : les bots sont plus lents en Classique, Ultime, Urbain et Combat 1v1. Pas d'effet sur le duel en ligne, le boss ni le mode libre.</span></div>
-          <div class="seg" data-key="diff"><button type="button" data-v="debutant">Débutant</button><button type="button" data-v="normal">Normal</button></div>
-        </div>
+        <details class="foldPanel"><summary><b>Commandes</b><small>Boutons, joystick, contre-attaque</small></summary><div>
 <div class="set">
           <div><b>Contre-attaque (Urbain et Boss)</b><span>Auto : ton stickman contre tout seul dès qu'un adversaire s'ouvre. Manuel : tu tapes l'écran au bon moment, tu peux frapper dans le vide, mais en Urbain chaque contre fait deux fois plus de dégâts. En Boss, aucune différence de dégâts.</span></div>
           <div class="seg" data-key="counter"><button type="button" data-v="manual">Manuel</button><button type="button" data-v="auto">Auto</button></div>
@@ -438,12 +439,11 @@
           <div class="seg" data-key="perf"><button type="button" data-v="off">Masqué</button><button type="button" data-v="on">Affiché</button></div>
         </div>
         </div></details>
-        <details class="foldPanel"><summary><b>Profil</b><small>Pays et offres</small></summary><div>
+        <details class="foldPanel"><summary><b>Profil</b><small>Ton pays</small></summary><div>
 <div class="set">
           <div><b>Ton pays</b><span>Son drapeau s’affiche à côté de ton pseudo, sur l’accueil et en ligne.</span></div>
           <select id="countrySel" class="countrysel" aria-label="Pays"></select>
         </div>
-<label class="small"><input type="checkbox" id="skipOffers"> Masquer les offres de trésorerie</label>
         </div></details>
 <details class="settingsOdds"><summary>Probabilités des coffres</summary><div id="settingsOdds"></div></details>
 <div class="betaPanel"><b>BÊTA • @@VERSION@@</b><button type="button" class="sec" id="betaFeedback">Donner mon avis</button>
@@ -468,17 +468,13 @@
           <button type="button" class="tog" data-dk="cFeint"><b>Alerte feinte</b><span>Te prévient quand le coup est une feinte : ne bouge pas.</span><i></i></button>
           <button type="button" class="tog" data-dk="cTip"><b>Conseil après un coup reçu</b><span>Quand tu es touché, l’entraîneur te dit quelle esquive il fallait faire.</span><i></i></button>
         </div>
-        <div class="set">
-          <div><b>Vitesse du combat</b><span>Ralentis tout le combat le temps de prendre les bons réflexes.</span></div>
-          <div class="seg s3" data-key="cSlow"><button type="button" data-v="1">Normale</button><button type="button" data-v="0.85">Ralentie</button><button type="button" data-v="0.7">Très lente</button></div>
-        </div>
         <button class="ghost" type="button" data-go="settings">Retour</button>
       </div>
     </section>
 
     <section class="overlay passPlusOwned" id="shop" hidden>
       <div class="card">
-        <div class="headrow"><h2 id="shopTitle">Vestiaire</h2><button id="fittingOpen" type="button" hidden>Solstice</button><span class="purse"><i class="coin"></i><span id="shopCoins">0</span></span></div>
+        <div class="headrow"><h2 id="shopTitle">Vestiaire</h2><span class="purse"><i class="coin"></i><span id="shopCoins">0</span></span></div>
         <div class="segmented trophy-tab" id="trophyShop" hidden></div>
         <div class="shopnav" id="shopNav"><button type="button" data-view="store">Cosmétiques</button><button type="button" data-view="gems">Gemmes</button><button type="button" data-view="coins">Pièces</button></div>
         <div class="previewScene" id="previewScene"><canvas class="preview" id="preview" aria-label="Aperçu de ton stickman"></canvas>
@@ -486,14 +482,13 @@
           <div class="previewSide">
             <button type="button" id="previewFrame" aria-label="Corps entier"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/><path class="plus" d="M10.5 7.5v6"/></svg></button>
             <button type="button" id="previewBack" aria-label="De dos" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg></button>
-            <button type="button" id="previewZoom" aria-label="Mannequin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           </div>
           <span id="pvLbl" hidden></span>
           <div class="previewLow">
             <button type="button" id="openBody"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 2zM5 9.6h14v2.6h-4V22h-2.3v-5.3h-1.4V22H9v-9.8H5z"/></svg><span>Mon corps</span></button>
             <div class="poseTabs" id="poseTabs" role="group" aria-label="Pose"><button type="button" data-pose="relax">Relâché</button><button type="button" data-pose="guard">Garde</button><button type="button" data-pose="emote">Emote</button></div>
           </div>
-        </div><p id="tryOnNote" hidden></p></div>
+        </div><button type="button" id="tryClose" aria-label="Arrêter l'essai"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><p id="tryOnNote" hidden></p></div>
 <dialog id="forge" aria-label="Techniques du marteau">
 <header><strong>La Sentence</strong><small id="skillCount"></small><button id="forgeClose">Fermer</button></header>
 <canvas id="forgeStage" width="560" height="500"></canvas><b id="forgeTitle"></b>

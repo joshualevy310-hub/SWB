@@ -124,186 +124,96 @@ byId("quitBtn").addEventListener("click", () => {
   SWB.ui.quitGame();
 });
 
+/* glisser le doigt d'un onglet à l'autre */
 (() => {
-  const list = ["shop", "vest", "play", "duel", "troph"];
-  const element = document.querySelector(".stage");
-  const t = (u) => {
-    for (let p = u; p && p !== document.body; p = p.parentElement) {
+  const busy = (target) => {
+    for (let element = target; element && element !== document.body; element = element.parentElement) {
       if (
-        p.matches &&
-        p.matches("input,select,textarea,.shopnav,[role=tablist],.tabs,.gpsw,.elopop,.offgraph,.stbars,#preview")
+        element.matches?.(
+          "input,select,textarea,.shopnav,[role=tablist],.tabs,.gpsw,.elopop,.offgraph,.stbars,#preview",
+        )
       )
         return true;
-      const computedStyle = getComputedStyle(p);
-      if (/(auto|scroll)/.test(computedStyle.overflowX) && p.scrollWidth > p.clientWidth + 4) return true;
+      const { overflowX } = getComputedStyle(element);
+      if (/(auto|scroll)/.test(overflowX) && element.scrollWidth > element.clientWidth + 4) return true;
     }
     return false;
   };
-  const s = () => SCREENS.map((screen) => byId(screen)).find((element) => element && !element.hidden);
-  const n = (u) => byId("tabbar").querySelector(`[data-tab="${u}"]`);
-  let a = null;
-  let l;
-  const r = (u) => "translate3d(" + u + "px,0,0)";
-  const d = () => {
-    const u = a;
-    a = null;
-    if (u?.oldSec) {
-      cancelAnimationFrame(u.raf);
-      u.slide?.remove();
-      u.oldSec.style.transform = "";
-      u.oldSec.style.willChange = "";
-      u.motion?.cancel();
+  let swipe = null;
+  const drop = () => {
+    if (swipe?.turn && SWB.ui.turning()) {
+      SWB.ui.settleTurn(false);
     }
+    swipe = null;
   };
-  function f(u) {
-    u.raf = 0;
-    if (!(u !== a || u.anim || reducedMotion)) {
-      u.oldSec.style.transform = r(u.shift);
-      u.slide.style.transform = r(u.shift + u.width * u.dir);
-    }
-  }
+  const paint = () => {
+    if (!swipe) return;
+    swipe.raf = 0;
+    if (swipe.turn && SWB.ui.turning()) SWB.ui.moveTurn(swipe.shift);
+  };
   document.addEventListener(
     "touchstart",
     (event) => {
-      if (a && a.anim) return;
-      d();
-      const tabbarEl = byId("tabbar");
-      if (tabbarEl.hidden || event.touches.length !== 1 || t(event.target)) return;
-      const element = tabbarEl.querySelector('[aria-current="page"]');
-      if (!element || list.indexOf(element.dataset.tab) < 0) return;
+      drop();
+      const tab = SWB.ui.currentTab();
+      if (byId("tabbar").hidden || SWB.ui.turning() || event.touches.length !== 1) return;
+      if (!TAB_ORDER.includes(tab) || busy(event.target)) return;
       const touch = event.touches[0];
-      a = { x: touch.clientX, y: touch.clientY, at: Date.now(), lock: null, from: element.dataset.tab, d: 0 };
+      swipe = { x: touch.clientX, y: touch.clientY, at: Date.now(), from: tab, d: 0, shift: 0, raf: 0 };
     },
     { passive: true },
   );
   document.addEventListener(
     "touchmove",
     (event) => {
-      if (!a || a.anim || a.lock === "no") return;
-      if (event.touches.length !== 1) {
-        d();
-        return;
-      }
+      if (!swipe) return;
+      if (event.touches.length !== 1) return drop();
       const touch = event.touches[0];
-      const c = touch.clientX - a.x;
-      const h = touch.clientY - a.y;
-      if (!a.lock) {
-        if (Math.abs(h) > 12 && Math.abs(h) > Math.abs(c)) {
-          a.lock = "no";
-          return;
-        }
+      const c = touch.clientX - swipe.x;
+      const h = touch.clientY - swipe.y;
+      if (!swipe.to) {
+        if (Math.abs(h) > 12 && Math.abs(h) > Math.abs(c)) return drop();
         if (Math.abs(c) < 14 || Math.abs(c) < Math.abs(h) * 1.3) return;
-        const list2 = list.filter((A) => !n(A).hidden);
-        const index = list2.indexOf(a.from);
-        const y = index + (c < 0 ? 1 : -1);
-        if (y < 0 || y >= list2.length) {
-          a.lock = "no";
-          return;
-        }
-        const oldSec = s();
-        if (!oldSec) {
-          a.lock = "no";
-          return;
-        }
-        l?.cancel();
-        Object.assign(a, { lock: "h", to: list2[y], dir: c < 0 ? 1 : -1, oldSec: oldSec, width: element.clientWidth });
-        if (!reducedMotion) {
-          const element2 = document.createElement("div");
-          element2.className = "slideRow";
-          element2.setAttribute("aria-hidden", "true");
-          element2.textContent = n(a.to).textContent.trim();
-          element2.style.transform = r(a.width * a.dir);
-          element.insertBefore(element2, oldSec.parentElement === element ? oldSec : null);
-          oldSec.style.willChange = "transform";
-          a.slide = element2;
-        }
+        const tabs = TAB_ORDER.filter((tab) => !byId("tabbar").querySelector(`[data-tab="${tab}"]`).hidden);
+        swipe.dir = c < 0 ? 1 : -1;
+        swipe.to = tabs[tabs.indexOf(swipe.from) + swipe.dir];
+        swipe.x = touch.clientX;
+        if (!swipe.to) return drop();
+        swipe.width = byId("tabbar").parentElement.clientWidth;
+        swipe.turn = !reducedMotion && SWB.ui.beginTurn(swipe.to, swipe.dir);
       }
-      if (
-        a.lock === "h" &&
-        (event.cancelable && event.preventDefault(),
-        (a.d = c),
-        (a.shift = -a.dir * clamp(-a.dir * c, 0, a.width)),
-        !a.raf && !reducedMotion)
-      ) {
-        const g = a;
-        g.raf = requestAnimationFrame(() => f(g));
-      }
+      if (event.cancelable) event.preventDefault();
+      swipe.d = touch.clientX - swipe.x;
+      swipe.shift = -swipe.dir * clamp(-swipe.dir * swipe.d, 0, swipe.width);
+      swipe.raf ||= requestAnimationFrame(paint);
     },
     { passive: false },
   );
   document.addEventListener(
     "touchend",
     () => {
-      const u = a;
-      if (u?.anim) return;
-      if (u?.lock !== "h" || s() !== u.oldSec) {
-        d();
-        return;
+      if (!swipe?.to) return drop();
+      const { turn, dir, d, at, width, to, shift } = swipe;
+      const far = -dir * d + 14;
+      const ok = far > Math.min(96, width * 0.25) || (far > 40 && far / (Date.now() - at + 1) > 0.55);
+      swipe = null;
+      if (turn && SWB.ui.turning()) {
+        SWB.ui.moveTurn(shift);
+        SWB.ui.settleTurn(ok);
+      } else if (!turn && ok) {
+        SWB.ui.openTab(to);
       }
-      const p = -u.dir * u.d;
-      const c = p > Math.min(96, u.width * 0.25) || (p > 40 && p / (Date.now() - u.at + 1) > 0.55);
-      const h = () => {
-        if (u !== a || (d(), !c || s() !== u.oldSec || !n(u.from)?.matches('[aria-current="page"]'))) return;
-        n(u.to)?.click();
-        const v = s();
-        if (v && !reducedMotion && v.animate) {
-          l = v.animate(
-            [
-              { opacity: 0.55, transform: r(u.dir * 30) },
-              { opacity: 1, transform: r(0) },
-            ],
-            { duration: 165, easing: "ease-out" },
-          );
-        }
-      };
-      if (reducedMotion || !u.slide || !u.oldSec.animate) {
-        h();
-        return;
-      }
-      f(u);
-      u.anim = true;
-      const g = c ? -u.dir * u.width : 0;
-      const b = {
-        duration: Math.round(100 + (110 * Math.abs(g - u.shift)) / u.width),
-        easing: "cubic-bezier(.18,.7,.27,1)",
-        fill: "forwards",
-      };
-      const y = (v, A) => v.animate([{ transform: r(A + u.shift) }, { transform: r(A + g) }], b);
-      y(u.slide, u.width * u.dir);
-      u.motion = y(u.oldSec, 0);
-      u.motion.finished.then(h, () => {
-        if (a === u) {
-          d();
-        }
-      });
     },
     { passive: true },
   );
-  document.addEventListener("touchcancel", d, { passive: true });
+  document.addEventListener("touchcancel", drop, { passive: true });
 })();
 
 byId("tabbar").addEventListener("click", (event) => {
   const target = event.target.closest("[data-tab]");
-  if (!target || (SWB.engine.audio(), target.hidden)) return;
-  const tab = target.dataset.tab;
-  if (tab === "shop" || tab === "vest") {
-    previewEmote = tryOn = armedPurchase = previewSet = null;
-  }
-  if (tab === "play") {
-    SWB.ui.show("menu");
-  } else if (tab === "shop") {
-    shopTab = "store";
-    SWB.ui.show("shop");
-  } else if (tab === "vest") {
-    shopTab = "vest";
-    SWB.ui.show("shop");
-  } else if (tab === "duel") {
-    SWB.ui.show("online");
-  } else {
-    if (tab === "troph") {
-      SWB.ui.show("trophies");
-    }
-  }
+  if (!target || target.hidden) return;
+  SWB.engine.audio();
+  SWB.ui.goTab(target.dataset.tab);
 });
 
 byId("passW").addEventListener("click", () => {

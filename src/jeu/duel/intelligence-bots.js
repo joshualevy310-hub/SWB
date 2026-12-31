@@ -560,7 +560,6 @@ SWB.duel.botThink = function (e) {
   const bot = game.bot;
   const n = game.t - bot.start;
   const a = fight.d;
-  const l = isBeginner() && !fight.train && !a.rank ? 1.3 : 1;
   if (
     a.rank &&
     !fight.noDef &&
@@ -681,7 +680,7 @@ SWB.duel.botThink = function (e) {
     !SWB.duel.botBusy(fight)
   ) {
     const r = (SWB.duel.readerForce(fight, "time") && SWB.duel.readerNext(fight)) || fight.lastPAtkT + fight.pGap;
-    const d = a.rank ? a.wind + BOT_STRIKE.strike : a.wind * l * BOT_WIND_SCALE + 170;
+    const d = a.rank ? a.wind + BOT_STRIKE.strike : a.wind * BOT_WIND_SCALE + 170;
     if (game.t >= r + 90 - d) {
       fight.preTried = true;
       if (
@@ -921,7 +920,6 @@ SWB.duel.botThink = function (e) {
         h =
           a.wind *
           (fight.train || fight.aca || bot.feint ? 1 : TRAINING_STRIKES[r].wind / 220) *
-          l *
           (counterHit ? BOT_WIND_SCALE : 1) *
           c;
         if (fight.phase451 == null && isSmartBot(fight) && !d) {
@@ -992,14 +990,13 @@ SWB.duel.botThink = function (e) {
           ? SWB.duel.botVary(a.rank ? 80 - 60 * a.skill : 80)
           : SWB.duel.botPause(fight) *
               BOT_IDLE_SCALE *
-              l *
               SWB.duel.decisionWeight(fight, "rest", SWB.duel.stiaIdleFactor(fight)) *
               SWB.duel.readerPace(fight),
       );
     }
   } else {
     if (bot.phase === "stagger" && n >= bot.dur) {
-      SWB.combat.setPhase("idle", randomBetween(Math.max(450, a.idle[0]), a.idle[1] + 350) * l);
+      SWB.combat.setPhase("idle", randomBetween(Math.max(450, a.idle[0]), a.idle[1] + 350));
       fight.bait = Math.random() < 0.35;
       if (Math.random() < 0.3) {
         SWB.duel.botMove("back");

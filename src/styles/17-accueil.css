@@ -255,7 +255,6 @@
   position: relative;
   flex: 1 1 230px;
   min-height: 188px;
-  max-height: 440px;
   border-radius: 22px;
   overflow: hidden;
   background: #0a1122;
@@ -608,53 +607,57 @@
     transform: translate(1px, 1px) rotate(2deg);
   }
 }
-/* objectifs du mode */
+/* objectifs du mode : une ligne, la liste s'ouvre en appuyant */
 .goalsButton {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
+  gap: 10px;
 }
 .goalsButton[hidden] {
   display: none;
 }
-.goalsButton header {
+#openGoals,
+#dailyBtn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 28px;
-}
-.goalsButton header > b {
-  min-width: 0;
-  font: 700 16px/1.1 var(--f-body);
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#dailyBtn {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 0 6px 10px;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px 0 14px;
   border: 0;
-  background: none;
-  color: #b8c5dc;
-  font: 600 15px/1 var(--f-body);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.075);
+  color: #fff;
+  font: 700 16px/1.1 var(--f-body);
   cursor: pointer;
 }
-#dailyBtn::before {
-  content: "";
-  position: absolute;
-  inset: -9px -6px -7px;
+#openGoals {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#openGoals b {
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#openGoals svg {
+  flex: none;
+  color: #a9b6cc;
+}
+#openGoals:active,
+#dailyBtn:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+#dailyBtn {
+  flex: none;
+  padding-right: 9px;
 }
 #dailyBtn[hidden] {
   display: none;
 }
 #dailyBtn em {
-  padding: 4px 8px;
+  padding: 5px 8px;
   border-radius: 9px;
   background: rgba(255, 210, 63, 0.16);
   color: #ffd76a;
@@ -664,6 +667,9 @@
 #dailyBtn.done em {
   background: rgba(95, 227, 154, 0.17);
   color: #6fe8a6;
+}
+#goalsSheet .homeGoal {
+  min-height: 62px;
 }
 #homeGoals {
   display: grid;
@@ -989,24 +995,13 @@
   #menu .slotbox.home:has(#keyCnt:not(:empty)) .sthd {
     display: none;
   }
-  .homeGoal {
-    min-height: 48px;
-  }
   #menu .heroStage h1.swb {
     font-size: 32px;
-  }
-}
-@media (max-height: 620px) {
-  .homeGoal:nth-child(2) {
-    display: none;
   }
 }
 @media (min-width: 560px) and (min-height: 620px) {
   .duelButton {
     grid-template-columns: 1fr 128px;
-  }
-  #menu .homeCard > .heroStage {
-    max-height: none;
   }
   .modeList {
     grid-template-columns: 1fr 1fr;
@@ -1037,9 +1032,6 @@
   }
   .homeTop {
     grid-column: 1/-1;
-  }
-  .homeGoal:nth-child(2) {
-    display: none;
   }
   .modeSheetBody {
     max-width: 820px;
@@ -1264,22 +1256,6 @@ body:has(#menu:not([hidden])) .toast {
 }
 #menu .slotbox.home #chSlots .slot.full canvas {
   height: 37px;
-}
-#vault {
-  padding: 10px 12px;
-  border-color: #ffffff1f;
-  background: #ffffff0a;
-  text-align: left;
-}
-#vault strong {
-  margin: 0 0 2px;
-  color: #fff;
-}
-#vault .vaultRow {
-  font-size: 15px;
-}
-#vault .vaultRow time {
-  font-size: 14px;
 }
 @media (max-height: 700px) {
   #menu .slotbox.home #chSlots .slot.full canvas {

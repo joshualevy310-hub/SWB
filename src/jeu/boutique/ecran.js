@@ -14,13 +14,13 @@ SWB.progress.renderShop = function () {
   byId("shop").classList.toggle("challengeList", shopTab === "defi");
   const store = shopTab === "store";
   requestAnimationFrame(SWB.wardrobe.sizePreview);
+  SWB.wardrobe.prepareThumbs();
   SWB.ui.expireLoan();
   if (shopTab === "vest" && wardrobeSection !== "presets") {
     wardrobeSection = wardrobeFilter.cats.length === 1 ? wardrobeFilter.cats[0] : "all38";
   }
   SWB.ui.panelLoan();
   delete byId("pvRot").dataset.trying;
-  byId("fittingOpen").hidden = labLocked || shopTab !== "vest";
   byId("shopCoins").innerHTML =
     (net.dev ? "∞" : formatNumber(save.coins)) +
     ' <span class="passWallet">' +
@@ -93,12 +93,12 @@ SWB.progress.renderShop = function () {
     return;
   }
   if (store) {
-    if (!tryOn && !previewEmote) {
-      /* la vitrine : le mannequin porte la vedette */
-      const star = ITEM_BY_ID[SWB.ui.dailyShop().star];
-      if (save.equip[star.cat] !== star.id) {
-        SWB.ui.tryOn(star);
-      }
+    const star = ITEM_BY_ID[SWB.ui.dailyShop().star];
+    /* un essai garde la caméra en haut de l'écran ; sans essai, le mannequin porte la vedette */
+    const trying = !!previewEmote || !!(tryOn && tryOn[star.cat] !== star.id);
+    byId("shop").classList.toggle("trying", trying);
+    if (!trying && !tryOn && save.equip[star.cat] !== star.id) {
+      SWB.ui.tryOn(star);
     }
     byId("items").innerHTML = SWB.progress.storeFront();
     SWB.wardrobe.thumbsWardrobe();
@@ -128,31 +128,7 @@ SWB.progress.renderShop = function () {
     byId("tabs").innerHTML = SWB.wardrobe.vestBars();
     byId("tabs").classList.add("vb");
     SWB.wardrobe.scrollChipIntoView();
-    const d = (item) =>
-      (item.id !== "e-studio" || (save.studioDraft && save.studioDraft.f)) &&
-      (!item.price ||
-        save.owned[item.id] ||
-        (Object.values(HAMMER_OUTFIT).includes(item.id) && isOwned(item.id)) ||
-        showEverything ||
-        (net.dev && showOwnedOnly));
-    list = ITEMS.filter(
-      (item) =>
-        !item.retired &&
-        (!item.aside || isOwned(item.id)) &&
-        (item.src !== "atelier" || isOwned(item.id)) &&
-        d(item) &&
-        WARDROBE_FAMILIES.some((wardrobeFamily) => wardrobeFamily.cats.includes(wardrobeCategory(item))) &&
-        SWB.wardrobe.visibleWardrobe(item),
-    );
-    const f = !SWB.ui.menuAccess().fans;
-    const u = (h) => (f && h.src === "atelier" ? 1 : 0);
-    list.sort(
-      (h, g) =>
-        Number(isOwned(g.id)) - Number(isOwned(h.id)) ||
-        u(h) - u(g) ||
-        rarityRank(g) - rarityRank(h) ||
-        h.name.localeCompare(g.name),
-    );
+    list = SWB.wardrobe.wardrobeItems();
     if (byId("lookCount")) {
       byId("lookCount").textContent = SWB.catalog.translate(
         list.length + (list.length === 1 ? " cosmétique" : " cosmétiques"),
@@ -228,9 +204,6 @@ SWB.progress.oddsOpen = function (e) {
     oddsState.since++;
     const c = !!save.owned[chestRoll.id];
     save.owned[chestRoll.id] = true;
-    if (e <= 1 && !c) {
-      save.equip[chestRoll.cat] = chestRoll.id;
-    }
     if (c) {
       d++;
       const duplicateRefund2 = duplicateRefund(chestRoll);

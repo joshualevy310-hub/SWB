@@ -97,8 +97,7 @@ SWB.engine.paintFrame = function (e) {
   SWB.engine.frame.menu2 = e;
   const s = game.game === "urban" && game.mode !== "menu";
   const flowActive2 = flowActive();
-  const a =
-    (flowActive2 ? t * FLOW.scale : t) * coachSpeed() * (isModRun() ? clamp(+modSettings().ts || 1, 0.05, 4) : 1);
+  const a = (flowActive2 ? t * FLOW.scale : t) * (isModRun() ? clamp(+modSettings().ts || 1, 0.05, 4) : 1);
   try {
     SWB.tools.modButton();
   } catch (err) {
@@ -1441,8 +1440,6 @@ SWB.engine.paintFrame = function (e) {
     SWB.wardrobe.drawPrepPreview(t);
   }
 };
-
-const coachSpeed = () => (game.mode === "play" && coachActive() && +save.settings.cSlow) || 1;
 
 const hintsVisible = () =>
   game.tuto

@@ -99,7 +99,7 @@ byId("homeGoals").onclick = (event) => {
   const target = event.target.closest("[data-g]");
   const homeGoal = target && homeGoals[+target.dataset.g];
   if (homeGoal) {
-    SWB.engine.audio();
+    SWB.ui.toggleSheet("goalsSheet", false);
     if (homeGoal.go) {
       homeGoal.go();
     } else {
@@ -110,6 +110,12 @@ byId("homeGoals").onclick = (event) => {
 
 byId("openModes").onclick = () => SWB.ui.toggleModeSheet(true);
 byId("modeSheetClose").onclick = () => SWB.ui.toggleModeSheet(false);
+byId("openGoals").onclick = () => SWB.ui.toggleSheet("goalsSheet", true);
+byId("goalsSheetClose").onclick = () => SWB.ui.toggleSheet("goalsSheet", false);
+
+byId("goalsSheet").addEventListener("click", (event) => {
+  if (event.target === byId("goalsSheet")) SWB.ui.toggleSheet("goalsSheet", false);
+});
 
 byId("modeSheet").addEventListener("click", (event) => {
   const target = event.target.closest("[data-mode-key]");
@@ -122,9 +128,10 @@ byId("modeSheet").addEventListener("click", (event) => {
 addEventListener(
   "keydown",
   (event) => {
-    if (event.key === "Escape" && !byId("modeSheet").hidden) {
+    const open = event.key === "Escape" && Object.keys(HOME_SHEETS).find((id) => !byId(id).hidden);
+    if (open) {
       event.stopImmediatePropagation();
-      SWB.ui.toggleModeSheet(false);
+      SWB.ui.toggleSheet(open, false);
     }
   },
   true,

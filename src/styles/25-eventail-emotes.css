@@ -205,21 +205,8 @@
     opacity: 0.5;
   }
 }
-/* le bouton d'emotes appelle le vainqueur */
-.emobtn.call {
-  animation: emocall 1.1s ease-in-out infinite;
-}
-@keyframes emocall {
-  30% {
-    transform: scale(1.16) rotate(-7deg);
-  }
-  60% {
-    transform: scale(1.04) rotate(5deg);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .skiphint,
-  .emobtn.call {
+  .skiphint {
     animation: none;
   }
 }

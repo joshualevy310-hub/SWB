@@ -143,9 +143,6 @@ SWB.eco.mysteryValue = function (o, off) {
 
 SWB.eco.round = (o) => Math.max(ECO.gem, Math.round(o / ECO.gem) * ECO.gem);
 
-SWB.eco.reservePrice = (o) =>
-  SWB.eco.round(isModeChest(o) ? SWB.eco.chestValue(o) : SWB.eco.mysteryValue(o?.rk, o?.off));
-
 SWB.eco.free = () => !!(net.dev || modFreeShop());
 
 SWB.eco.canPay = (o) => SWB.eco.free() || (save.coins || 0) + (save.diamonds || 0) * ECO.gem >= o;

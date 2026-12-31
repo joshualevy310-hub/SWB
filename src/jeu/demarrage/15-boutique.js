@@ -59,8 +59,7 @@ byId("chestBtn").addEventListener("click", () => {
         SWB.progress.recordTransaction(back, "Doublon");
         save.dupes = (save.dupes || 0) + 1;
       } else {
-        save.owned[item.id] = true;
-        save.equip[item.cat] = item.id;
+        save.owned[item.id] = true; /* gagné, pas porté : l'écran du coffre propose « Équiper » */
       }
       SWB.engine.persist();
       SFX.trophy();
@@ -567,6 +566,7 @@ byId("items").addEventListener("click", (event) => {
         }
       } else {
         save.equip[item.cat] = item.id;
+        if (shopTab === "store") SWB.ui.tryOn(item); /* la caméra montre ce qu'on vient de mettre, pas la vedette */
       }
       armedPurchase = null;
       SWB.engine.persist();

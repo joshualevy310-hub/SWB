@@ -64,9 +64,6 @@ SWB.chests.dropModeChest = function (quit = false) {
   const statisticsBook = SWB.stats.statisticsBook();
   if (index < 0) {
     statisticsBook.full = (statisticsBook.full || 0) + 1;
-    if (!save.skip50 && (save.reserve50 || []).length < 4) {
-      game.offer50 = chest;
-    }
     if (quit) {
       SWB.ui.toast("Coffres pleins", "Libère une place avant ta prochaine partie", "Coffres");
     }
@@ -90,7 +87,7 @@ SWB.chests.dropModeChest = function (quit = false) {
   return chest;
 };
 
-/* écran de fin : le coffre gagné, l'offre si tout est plein, ou ce qu'il fallait atteindre */
+/* écran de fin : le coffre gagné, « Coffres pleins », ou ce qu'il fallait atteindre */
 SWB.chests.renderModeChest = function () {
   const modeChestEl = byId("modeChest");
   const mode = SWB.chests.modeChestRule();
@@ -106,10 +103,6 @@ SWB.chests.renderModeChest = function () {
   modeChestEl.style.setProperty("--cc", chestColor(chest));
   modeChestEl.style.setProperty("--p", goal ? Math.round((100 * mode.reached()) / goal) + "%" : "100%");
   modeChestEl.classList.toggle("won", !!game.chestWon);
-  if (game.offer50) {
-    modeChestEl.innerHTML = SWB.combat.reserveOfferMarkup(game);
-    return;
-  }
   const title = game.chestWon
     ? translate(chestName(chest))
     : step

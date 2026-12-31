@@ -31,7 +31,7 @@ const ITEM_NOTES = {
   "o-obs-verre": "Des plaques tranchantes autour d’un cœur de cristal qui bat.",
   "g-obs-carte": "Un as sur le poing et des cartes reliées d’or.",
   "o-obs-carteman": "Un jeu de cartes assemblé en costume, de la tête aux pieds.",
-  "gd-obs-croise": "Bras croisés, tout le poids sur une jambe.",
+  "gd-obs-croise": "Bras croisés, bien droit sur ses deux jambes.",
   "gd-obs-dos": "Le boxeur tourne le dos à son rival avant de frapper.",
   "g-obs-farceur": "Le poing disparaît dans une faille violette et ressort près de sa cible.",
   "a-obs": "Des éclats de cristal flottent dans la flamme de Rictus.",

@@ -10,10 +10,43 @@
 #shop.storeFront {
   --scene-height: clamp(200px, 32vh, 320px);
 }
-/* la vitrine défile avec la page : le mannequin ne reste collé que dans les rayons */
-#shop.storeFront.stickyPreview #previewScene {
+/* la vitrine défile avec la page, sauf pendant un essai : la caméra reste alors en haut, on voit ce qu'on touche */
+#shop.storeFront.stickyPreview:not(.trying) #previewScene {
   position: relative;
   top: 0;
+}
+#shop.storeFront.trying {
+  --scene-margin: clamp(140px, 23vh, 200px);
+}
+#shop.storeFront.trying #previewScene {
+  animation: tryIn 0.22s ease-out;
+}
+@keyframes tryIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+#shop.storeFront.trying #previewScene.compact::before {
+  background: #0c1428;
+}
+#tryClose {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(8, 12, 26, 0.72);
+}
+#shop:not(.storeFront.trying) #tryClose {
+  display: none;
 }
 #shop.v-store #previewScene #tryOnNote {
   z-index: 2;

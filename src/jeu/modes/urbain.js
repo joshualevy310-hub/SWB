@@ -30,15 +30,6 @@ SWB.combat.enemyHome = (enemy) => {
 };
 
 SWB.combat.urbanParams = function () {
-  const urbanParamsBase = SWB.combat.urbanParamsBase();
-  if (isBeginner() && !game.free && !game.boss) {
-    urbanParamsBase.mul *= 1.3;
-    urbanParamsBase.open += 150;
-  }
-  return urbanParamsBase;
-};
-
-SWB.combat.urbanParamsBase = function () {
   if (game.boss)
     return { mul: 1, open: game.boss.rage ? 360 : 460, gap: 200, maxAtk: 1, strike: game.boss.rage ? 135 : 150 };
   if (game.free) {

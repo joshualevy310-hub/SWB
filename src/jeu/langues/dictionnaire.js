@@ -291,9 +291,7 @@ const EXTRA_TRANSLATIONS = [
   ["Lecture", "Play", "Reproducir", "Reproduzir"],
   ["De face", "Front", "De frente", "De frente"],
   ["De dos", "Back", "De espaldas", "De costas"],
-  ["Contre ma tenue", "My outfit", "Mi conjunto", "Meu traje"],
   ["Face et dos", "Front and back", "Frente y espalda", "Frente e costas"],
-  ["Équiper la sélection", "Equip selected", "Equipar selección", "Equipar seleção"],
   ["Tout voir", "Show all", "Ver todo", "Ver tudo"],
   ["Diadème", "Circlet", "Diadema", "Diadema"],
   ["Soleil impérial", "Imperial sun", "Sol imperial", "Sol imperial"],
@@ -301,18 +299,6 @@ const EXTRA_TRANSLATIONS = [
   ["Manteau de l’aube", "Dawn mantle", "Manto del alba", "Manto da aurora"],
   ["Poings du zénith", "Zenith fists", "Puños del cenit", "Punhos do zênite"],
   ["Diadème du levant", "Sunrise circlet", "Diadema del amanecer", "Diadema do nascente"],
-  [
-    "Décoche une pièce pour garder la tienne. Essai gratuit, sans bonus de combat.",
-    "Deselect a piece to keep yours. Free to try, no combat bonuses.",
-    "Desmarca una pieza para conservar la tuya. Prueba gratis, sin ventajas de combate.",
-    "Desmarque uma peça para manter a sua. Teste grátis, sem vantagens de combate.",
-  ],
-  [
-    "Sélection équipée. Retrouve chaque pièce dans ton vestiaire.",
-    "Selection equipped. Find each piece in your locker.",
-    "Selección equipada. Busca las piezas en tu vestuario.",
-    "Seleção equipada. Encontre as peças no seu vestiário.",
-  ],
   [
     "Maillot noir brodé, short carmin et boucle de jade.",
     "Embroidered black jersey, crimson shorts and jade buckle.",
@@ -853,13 +839,6 @@ const EXTRA_TRANSLATIONS = [
   ["Aucun son", "No sound", "Sin sonido", "Sem som"],
   ["Prioritaires", "Priority", "Prioritarios", "Prioritários"],
   ["Difficulté", "Difficulty", "Dificultad", "Dificuldade"],
-  [
-    "Débutant : les bots sont plus lents en Classique, Ultime, Urbain et Combat 1v1. Pas d'effet sur le duel en ligne, le boss ni le mode libre.",
-    "Beginner: bots are slower in Classic, Ultimate, Street and 1v1. No effect on online duels, the boss or free mode.",
-    "Principiante: los bots son más lentos en Clásico, Definitivo, Urbano y 1v1. Sin efecto en el duelo en línea, el jefe ni el modo libre.",
-    "Iniciante: os bots são mais lentos no Clássico, Supremo, Urbano e 1v1. Sem efeito no duelo online, no chefe nem no modo livre.",
-  ],
-  ["Débutant", "Beginner", "Principiante", "Iniciante"],
   ["Normal", "Normal", "Normal", "Normal"],
   ["Contre-attaque en Urbain", "Counter in Street", "Contraataque en Urbano", "Contra-ataque no Urbano"],
   [
@@ -916,15 +895,6 @@ const EXTRA_TRANSLATIONS = [
     "Cuando te golpean, el entrenador te dice qué esquiva tocaba.",
     "Quando você é atingido, o treinador diz qual esquiva era a certa.",
   ],
-  ["Vitesse du combat", "Fight speed", "Velocidad del combate", "Velocidade da luta"],
-  [
-    "Ralentis tout le combat le temps de prendre les bons réflexes.",
-    "Slow the whole fight down while you build the right reflexes.",
-    "Ralentiza todo el combate mientras adquieres los reflejos.",
-    "Deixe a luta mais lenta enquanto pega os reflexos certos.",
-  ],
-  ["Ralentie", "Slow", "Lenta", "Lenta"],
-  ["Très lente", "Very slow", "Muy lenta", "Muito lenta"],
   ["Revanche", "Rematch", "Revancha", "Revanche"],
   ["Menu", "Menu", "Menú", "Menu"],
   [
@@ -4880,10 +4850,10 @@ const EXTRA_TRANSLATIONS = [
   ],
   ["Bras croisés", "Arms Crossed", "Brazos cruzados", "Braços cruzados"],
   [
-    "Nonchalance totale : bras croisés, poids sur une jambe, l'autre détendue. Il attend.",
-    "Total nonchalance: arms crossed, weight on one leg, the other relaxed. He's just waiting.",
-    "Despreocupación total: brazos cruzados, peso en una pierna, la otra relajada. Solo espera.",
-    "Descontração total: braços cruzados, peso numa perna, a outra relaxada. Ele só espera.",
+    "Nonchalance totale : bras croisés, bien droit sur ses deux jambes. Il attend.",
+    "Total nonchalance: arms crossed, standing tall on both legs. He's just waiting.",
+    "Despreocupación total: brazos cruzados, bien recto sobre las dos piernas. Solo espera.",
+    "Descontração total: braços cruzados, bem reto nas duas pernas. Ele só espera.",
   ],
   ["Amusement total", "Total Amusement", "Diversión total", "Diversão total"],
   [

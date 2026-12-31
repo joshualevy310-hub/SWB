@@ -33,10 +33,7 @@ SWB.ui.renderSettings = function () {
     .forEach((element) => element.setAttribute("aria-pressed", settings[element.dataset.dk] !== "off"));
   byId("coachSum").textContent =
     settings.coach === "on"
-      ? "Activé · " +
-        ["cHint", "cGauge", "cFeint", "cTip"].filter((t) => settings[t] !== "off").length +
-        " aides" +
-        (settings.cSlow !== "1" ? " · ralenti" : "")
+      ? "Activé · " + ["cHint", "cGauge", "cFeint", "cTip"].filter((t) => settings[t] !== "off").length + " aides"
       : "Désactivé";
   {
     const countrySelEl = byId("countrySel");

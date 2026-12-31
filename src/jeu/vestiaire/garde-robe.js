@@ -139,78 +139,130 @@ SWB.wardrobe.pairWardrobe = function (pen, t, look) {
   }
 };
 
+/* Vignettes des cartes : chacune est dessinée une seule fois, gardée, puis recopiée d'un trait.
+   Celles qui manquent se dessinent quelques-unes par image, pour ne jamais bloquer l'écran. */
+const thumbCache = new Map();
+const thumbQueue = new Set();
+const THUMB_KEEP = 90;
+const THUMB_BUDGET = 5;
+
+SWB.wardrobe.drawThumb = function (pen, item) {
+  if (SWB.ui.mysteryItem(item)) {
+    const lookFrom = SWB.engine.lookFrom(DEFAULT_SAVE.equip);
+    SWB.catalog.drawFighter(pen, SWB.emotes.actorCinematic(), { x: 90, y: 38, u: 28, ground: 132 }, lookFrom, 16, true);
+    pen.globalCompositeOperation = "source-in";
+    pen.fillStyle = "#070812";
+    pen.fillRect(0, 0, 180, 160);
+    pen.globalCompositeOperation = "source-over";
+    pen.textAlign = "center";
+    pen.font = "900 30px 'Barlow Condensed',sans-serif";
+    pen.fillStyle = "#ff777a";
+    pen.fillText("?", 90, 89);
+    return;
+  }
+  /* une emote qui a son propre décor : la carte montre une image de la scène */
+  if (EMOTES[item.id]?.poster) {
+    pen.beginPath();
+    pen.roundRect(4, 4, 172, 152, 18);
+    pen.clip();
+    const scene = { ...SWB.emotes.castCinematic(), id: item.id, me: SWB.engine.lookFrom({}) };
+    scene.them = SWB.engine.lookFrom({ gloves: "g-rouge" });
+    SWB.emotes.sceneCinematic(pen, scene, 180, 160, EMOTES[item.id].poster);
+    return;
+  }
+  const look = { ...DEFAULT_SAVE.equip, [item.cat]: item.id };
+  if (item.cat === "hcolor") {
+    look.hair = "longs";
+  }
+  if (item.cat === "aemit") {
+    look.aura = ITEMS.find((item) => item.cat === "aura" && item.price)?.id;
+  }
+  const rig = { ox: 0, oy: 0, sc: 1, sq: 0, hit: 0, hitDir: 0, phys: newHairPhysics(), punchK: 0, stance: "center" };
+  rig.phys.t = 600;
+  if (EMOTES[item.id]) {
+    const moment = EMOTES[item.id].thumb || 0.4;
+    rig.emo = { id: item.id, t0: game.vt - SWB.emotes.emoteLength(item.id) * moment, loop: true, go: true };
+  }
+  const r = ["head", "hair", "hcolor", "mask", "face"].includes(item.cat);
+  const d = item.cat === "gloves";
+  const f = r ? 71 : d ? 64 : THUMB_FRAMING[item.cat]?.[0] || 26;
+  SWB.catalog.drawFighter(
+    pen,
+    rig,
+    THUMB_FRAMING[item.cat]
+      ? { x: 90, y: THUMB_FRAMING[item.cat][1], u: f, ground: THUMB_FRAMING[item.cat][1] + 3.77 * f }
+      : { x: 90, y: r ? 82 : d ? 60 : 43, u: f, ground: 141 },
+    SWB.engine.lookFrom(look),
+    16,
+    !["extra", "hair", "hcolor"].includes(item.cat),
+  );
+};
+
+/* l'emote personnelle change avec le joueur, une pièce mystère se dévoile : leurs vignettes se refont à chaque fois */
+const thumbKey = (item) => (item.id === "e-studio" || SWB.ui.mysteryItem(item) ? null : quality + ":" + item.id);
+
+/* la vignette gardée d'un article ; make : la dessiner si elle manque */
+SWB.wardrobe.keptThumb = function (item, make) {
+  const key = thumbKey(item);
+  let canvas = key && thumbCache.get(key);
+  if (!canvas && make) {
+    canvas = document.createElement("canvas");
+    canvas.width = 180;
+    canvas.height = 160;
+    SWB.wardrobe.drawThumb(canvas.getContext("2d"), item);
+  }
+  if (key && canvas) {
+    thumbCache.delete(key);
+    thumbCache.set(key, canvas);
+    if (thumbCache.size > THUMB_KEEP) thumbCache.delete(thumbCache.keys().next().value);
+  }
+  return canvas;
+};
+
+/* remplit une carte ; faux si la vignette n'est pas prête et qu'on ne veut pas la dessiner maintenant */
+SWB.wardrobe.fillThumb = function (element, make) {
+  const { chest, thumb } = element.dataset;
+  const kept = chest ? null : SWB.wardrobe.keptThumb(ITEM_BY_ID[thumb], make);
+  if (!make && !kept) return false;
+  element.width = 180;
+  element.height = 160;
+  const pen = element.getContext("2d");
+  if (kept) {
+    pen.drawImage(kept, 0, 0);
+  } else {
+    SWB.chests.drawChestArt(pen, chest, 90, 92, 124, { t: 1 });
+  }
+  return true;
+};
+
+SWB.wardrobe.queueThumb = function (element) {
+  if (!SWB.wardrobe.fillThumb(element, false)) {
+    if (!thumbQueue.size) requestAnimationFrame(SWB.wardrobe.drainThumbs);
+    thumbQueue.add(element);
+  }
+};
+
+SWB.wardrobe.drainThumbs = function () {
+  if (SWB.ui.turning()) return requestAnimationFrame(SWB.wardrobe.drainThumbs);
+  const start = performance.now();
+  for (const element of thumbQueue) {
+    thumbQueue.delete(element);
+    if (element.isConnected) SWB.wardrobe.fillThumb(element, true);
+    if (performance.now() - start > THUMB_BUDGET) break;
+  }
+  if (thumbQueue.size) requestAnimationFrame(SWB.wardrobe.drainThumbs);
+};
+
 SWB.wardrobe.thumbsWardrobe = function () {
   thumbObserver?.disconnect();
-  const e = (element) => {
-    if (!["store", "vest", "defi", "pass"].includes(shopTab)) return;
-    element.width = 180;
-    element.height = 160;
-    const pen = element.getContext("2d");
-    if (element.dataset.chest) return SWB.chests.drawChestArt(pen, element.dataset.chest, 90, 92, 124, { t: 1 });
-    const item = ITEM_BY_ID[element.dataset.thumb];
-    if (SWB.ui.mysteryItem(item)) {
-      const lookFrom = SWB.engine.lookFrom(DEFAULT_SAVE.equip);
-      SWB.catalog.drawFighter(
-        pen,
-        SWB.emotes.actorCinematic(),
-        { x: 90, y: 38, u: 28, ground: 132 },
-        lookFrom,
-        16,
-        true,
-      );
-      pen.globalCompositeOperation = "source-in";
-      pen.fillStyle = "#070812";
-      pen.fillRect(0, 0, 180, 160);
-      pen.globalCompositeOperation = "source-over";
-      pen.textAlign = "center";
-      pen.font = "900 30px 'Barlow Condensed',sans-serif";
-      pen.fillStyle = "#ff777a";
-      pen.fillText("?", 90, 89);
-      return;
-    }
-    /* une emote qui a son propre décor : la carte montre une image de la scène */
-    if (EMOTES[item.id]?.poster) {
-      pen.beginPath();
-      pen.roundRect(4, 4, 172, 152, 18);
-      pen.clip();
-      const scene = { ...SWB.emotes.castCinematic(), id: item.id, me: SWB.engine.lookFrom({}) };
-      scene.them = SWB.engine.lookFrom({ gloves: "g-rouge" });
-      return SWB.emotes.sceneCinematic(pen, scene, 180, 160, EMOTES[item.id].poster);
-    }
-    const look = { ...DEFAULT_SAVE.equip, [item.cat]: item.id };
-    if (item.cat === "hcolor") {
-      look.hair = "longs";
-    }
-    if (item.cat === "aemit") {
-      look.aura = ITEMS.find((item) => item.cat === "aura" && item.price)?.id;
-    }
-    const rig = { ox: 0, oy: 0, sc: 1, sq: 0, hit: 0, hitDir: 0, phys: newHairPhysics(), punchK: 0, stance: "center" };
-    rig.phys.t = 600;
-    if (EMOTES[item.id]) {
-      const moment = EMOTES[item.id].thumb || 0.4;
-      rig.emo = { id: item.id, t0: game.vt - SWB.emotes.emoteLength(item.id) * moment, loop: true, go: true };
-    }
-    const r = ["head", "hair", "hcolor", "mask", "face"].includes(item.cat);
-    const d = item.cat === "gloves";
-    const f = r ? 71 : d ? 64 : THUMB_FRAMING[item.cat]?.[0] || 26;
-    SWB.catalog.drawFighter(
-      pen,
-      rig,
-      THUMB_FRAMING[item.cat]
-        ? { x: 90, y: THUMB_FRAMING[item.cat][1], u: f, ground: THUMB_FRAMING[item.cat][1] + 3.77 * f }
-        : { x: 90, y: r ? 82 : d ? 60 : 43, u: f, ground: 141 },
-      SWB.engine.lookFrom(look),
-      16,
-      !["extra", "hair", "hcolor"].includes(item.cat),
-    );
-  };
+  thumbQueue.clear();
   if (window.IntersectionObserver) {
     thumbObserver = new IntersectionObserver(
       (t) => {
         for (const s of t) {
           if (s.isIntersecting && s.target.isConnected) {
             thumbObserver.unobserve(s.target);
-            e(s.target);
+            SWB.wardrobe.queueThumb(s.target);
           }
         }
       },
@@ -229,8 +281,61 @@ SWB.wardrobe.thumbsWardrobe = function () {
     if (thumbObserver) {
       thumbObserver.observe(canvas);
     } else {
-      e(canvas);
+      SWB.wardrobe.queueThumb(canvas);
     }
+  }
+};
+
+/* quand un menu est calme : les vignettes de la boutique et du vestiaire se préparent, une à la fois */
+let thumbTimer = 0;
+
+SWB.wardrobe.prepareThumbs = function () {
+  clearTimeout(thumbTimer);
+  let list = null;
+  const step = () => {
+    if (game.mode !== "menu" || document.hidden) return;
+    if (!SWB.ui.turning()) {
+      list ??= SWB.wardrobe.firstItems().filter((item) => !SWB.wardrobe.keptThumb(item, false));
+      const item = list.shift();
+      if (!item) {
+        const set = ITEM_SETS.find((entry) => entry.id === SWB.ui.dailyShop().set);
+        if (set) SWB.chests.setThumb(set);
+        return;
+      }
+      SWB.wardrobe.keptThumb(item, true);
+    }
+    thumbTimer = setTimeout(step, 60);
+  };
+  thumbTimer = setTimeout(step, 700);
+};
+
+/* à préparer : d'abord ce que l'on voit en arrivant dans la boutique et dans le vestiaire, puis la suite des deux */
+SWB.wardrobe.firstItems = function () {
+  const deal = SWB.ui.dailyShop();
+  const shop = [deal.star, ...deal.items].map((id) => ITEM_BY_ID[id]);
+  const mine = [];
+  if (wardrobeSection !== "presets") {
+    SWB.wardrobe.syncFamily();
+    const items = SWB.wardrobe.sortItems(SWB.wardrobe.wardrobeItems());
+    const cats = WARDROBE_FAMILIES.flatMap((family) => family.cats);
+    const groups = cats.map((cat) => items.filter((item) => wardrobeCategory(item) === cat));
+    mine.push(...groups.flatMap((group) => group.slice(0, WARDROBE_ROW_MAX)).slice(0, 18));
+  }
+  return [...shop.slice(0, 4), ...mine.slice(0, 6), ...shop.slice(4), ...mine.slice(6)].filter(Boolean);
+};
+
+/* une page qui arrive par le côté : ses premières cartes sont remplies avant de bouger, dans un temps limité ;
+   on mesure tout d'abord, on dessine ensuite, pour que la page ne se mette en place qu'une fois */
+SWB.wardrobe.fillFirstThumbs = function () {
+  const first = [];
+  for (const canvas of byId("items").querySelectorAll("canvas[data-thumb],canvas[data-chest]")) {
+    if (canvas.getBoundingClientRect().top > window.innerHeight) break;
+    first.push(canvas);
+  }
+  const start = performance.now();
+  for (const canvas of first) {
+    thumbObserver?.unobserve(canvas);
+    if (!SWB.wardrobe.fillThumb(canvas, performance.now() - start < 12)) SWB.wardrobe.queueThumb(canvas);
   }
 };
 
@@ -569,6 +674,37 @@ let wardrobeListKey = "";
 let wardrobeOrder = new Map();
 
 /* la grille garde sa place tant qu'on reste au même endroit : un tap change seulement l'état des cartes */
+/* les cosmétiques à montrer avec les filtres du moment */
+SWB.wardrobe.wardrobeItems = function () {
+  const allowed = (item) =>
+    (item.id !== "e-studio" || (save.studioDraft && save.studioDraft.f)) &&
+    (!item.price ||
+      save.owned[item.id] ||
+      (Object.values(HAMMER_OUTFIT).includes(item.id) && isOwned(item.id)) ||
+      showEverything ||
+      (net.dev && showOwnedOnly));
+  return ITEMS.filter(
+    (item) =>
+      !item.retired &&
+      (!item.aside || isOwned(item.id)) &&
+      (item.src !== "atelier" || isOwned(item.id)) &&
+      allowed(item) &&
+      WARDROBE_FAMILIES.some((wardrobeFamily) => wardrobeFamily.cats.includes(wardrobeCategory(item))) &&
+      SWB.wardrobe.visibleWardrobe(item),
+  );
+};
+
+/* porté, puis nouveau, puis possédé, puis le reste ; les plus rares d'abord */
+SWB.wardrobe.sortItems = function (list) {
+  /* affichés comme nouveaux à cette visite, ils ne le seront plus à la prochaine */
+  const isNew = (entry) => SWB.wardrobe.isNew(entry) && !pendingSeen.has(entry.id);
+  const order = (entry) => (itemState(entry).eq ? 0 : isNew(entry) ? 1 : isOwned(entry.id) ? 2 : 3);
+  const place = new Map(list.map((entry) => [entry.id, order(entry)]));
+  return list.sort(
+    (l, r) => place.get(l.id) - place.get(r.id) || rarityRank(r) - rarityRank(l) || l.name.localeCompare(r.name),
+  );
+};
+
 SWB.wardrobe.renderList = function (list, html) {
   const itemsEl = byId("items");
   const text = [
@@ -605,8 +741,7 @@ SWB.wardrobe.renderList = function (list, html) {
   }
   SWB.wardrobe.markSeen();
   wardrobeListKey = text;
-  const a = (entry) => (itemState(entry).eq ? 0 : SWB.wardrobe.isNew(entry) ? 1 : isOwned(entry.id) ? 2 : 3);
-  list.sort((l, r) => a(l) - a(r) || rarityRank(r) - rarityRank(l) || l.name.localeCompare(r.name));
+  SWB.wardrobe.sortItems(list);
   wardrobeOrder = new Map(list.map((l, index) => [l.id, index]));
   const f =
     !(wardrobeFilter.worn || wardrobeFilter.text || wardrobeFilter.levels.length) && wardrobeFilter.cats.length > 1;

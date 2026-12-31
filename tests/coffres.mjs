@@ -40,7 +40,6 @@ const play = (page, mode, value, { quit = false, full = false, extra = {} } = {}
           .chestSlots()
           .filter((chest) => chest && chest.t !== "rang")
           .map((chest) => `${chest.t} ${chest.lv}`),
-        offer: game.offer50 ? `${game.offer50.t} ${game.offer50.lv}` : "",
         over,
         shown: over && !box.hidden,
         text: box.innerText.replace(/\s+/g, " ").trim(),
@@ -66,19 +65,24 @@ async function testMode(mode) {
   const drill = await play(page, mode, goals[2], { extra: { coachRun: true } });
   check(`${type} : rien en entraînement`, !drill.chests.length && !drill.announced);
   const full = await play(page, mode, goals[1], { full: true });
-  check(`${type} : places pleines, offre`, !full.chests.length && full.offer === `${type} 2` && full.shown, full.text);
+  check(`${type} : places pleines, pas de coffre`, !full.chests.length && full.shown, full.text);
 
-  /* l'offre se paie, et le coffre part en réserve */
-  const before = await page.evaluate(() => window.__T.ev("save").coins);
-  await page.locator('#modeChest [data-vault="yes"]').tap();
-  const pay = page.locator("dialog[open] button, .paypop button").first();
-  if (await pay.isVisible().catch(() => false)) await pay.tap();
-  await page.waitForTimeout(300);
-  const after = await page.evaluate(() => {
-    const save = window.__T.ev("save");
-    return { coins: save.coins, reserve: save.reserve50.map((chest) => `${chest.t} ${chest.lv}`).join() };
-  });
-  check(`${type} : offre payée`, after.reserve === `${type} 2` && after.coins < before, `${before} → ${after.coins}`);
+  /* plus de trésorerie ; un coffre gardé avant la 6.19 arrive dès qu'une place se libère */
+  const saved = await page.evaluate((type) => {
+    const { SWB, ev } = window.__T;
+    const save = ev("save");
+    save.reserve50 = [{ t: type, lv: 2, st: "lock", at: Date.now(), off: false }];
+    const slots = SWB.chests.chestSlots();
+    const before = save.reserve50.length;
+    slots[1] = null;
+    SWB.chests.chestSlots();
+    return { before, after: save.reserve50.length, slot: `${slots[1]?.t} ${slots[1]?.lv}` };
+  }, type);
+  check(
+    `${type} : l'ancien coffre gardé n'est pas perdu`,
+    saved.before === 1 && saved.after === 0 && saved.slot === `${type} 2` && !(await page.locator("#vault").count()),
+    JSON.stringify(saved),
+  );
   check(`${type} : aucune erreur`, !errors.length, errors.join(" | "));
   await browser.close();
 }

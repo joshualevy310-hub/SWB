@@ -2,10 +2,8 @@
 
 document.addEventListener(
   "pointerdown",
-  (event) => {
-    /* le bouton d'emotes et son éventail restent utilisables ; le premier toucher ailleurs range l'éventail */
-    if (!SWB.duel.endSceneReady() || emoteFan || event.target.closest?.("#emoBtn,#emoWheel")) return;
-    SWB.duel.endSceneNext();
+  () => {
+    if (SWB.duel.endSceneReady()) SWB.duel.endSceneNext();
   },
   true,
 );
@@ -14,14 +12,15 @@ document.addEventListener(
    Un bouton ne répond que si l'appui a commencé dessus, une fois l'écran bien ouvert. */
 let endMenuPress = false;
 
-SWB.duel.endMenuOpen = () => performance.now() - (game.overShownAt || 0) >= END_SCENE.menu;
+/* `when` : l'heure où le doigt a touché, pas celle où le jeu traite l'appui (sur un téléphone qui rame, il arrive en retard) */
+SWB.duel.endMenuOpen = (when) => when - (game.overShownAt || 0) >= END_SCENE.menu;
 
-byId("over").addEventListener("pointerdown", () => (endMenuPress = SWB.duel.endMenuOpen()), true);
+byId("over").addEventListener("pointerdown", (event) => (endMenuPress = SWB.duel.endMenuOpen(event.timeStamp)), true);
 
 byId("over").addEventListener(
   "click",
   (event) => {
-    const ok = event.detail ? endMenuPress : SWB.duel.endMenuOpen(); /* detail 0 : clavier */
+    const ok = event.detail ? endMenuPress : SWB.duel.endMenuOpen(event.timeStamp); /* detail 0 : clavier */
     endMenuPress = false;
     if (!event.isTrusted || ok) return;
     event.preventDefault();

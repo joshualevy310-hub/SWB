@@ -329,23 +329,29 @@ const paintModeSheet = function () {
     .join("");
 };
 
-SWB.ui.toggleModeSheet = function (o) {
-  const sheetEl = byId("modeSheet");
-  if (o === !sheetEl.hidden) return;
+/* les deux feuilles de l'accueil : les modes, et les objectifs du mode choisi */
+const HOME_SHEETS = { modeSheet: "openModes", goalsSheet: "openGoals" };
+
+SWB.ui.toggleSheet = function (id, open) {
+  const sheetEl = byId(id);
+  if (open === !sheetEl.hidden) return;
   SWB.engine.audio();
-  if (o) {
+  sheetEl.hidden = !open;
+  byId(open ? id + "Close" : HOME_SHEETS[id]).focus({ preventScroll: true });
+  if (!open) return;
+  sheetEl.firstElementChild.scrollTop = 0;
+  try {
+    SFX.whoosh();
+  } catch (err) {
+    SWB.engine.reportIncident("ui.toggleSheet", err);
+  }
+};
+
+SWB.ui.toggleModeSheet = function (open) {
+  if (open) {
     paintModeSheet();
   }
-  sheetEl.hidden = !o;
-  if (o) {
-    byId("modeSheet").firstElementChild.scrollTop = 0;
-    byId("modeSheetClose").focus({ preventScroll: true });
-    try {
-      SFX.whoosh();
-    } catch (err) {
-      SWB.engine.reportIncident("ui.toggleModeSheet", err);
-    }
-  } else byId("openModes").focus({ preventScroll: true });
+  SWB.ui.toggleSheet("modeSheet", open);
 };
 
 SWB.ui.pickMode = function (o) {
