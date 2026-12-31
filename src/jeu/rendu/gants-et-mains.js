@@ -148,55 +148,6 @@ SWB.render.armIK = function (point, point2, point3, n, point4, point5, r, d, f, 
   return { gl: p, el: F };
 };
 
-SWB.render.drawPhone = function (pen, point, s, n, a) {
-  const l = a * 0.44;
-  const r = a * 0.78;
-  const angle = clamp(Math.cos(s) * 0.18, -0.2, 0.2);
-  pen.save();
-  pen.translate(point.x + Math.cos(s) * n * 0.35, point.y - r * 0.36);
-  pen.rotate(angle);
-  pen.fillStyle = "rgba(120,210,255,0.35)";
-  pen.beginPath();
-  if (pen.roundRect) {
-    pen.roundRect(-l / 2 - a * 0.03, -r / 2 - a * 0.03, l + a * 0.06, r + a * 0.06, a * 0.08);
-  } else {
-    pen.rect(-l / 2, -r / 2, l, r);
-  }
-  pen.fill();
-  pen.fillStyle = "#20232b";
-  pen.strokeStyle = COLORS.ink;
-  pen.lineWidth = Math.max(1.5, a * 0.04);
-  pen.beginPath();
-  if (pen.roundRect) {
-    pen.roundRect(-l / 2, -r / 2, l, r, a * 0.07);
-  } else {
-    pen.rect(-l / 2, -r / 2, l, r);
-  }
-  pen.fill();
-  pen.stroke();
-  pen.fillStyle = "#3a3f4b";
-  pen.beginPath();
-  if (pen.roundRect) {
-    pen.roundRect(-l * 0.38, -r * 0.42, l * 0.42, r * 0.26, a * 0.04);
-  } else {
-    pen.rect(-l * 0.38, -r * 0.42, l * 0.42, r * 0.26);
-  }
-  pen.fill();
-  pen.fillStyle = "#0b0d12";
-  for (const [f, u] of [
-    [-0.24, -0.36],
-    [-0.24, -0.24],
-    [-0.06, -0.3],
-  ]) {
-    pen.beginPath();
-    pen.arc(l * f, r * u, a * 0.035, 0, Math.PI * 2);
-    pen.fill();
-  }
-  pen.fillStyle = "rgba(255,255,255,0.18)";
-  pen.fillRect(l * 0.22, -r * 0.4, l * 0.08, r * 0.75);
-  pen.restore();
-};
-
 SWB.render.drawEmoHand = function (pen, point, point2, n, look, l, r, d) {
   const f = ["bare", "wrap", "knuckle", "mitten", "daily", "potele"].includes(look.gtype);
   const skinHead = look.skinHead || DEFAULT_SKIN;
@@ -1367,6 +1318,15 @@ SWB.render.drawMitt = function (pen, x, y, n, look, l, r, angle) {
   pen.fillStyle = gradient;
   pen.fill();
   pen.restore();
+  if (look.empty) {
+    /* personne dedans : on voit le trou des doigts, pas des doigts */
+    pen.fillStyle = skinHead;
+    pen.beginPath();
+    pen.roundRect(-p * 0.74, -p * 0.98, p * 1.48, p * 0.34, p * 0.16);
+    pen.fill();
+    pen.restore();
+    return;
+  }
   pen.fillStyle = skinHead;
   pen.beginPath();
   if (pen.roundRect) {

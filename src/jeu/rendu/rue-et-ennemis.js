@@ -323,8 +323,14 @@ SWB.render.drawFoe = function (body, t, s) {
     pen.restore();
   }
   pen.lineWidth = n * 0.15;
+  /* en plein duel, l'adversaire aussi enlève ses gants pour prendre son téléphone (emotes/telephone.js) */
+  const phoneFrame = !s.ko && !t && !street ? SWB.emotes.phoneScene(s.emo, look, true) : null;
+  if (phoneFrame) {
+    SWB.emotes.phoneHammer(pen, look, x, n, body.fy);
+    SWB.engine.emoteSound(pen, phoneFrame.phone.sound, phoneFrame.ms, s.emo);
+  }
   const foeHammerPose =
-    look && look.gfx === "hammer" && game.game === "vs" && game.vs && look === game.vs.look && !s.ko
+    look && look.gfx === "hammer" && game.game === "vs" && game.vs && look === game.vs.look && !s.ko && !phoneFrame
       ? SWB.render.foeHammerPose(game.vs)
       : null;
   const h = {};
@@ -337,7 +343,11 @@ SWB.render.drawFoe = function (body, t, s) {
     };
     if (g && side === -1) continue;
     const v = t && t.side === side;
-    const emotePose = !v && s.emo ? SWB.emotes.emotePose(s.emo.id, game.vt - s.emo.t0, -side) : null;
+    const emotePose = phoneFrame
+      ? phoneFrame[side < 0 ? "R" : "L"]
+      : !v && s.emo
+        ? SWB.emotes.emotePose(s.emo.id, game.vt - s.emo.t0, -side)
+        : null;
     const guardPose =
       !s.ko && !emotePose && !v && s.look && s.look.guard && s.look.guard !== "gd-classique"
         ? SWB.render.guardPose(s.look.guard, -side, x, body.hy, { x: x, y: body.neck }, 0.5, n, game.vt)
@@ -404,6 +414,7 @@ SWB.render.drawFoe = function (body, t, s) {
     pen.save();
     pen.globalAlpha *= v && t.alpha !== undefined ? Math.max(0.15, t.alpha) : 1;
     pen.lineWidth = (s.rival ? 0.17 : 0.15) * n;
+    if (phoneFrame && side > 0) SWB.emotes.phoneUnderArm(pen, phoneFrame.phone, point, 0.85 * n, side);
     pen.strokeStyle = look?.bodyCol || (look?.body === "b-athlete" ? look.skinHead : COLORS.ink);
     if (!street?.sleeve) SWB.engine.line(pen, point.x, point.y, point2.x, point2.y, brush.x, brush.y);
     if (street) SWB.render.drawStreetSleeve(pen, street, side, point, point2, brush, n);
@@ -533,7 +544,10 @@ SWB.render.drawFoe = function (body, t, s) {
         const gloveLook = s.look || { gloves: s.glove, box: true };
         const angle = Math.atan2(brush.y - point2.y, brush.x - point2.x);
         const rig = SWB.render.foeRig(look);
-        SWB.render.gloveOn(pen, rig, "glove", brush.x, brush.y, brush.r * 0.95, gloveLook, side, angle, { strong });
+        const wrist = { x: brush.x - Math.cos(angle) * 0.2 * n, y: brush.y - Math.sin(angle) * 0.2 * n };
+        const place = phoneFrame && { wrist, at: brush, angle, size: 0.28 * n, u: 0.85 * n, out: side };
+        if (!(place && SWB.emotes.phoneHand(pen, phoneFrame, side < 0 ? "R" : "L", place)))
+          SWB.render.gloveOn(pen, rig, "glove", brush.x, brush.y, brush.r * 0.95, gloveLook, side, angle, { strong });
         pen.restore();
       }
     }

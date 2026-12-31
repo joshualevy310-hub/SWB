@@ -206,8 +206,10 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
   }
   /* « Même sans gants » : le corps change en cours de route (emotes/sans-gants.js) */
   const strip = SWB.emotes.stripScene(emoteActive, rig, look);
+  /* « Sur mon téléphone » : les gants s'enlèvent pour de vrai (emotes/telephone.js) */
+  const phoneFrame = SWB.emotes.phoneScene(emoteActive, look, l);
   const ms0 = strip ? strip.ms : game.vt - emoteActive.t0;
-  const emoteFrame = strip ? strip.frame : SWB.emotes.emoteFrame(emoteActive.id, ms0);
+  const emoteFrame = strip ? strip.frame : phoneFrame || SWB.emotes.emoteFrame(emoteActive.id, ms0);
   const u = body.u * (rig.sc || 1);
   if (
     emoteFrame &&
@@ -223,7 +225,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
   }
   if (!rig.__echo)
     try {
-      SWB.engine.emoteSound(pen, strip ? strip.sound : emoteActive, ms0, rig.phys || rig);
+      SWB.engine.emoteSound(pen, strip?.sound || phoneFrame?.phone.sound || emoteActive, ms0, rig.phys || rig);
     } catch (err) {
       SWB.engine.reportIncident("render.drawFighterWithEffects.2", err);
     }
@@ -333,6 +335,7 @@ SWB.render.drawFighterWithEffects = function (pen, rig, body, look, a, l = false
     }
     SWB.emotes.drawStrip(pen, strip, place, look, "back");
   }
+  if (phoneFrame) SWB.emotes.phoneHammer(pen, look, h, u, ground + 0.4 * u);
   if (emoteFrame.fx === "coeur") emoteFrame.marks = {};
   laughClock = emoteActive.id === "e-obs-rictus" ? ms0 : -1;
   if (!(emoteActive.id === "en-obs-royal" && ms0 >= ROYAL_SHATTER_END && ms0 < ROYAL_BUILD_END)) {
@@ -3588,6 +3591,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       if (Ne && !bodyLast) {
         zu();
       }
+      if (d?.phone && Y < 0) SWB.emotes.phoneUnderArm(pen, d.phone, point3, f, Y);
       $e(f * 0.17 * F, point3.x, point3.y, point4.x, point4.y, de.x, de.y);
       if (!J?.top && !G && !c) {
         pen.save();
@@ -3762,9 +3766,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       if (d?.grip) d.grip(pen, Y, point5, angle + ue, ce);
       const Dt = Pe && d && (Y > 0 ? d.pR : d.pL);
       const pose = st && st !== "poing" ? st : "glove";
-      if (Dt === "phone") {
-        SWB.render.drawPhone(pen, de, angle + ue, ce, f);
-      } else if (Dt === "bell") {
+      if (Dt === "bell") {
         SWB.emotes.drawBellProp(pen, point5, angle + ue, ce, f, O);
       } else if (Dt === "bucket") {
         SWB.emotes.drawBucketProp(pen, point5, ce, f, O);
@@ -3843,7 +3845,9 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       }
       /* une main qui vient de quitter son gant */
       const worn = d?.bare?.includes(Y > 0 ? "R" : "L") ? d.bareLook : look;
+      const place = d?.phone && { wrist: de, at: point5, angle: angle + ue, size: ce, u: f, out: Y };
       if (
+        !(place && SWB.emotes.phoneHand(pen, d, Y > 0 ? "R" : "L", place)) &&
         !SWB.render.gloveGestureStudio(
           pen,
           rig,

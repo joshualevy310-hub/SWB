@@ -19,6 +19,8 @@ const BOTTOM_KEYS = [
 const BLACK_TEE = "o-tee-du-corps";
 const stripStates = new WeakMap();
 const stripLooks = new WeakMap();
+const bareLooks = new WeakMap();
+const emptyLooks = new WeakMap();
 
 /* la tenue sans son haut */
 const topless = function (id) {
@@ -31,6 +33,24 @@ const topless = function (id) {
     if (outfit.pants && outfit.fx && !outfit.dress) OUTFITS[bottom].legsOf = id;
   }
   return bottom;
+};
+
+/* le même boxeur, mains nues */
+SWB.emotes.handLook = function (look) {
+  let bare = bareLooks.get(look);
+  if (!bare) {
+    bare = { ...look, gtype: "bare", gid: "g-mains", gloves: null, gfx: null, gpat: null, gwrist: null };
+    Object.assign(bare, { ghemo: false, gglow: false, grain: false, tierGlove39: 0 });
+    bareLooks.set(look, bare);
+  }
+  return bare;
+};
+
+/* et ses gants sans personne dedans : plus de doigts qui en sortent */
+SWB.emotes.emptyGloves = function (look) {
+  let empty = emptyLooks.get(look);
+  if (!empty) emptyLooks.set(look, (empty = { ...look, empty: true, skinHead: "#241c2b" }));
+  return empty;
 };
 
 /* les apparences dont l'emote a besoin, calculées une seule fois par équipement */
@@ -55,19 +75,7 @@ SWB.emotes.stripLooks = function (look) {
       outfit: topless(look.outfit),
       tierOut39: 0,
     },
-    hand: {
-      ...look,
-      gtype: "bare",
-      gid: "g-mains",
-      gloves: null,
-      gfx: null,
-      gpat: null,
-      gwrist: null,
-      ghemo: false,
-      gglow: false,
-      grain: false,
-      tierGlove39: 0,
-    },
+    hand: SWB.emotes.handLook(look),
   };
   looks.shining = { ...looks.bare, aura: look.aura };
   stripLooks.set(look, looks);
@@ -346,6 +354,7 @@ SWB.emotes.drawStrip = function (pen, scene, place, look, layer) {
     }
   }
   /* les gants : tenus par l'autre main, puis lâchés */
+  look = SWB.emotes.emptyGloves(look);
   if (looks.gloves)
     for (const [hand, other, side] of [
       ["R", -1, 1],

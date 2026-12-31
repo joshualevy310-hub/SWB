@@ -277,7 +277,14 @@ check(
   now.got === 20 && now.items === 9 && now.epics === epics + 1 && now.keys === 6 && now.gems === 15 && !now.left,
   JSON.stringify(now),
 );
-check("450 pièces, plus celles du coffre", now.coins >= 500 && now.coins <= 540, now.coins);
+/* lu dans le journal : un autre gain (la connexion du jour, par exemple) peut tomber pendant le test */
+const paid = await run(`save.ledger43.filter((line) => line.unit === "coins" && line.delta > 0)
+  .reduce((sum, { label, delta }) => ({ ...sum, [label]: (sum[label] || 0) + delta }), {})`);
+check(
+  "450 pièces, plus celles du coffre",
+  paid["Pass bêta"] === 450 && paid.Coffre >= 50 && paid.Coffre <= 90,
+  JSON.stringify(paid),
+);
 check("un bon rare, un bon épique", now.bons[2] === 1 && now.bons[3] === 1);
 const rareBon = await run(`(() => {
   const pick = (tier) => ITEMS.find((item) => isShopItem(item) && rarityOf(item)[2] === tier);

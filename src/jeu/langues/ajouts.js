@@ -1770,6 +1770,9 @@ Emote de fin : une cuisine tombe sur le ring, et le gâteau finit sur la caméra
 Cœur|Heart|Corazón|Coração
 Il fouille sa poche, retrouve son cœur… et te le donne.|He digs through his pocket, finds his heart… and gives it to you.|Rebusca en su bolsillo, encuentra su corazón… y te lo da.|Remexe no bolso, encontra o coração… e dá-to.
 Attends…|Wait…|Espera…|Espera…
+1 minute.|1 minute.|1 minuto.|1 minuto.
+mdr|lol|jaja|kkk
+Je suis occupé là.|I'm busy right now.|Estoy ocupado.|Tô ocupado agora.
 PLAT DU JOUR|TODAY’S SPECIAL|PLATO DEL DÍA|PRATO DO DIA
 TA DÉFAITE|YOUR DEFEAT|TU DERROTA|A TUA DERROTA
 FARINE|FLOUR|HARINA|FARINHA

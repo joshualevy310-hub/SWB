@@ -5121,60 +5121,6 @@
     ],
   };
   {
-    const arm2 = arm(-0.24, -0.08, 0.32, 0.52, -0.25);
-    const arm3 = arm(-0.2, -0.14, 0.34, 0.5, -0.2);
-    const arm4 = arm(0.32, -1.15, 0.62, -0.38);
-    const arm5 = arm(0.5, -1.1, 0.7, -0.33);
-    const G = ARM_FOLDED;
-    const F = ARM_GUARD;
-    const V = LEG_REST;
-    const leg2 = leg(0.5, 0.45, 0.78, 0.94);
-    const leg3 = leg(0.12, 0.5, -0.16, 1);
-    const list = [pose(0)];
-    let len = 0;
-    const ae = (ee, re) => {
-      len += ee;
-      list.push(pose(len, Object.assign({ pR: "phone", hR: "griffe", hdy: 0.1, ht: 0.12, hdx: -0.04 }, re)));
-    };
-    ae(380, { R: arm2, L: F, LR: V, LL: leg3, face: "f-neutre", ease: "out" });
-    for (let i = 0; i < 4; i++)
-      ae(300, { R: i % 2 ? arm3 : arm2, L: F, LR: V, LL: leg3, hR: i % 2 ? "pouce" : "griffe", face: "f-zen" });
-    ae(250, { R: arm2, L: arm4, LR: V, LL: leg3, hL: "index", face: "f-zen", say: "Attends…", ease: "snap" });
-    for (let i = 0; i < 6; i++)
-      ae(220, {
-        R: i % 2 ? arm3 : arm2,
-        L: i % 2 ? arm5 : arm4,
-        LR: V,
-        LL: i % 2 ? leg2 : leg3,
-        hL: "index",
-        hR: i % 2 ? "pouce" : "griffe",
-        face: "f-zen",
-        say: i < 3 ? "Attends…" : "1 minute.",
-      });
-    ae(300, { R: arm2, L: F, LR: V, LL: leg3, face: "f-neutre" });
-    ae(300, { R: arm3, L: G, LR: V, LL: leg3, hR: "pouce", face: "f-heureux", say: "mdr", hdy: 0.12 });
-    ae(240, { R: arm2, L: G, LR: V, LL: leg3, face: "f-heureux", say: "mdr", dy: 0.03 });
-    ae(240, { R: arm3, L: G, LR: V, LL: leg3, hR: "pouce", face: "f-heureux", say: "mdr" });
-    ae(300, { R: arm2, L: F, LR: V, LL: leg3, face: "f-neutre" });
-    ae(250, { R: arm2, L: arm4, LR: leg2, LL: V, hL: "index", face: "f-sur", say: "Je suis occupé là.", ease: "snap" });
-    for (let i = 0; i < 5; i++)
-      ae(260, {
-        R: i % 2 ? arm3 : arm2,
-        L: i % 2 ? arm5 : arm4,
-        LR: i % 2 ? V : leg2,
-        LL: V,
-        hL: "index",
-        hR: i % 2 ? "pouce" : "griffe",
-        face: "f-sur",
-        say: "Je suis occupé là.",
-      });
-    ae(300, { R: arm2, L: F, LR: V, LL: leg3, face: "f-zen" });
-    for (let i = 0; i < 3; i++)
-      ae(300, { R: i % 2 ? arm3 : arm2, L: F, LR: V, LL: leg3, hR: i % 2 ? "pouce" : "griffe", face: "f-zen" });
-    ae(400, { R: arm2, L: F, LR: V, LL: leg3, face: "f-zen", ease: "in" });
-    EMOTES["e-phone"] = { loop: 0, len: len, f: list };
-  }
-  {
     const E = LEG_REST;
     const D = ARM_REST;
     const O = ARM_GUARD;

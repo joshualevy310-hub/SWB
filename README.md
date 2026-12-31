@@ -67,6 +67,7 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | l'emote de fin « Même sans gants » : le moment de chaque geste | `donnees/emotes/11-sans-gants.js`, `STRIP` (dessin : `emotes/sans-gants.js`) |
 | l'emote de fin « Prépare ta défaite » : le moment de chaque étape, la jonglerie avec le moule | `donnees/emotes/13-cuisine.js`, `COOK` et `COOK_JUGGLE` (mise en scène : `emotes/cuisine.js`, décor : `emotes/cuisine-decor.js`) |
 | l'emote de fin « Autographe » : le moment de chaque étape | `donnees/emotes/14-autographe.js`, `SIGN` (mise en scène et dessins : `emotes/autographe.js`) |
+| l'emote « Sur mon téléphone » : le moment de chaque étape | `donnees/emotes/15-telephone.js`, `PHONE` (dessins : `emotes/telephone.js`, taille du téléphone : `PHONE_SIZE`) |
 | l'emote « Cœur » : le moment de chaque geste | `donnees/emotes/12-coeur.js`, `HEART` (dessin : `emotes/coeur.js`) |
 | les bruits fabriqués par le jeu (œuf, fouet, sonnerie…) | `moteur/bruits.js`, `TOON_SOUNDS` |
 | les tenues et les visages de l'Urbain | `rendu/gens-de-la-rue.js` |
@@ -107,6 +108,7 @@ node tests/urbain.mjs                      → les huit types de l'Urbain : qui 
 node tests/looks-urbains.mjs                 → les looks de l'Urbain se gagnent seulement en y jouant, l'emote « Même sans gants » avec toutes les tenues, l'annonce des K.O. groupés
 node tests/cuisine-et-coeur.mjs              → l'emote « Prépare ta défaite » en vraie victoire et avec tous les looks, l'emote « Cœur » donnée et reçue
 node tests/autographe.mjs                    → l'emote « Autographe » en vraie victoire, avec tous les looks, et la photo qui arrive toujours sur l'adversaire
+node tests/telephone.mjs                     → l'emote « Sur mon téléphone » : toujours deux gants visibles avec toutes les paires, mains nues, téléphone chez les deux boxeurs
 node tests/tenues-en-mouvement.mjs           → chaque tenue pendant une esquive : rien ne dépasse du corps, rien ne part de travers
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/bots.mjs                        → les bots : prénoms, looks et emotes ne se répètent pas, rien ne sort de la réserve
