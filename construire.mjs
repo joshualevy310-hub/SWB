@@ -1,12 +1,14 @@
 /* Assemble le jeu.
-     node construire.mjs          → site/   (à mettre en ligne)
-     node construire.mjs --essai  → essai/  (même jeu, non réduit, avec window.__T pour les tests)
+     node construire.mjs              → site/   (à mettre en ligne ; minifié)
+     node construire.mjs --brouillage → site/   (en plus : cache les textes — coûte quelques FPS, à éviter)
+     node construire.mjs --essai      → essai/  (même jeu, non réduit, avec window.__T pour les tests)
    Le jeu tient dans une seule page : les fichiers de src/jeu sont mis bout à bout dans l'ordre de src/jeu/ordre.json. */
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
+import JsObf from "javascript-obfuscator";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
@@ -50,8 +52,40 @@ export function reduce(code, names) {
 const reduceStyles = (css) =>
   esbuild.transformSync(css, { loader: "css", minifyWhitespace: true, charset: "utf8", legalComments: "none" }).code;
 
-export function assemble({ code, styles, page, names }) {
-  const game = reduce(`(() => {\n${code}\n})();`, names);
+/* Brouillage OPTIONNEL (--brouillage) : par-dessus la réduction esbuild (déjà des noms d'une lettre),
+   cache surtout les textes dans un tableau. OFF par défaut car mesuré à −5 à −9 % de FPS pour un gain
+   de protection faible (le site est déjà minifié). EXCLUS : aplatissement du flux, code mort, auto-défense.
+   `reserved` protège les quelques noms que le crochet de test (window.__T.ev) lit ; vide en ligne. */
+const OBF_BASE = {
+  compact: true,
+  controlFlowFlattening: false,
+  deadCodeInjection: false,
+  debugProtection: false,
+  selfDefending: false,
+  numbersToExpressions: false,
+  simplify: true,
+  renameGlobals: false,
+  target: "browser",
+  stringArray: true,
+  stringArrayThreshold: 0.75,
+  stringArrayEncoding: [] /* pas de base64 : évite un décodage à chaque lecture de texte (FPS) */,
+  stringArrayCallsTransform: false /* lecture directe du tableau, sans couche d'appels (FPS) */,
+  stringArrayWrappersCount: 0,
+  splitStrings: false,
+  identifierNamesGenerator: "mangled",
+};
+
+export function obfuscate(code, { reserved = [], override = {} } = {}) {
+  return JsObf.obfuscate(code, {
+    ...OBF_BASE,
+    ...override,
+    reservedNames: reserved.map((name) => `^${name}$`),
+  }).getObfuscatedCode();
+}
+
+export function assemble({ code, styles, page, names, obf = false, obfReserved = [], obfOverride = {} }) {
+  let game = reduce(`(() => {\n${code}\n})();`, names);
+  if (obf) game = obfuscate(game, { reserved: obfReserved, override: obfOverride });
   if (/<\/script/i.test(game)) throw Error("« </script » dans le code du jeu");
   const html = page
     .replace("@@JEU@@", () => game)
@@ -86,8 +120,13 @@ export function writeSite(folder, html, { test = false } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const test = process.argv.includes("--essai");
+  const brouille =
+    process.argv.includes("--brouillage"); /* option : cache les textes (coûte quelques FPS) ; off par défaut */
   const code = gameSource() + (test ? "\n" + TEST_HOOK : "");
-  const html = assemble({ code, styles: styleSource(), page: pageSource(), names: !test });
+  const html = assemble({ code, styles: styleSource(), page: pageSource(), names: !test, obf: !test && brouille });
   const size = writeSite(test ? "essai" : "site", html, { test });
-  console.log(`${test ? "essai" : "site"}/index.html : ${(size / 1e6).toFixed(2)} Mo (version ${VERSION})`);
+  console.log(
+    `${test ? "essai" : "site"}/index.html : ${(size / 1e6).toFixed(2)} Mo (version ${VERSION})` +
+      (!test && brouille ? " · brouillé" : ""),
+  );
 }
