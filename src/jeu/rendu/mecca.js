@@ -1,33 +1,27 @@
-/* Mecca-2099 (rareté Éclipse) : un robot né pendant une éclipse. Noir absorbant, un dégradé violet qui va et vient, des
-   étoiles et une galaxie qui tournent dans la carrosserie. Ses pièces sont peintes une seule fois, puis posées et pliées
+/* Mecca-2099 : un robot né pendant une éclipse. Noir absorbant, une lueur qui va et vient, des étoiles et une galaxie qui
+   tournent dans la carrosserie. Trois versions, une seule forme : leurs couleurs sont dans mecca-couleurs.js. Ses pièces sont peintes une seule fois, puis posées et pliées
    à chaque image ; seuls le ciel, les yeux, la bouche et le réacteur bougent. Poings-fusées et bouclier : mecca-poings.js */
 
-const MEC_BLACK = "#030206";
-const MEC_PLATE = "#0b0813";
-const MEC_FOLD = "#181128";
-const MEC_SEAM = "#3d2a6b";
-const MEC_VIOLET = "#8b45ff";
-const MEC_LIGHT = "#d3b8ff";
-const MEC_WHITE = "#f7f0ff";
-const MEC_GOLD = "#ffd27a";
-
-/* un trait de lumière violette, sur le chemin en cours */
-const mecRim = (pen, w, power = 1) => {
+/* un trait de lumière, sur le chemin en cours. `lit` : du côté éclairé vers le côté dans l'ombre (x, y, x, y) ; ne sert
+   qu'aux versions éclairées d'un seul côté, comme une planète devant son soleil */
+const mecRim = (pen, w, power = 1, lit = null) => {
   pen.save();
   pen.lineCap = pen.lineJoin = "round";
   const alpha = pen.globalAlpha;
-  for (const [color, width, strength] of [
-    ["#5a1fd0", 4.4, 0.22],
-    [MEC_VIOLET, 2.2, 0.5],
-    ["#b48bff", 1.05, 1],
-    [MEC_WHITE, 0.4, 0.9],
-  ]) {
+  for (const [color, width, strength] of mecInk.rim) {
     pen.globalAlpha = alpha * Math.min(1, strength * power);
-    pen.strokeStyle = color;
+    pen.strokeStyle = lit && mecInk.shade ? crescent(pen, color, lit) : color;
     pen.lineWidth = w * width;
     pen.stroke();
   }
   pen.restore();
+};
+const crescent = (pen, color, lit) => {
+  const light = pen.createLinearGradient(...lit);
+  light.addColorStop(0, color);
+  light.addColorStop(0.3, color);
+  light.addColorStop(0.75, color + mecInk.shade);
+  return light;
 };
 
 const mecTrace = (pen, points, open) => {
@@ -36,26 +30,22 @@ const mecTrace = (pen, points, open) => {
   if (!open) pen.closePath();
 };
 
-/* une pièce de carrosserie : contour lumineux, noir absorbant, arête plus claire vers la lumière */
-const mecPiece = (pen, points, w = 0.02, light = true) => {
+/* une pièce de carrosserie : contour lumineux, noir absorbant, arête plus claire vers la lumière. `sun` : -1, le soleil est en haut
+   de la pièce ; 1, en bas */
+const mecPiece = (pen, points, w = 0.02, sun = -1) => {
   mecTrace(pen, points);
-  if (light) mecRim(pen, w);
-  else {
-    pen.strokeStyle = MEC_SEAM;
-    pen.lineWidth = w;
-    pen.lineJoin = "round";
-    pen.stroke();
-  }
-  pen.fillStyle = MEC_BLACK;
+  const heights = points.map(([, y]) => y * sun);
+  mecRim(pen, w, 1, [0, Math.max(...heights) * sun, 0, Math.min(...heights) * sun]);
+  pen.fillStyle = mecInk.black;
   pen.fill();
 };
 
 /* une plaque posée dessus : à peine plus claire que le noir, un joint discret */
-const mecPanel = (pen, points, color = MEC_PLATE, seam = 0.014) => {
+const mecPanel = (pen, points, color = mecInk.plate, seam = 0.014) => {
   mecTrace(pen, points);
   pen.fillStyle = color;
   pen.fill();
-  pen.strokeStyle = MEC_SEAM;
+  pen.strokeStyle = mecInk.seam;
   pen.lineWidth = seam;
   pen.lineJoin = "round";
   pen.stroke();
@@ -63,7 +53,7 @@ const mecPanel = (pen, points, color = MEC_PLATE, seam = 0.014) => {
 
 const mecLine = (pen, points, w = 0.014, power = 1) => {
   mecTrace(pen, points, true);
-  mecRim(pen, w, power);
+  mecRim(pen, w, power * mecInk.calm);
 };
 
 const mecDot = (pen, x, y, r, color) => {
@@ -77,16 +67,16 @@ const mecDot = (pen, x, y, r, color) => {
 const mecJoint = (pen, x, y, r) => {
   pen.beginPath();
   pen.arc(x, y, r, 0, Math.PI * 2);
-  mecRim(pen, r * 0.13);
-  pen.fillStyle = MEC_BLACK;
+  mecRim(pen, r * 0.13, mecInk.calm);
+  pen.fillStyle = mecInk.black;
   pen.fill();
   pen.beginPath();
   pen.arc(x, y, r * 0.62, 0, Math.PI * 2);
-  pen.strokeStyle = MEC_SEAM;
+  pen.strokeStyle = mecInk.seam;
   pen.lineWidth = r * 0.16;
   pen.stroke();
-  mecDot(pen, x, y, r * 0.26, "#b48bff");
-  mecDot(pen, x, y, r * 0.13, MEC_WHITE);
+  mecDot(pen, x, y, r * 0.26, mecInk.spark);
+  mecDot(pen, x, y, r * 0.13, mecInk.white);
 };
 
 const mecRandom = (n) => {
@@ -110,25 +100,25 @@ const mecStar = (pen, x, y, r, tips, turn, color) => {
 /* ----- le ciel : trois calques sans couture, qui glissent dans la carrosserie ----- */
 
 const SKY = 256;
-const skyTile = (width, paint) => {
+const skyTile = (width, paint, height = SKY) => {
   const canvas = document.createElement("canvas");
   canvas.width = width;
-  canvas.height = SKY;
+  canvas.height = height;
   paint(canvas.getContext("2d"));
   return canvas;
 };
 /* peint aussi de l'autre côté de chaque bord : le calque se répète sans que ça se voie */
-const seamless = (pen, x, y, r, draw) => {
-  for (const dx of [-SKY, 0, SKY])
-    for (const dy of [-SKY, 0, SKY])
-      if (x + dx > -r && x + dx < SKY + r && y + dy > -r && y + dy < SKY + r) draw(pen, x + dx, y + dy);
+const seamless = (pen, x, y, r, draw, span = SKY) => {
+  for (const dx of [-span, 0, span])
+    for (const dy of [-span, 0, span])
+      if (x + dx > -r && x + dx < span + r && y + dy > -r && y + dy < span + r) draw(pen, x + dx, y + dy);
 };
 const starTile = (seed, count, big) =>
   skyTile(SKY, (pen) => {
     for (let i = 0; i < count; i++) {
       const x = mecRandom(seed + i * 3.1) * SKY;
       const y = mecRandom(seed + i * 7.7 + 1) * SKY;
-      const color = ["#ffffff", "#e6d3ff", "#c9a4ff", "#ffc9f3"][i % 4];
+      const color = mecInk.sky.stars[i % 4];
       seamless(pen, x, y, 14, (ink, px, py) => {
         if (i < big) mecStar(ink, px, py, 7.5 + 5 * mecRandom(seed + i), i % 3 ? 4 : 5, i * 1.3, color);
         else mecDot(ink, px, py, 1 + 1.7 * mecRandom(seed + i * 5), color);
@@ -136,33 +126,98 @@ const starTile = (seed, count, big) =>
     }
   });
 
-let mecSky = null;
+/* une vraie galaxie, vue de dessus : deux bras de poussière et d'étoiles, et du noir entre les bras. Son cœur est au
+   centre de l'image : une éclipse vient toujours se poser dessus */
+const DEEP = 512;
+const galaxyTile = ({ ink, heart, stars }) =>
+  skyTile(
+    DEEP,
+    (pen) => {
+      const cloud = (x, y, r, color, power) => {
+        const puff = pen.createRadialGradient(x, y, 0, x, y, r);
+        puff.addColorStop(0, `rgba(${color},${power})`);
+        puff.addColorStop(1, `rgba(${color},0)`);
+        pen.fillStyle = puff;
+        pen.fillRect(x - r, y - r, r * 2, r * 2);
+      };
+      /* un point de la galaxie : `far`, du cœur vers le bord ; `arm`, le bras ; `off`, l'écart au bras */
+      const at = (far, arm, off = 0) => {
+        const angle = arm * Math.PI + 5.6 * far ** 0.8 + off;
+        return [DEEP / 2 + Math.cos(angle) * far * 200, DEEP / 2 + Math.sin(angle) * far * 200];
+      };
+      pen.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 90; i++) {
+        const far = 0.12 + 0.88 * (i / 90);
+        const [x, y] = at(far, i % 2, 0.16 * (mecRandom(3 + i) - 0.5));
+        cloud(x, y, 12 + 20 * far + 12 * mecRandom(3 + i * 3), ink, 0.42 * (1 - far) + 0.06);
+      }
+      for (let i = 0; i < 900; i++) {
+        const far = 0.12 + mecRandom(3 + i * 1.7) ** 0.85;
+        const [x, y] = at(far, i % 2, (mecRandom(3 + i * 4.1) + mecRandom(8 + i * 2.9) - 1) * (0.5 - 0.14 * far));
+        pen.globalAlpha = (0.4 + 0.6 * mecRandom(3 + i * 2.3)) * (1.1 - 0.6 * far);
+        mecDot(pen, x, y, 0.7 + 1.7 * mecRandom(3 + i * 9.3) ** 4, stars[i % 3]);
+      }
+      pen.globalAlpha = 1;
+      cloud(DEEP / 2, DEEP / 2, 74, ink, 0.5);
+      cloud(DEEP / 2, DEEP / 2, 42, heart, 0.9);
+      /* la place de l'éclipse : un trou bien noir */
+      pen.globalCompositeOperation = "destination-out";
+      mecDot(pen, DEEP / 2, DEEP / 2, 27, "#000");
+      pen.globalCompositeOperation = "source-over";
+      for (let i = 0; i < 110; i++) {
+        const [x, y] = [mecRandom(i * 3.1 + 7) * DEEP, mecRandom(i * 7.7 + 9) * DEEP];
+        const color = mecInk.sky.stars[i % 4];
+        const size = i > 15 ? 0.8 + 1.4 * mecRandom(i * 5 + 2) : 6 + 5 * mecRandom(i + 70);
+        const shine = (_, px, py) =>
+          i > 15 ? mecDot(pen, px, py, size, color) : mecStar(pen, px, py, size, i % 3 ? 4 : 5, i * 1.3, color);
+        seamless(pen, x, y, 14, shine, DEEP);
+      }
+    },
+    DEEP,
+  );
+
+/* un calque : son image, la hauteur d'un motif (en tailles de boxeur), sa force, la place où il en est ; et s'il tourne
+   autour de son cœur, de combien */
+const mecSkies = {};
 const skyLayers = () => {
-  if (mecSky) return mecSky;
-  /* le dégradé : du noir au violet, et retour au noir */
+  const { shelf, sky } = mecInk;
+  if (mecSkies[shelf]) return mecSkies[shelf];
+  /* le dégradé : du noir à la couleur, et retour au noir */
   const glow = skyTile(4, (pen) => {
     const fade = pen.createLinearGradient(0, 0, 0, SKY);
-    for (const [at, color] of [
-      [0, "rgba(40,8,120,0)"],
-      [0.24, "rgba(48,12,140,.1)"],
-      [0.4, "rgba(84,24,210,.46)"],
-      [0.5, "rgba(116,38,246,.74)"],
-      [0.58, "rgba(136,46,236,.42)"],
-      [0.72, "rgba(60,14,150,.13)"],
-      [1, "rgba(40,8,120,0)"],
-    ])
-      fade.addColorStop(at, color);
+    for (const [at, color] of sky.glow) fade.addColorStop(at, color);
     pen.fillStyle = fade;
     pen.fillRect(0, 0, 4, SKY);
   });
+  const far = starTile(57, 60, 5);
+  const pattern = (canvas) => far.getContext("2d").createPattern(canvas, "repeat");
+  const twinkle = {
+    ink: pattern(far),
+    size: 1.02,
+    power: (now) => 0.5 + 0.42 * Math.sin(now / 460 + 2),
+    at: (now) => [-now / 21000, 0.12 * Math.sin(now / 1900)],
+  };
+  if (sky.galaxy)
+    return (mecSkies[shelf] = [
+      { ink: pattern(glow), size: 3.4, power: sky.beat, at: (now) => [0, 1.15 * Math.sin(now / 1350)] },
+      {
+        ink: pattern(galaxyTile(sky.galaxy)),
+        px: DEEP,
+        size: 2.7,
+        power: (now) => 0.9 + 0.1 * Math.sin(now / 520),
+        /* loin d'une éclipse (bras et jambes) : on n'en voit que les bords, qui vont et viennent */
+        at: (now) => [1.35 + 0.16 * Math.sin(now / 2900), 1.05 + 0.3 * Math.sin(now / 2100)],
+        turn: (now) => now / 4200,
+      },
+      { ...twinkle, power: (now) => 0.34 + 0.32 * Math.sin(now / 460 + 2) },
+    ]);
   /* la poussière de galaxie et les étoiles */
   const near = starTile(11, 46, 9);
-  const far = starTile(57, 60, 5);
   const dust = near.getContext("2d");
   dust.globalCompositeOperation = "destination-over";
   for (let i = 0; i < 9; i++) {
     const r = 34 + 40 * mecRandom(i + 80);
-    const color = ["112,56,255", "168,60,240", "70,90,255"][i % 3];
+    const color = sky.dust[i % 3];
     seamless(dust, mecRandom(i + 20) * SKY, mecRandom(i + 41) * SKY, r, (ink, x, y) => {
       const cloud = ink.createRadialGradient(x, y, 0, x, y, r);
       cloud.addColorStop(0, `rgba(${color},.17)`);
@@ -171,9 +226,7 @@ const skyLayers = () => {
       ink.fillRect(x - r, y - r, r * 2, r * 2);
     });
   }
-  const pattern = (canvas) => near.getContext("2d").createPattern(canvas, "repeat");
-  mecSky = [
-    /* image, hauteur d'un motif (en tailles de boxeur), force, et la place où il en est */
+  mecSkies[shelf] = [
     { ink: pattern(glow), size: 3.4, power: () => 0.92, at: (now) => [0, 0.95 * Math.sin(now / 1150)] },
     {
       ink: pattern(near),
@@ -181,18 +234,14 @@ const skyLayers = () => {
       power: (now) => 0.78 + 0.22 * Math.sin(now / 340),
       at: (now) => [0.1 * Math.sin(now / 2600), -now / 9500],
     },
-    {
-      ink: pattern(far),
-      size: 1.02,
-      power: (now) => 0.5 + 0.42 * Math.sin(now / 460 + 2),
-      at: (now) => [-now / 21000, 0.12 * Math.sin(now / 1900)],
-    },
+    twinkle,
   ];
-  return mecSky;
+  return mecSkies[shelf];
 };
 
-/* allume le ciel dans une forme. `x, y` : le point du corps auquel il est accroché ; `draw` remplit ou repasse la forme */
-const mecCosmos = (pen, x, y, u, draw) => {
+/* allume le ciel dans une forme. `x, y` : le point du corps auquel il est accroché ; `draw` remplit ou repasse la forme ;
+   `core` : l'éclipse autour de laquelle la galaxie tourne, et sa taille */
+const mecCosmos = (pen, x, y, u, draw, core = null) => {
   const now = reducedMotion ? 700 : game.vt;
   pen.save();
   pen.globalCompositeOperation = "lighter";
@@ -201,8 +250,12 @@ const mecCosmos = (pen, x, y, u, draw) => {
   const layers = detail().live ? skyLayers() : skyLayers().slice(0, 2);
   for (const layer of layers) {
     const [dx, dy] = layer.at(now);
-    const size = (layer.size * u) / SKY;
-    layer.ink.setTransform(new DOMMatrix([size, 0, 0, size, x + dx * u, y + dy * u]));
+    const heart = layer.turn && core;
+    const size = (layer.size * (heart?.u || u)) / (layer.px || SKY);
+    const place = new DOMMatrix([size, 0, 0, size, heart ? heart.x : x + dx * u, heart ? heart.y : y + dy * u]);
+    if (heart) place.rotateSelf((layer.turn(now) * 180) / Math.PI);
+    if (layer.turn) place.translateSelf(-DEEP / 2, -DEEP / 2);
+    layer.ink.setTransform(place);
     pen.globalAlpha = alpha * layer.power(now);
     draw(layer.ink);
   }
@@ -221,7 +274,8 @@ const cosmosLine = (pen, x, y, u, width, points) =>
 
 /* ----- les pièces, peintes une fois pour toutes ----- */
 
-const mecShelf = {};
+/* un atelier par version : on ne peint que celles qu'on croise */
+const mecShelves = {};
 const mecPaint = (name, box, px, paint) => {
   const cv = document.createElement("canvas");
   cv.width = Math.ceil((box[2] - box[0]) * px);
@@ -229,7 +283,7 @@ const mecPaint = (name, box, px, paint) => {
   const pen = cv.getContext("2d");
   pen.setTransform(px, 0, 0, px, -box[0] * px, -box[1] * px);
   paint(pen);
-  mecShelf[name] = { cv, box };
+  mecShelves[mecInk.shelf][name] = { cv, box };
 };
 
 /* pose une pièce dans le repère en cours */
@@ -237,10 +291,14 @@ const mecPut = (pen, name) => {
   const { cv, box } = mecPart(name);
   pen.drawImage(cv, box[0], box[1], box[2] - box[0], box[3] - box[1]);
 };
-/* tout l'atelier se peint d'un coup, la première fois qu'on voit un Mecca : plus rien à peindre ensuite */
+/* tout l'atelier d'une version se peint d'un coup, la première fois qu'on la voit : plus rien à peindre ensuite */
 const mecPart = (name) => {
-  if (!mecShelf[name]) for (const forge of MEC_FORGES) forge();
-  return mecShelf[name];
+  const { shelf } = mecInk;
+  if (!mecShelves[shelf]) {
+    mecShelves[shelf] = {};
+    for (const forge of MEC_FORGES) forge();
+  }
+  return mecShelves[shelf][name];
 };
 const MEC_FORGES = [];
 
@@ -284,7 +342,7 @@ MEC_FORGES.push(() => {
         [0.46, 0.13],
         [0.14, 0.135],
       ],
-      MEC_FOLD,
+      mecInk.fold,
     );
     mecLine(pen, [
       [0.16, -0.105],
@@ -313,7 +371,7 @@ MEC_FORGES.push(() => {
         [0.4, 0.07],
         [0.14, 0.05],
       ],
-      MEC_FOLD,
+      mecInk.fold,
     );
     for (const x of [0.52, 0.6, 0.68])
       mecLine(
@@ -346,7 +404,7 @@ MEC_FORGES.push(() => {
         [0.13, -0.03],
         [-0.12, -0.03],
       ],
-      MEC_FOLD,
+      mecInk.fold,
     );
     mecLine(
       pen,
@@ -374,7 +432,7 @@ MEC_FORGES.push(() => {
         [0.66, 0.05],
         [0.28, 0.07],
       ],
-      MEC_FOLD,
+      mecInk.fold,
     );
     for (const x of [0.4, 0.52])
       mecLine(
@@ -388,16 +446,21 @@ MEC_FORGES.push(() => {
       );
   });
   mecPaint("fore", [-0.2, -0.36, 1, 0.36], px, (pen) => {
-    mecPiece(pen, [
-      [0.02, -0.09],
-      [0.24, -0.165],
-      [0.7, -0.185],
-      [0.8, -0.15],
-      [0.8, 0.15],
-      [0.7, 0.175],
-      [0.24, 0.145],
-      [0.02, 0.085],
-    ]);
+    mecPiece(
+      pen,
+      [
+        [0.02, -0.09],
+        [0.24, -0.165],
+        [0.7, -0.185],
+        [0.8, -0.15],
+        [0.8, 0.15],
+        [0.7, 0.175],
+        [0.24, 0.145],
+        [0.02, 0.085],
+      ],
+      0.02,
+      1,
+    );
     mecPanel(pen, [
       [0.24, -0.12],
       [0.62, -0.135],
@@ -419,11 +482,11 @@ MEC_FORGES.push(() => {
     pen.beginPath();
     pen.ellipse(0.78, 0, 0.055, 0.135, 0, 0, Math.PI * 2);
     mecRim(pen, 0.024);
-    pen.fillStyle = "#6a28f0";
+    pen.fillStyle = mecInk.port;
     pen.fill();
     pen.beginPath();
     pen.ellipse(0.785, 0, 0.026, 0.07, 0, 0, Math.PI * 2);
-    pen.fillStyle = MEC_WHITE;
+    pen.fillStyle = mecInk.white;
     pen.fill();
     mecJoint(pen, 0, 0, 0.115);
   });
@@ -439,8 +502,8 @@ MEC_FORGES.push(() => {
       pen.closePath();
     };
     shell();
-    mecRim(pen, 0.024);
-    pen.fillStyle = MEC_BLACK;
+    mecRim(pen, 0.024, 1, [0, -0.29, 0, 0.24]);
+    pen.fillStyle = mecInk.black;
     pen.fill();
     pen.beginPath();
     pen.moveTo(-0.15, 0.03);
@@ -448,9 +511,9 @@ MEC_FORGES.push(() => {
     pen.quadraticCurveTo(0.22, -0.17, 0.22, 0.07);
     pen.quadraticCurveTo(0.03, -0.05, -0.15, 0.03);
     pen.closePath();
-    pen.fillStyle = MEC_FOLD;
+    pen.fillStyle = mecInk.fold;
     pen.fill();
-    pen.strokeStyle = MEC_SEAM;
+    pen.strokeStyle = mecInk.seam;
     pen.lineWidth = 0.014;
     pen.stroke();
     pen.beginPath();
@@ -460,34 +523,33 @@ MEC_FORGES.push(() => {
   /* un halo doux, pour les yeux, le réacteur et les chocs */
   mecPaint("halo", [-1, -1, 1, 1], 64, (pen) => {
     const glow = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
-    glow.addColorStop(0, "rgba(214,176,255,.95)");
-    glow.addColorStop(0.25, "rgba(150,80,255,.55)");
-    glow.addColorStop(1, "rgba(90,20,220,0)");
+    const [heart, mid, far] = mecInk.halo;
+    glow.addColorStop(0, `rgba(${heart},.95)`);
+    glow.addColorStop(0.25, `rgba(${mid},.55)`);
+    glow.addColorStop(1, `rgba(${far},0)`);
     pen.fillStyle = glow;
     pen.fillRect(-1, -1, 2, 2);
   });
   /* la galaxie du réacteur : deux bras d'étoiles autour de la couronne */
   mecPaint("galaxy", [-1, -1, 1, 1], 130, (pen) => {
     const glow = pen.createRadialGradient(0, 0, 0.3, 0, 0, 1);
-    glow.addColorStop(0, "rgba(176,96,255,.85)");
-    glow.addColorStop(0.35, "rgba(110,40,235,.42)");
-    glow.addColorStop(1, "rgba(80,10,200,0)");
+    const [heart, mid, edge] = mecInk.core;
+    glow.addColorStop(0, `rgba(${heart},${0.85 * mecInk.calm})`);
+    glow.addColorStop(0.35, `rgba(${mid},${0.42 * mecInk.calm ** 2})`);
+    glow.addColorStop(1, `rgba(${edge},0)`);
     pen.fillStyle = glow;
     pen.fillRect(-1, -1, 2, 2);
     pen.globalCompositeOperation = "lighter";
+    /* la couronne solaire : des rayons fins et inégaux. Sa galaxie à elle est dans la carrosserie */
+    if (mecInk.corona) return paintCorona(pen);
+    if (mecInk.sky.galaxy) return;
     for (let i = 0; i < 420; i++) {
       const far = 0.36 + 0.6 * mecRandom(i * 1.7) ** 1.3;
       const loose = (mecRandom(i * 4.1) - 0.5) * 0.9;
       const angle = (i % 2) * Math.PI + (far - 0.36) * 4.6 + loose * (0.5 + far * 0.5);
       const size = 0.006 + 0.016 * mecRandom(i * 9.3) ** 3;
       pen.globalAlpha = 0.35 + 0.65 * (1 - far) + 0.15 * mecRandom(i);
-      mecDot(
-        pen,
-        Math.cos(angle) * far,
-        Math.sin(angle) * far,
-        size,
-        ["#ffffff", "#d9b8ff", "#a56bff", "#ff9df0"][i % 4],
-      );
+      mecDot(pen, Math.cos(angle) * far, Math.sin(angle) * far, size, mecInk.coreStars[i % 4]);
     }
   });
   /* le disque noir, son anneau, et l'éclat du « diamant » : la seule goutte d'or du robot */
@@ -495,20 +557,40 @@ MEC_FORGES.push(() => {
     pen.beginPath();
     pen.arc(0, 0, 1, 0, Math.PI * 2);
     mecRim(pen, 0.09);
-    pen.fillStyle = "#010002";
+    pen.fillStyle = mecInk.disc;
     pen.fill();
     pen.beginPath();
     pen.arc(0, 0, 1, -1.35, 0.3);
     mecRim(pen, 0.14);
     const flare = pen.createRadialGradient(0.8, -0.62, 0, 0.8, -0.62, 0.72);
-    flare.addColorStop(0, "#fffdf4");
-    flare.addColorStop(0.2, MEC_GOLD);
-    flare.addColorStop(1, "rgba(255,170,40,0)");
+    const [flash, warm, fade] = mecInk.flare;
+    flare.addColorStop(0, flash);
+    flare.addColorStop(0.2, warm);
+    flare.addColorStop(1, `rgba(${fade},0)`);
     pen.globalCompositeOperation = "lighter";
     pen.fillStyle = flare;
     pen.fillRect(-0.1, -1.6, 1.8, 1.8);
   });
 });
+
+const paintCorona = (pen) => {
+  const [flash, warm, fade] = mecInk.flare;
+  for (let i = 0; i < 72; i++) {
+    const angle = (i / 72) * Math.PI * 2 + 0.06 * mecRandom(i + 4);
+    const long = 0.52 + 0.46 * mecRandom(i * 2.7) ** 2 + (i % 18 ? 0 : 0.1);
+    const ray = pen.createRadialGradient(0, 0, 0.38, 0, 0, long);
+    ray.addColorStop(0, i % 3 ? warm : flash);
+    ray.addColorStop(1, `rgba(${fade},0)`);
+    pen.globalAlpha = 0.35 + 0.5 * mecRandom(i + 60);
+    pen.fillStyle = ray;
+    mecTrace(pen, [
+      [Math.cos(angle - 0.045) * 0.36, Math.sin(angle - 0.045) * 0.36],
+      [Math.cos(angle) * long, Math.sin(angle) * long],
+      [Math.cos(angle + 0.045) * 0.36, Math.sin(angle + 0.045) * 0.36],
+    ]);
+    pen.fill();
+  }
+};
 
 /* le réacteur : l'éclipse, et la galaxie qui tourne autour */
 SWB.render.mecCore = function (pen, x, y, r) {
@@ -569,16 +651,12 @@ SWB.render.mecArm = function (pen, { shoulder, elbow, hand, wrist, u, side, away
 
 /* ----- le buste ----- */
 
-/* le liseré violet de la coque, posé autour de son contour */
+/* le liseré de la coque, posé autour de son contour */
 SWB.render.mecEdge = function (pen, path, u) {
   const w = 0.022 * u;
   const base = pen.globalAlpha;
   pen.save();
-  for (const [color, width, power] of [
-    ["#5a1fd0", 4.4, 0.25],
-    [MEC_VIOLET, 2.3, 0.55],
-    ["#b48bff", 1.1, 1],
-  ]) {
+  for (const [color, width, power] of mecInk.edge) {
     pen.globalAlpha = base * power;
     pen.strokeStyle = color;
     pen.lineWidth = w * width;
@@ -619,7 +697,7 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
       [hip.x + 0.1 * u, hip.y + 0.0 * u],
       [hip.x, hip.y + 0.22 * u],
     ],
-    MEC_FOLD,
+    mecInk.fold,
     0.014 * u,
   );
   both((side) =>
@@ -634,7 +712,7 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
   );
   if (torsoPath) {
     SWB.render.mecEdge(pen, torsoPath, u);
-    pen.fillStyle = MEC_BLACK;
+    pen.fillStyle = mecInk.black;
     pen.fill(torsoPath);
     /* les plaques ne dépassent pas de la coque */
     pen.clip(torsoPath);
@@ -646,16 +724,16 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
       mecPanel(
         pen,
         [point(0.07, side * 0.2), point(0.07, side * 0.86), point(0.34, side * 0.86), point(0.5, side * 0.36)],
-        MEC_PLATE,
+        mecInk.plate,
         seam,
       );
-      mecPanel(pen, [point(0.12, side * 0.5), point(0.11, side * 0.8), point(0.28, side * 0.78)], MEC_FOLD, seam);
+      mecPanel(pen, [point(0.12, side * 0.5), point(0.11, side * 0.8), point(0.28, side * 0.78)], mecInk.fold, seam);
       mecLine(pen, [point(0.36, side * 0.92), point(0.53, side * 0.42)], 0.014 * u);
       /* les flancs */
       mecPanel(
         pen,
         [point(0.46, side * 0.95), point(0.6, side * 0.6), point(0.9, side * 0.7), point(0.9, side * 1)],
-        MEC_FOLD,
+        mecInk.fold,
         seam,
       );
     });
@@ -672,7 +750,7 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
           point(row + 0.13, 0),
           point(row + 0.095, -wide * 0.9),
         ],
-        MEC_PLATE,
+        mecInk.plate,
         seam,
       );
     }
@@ -682,7 +760,7 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
       mecPanel(
         pen,
         [point(0.08, side * 0.24), point(0.08, side * 0.88), point(0.5, side * 0.82), point(0.6, side * 0.4)],
-        MEC_PLATE,
+        mecInk.plate,
         seam,
       );
       mecLine(pen, [point(0.52, side * 0.9), point(0.63, side * 0.42)], 0.014 * u);
@@ -709,13 +787,13 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
         );
       pen.beginPath();
       pen.ellipse(nx, ny + 0.13 * u, 0.1 * u, 0.035 * u, 0, 0, Math.PI * 2);
-      pen.fillStyle = "#6a28f0";
+      pen.fillStyle = mecInk.port;
       pen.fill();
       mecRim(pen, 0.012 * u);
       mecPanel(
         pen,
         [point(0.68, side * 0.24), point(0.66, side * 0.9), point(0.92, side * 0.94), point(0.92, side * 0.24)],
-        MEC_FOLD,
+        mecInk.fold,
         seam,
       );
     });
@@ -723,7 +801,7 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
       mecPanel(
         pen,
         [point(row, -0.2), point(row, 0.2), point(row + 0.075, 0.13), point(row + 0.075, -0.13)],
-        MEC_PLATE,
+        mecInk.plate,
         seam,
       );
   }
@@ -732,15 +810,20 @@ SWB.render.mecOutfit = function (pen, e, t, at, legs) {
   pen.beginPath();
   pen.ellipse(neck.x, neck.y + 0.05 * u, 0.24 * u, 0.075 * u, 0, 0, Math.PI * 2);
   mecRim(pen, 0.018 * u);
-  pen.fillStyle = MEC_BLACK;
+  pen.fillStyle = mecInk.black;
   pen.fill();
   pen.restore();
 };
 
 /* ce qui vit sur le buste : le ciel, le réacteur, la colonne et les tuyères. `side` : de profil, tourné vers ce côté */
 SWB.render.mecAliveTrunk = function (pen, { neck, hip, u, path, front, wide, side }) {
-  if (path)
-    mecCosmos(pen, hip.x, hip.y, u, (ink) => {
+  const at = (row, x) => ({
+    x: lerp(neck.x, hip.x, row) + x * lerp(wide, 0.34 * u, row),
+    y: lerp(neck.y, hip.y + 0.04 * u, row),
+  });
+  const core = side ? at(0.31, side * 0.8) : at(front ? 0.31 : 0.33, 0);
+  if (path) {
+    const fill = (ink) => {
       pen.fillStyle = ink;
       pen.fill(path);
       if (!side) {
@@ -748,13 +831,10 @@ SWB.render.mecAliveTrunk = function (pen, { neck, hip, u, path, front, wide, sid
         mecTrace(pen, pelvis({ x: hip.x, y: hip.y + 0.045 * u }, u * 0.94).slice(2));
         pen.fill();
       }
-    });
-  const at = (row, x) => ({
-    x: lerp(neck.x, hip.x, row) + x * lerp(wide, 0.34 * u, row),
-    y: lerp(neck.y, hip.y + 0.04 * u, row),
-  });
+    };
+    mecCosmos(pen, hip.x, hip.y, u, fill, { x: core.x, y: core.y });
+  }
   if (side) {
-    const core = at(0.31, side * 0.8);
     pen.save();
     pen.translate(core.x, core.y);
     pen.scale(0.42, 1);
@@ -762,7 +842,6 @@ SWB.render.mecAliveTrunk = function (pen, { neck, hip, u, path, front, wide, sid
     pen.restore();
     return;
   }
-  const core = at(front ? 0.31 : 0.33, 0);
   SWB.render.mecCore(pen, core.x, core.y, u * (front ? 0.15 : 0.21));
   if (front) return;
   /* une lueur remonte les vertèbres */
@@ -847,9 +926,9 @@ MEC_FORGES.push(() => {
     pen.save();
     pen.lineJoin = "round";
     mecTrace(pen, MEC_SKULL);
-    mecRim(pen, 0.045);
-    pen.fillStyle = MEC_BLACK;
-    pen.strokeStyle = MEC_BLACK;
+    mecRim(pen, 0.045, 1, [0, -0.86, 0, 0.98]);
+    pen.fillStyle = mecInk.black;
+    pen.strokeStyle = mecInk.black;
     pen.lineWidth = 0.05;
     pen.fill();
     pen.restore();
@@ -867,7 +946,7 @@ MEC_FORGES.push(() => {
         [0, -0.34],
         [-0.2, -0.44],
       ],
-      MEC_FOLD,
+      mecInk.fold,
       0.03,
     );
     for (const side of [-1, 1]) {
@@ -879,7 +958,7 @@ MEC_FORGES.push(() => {
           [side * 0.74, -0.32],
           [side * 0.28, -0.42],
         ],
-        MEC_PLATE,
+        mecInk.plate,
         0.03,
       );
       /* l'orbite */
@@ -893,7 +972,7 @@ MEC_FORGES.push(() => {
           [side * 0.6, 0.2],
           [side * 0.2, 0.16],
         ],
-        "#010003",
+        mecInk.hole,
         0.035,
       );
       /* la joue */
@@ -905,7 +984,7 @@ MEC_FORGES.push(() => {
           [side * 0.52, 0.76],
           [side * 0.54, 0.34],
         ],
-        MEC_PLATE,
+        mecInk.plate,
         0.03,
       );
       mecLine(
@@ -927,7 +1006,7 @@ MEC_FORGES.push(() => {
         [0, 0.24],
         [-0.08, 0.14],
       ],
-      MEC_FOLD,
+      mecInk.fold,
       0.025,
     );
     /* le logement de la bouche */
@@ -941,7 +1020,7 @@ MEC_FORGES.push(() => {
         [-0.2, 0.84],
         [-0.36, 0.74],
       ],
-      "#010003",
+      mecInk.hole,
       0.035,
     );
     pen.save();
@@ -965,7 +1044,7 @@ MEC_FORGES.push(() => {
           [side * 0.42, -0.36],
           [side * 0.12, -0.52],
         ],
-        MEC_PLATE,
+        mecInk.plate,
         0.03,
       );
       mecPanel(
@@ -977,7 +1056,7 @@ MEC_FORGES.push(() => {
           [side * 0.34, 0.48],
           [side * 0.52, 0.16],
         ],
-        MEC_FOLD,
+        mecInk.fold,
         0.03,
       );
       for (const y of [0.32, 0.44, 0.56])
@@ -1001,7 +1080,7 @@ MEC_FORGES.push(() => {
           [0.14, y + 0.09],
           [-0.14, y + 0.09],
         ],
-        MEC_PLATE,
+        mecInk.plate,
         0.022,
       );
   });
@@ -1053,7 +1132,7 @@ MEC_FORGES.push(() =>
         [0.1, -0.4],
         [-0.74, -0.3],
       ],
-      MEC_PLATE,
+      mecInk.plate,
       0.03,
     );
     mecPanel(
@@ -1065,7 +1144,7 @@ MEC_FORGES.push(() =>
         [0.5, 0.16],
         [0.28, 0.02],
       ],
-      "#010003",
+      mecInk.hole,
       0.035,
     );
     mecPanel(
@@ -1076,7 +1155,7 @@ MEC_FORGES.push(() =>
         [0.72, 0.8],
         [0.36, 0.86],
       ],
-      "#010003",
+      mecInk.hole,
       0.035,
     );
     mecPanel(
@@ -1089,7 +1168,7 @@ MEC_FORGES.push(() =>
         [-0.06, 0.66],
         [-0.56, 0.54],
       ],
-      MEC_FOLD,
+      mecInk.fold,
       0.03,
     );
     mecPiece(
@@ -1202,9 +1281,9 @@ SWB.render.mecEyes = function (pen, now, mood) {
   pen.restore();
   pen.beginPath();
   for (const side of [-1, 1]) mecEye(pen, side, mood, shut ? 0.16 : 0);
-  pen.fillStyle = "#e9d9ff";
+  pen.fillStyle = mecInk.eye[0];
   pen.fill();
-  pen.strokeStyle = "#a35bff";
+  pen.strokeStyle = mecInk.eye[1];
   pen.lineWidth = 0.035;
   pen.stroke();
   if (!shut && ["base", "hard", "shock", "sad"].includes(mood)) {
@@ -1213,7 +1292,7 @@ SWB.render.mecEyes = function (pen, now, mood) {
     const scan = reducedMotion ? 0.5 : (now / 900) % 1;
     pen.save();
     pen.clip();
-    pen.fillStyle = "#4a12c4";
+    pen.fillStyle = mecInk.eye[2];
     pen.beginPath();
     for (const side of [-1, 1]) {
       pen.moveTo(side * 0.46 + look + 0.1, -0.08);
@@ -1253,9 +1332,9 @@ SWB.render.mecMouth = function (pen, now, mood, talking) {
     else if (mood === "hard") high = 0.03 + 0.085 * (1 - far);
     pen.rect(i * 0.078 - 0.026, low - high, 0.052, high * 2);
   }
-  pen.fillStyle = "#c79bff";
+  pen.fillStyle = mecInk.mouth[0];
   pen.fill();
-  pen.strokeStyle = "rgba(139,69,255,.55)";
+  pen.strokeStyle = mecInk.mouth[1];
   pen.lineWidth = 0.03;
   pen.stroke();
 };
@@ -1271,7 +1350,9 @@ SWB.render.mecAliveHead = function (
   pen.save();
   pen.translate(x, y);
   pen.scale(r * (side || 1), r);
-  mecCosmos(pen, 0, 2.6, 2, (ink) => {
+  /* sa galaxie tourne autour de l'éclipse du front, ou de celle de la nuque */
+  const core = front || side ? { x: 0, y: -0.58, u: 0.8 } : { x: 0, y: -0.06, u: 1 };
+  const fill = (ink) => {
     pen.fillStyle = ink;
     mecTrace(pen, side ? MEC_PROFILE : MEC_SKULL);
     if (front && !side) {
@@ -1291,7 +1372,8 @@ SWB.render.mecAliveHead = function (
       pen.rect(-0.38, 0.38, 0.76, 0.4);
     }
     pen.fill("evenodd");
-  });
+  };
+  mecCosmos(pen, 0, 2.6, 2, fill, core);
   if (hurt > 0) {
     /* touché : la carrosserie rougit, comme tous les boxeurs */
     mecTrace(pen, side ? MEC_PROFILE : MEC_SKULL);
@@ -1309,9 +1391,9 @@ SWB.render.mecAliveHead = function (
       pen[i ? "lineTo" : "moveTo"](...point);
     pen.closePath();
     for (let i = 0; i < 4; i++) pen.rect(0.46 + i * 0.085, 0.58 - 0.07, 0.05, 0.14);
-    pen.fillStyle = "#e9d9ff";
+    pen.fillStyle = mecInk.eye[0];
     pen.fill();
-    pen.strokeStyle = "#a35bff";
+    pen.strokeStyle = mecInk.eye[1];
     pen.lineWidth = 0.035;
     pen.stroke();
   } else if (front) {
@@ -1323,7 +1405,8 @@ SWB.render.mecAliveHead = function (
 };
 
 /* la tête seule : vignettes et portraits */
-SWB.render.mecPortrait = function (pen, x, y, r, mood = "base") {
+SWB.render.mecPortrait = function (pen, version, x, y, r, mood = "base") {
+  mecTint(version);
   SWB.render.mecHead(pen, x, y, r, true);
   SWB.render.mecAliveHead(pen, x, y, r, { front: true, mood });
 };

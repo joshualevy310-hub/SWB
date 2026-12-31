@@ -1,30 +1,105 @@
-/* Mecca-2099 : il se porte seul, ses poings partent et reviennent, son bouclier s'ouvre ; et toutes les bulles d'emote sont traduites. */
+/* Mecca-2099 : ses trois versions ; il se porte seul, ses poings partent et reviennent, son bouclier s'ouvre ; et toutes les bulles d'emote sont traduites. */
 import { openGame, check, done } from "./commun.mjs";
 
 const { page, errors } = await openGame();
 const run = (fn, arg) => page.evaluate(fn, arg);
 
-/* ----- l'article ----- */
-const item = await run(() => {
+/* ----- les trois versions ----- */
+const VERSIONS = { "o-mecca": ["obs", 4000], "o-mecca-ecl": ["ecl", 8000], "o-mecca-hemo": ["hemo", 6000] };
+const items = await run((ids) => {
   const { SWB, ev } = window.__T;
-  const mecca = ev("ITEM_BY_ID")["o-mecca"];
-  const texts = [mecca.note, ev("ITEM_NOTES")[mecca.id], "Il se porte seul : ton look d’avant est revenu"];
-  return {
-    price: mecca.price,
-    ecl: mecca.ecl,
-    out: ev("isOut")(mecca),
-    missing: texts.filter((text) => !["en", "es", "pt"].every((lang) => ev("TRANSLATIONS")[text]?.[lang])),
+  return ids.map((id) => {
+    const mecca = ev("ITEM_BY_ID")[id];
+    const texts = [mecca.name, mecca.note, ev("ITEM_NOTES")[id], "Il se porte seul : ton look d’avant est revenu"];
+    return {
+      id,
+      price: mecca.price,
+      rare: ["obs", "ecl", "hemo"].filter((key) => mecca[key]).join(),
+      ink: SWB.engine.lookFrom({ outfit: id }).mec,
+      shop: ev("isSpecialItem")(mecca),
+      missing: texts.filter((text) => !["en", "es", "pt"].every((lang) => ev("TRANSLATIONS")[text]?.[lang])),
+    };
+  });
+}, Object.keys(VERSIONS));
+for (const { id, price, rare, ink, shop } of items) {
+  const [rarity, cost] = VERSIONS[id];
+  check(
+    `${id} : bonne rareté, bon prix, en vedette`,
+    rare === rarity && ink === rarity && price === cost && shop,
+    price,
+  );
+}
+check(
+  "leurs textes sont traduits",
+  items.every((one) => !one.missing.length),
+  items.flatMap((one) => one.missing).join(" | "),
+);
+
+/* ----- leurs couleurs ----- */
+const colors = await run((ids) => {
+  const { SWB, ev } = window.__T;
+  const canvas = Object.assign(document.createElement("canvas"), { width: 240, height: 340 });
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
+  const freshRig = () => ({ ox: 0, oy: 0, sc: 1, sq: 0, hit: 0, hitDir: 0, phys: ev("newHairPhysics")(), punchK: 0 });
+  const draw = (id, front) => {
+    const rig = Object.assign(freshRig(), { stance: "center" });
+    const look = SWB.engine.lookFrom({ outfit: id });
+    SWB.catalog.drawFighter(pen, rig, { x: 120, y: 80, u: 55, ground: 270 }, look, 16, front);
   };
-});
-check("une pièce Éclipse à 8 000, en boutique", item.price === 8000 && item.ecl && item.out);
-check("ses textes sont traduits", !item.missing.length, item.missing.join(" | "));
+  /* la part de noir du robot, et la teinte de ce qui brille */
+  const read = () => {
+    const { data } = pen.getImageData(0, 0, 240, 340);
+    const seen = { all: 0, black: 0, r: 0, g: 0, b: 0 };
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 250) continue;
+      const [r, g, b] = data.subarray(i, i + 3);
+      seen.all++;
+      if (Math.max(r, g, b) < 60) seen.black++;
+      else Object.assign(seen, { r: seen.r + r, g: seen.g + g, b: seen.b + b });
+    }
+    const most = Math.max(seen.r, seen.g, seen.b);
+    return { black: seen.black / seen.all, tint: [seen.r, seen.g, seen.b].map((one) => one / most) };
+  };
+  const result = {};
+  for (const id of ids) {
+    let black = 1;
+    let tint;
+    for (let i = 0; i < 8; i++) {
+      pen.clearRect(0, 0, 240, 340);
+      /* une autre version juste avant : elle ne doit pas laisser ses couleurs */
+      draw(ids[(ids.indexOf(id) + 1) % 3], i % 2);
+      pen.clearRect(0, 0, 240, 340);
+      draw(id, i % 2);
+      ev("game").vt += 700;
+      const seen = read();
+      black = Math.min(black, seen.black);
+      tint = seen.tint;
+    }
+    result[id] = { black, tint };
+  }
+  return result;
+}, Object.keys(VERSIONS));
+const tintOf = (id) => colors[id].tint;
+const share = (id) => `${Math.round(100 * colors[id].black)} % de noir au moins`;
+check(
+  "l'Éclipse est noire, éclairée d'or",
+  colors["o-mecca-ecl"].black > 0.5 && tintOf("o-mecca-ecl")[2] < 0.62,
+  share("o-mecca-ecl"),
+);
+check(
+  "l'Hémorragique est noire, éclairée de rouge",
+  colors["o-mecca-hemo"].black > 0.5 && tintOf("o-mecca-hemo")[1] < 0.62,
+  share("o-mecca-hemo"),
+);
+check("l'Obsidienne reste violette", tintOf("o-mecca")[2] === 1 && tintOf("o-mecca")[1] < 0.75);
 
 /* ----- il se porte seul ----- */
 const alone = await run(() => {
   const { SWB, ev } = window.__T;
   const save = ev("save");
   const OLD = { outfit: "o-cyber", gloves: "g-cyber", hair: "longs", shoes: "sh-beta" };
-  for (const id of ["o-mecca", "o-ecl", "o-cyber", "g-cyber", "g-ecl", "longs", "sh-beta"]) save.owned[id] = true;
+  for (const id of ["o-mecca", "o-mecca-ecl", "o-ecl", "o-cyber", "g-cyber", "g-ecl", "longs", "sh-beta"])
+    save.owned[id] = true;
   const plain = ev("DEFAULT_SAVE").equip;
   const keys = [...Object.keys(OLD)];
   const start = () => {
@@ -50,6 +125,9 @@ const alone = await run(() => {
   put({ outfit: "o-mecca" });
   result.off = put({ outfit: plain.outfit });
   put({ outfit: "o-mecca" });
+  /* d'une version à l'autre, l'ancien look attend toujours */
+  put({ outfit: "o-mecca-ecl" });
+  result.waits = save.whole?.outfit;
   result.other = put({ outfit: "o-ecl" });
   /* même une vieille sauvegarde mélangée ne montre que lui */
   const look = SWB.engine.lookFrom({
@@ -62,7 +140,7 @@ const alone = await run(() => {
   result.look = [look.mec, look.gfx, look.hair, look.aura, look.mask, look.extra].join();
   const bare = SWB.engine.lookFrom({ outfit: "o-mecca" });
   result.bare = [bare.mec, bare.gfx, bare.hair, bare.aura, bare.mask, bare.extra].join();
-  result.bots = Array.from({ length: 4000 }, () => SWB.duel.botLook(3200)).some((bot) => bot.outfit === "o-mecca");
+  result.bots = Array.from({ length: 4000 }, () => SWB.duel.botLook(3200)).some((bot) => /mecca/.test(bot.outfit));
   return result;
 });
 check("il range l'ancien look", alone.on.startsWith("o-mecca,") && !alone.on.includes("g-cyber"), alone.on);
@@ -70,6 +148,7 @@ check("et le garde dans la sauvegarde", alone.kept && alone.stored === "o-cyber"
 check("une emote et une corpulence passent avec lui", alone.still === "o-mecca");
 check("ajouter des gants rend l'ancien look", alone.glove === "o-cyber,g-ecl,longs,sh-beta", alone.glove);
 check("l'enlever aussi", alone.off === "o-cyber,g-cyber,longs,sh-beta", alone.off);
+check("passer d'une version à l'autre garde l'ancien look au chaud", alone.waits === "o-cyber", alone.waits);
 check("changer de tenue garde le reste de l'ancien look", alone.other === "o-ecl,g-cyber,longs,sh-beta", alone.other);
 check("rien ne se dessine par-dessus lui", alone.look === alone.bare, alone.look);
 check("seuls les joueurs le portent, jamais un bot", !alone.bots);
@@ -101,7 +180,7 @@ const fists = await run(() => {
   };
   SWB.combat.startWindup = calm;
   const fight = game.vs;
-  fight.look = SWB.engine.lookFrom({ outfit: "o-mecca" });
+  fight.look = SWB.engine.lookFrom({ outfit: "o-mecca-hemo" });
   let now = performance.now() + 1e5;
   /* les feintes se mesurent au doigt : même horloge que le jeu */
   performance.now = () => now;
@@ -252,7 +331,7 @@ const emotes = await run(() => {
   game.mode = "menu";
   const canvas = Object.assign(document.createElement("canvas"), { width: 240, height: 340 });
   const pen = canvas.getContext("2d");
-  const look = SWB.engine.lookFrom({ outfit: "o-mecca" });
+  const look = SWB.engine.lookFrom({ outfit: "o-mecca-ecl" });
   const ids = ev("ITEMS")
     .filter((one) => EMOTES[one.id])
     .map((one) => one.id);

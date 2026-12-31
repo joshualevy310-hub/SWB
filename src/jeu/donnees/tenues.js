@@ -238,15 +238,36 @@ const OUTFITS = {
   "o-beta": { top: "#8b929e", sleeve: "long", pants: "#7d8490", stripe: "#e8ebf0", cuffc: "#5c626d", street: true },
   "o-beta-bitume": { top: "#17181d", sleeve: "long", pants: "#17181d", cuffc: "#0c0d11", street: true, hood: "street" },
   "o-ecl": { top: "#050507", sleeve: "long", pants: "#050507", fx: "eclipse" },
+  /* Mecca-2099 et ses trois versions (couleurs : rendu/mecca-couleurs.js). Un ensemble qui habille tout le corps : son
+     visage, ses gants, et l'apparence qui va avec */
   "o-mecca": {
     top: "#030206",
     sleeve: "none",
     pants: "#030206",
     fx: "mecca",
-    /* il habille tout le corps : son visage, ses gants, et l'apparence qui va avec */
     whole: {
       face: "f-mecca",
-      look: { mec: true, gid: "g-mecca", gfx: "mecca", gloves: "#0b0813", skinHead: "#050308" },
+      look: { mec: "obs", gid: "g-mecca", gfx: "mecca", gloves: "#0b0813", skinHead: "#050308" },
+    },
+  },
+  "o-mecca-ecl": {
+    top: "#020202",
+    sleeve: "none",
+    pants: "#020202",
+    fx: "mecca",
+    whole: {
+      face: "f-mecca-ecl",
+      look: { mec: "ecl", gid: "g-mecca", gfx: "mecca", gloves: "#0a0805", skinHead: "#040302" },
+    },
+  },
+  "o-mecca-hemo": {
+    top: "#030102",
+    sleeve: "none",
+    pants: "#030102",
+    fx: "mecca",
+    whole: {
+      face: "f-mecca-hemo",
+      look: { mec: "hemo", gid: "g-mecca", gfx: "mecca", gloves: "#0c0506", skinHead: "#050203" },
     },
   },
   "o-obs-verre": { top: "#0b0716", sleeve: "long", pants: "#0b0716", fx: "verre" },

@@ -26,7 +26,7 @@ MEC_FORGES.push(() => {
     );
     pen.beginPath();
     pen.ellipse(-1.62, 0, 0.1, 0.34, 0, 0, Math.PI * 2);
-    pen.fillStyle = "#6a28f0";
+    pen.fillStyle = mecInk.port;
     pen.fill();
     mecRim(pen, 0.03);
     for (const x of [-1.32, -1.06])
@@ -65,7 +65,7 @@ MEC_FORGES.push(() => {
         [-0.5, 0.44],
         [-0.62, 0.3],
       ],
-      MEC_PLATE,
+      mecInk.plate,
       0.04,
     );
     /* quatre doigts d'acier, repliés */
@@ -92,11 +92,11 @@ MEC_FORGES.push(() => {
           [0.7, y + 0.1],
           [0.44, y + 0.09],
         ],
-        MEC_FOLD,
+        mecInk.fold,
         0.025,
       );
-      mecDot(pen, 0.84, y, 0.055, "#c79bff");
-      mecDot(pen, 0.84, y, 0.028, MEC_WHITE);
+      mecDot(pen, 0.84, y, 0.055, mecInk.dot);
+      mecDot(pen, 0.84, y, 0.028, mecInk.white);
     }
     /* le pouce */
     mecPiece(
@@ -120,7 +120,7 @@ MEC_FORGES.push(() => {
         [0.18, 0.86],
         [-0.18, 0.8],
       ],
-      MEC_FOLD,
+      mecInk.fold,
       0.025,
     );
     pen.save();
@@ -169,11 +169,11 @@ MEC_FORGES.push(() => {
           [x + 0.12, -0.14],
           [x - 0.12, -0.14],
         ],
-        MEC_FOLD,
+        mecInk.fold,
         0.025,
       );
-      mecDot(pen, x, top + 0.33, 0.06, "#c79bff");
-      mecDot(pen, x, top + 0.33, 0.03, MEC_WHITE);
+      mecDot(pen, x, top + 0.33, 0.06, mecInk.dot);
+      mecDot(pen, x, top + 0.33, 0.03, mecInk.white);
       mecPiece(
         pen,
         [
@@ -206,19 +206,20 @@ MEC_FORGES.push(() => {
         [-0.12, 0.64],
         [-0.62, 0.6],
       ],
-      MEC_FOLD,
+      mecInk.fold,
       0.025,
     );
   });
   /* la flamme du réacteur, vers la gauche : longue de 1, demi-hauteur 1 */
   mecPaint("flame", [-1.05, -1, 0.12, 1], 150, (pen) => {
     pen.globalCompositeOperation = "lighter";
-    for (const [long, wide, color] of [
-      [1, 0.95, "110,30,235"],
-      [0.82, 0.66, "168,70,255"],
-      [0.6, 0.42, "255,120,235"],
-      [0.42, 0.24, "255,246,255"],
-    ]) {
+    for (const [i, [long, wide]] of [
+      [1, 0.95],
+      [0.82, 0.66],
+      [0.6, 0.42],
+      [0.42, 0.24],
+    ].entries()) {
+      const color = mecInk.flame[i];
       const fire = pen.createLinearGradient(-long, 0, 0.05, 0);
       fire.addColorStop(0, `rgba(${color},0)`);
       fire.addColorStop(0.55, `rgba(${color},.5)`);
@@ -248,7 +249,7 @@ MEC_FORGES.push(() => {
         [Math.cos(angle) * long, Math.sin(angle) * long],
         [Math.cos(angle + 0.06) * 0.44, Math.sin(angle + 0.06) * 0.44],
       ]);
-      pen.fillStyle = i % 3 ? "#e2ccff" : MEC_GOLD;
+      pen.fillStyle = mecInk.shard[i % 3 ? 0 : 1];
       pen.fill();
     }
     for (let i = 0; i < 7; i++) {
@@ -259,9 +260,10 @@ MEC_FORGES.push(() => {
   /* le sol fendu sous le poing, et la poussière qui saute */
   mecPaint("crater", [-1.5, -1.5, 1.5, 1.5], 110, (pen) => {
     const pit = pen.createRadialGradient(0, 0, 0.1, 0, 0, 1);
-    pit.addColorStop(0, "rgba(4,1,10,.92)");
-    pit.addColorStop(0.5, "rgba(20,6,50,.6)");
-    pit.addColorStop(1, "rgba(60,20,150,0)");
+    const [deep, mid, rim] = mecInk.pit;
+    pit.addColorStop(0, `rgba(${deep},.92)`);
+    pit.addColorStop(0.5, `rgba(${mid},.6)`);
+    pit.addColorStop(1, `rgba(${rim},0)`);
     pen.fillStyle = pit;
     pen.fillRect(-1.2, -1.2, 2.4, 2.4);
     pen.lineCap = pen.lineJoin = "round";
@@ -282,7 +284,7 @@ MEC_FORGES.push(() => {
       const far = 0.55 + 0.75 * mecRandom(i + 3);
       const r = 0.12 + 0.17 * mecRandom(i + 31);
       pen.globalAlpha = 0.5;
-      mecDot(pen, Math.cos(angle) * far, Math.sin(angle) * far * 0.75, r, i % 3 ? "#8a78ad" : "#c6b3ea");
+      mecDot(pen, Math.cos(angle) * far, Math.sin(angle) * far * 0.75, r, mecInk.dust[i % 3 ? 0 : 1]);
     }
     pen.globalAlpha = 1;
     for (let i = 0; i < 9; i++) {
@@ -295,8 +297,8 @@ MEC_FORGES.push(() => {
         [x + 0.07, y + 0.02],
         [x, y + 0.06],
       ]);
-      pen.fillStyle = "#0d0918";
-      pen.strokeStyle = "#b48bff";
+      pen.fillStyle = mecInk.stone;
+      pen.strokeStyle = mecInk.spark;
       pen.lineWidth = 0.02;
       pen.fill();
       pen.stroke();
@@ -310,13 +312,13 @@ MEC_FORGES.push(() => {
     mecPanel(
       pen,
       [polar(0.45, -half * 0.8), polar(0.9, -half * 0.88), polar(0.9, half * 0.88), polar(0.45, half * 0.8)],
-      MEC_PLATE,
+      mecInk.plate,
       0.014,
     );
     mecPanel(
       pen,
       [polar(0.58, -half * 0.55), polar(0.8, -half * 0.7), polar(0.8, half * 0.7), polar(0.58, half * 0.55)],
-      MEC_FOLD,
+      mecInk.fold,
       0.012,
     );
     mecLine(pen, [polar(0.52, 0), polar(0.6, 0)], 0.016);
@@ -337,11 +339,16 @@ SWB.render.mecGlove = function (pen, x, y, r, angle, side, facing) {
   /* le ciel passe aussi dans les gants : sur le dos de la main et la manchette */
   mecTrace(pen, facing ? FIST_FACE : FIST_BACK);
   pen.restore();
-  if (r > 4)
-    mecCosmos(pen, 0, 3 * r, 3 * r, (ink) => {
+  if (r > 4) {
+    const fill = (ink) => {
       pen.fillStyle = ink;
       pen.fill();
-    });
+    };
+    /* la petite éclipse du dos de la main */
+    const [dx, dy] = facing ? [0, 0] : [-0.17 * r, 0.12 * r * (side || 1)];
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    mecCosmos(pen, 0, 3 * r, 3 * r, fill, { x: dx * cos - dy * sin, y: dx * sin + dy * cos, u: 1.33 * r });
+  }
   pen.restore();
 };
 const FIST_BACK = [
@@ -395,7 +402,6 @@ const mecCuff = function (pen, wrist, angle, size) {
 };
 
 /* main ouverte, pour les emotes : le poing se déplie, le robot n'a rien à enlever */
-const MEC_BARE = { skinHead: "#0d0819", handInk: "#a678ff" };
 const mecHandLooks = new WeakMap();
 SWB.render.mecHand = function (pen, rig, look, side, pose, wrist, size, angle, thumb) {
   const { open } = mecStateOf(rig);
@@ -404,7 +410,7 @@ SWB.render.mecHand = function (pen, rig, look, side, pose, wrist, size, angle, t
     return false;
   }
   let hand = mecHandLooks.get(look);
-  if (!hand) mecHandLooks.set(look, (hand = { ...look, gtype: "bare", gfx: null, ...MEC_BARE }));
+  if (!hand) mecHandLooks.set(look, (hand = { ...look, gtype: "bare", gfx: null, ...mecInk.hand }));
   open[side] ||= game.vt;
   const grown = reducedMotion ? 1 : 0.62 + 0.38 * SWB.render.smoothPose((game.vt - open[side]) / 160);
   SWB.render.drawHandShape(pen, wrist, angle, size * grown, hand, thumb, pose, null);
@@ -682,7 +688,7 @@ const mecSparks = function (pen, spot, u) {
       u * (0.13 - i * 0.018),
       i % 2 ? 4 : 5,
       i + game.vt / 160,
-      i % 2 ? "#ffffff" : "#c79bff",
+      i % 2 ? "#ffffff" : mecInk.dot,
     );
   }
   pen.restore();
@@ -822,6 +828,7 @@ SWB.render.mecSocket = (rig, side, spot) => (mecStateOf(rig).socket[side] = spot
 
 /* par-dessus le joueur : les poings en vol d'un adversaire Mecca */
 SWB.render.mecFoeFists = function (pen, look, u) {
+  mecTint(look.mec);
   const { hands, socket } = mecStateOf(SWB.render.foeRig(look));
   for (const side of [-1, 1]) {
     const hand = hands[side];
@@ -868,15 +875,16 @@ SWB.render.mecShield = function (pen, rig, x, y, r, u) {
   };
   if (open > 0.6) {
     pen.globalAlpha *= (open - 0.6) / 0.4;
-    mecCosmos(pen, 0, 0.6, u / r, (ink) => {
+    const fill = (ink) => {
       pen.fillStyle = ink;
       hexagon();
       pen.fill();
-    });
-    /* le bord dit l'état de la garde : violet, puis or, puis rouge et brisé */
+    };
+    mecCosmos(pen, 0, 0.6, u / r, fill, { x: 0, y: 0, u: 1 });
+    /* le bord dit l'état de la garde : sa couleur, puis or, puis rouge et brisé */
     pen.save();
     pen.lineJoin = "round";
-    pen.strokeStyle = hit > 0.3 ? "#ffffff" : level > 0.5 ? "#c79bff" : level > 0.3 ? "#ffd23f" : "#ff5a5f";
+    pen.strokeStyle = hit > 0.3 ? "#ffffff" : level > 0.5 ? mecInk.dot : level > 0.3 ? "#ffd23f" : "#ff5a5f";
     pen.lineWidth = 0.05 + 0.05 * hit;
     if (level < 0.35) pen.setLineDash([0.2, 0.12]);
     hexagon();

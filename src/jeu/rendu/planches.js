@@ -225,6 +225,7 @@ SWB.render.gloveOn = function (pen, rig, name, x, y, r, look, side, angle, { fro
   if (look.gfx === "mecca") {
     /* déjà peint une fois pour toutes, et son ciel bouge */
     if (strong) SWB.combat.drawHandGlow(pen, x, y, r);
+    mecTint(look.mec);
     SWB.render.mecGlove(pen, x, y, r, angle, side, front);
     return;
   }

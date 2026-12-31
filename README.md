@@ -66,6 +66,7 @@ Chaque fichier commence par une ligne qui dit à quoi il sert. `ordre.json` donn
 | l'annonce des K.O. groupés (double, triple, quadruple…) | `donnees/combat-de-rue.js`, `MULTI_KO` |
 | l'emote de fin « Même sans gants » : le moment de chaque geste | `donnees/emotes/11-sans-gants.js`, `STRIP` (dessin : `emotes/sans-gants.js`) |
 | l'emote de fin « Prépare ta défaite » : le moment de chaque étape, la jonglerie avec le moule | `donnees/emotes/13-cuisine.js`, `COOK` et `COOK_JUGGLE` (mise en scène : `emotes/cuisine.js`, décor : `emotes/cuisine-decor.js`) |
+| Mecca-2099 : les couleurs et le ciel de ses trois versions (Obsidienne, Éclipse, Hémorragique) | `rendu/mecca-couleurs.js`, `MEC_THEMES` |
 | Mecca-2099 : durée du retour de ses poings, du bouclier, de la démonstration au vestiaire | `rendu/mecca-poings.js`, `MEC_BACK`, `MEC_SHIELD`, `MEC_DEMO` (corps : `rendu/mecca.js`, porté seul : `vestiaire/porte-seul.js`) |
 | l'emote de fin « Autographe » : le moment de chaque étape | `donnees/emotes/14-autographe.js`, `SIGN` (mise en scène et dessins : `emotes/autographe.js`) |
 | l'emote « Sur mon téléphone » : le moment de chaque étape | `donnees/emotes/15-telephone.js`, `PHONE` (dessins : `emotes/telephone.js`, taille du téléphone : `PHONE_SIZE`) |
@@ -110,7 +111,7 @@ node tests/looks-urbains.mjs                 → les looks de l'Urbain se gagnen
 node tests/cuisine-et-coeur.mjs              → l'emote « Prépare ta défaite » en vraie victoire et avec tous les looks, l'emote « Cœur » donnée et reçue
 node tests/autographe.mjs                    → l'emote « Autographe » en vraie victoire, avec tous les looks, et la photo qui arrive toujours sur l'adversaire
 node tests/telephone.mjs                     → l'emote « Sur mon téléphone » : toujours deux gants visibles avec toutes les paires, mains nues, téléphone chez les deux boxeurs
-node tests/mecca.mjs                       → Mecca-2099 : il se porte seul et rend l'ancien look, ses poings partent et reviennent, son bouclier s'ouvre, toutes les emotes, toutes les bulles traduites
+node tests/mecca.mjs                       → Mecca-2099 : ses trois versions (raretés, prix, couleurs, le noir domine sur l'Éclipse et l'Hémorragique) ; il se porte seul et rend l'ancien look, ses poings partent et reviennent, son bouclier s'ouvre, toutes les emotes, toutes les bulles traduites
 node tests/tenues-en-mouvement.mjs           → chaque tenue pendant une esquive : rien ne dépasse du corps, rien ne part de travers
 node tests/cosmetiques.mjs                 → dessine chaque article, de face et de dos
 node tests/bots.mjs                        → les bots : prénoms, looks et emotes ne se répètent pas, rien ne sort de la réserve

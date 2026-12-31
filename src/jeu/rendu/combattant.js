@@ -2564,7 +2564,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.translate(-point.x, -point.y);
     }
     if (streetHead || look.mec) {
-      if (look.mec) SWB.render.mecHead(pen, S, P, x, l, c);
+      if (mecWorn(look)) SWB.render.mecHead(pen, S, P, x, l, c);
       else drawStreetHead();
       if (angle) pen.restore();
       return;
@@ -3139,6 +3139,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       pen.rotate(angle);
       pen.translate(-point.x, -point.y);
     }
+    mecTint(look.mec);
     SWB.render.mecAliveHead(pen, S, P, x, {
       front: l,
       side: c,
@@ -3155,7 +3156,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       if (legsOutfit?.fx) SWB.render.putOutfitLegs(pen, plates, legsOutfit, outfitFrame());
       SWB.render.putTrunk(pen, trunk, trunkPose);
     } else paintTrunk();
-    if (look.mec) SWB.render.mecAliveTrunk(pen, { ...mecBody, path: pen3 });
+    if (mecWorn(look)) SWB.render.mecAliveTrunk(pen, { ...mecBody, path: pen3 });
     else if (d?.flex) SWB.emotes.drawTraps(pen, point, f, bodyCol, V);
     if (d?.tear && l) SWB.emotes.drawTear(pen, point, point2, f, d.tear, look.bodyCol || look.skinHead || DEFAULT_SKIN);
     paintOver();
@@ -3294,10 +3295,11 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     /* Mecca-2099 : ses poings et son bouclier avancent une fois par image */
     const mec = look.mec && !c && !rig.torsoOnly2 ? SWB.render.mecStep(rig, SWB.render.mecGuarding(rig, r)) : null;
     /* de dos, il tient son bouclier de côté : on le voit dépasser */
-    const mecShield = () =>
-      l
-        ? SWB.render.mecShield(pen, rig, S + Ga * 0.3 * f, P + 0.98 * f, 1.18 * f, f)
-        : SWB.render.mecShield(pen, rig, S + Ga * 0.78 * f, P + 0.66 * f, 1.3 * f, f);
+    const mecShield = () => {
+      mecTint(look.mec);
+      if (l) SWB.render.mecShield(pen, rig, S + Ga * 0.3 * f, P + 0.98 * f, 1.18 * f, f);
+      else SWB.render.mecShield(pen, rig, S + Ga * 0.78 * f, P + 0.66 * f, 1.3 * f, f);
+    };
     if (mec?.shield && !l) mecShield();
     const Aa = {};
     let Po = null;
@@ -3645,7 +3647,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       }
       if (d?.phone && Y < 0) SWB.emotes.phoneUnderArm(pen, d.phone, point3, f, Y);
       $e(f * 0.17 * F, point3.x, point3.y, point4.x, point4.y, de.x, de.y);
-      if (look.mec) {
+      if (mecWorn(look)) {
         const arm = { shoulder: point3, elbow: point4, hand: point5, wrist: de, u: f, side: Y, away: mecGone };
         SWB.render.mecArm(pen, arm);
       }
@@ -3904,7 +3906,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
       const place = d?.phone && { wrist: de, at: point5, angle: angle + ue, size: ce, u: f, out: Y };
       if (mecGone) {
         const floor = rig === game.player && game.mode !== "menu" ? null : I;
-        if (!rig.twin) SWB.render.mecThrow(pen, rig, Y, point5, angle, f, ce, floor);
+        if (!rig.twin && mecWorn(look)) SWB.render.mecThrow(pen, rig, Y, point5, angle, f, ce, floor);
       } else if (
         !(mec && Y === Ga && mec.shield > 0.5) &&
         !(place && SWB.emotes.phoneHand(pen, d, Y > 0 ? "R" : "L", place)) &&
@@ -3971,7 +3973,7 @@ SWB.render.drawFighterRaw = function (pen, rig, body, look, a, l, r, d) {
     }
     if (mec?.shield && l) mecShield();
     /* de dos, sans planche, ses épaules passaient sur le bord de la coque */
-    if (look.mec && Vd && pen3 && !bodyLast) {
+    if (Vd && pen3 && !bodyLast && mecWorn(look)) {
       SWB.render.mecEdge(pen, pen3, f);
     }
     if (bodyLast) {

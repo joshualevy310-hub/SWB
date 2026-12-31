@@ -15,7 +15,10 @@ const BOT_WARDROBE = {
 };
 
 /* trop lourd à dessiner pour un adversaire, ou réservé au joueur ; Mecca-2099 se porte seul, ses porteurs seraient tous pareils */
-const BOT_SKIPS = new Set(["a-exo", "g-perso", "h-perso", "e-studio", "o-mecca"]);
+const BOT_SKIPS = new Set([
+  ...["a-exo", "g-perso", "h-perso", "e-studio"],
+  ...Object.keys(OUTFITS).filter((id) => OUTFITS[id].whole),
+]);
 
 const GOWNS = new Set(["o-robe", "o-robe-soiree", "o-pompom"]);
 

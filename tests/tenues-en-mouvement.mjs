@@ -95,7 +95,17 @@ for (const [stance, all] of Object.entries(gaps)) {
   const worst = Object.entries(all).sort((a, b) => b[1] - a[1]);
   /* les jupes et les longs voiles bougent un peu avec le tissu : ils ont droit à plus d'écart */
   check(`${worst.length} tenues tiennent ${NAMES[stance]}`, worst[0][1] < 18, worst.slice(0, 3).join(" · "));
-  const strict = ["o-obs-verre", "o-obs-carteman", "o-ecl", "o-mecca", "o-hero", "o-hemo-mort", "o-pere-noel"];
+  const strict = [
+    "o-obs-verre",
+    "o-obs-carteman",
+    "o-ecl",
+    "o-mecca",
+    "o-mecca-ecl",
+    "o-mecca-hemo",
+    "o-hero",
+    "o-hemo-mort",
+    "o-pere-noel",
+  ];
   const off = strict.filter((id) => all[id] > 5);
   check(`les armures et l'Éclipse suivent les genoux ${NAMES[stance]}`, !off.length, off.join(" "));
 }

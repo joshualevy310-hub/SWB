@@ -78,7 +78,7 @@ SWB.emotes.phoneHand = function (pen, frame, hand, { wrist, at, angle, size, u, 
 
 /* deux tours de bande au poignet */
 const wrap = function (pen, wrist, angle, u, look) {
-  if (look.mec) return mecCuff(pen, wrist, angle, 0.44 * u);
+  if (mecWorn(look)) return mecCuff(pen, wrist, angle, 0.44 * u);
   const dx = Math.cos(angle) * u;
   const dy = Math.sin(angle) * u;
   pen.save();

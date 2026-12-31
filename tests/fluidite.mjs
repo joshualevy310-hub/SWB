@@ -14,7 +14,7 @@ const FIGHTS = [
   ["Duel en Normale", "vs", "normal", "standard", 330],
   /* le robot des deux côtés : ses poings volent, son bouclier s'ouvre */
   ["Mecca contre Mecca", "vs", "normal", "low", 175, "o-mecca"],
-  ["Mecca en Normale", "vs", "normal", "standard", 330, "o-mecca"],
+  ["Mecca Éclipse en Normale", "vs", "normal", "standard", 330, "o-mecca-ecl"],
 ];
 
 /* joue `seconds` secondes et compte tout ce qui coûte */

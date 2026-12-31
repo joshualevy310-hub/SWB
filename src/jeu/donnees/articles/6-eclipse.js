@@ -22,14 +22,14 @@ ITEMS.push(
     note: "Un corps d’ombre que seule la lumière dessine. Une éclipse brûle au cœur, une autre dans le dos.",
   },
   {
-    id: "o-mecca",
+    id: "o-mecca-ecl",
     cat: "outfit",
-    name: "Mecca-2099",
+    name: "Mecca-2099 Éclipse",
     price: 8000,
     ecl: true,
     src: "ecl",
-    color: "#8b45ff",
-    note: "Un robot né pendant une éclipse. Ses poings partent en fusée et reviennent, son gant droit devient bouclier. Il se porte seul.",
+    color: "#ffb21a",
+    note: "Noir comme un soleil éteint, une galaxie d’or tourne autour de l’éclipse de sa poitrine. Poings-fusées, gant droit bouclier. Il se porte seul.",
   },
   {
     id: "g-ecl",

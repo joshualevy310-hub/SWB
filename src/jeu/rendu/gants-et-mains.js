@@ -1363,7 +1363,10 @@ SWB.render.drawMitt = function (pen, x, y, n, look, l, r, angle) {
 
 SWB.render.drawPlayerGlove = function (pen, t, s, n, look, l, r, angle = -Math.PI / 2, f = false) {
   if (look.gid === "g-solstice") return SWB.render.solarCosmetic(look.solar39).boxing37(pen, t, s, n, angle, r || 1);
-  if (look.gfx === "mecca") return SWB.render.mecGlove(pen, t, s, n, angle, r, f);
+  if (look.gfx === "mecca") {
+    mecTint(look.mec);
+    return SWB.render.mecGlove(pen, t, s, n, angle, r, f);
+  }
   if (look.gtype) {
     if (look.gwrist) {
       const x = t - Math.cos(angle) * n * 0.95;
@@ -1558,7 +1561,7 @@ SWB.render.drawReflexGlove = function (pen, point, s, rig, a, l, r) {
 /* une emote qui demande des doigts : le gant s'enlève pour de vrai et reste accroché à la ceinture jusqu'à la fin de
    l'emote. `place` : les hanches et l'unité du corps ; `busy` : le bras joue encore l'emote */
 SWB.render.gloveGestureStudio = function (pen, rig, look, side, pose, wrist, glove, size, angle, thumb, punchK, place) {
-  if (look.mec) return SWB.render.mecHand(pen, rig, look, side, pose, wrist, size, angle, thumb);
+  if (mecWorn(look)) return SWB.render.mecHand(pen, rig, look, side, pose, wrist, size, angle, thumb);
   const phys = rig.phys || rig;
   const { hip, u, busy } = place;
   let hands = gestureState.get(phys);

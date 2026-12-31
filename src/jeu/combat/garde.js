@@ -280,7 +280,7 @@ SWB.combat.drawBotGuard = function (pen) {
   const label = () => {
     pen.font = `700 ${Math.round(Math.max(12, botFrame.u * 0.36))}px "Barlow Condensed", "Arial Narrow", sans-serif`;
     pen.textAlign = "center";
-    pen.fillStyle = fight.look?.mec ? "#d3b8ff" : "#7fd6ff";
+    pen.fillStyle = mecWorn(fight.look) ? mecInk.text : "#7fd6ff";
     pen.lineWidth = Math.max(2.5, botFrame.u * 0.09);
     pen.lineJoin = "round";
     pen.strokeStyle = "rgba(8,14,28,.8)";
@@ -328,12 +328,13 @@ SWB.combat.drawGuard = function (pen, body, player) {
   const x = body.x + player.ox;
   const y = body.y + player.oy + body.u * 0.25;
   const radius = body.u * 1.25 * (0.85 + 0.15 * ratio);
-  if (OUTFITS[save.equip.outfit]?.whole) {
+  const whole = OUTFITS[save.equip.outfit]?.whole;
+  if (whole) {
     /* son bouclier est dessiné avec lui (mecca-poings.js) */
     pen.save();
     pen.font = `700 ${Math.round(Math.max(11, body.u * 0.32))}px "Barlow Condensed", "Arial Narrow", sans-serif`;
     pen.textAlign = "center";
-    pen.fillStyle = guardLevel2 > 0.5 ? "#d3b8ff" : guardLevel2 > 0.3 ? "#ffd23f" : "#ff6a5f";
+    pen.fillStyle = guardLevel2 > 0.5 ? mecTint(whole.look.mec).text : guardLevel2 > 0.3 ? "#ffd23f" : "#ff6a5f";
     pen.fillText(`GARDE ${Math.round(guardLevel2 * 100)} %`, x, y - radius - 6);
     pen.restore();
     return;

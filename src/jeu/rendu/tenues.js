@@ -603,6 +603,7 @@ SWB.render.drawOutfitFx = function (pen, t, s) {
   }
   if (t.fx === "mecca") {
     try {
+      mecTint(t.whole.look.mec);
       SWB.render.mecOutfit(pen, t, s, A, S);
     } catch (err) {
       SWB.engine.reportIncident("render.mecOutfit", err);

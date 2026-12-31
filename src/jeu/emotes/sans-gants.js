@@ -41,7 +41,7 @@ SWB.emotes.handLook = function (look) {
   if (!bare) {
     bare = { ...look, gtype: "bare", gid: "g-mains", gloves: null, gfx: null, gpat: null, gwrist: null };
     Object.assign(bare, { ghemo: false, gglow: false, grain: false, tierGlove39: 0 });
-    if (look.mec) Object.assign(bare, MEC_BARE);
+    if (mecWorn(look)) Object.assign(bare, mecInk.hand);
     bareLooks.set(look, bare);
   }
   return bare;

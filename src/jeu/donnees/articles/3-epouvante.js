@@ -230,6 +230,16 @@ ITEMS.push(
     note: "Les poings de Carteman : des cartes empilées liées d'or, un as de pique sur les phalanges, des cartes qui s'en échappent en frappant.",
   },
   {
+    id: "o-mecca",
+    cat: "outfit",
+    name: "Mecca-2099 Obsidienne",
+    price: 50000,
+    obs: true,
+    src: "obs",
+    color: "#8b45ff",
+    note: "Le robot de 2099 noyé de violet : une lueur va et vient sous ses étoiles. Poings-fusées, gant droit bouclier. Il se porte seul.",
+  },
+  {
     id: "o-obs-carteman",
     cat: "outfit",
     name: "Carteman",
@@ -508,6 +518,16 @@ ITEMS.push(
     src: "hemo",
     color: "#c4001f",
     note: "La queue de Panyta, rouge sang et luisante, parcourue de veines qui battent. Attache en goutte de sang.",
+  },
+  {
+    id: "o-mecca-hemo",
+    cat: "outfit",
+    name: "Mecca-2099 Hémorragique",
+    price: 90000,
+    hemo: true,
+    src: "hemo",
+    color: "#ff2a3c",
+    note: "Carrosserie noire, une galaxie rouge tourne dedans et bat comme un cœur. Poings-fusées, gant droit bouclier. Il se porte seul.",
   },
   {
     id: "o-hemo-panyta",
